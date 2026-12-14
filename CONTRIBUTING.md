@@ -12,11 +12,24 @@ Please include:
 
 ## Sharing a template
 
-Make it in the editor, export it as `.neco`, and open a pull request adding it to `skins/` (plus
-its id to `kBuiltinOrder` and its name/description to `kTemplateStrings` in
-`src/core/skinmanager.cpp`). Built-in templates should:
+Make it in the editor, export it as `.neco`, and open a pull request adding it to `skins/`. Then
+run the two template tools:
 
-- fit a 390 × 198 canvas, so they preview at 1:1 in the gallery;
+```bash
+python3 tools/templates.py        # regenerates the built-in templates and syncs the C++ lists
+python3 tools/lint_templates.py   # checks spacing and layout of every template
+```
+
+The first one also adds your template to the gallery order and marks its name, description and
+layer names for translation in `src/core/skinmanager.cpp` (add it to `ORDER` in
+`tools/templates.py` to choose where it shows up). The linter measures each element against the
+real outline of its panel (cloud valleys, ticket notches, rounded and cut corners) and flags tight
+spacing, off-center content, overlapping controls and text boxes too short for their font.
+
+Built-in templates should:
+
+- pass the linter;
+- fit a 390 × 264 canvas, so they preview at 1:1 in the gallery;
 - use only the bundled fonts (Adwaita Sans, Adwaita Mono, Fantasque Sans Mono, Noto Serif) or no
   font at all;
 - look good with and without album art, and with long titles (they scroll);
@@ -31,6 +44,9 @@ The UI is written in English. Translations live in `i18n/necos_<language>.ts`:
 cmake --build build --target update_translations   # refresh the .ts files from the sources
 linguist i18n/necos_pt_BR.ts                        # translate (or edit the XML)
 ```
+
+The names and layer names of the built-in templates are translated too (contexts `Templates` and
+`Layers`), so a template opened in the editor speaks the app's language.
 
 To add a language, add its code to `I18N_TRANSLATED_LANGUAGES` and `TS_FILES` in
 `CMakeLists.txt` and to `Localization::languages()` in `src/core/localization.cpp`.

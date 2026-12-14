@@ -13,6 +13,7 @@
 #include <QFileInfo>
 #include <QFontDatabase>
 #include <QIcon>
+#include <QImage>
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QPalette>
@@ -24,6 +25,9 @@
 #include <QUrl>
 #include <QtQml/QQmlExtensionPlugin>
 #include <cstdio>
+#include <functional>
+#include <iterator>
+#include <memory>
 #ifdef Q_OS_WIN
 #include <windows.h>
 #endif
@@ -127,6 +131,22 @@ int diagnose(MediaController &media, SkinManager &skins, OverlayController &over
         print(QStringLiteral("Audio capture: FAILED — %1").arg(probe.value(QStringLiteral("error")).toString()));
     print(QStringLiteral("System volume: %1%").arg(qRound(media.systemVolume() * 100)));
     return 0;
+}
+
+// A window that has not drawn yet comes out white, and none of ours ever is.
+bool notDrawnYet(const QImage &img)
+{
+    if (img.isNull() || img.width() < 200 || img.height() < 200)
+        return true;
+    int white = 0, total = 0;
+    for (int y = img.height() / 20; y < img.height(); y += img.height() / 10) {
+        for (int x = img.width() / 20; x < img.width(); x += img.width() / 10) {
+            ++total;
+            if ((img.pixel(x, y) & 0xffffff) == 0xffffff)
+                ++white;
+        }
+    }
+    return white * 2 > total;
 }
 } // namespace
 
@@ -360,40 +380,54 @@ int main(int argc, char *argv[])
         auto appWindow = [root]() -> QQuickWindow * {
             return qobject_cast<QQuickWindow *>(root->property("mainWindow").value<QObject *>());
         };
-        // One fresh window per picture, shown behind every other window.
+        // One window, shown behind every other window; each picture sets it up (page, dialog…),
+        // waits for it to draw and grabs it.
         struct Shot {
-            const char *page, *step, *file;
+            const char *step, *file;
         };
         static const Shot shots[] = {
-            {"gallery", "gallery", "gallery.png"},
-            {"editor", "editor", "editor.png"},
-            {"editor", "add", "add-element.png"},
-            {"editor", "shortcuts", "shortcuts.png"},
-            {"gallery", "settings", "settings.png"},
+            {"gallery", nullptr}, // warm-up: the first frames take a while to draw everything
+            {"gallery", "gallery.png"},
+            {"editor", "editor.png"},
+            {"add", "add-element.png"},
+            {"shortcuts", "shortcuts.png"},
+            {"settings", "settings.png"},
+            {"sources", "sources.png"},
+            {"liked", "liked.png"},
         };
-        int at = 600;
-        for (const auto &shot : shots) {
-            QTimer::singleShot(at, &app, [root, appWindow, &overlay, shot] {
-                QMetaObject::invokeMethod(root, "openWindow", Q_ARG(QVariant, QString::fromLatin1(shot.page)));
-                overlay.showBehindEverything(appWindow());
-            });
-            QTimer::singleShot(at + 1600, &app, [appWindow, shot] {
-                if (auto *w = appWindow())
-                    QMetaObject::invokeMethod(w, "prepareSnapshot", Q_ARG(QVariant, QString::fromLatin1(shot.step)));
-            });
-            QTimer::singleShot(at + 2600, &app, [root, appWindow, dir, shot] {
-                if (auto *w = appWindow())
-                    w->grabWindow().save(dir + QLatin1Char('/') + QLatin1String(shot.file));
-                QMetaObject::invokeMethod(root, "closeWindow");
-            });
-            at += 3000;
-        }
         auto *overlayWindow = qobject_cast<QQuickWindow *>(root->property("overlay").value<QWindow *>());
-        QTimer::singleShot(at, &app, [overlayWindow, dir] {
-            if (overlayWindow && overlayWindow->isVisible())
-                overlayWindow->grabWindow().save(dir + QStringLiteral("/player.png"));
-            std::printf("Pictures saved in %s\n", qPrintable(dir));
-            QCoreApplication::quit();
+        auto next = std::make_shared<int>(0);
+        auto step = std::make_shared<std::function<void()>>();
+        *step = [=, &app]() {
+            if (*next >= int(std::size(shots))) {
+                QMetaObject::invokeMethod(root, "closeWindow");
+                if (overlayWindow && overlayWindow->isVisible())
+                    overlayWindow->grabWindow().save(dir + QStringLiteral("/player.png"));
+                std::printf("Pictures saved in %s\n", qPrintable(dir));
+                QCoreApplication::quit();
+                return;
+            }
+            const Shot shot = shots[(*next)++];
+            if (auto *w = appWindow())
+                QMetaObject::invokeMethod(w, "prepareSnapshot", Q_ARG(QVariant, QString::fromLatin1(shot.step)));
+            auto grab = std::make_shared<std::function<void(int)>>();
+            *grab = [=, &app](int attempt) {
+                QQuickWindow *w = appWindow();
+                const QImage img = w ? w->grabWindow() : QImage();
+                if (notDrawnYet(img) && attempt < 12) {
+                    QTimer::singleShot(500, &app, [grab, attempt] { (*grab)(attempt + 1); });
+                    return;
+                }
+                if (shot.file)
+                    img.save(dir + QLatin1Char('/') + QLatin1String(shot.file));
+                QTimer::singleShot(200, &app, [step] { (*step)(); });
+            };
+            QTimer::singleShot(1500, &app, [grab] { (*grab)(0); });
+        };
+        QTimer::singleShot(600, &app, [=, &app, &overlay] {
+            QMetaObject::invokeMethod(root, "openWindow", Q_ARG(QVariant, QStringLiteral("gallery")));
+            overlay.showBehindEverything(appWindow());
+            QTimer::singleShot(1000, &app, [step] { (*step)(); });
         });
     }
     return app.exec();

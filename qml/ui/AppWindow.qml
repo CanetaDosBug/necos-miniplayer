@@ -71,6 +71,7 @@ ApplicationWindow {
     function prepareSnapshot(step) {
         settings.close();
         shortcutsHelp.close();
+        editor.closeAddPopup();
         if (step === "gallery") {
             showPage("gallery");
         } else if (step === "editor") {
@@ -86,6 +87,12 @@ ApplicationWindow {
         } else if (step === "settings") {
             showPage("gallery");
             settings.open();
+        } else if (step === "liked") {
+            showPage("liked");
+        } else if (step === "sources") {
+            showPage("gallery");
+            settings.open();
+            settings.showSection("sources");
         }
     }
     function importFinished(r) {

@@ -17,15 +17,30 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
 - **Flutuante de verdade, sem atrapalhar.** Fica por cima das janelas, mas jogos e vídeos em
   tela cheia ficam por cima dele. Arraste pra qualquer lugar, **até pra outro monitor**; ele
   encaixa nas bordas da tela. Clique atravessando, trava, tamanho e opacidade a um clique.
-- **Some num segundo, volta num segundo.** Encolha numa **bolhinha**, esconda pelo botão que
-  aparece com o mouse em cima, com um clique no ícone da bandeja ou com o atalho global
-  **Ctrl+Alt+M**. Ele também pode sumir sozinho quando nada está tocando.
+- **Fora do caminho até você querer.** Os botões da janela (encolher numa **bolhinha**,
+  esconder, menu, redimensionar) ficam escondidos pra não quebrar o visual: **clique duas vezes**
+  no player pra ver. Ou esconda com um clique no ícone da bandeja ou com o atalho global
+  **Ctrl+Alt+M**. Por padrão ele só aparece enquanto tem música tocando ou pausada.
+- **Chega de vídeo roubando o lugar da música.** Um TikTok ou vídeo do YouTube em outra aba não
+  substitui a música que você pausou: escolha por app **sempre**, **só música** ou **nunca**
+  (veja [Fontes de música](#fontes-de-música)).
+- **Volume só do app de música.** A rodinha do mouse no player e os botões e controles de volume
+  mudam o volume do Spotify (ou do navegador), não o do sistema todo.
+- **Curtidas de qualquer app.** Um botão ♥ salva a música nas suas **Músicas curtidas**, venha de
+  onde vier; depois é só abrir no Spotify, YouTube Music ou YouTube, ou exportar um `.csv`.
 - **Reage ao som de verdade.** Escuta o que sai das caixas de som (PipeWire/PulseAudio, WASAPI
   loopback) e separa graves, médios, agudos e batidas. Visualizadores de espectro, uma orbe que
-  solta ondas a cada batida, e *qualquer* elemento pode dançar.
-- **27 modelos caprichados** e um **editor visual** completo pra criar o seu: camadas, encaixe
-  magnético, desfazer/refazer, copiar/colar, prévia ao vivo na tela, arrastar e soltar imagens,
-  GIFs, SVGs e fontes, e atalhos de teclado pra tudo (aperte **F1**).
+  solta ondas a cada batida, formas que **mudam de formato na batida**, lava que derrete com a
+  música, e *qualquer* elemento pode dançar. Troca de música e clique nos botões espalham uma
+  onda pelo player.
+- **35 modelos caprichados**, deitados, **quadrados e em pé**, e um **editor visual** completo
+  pra criar o seu: camadas, encaixe magnético, desfazer/refazer, copiar/colar, prévia ao vivo na
+  tela, arrastar e soltar imagens, GIFs, SVGs e fontes, arredondamento de cada canto, e atalhos
+  de teclado pra tudo (aperte **F1**). Marque os favoritos com estrela pra tê-los a um clique no
+  menu do player.
+- **Do tamanho que você quiser.** O player pode ter tamanho fixo, crescer inteiro como um zoom
+  ou redimensionar livre com um layout que se adapta (como as restrições do Figma). Arraste a
+  alça do canto ou use Ctrl + rodinha do mouse.
 - **Leve.** As animações pausam quando a música pausa, o áudio só é capturado quando o player
   precisa, e o motor de HTML só carrega se um player usar.
 - **Nítido em qualquer lugar.** Textos e formas ficam nítidos em qualquer tamanho, zoom e escala
@@ -34,7 +49,19 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
 
 ## Players prontos
 
-![Os 27 modelos prontos](docs/templates.png)
+![Os 35 modelos prontos](docs/templates.png)
+
+| Meus players | Editor |
+|---|---|
+| ![Galeria](docs/pt-BR/gallery.png) | ![Editor](docs/pt-BR/editor.png) |
+
+| Adicionar elementos | Atalhos de teclado (F1) |
+|---|---|
+| ![Adicionar elemento](docs/pt-BR/add-element.png) | ![Atalhos](docs/pt-BR/shortcuts.png) |
+
+| Fontes de música | Músicas curtidas |
+|---|---|
+| ![Fontes de música](docs/pt-BR/sources.png) | ![Músicas curtidas](docs/pt-BR/liked.png) |
 
 ## Instalar
 
@@ -70,25 +97,50 @@ sudo cmake --install build
 | No player flutuante | |
 |---|---|
 | Arrastar | Move (pra qualquer monitor). Encaixa nas bordas da tela. |
-| Mouse em cima | Botões pra **encolher numa bolha**, **esconder** e abrir o **menu** |
-| Clique direito | Menu: trocar de player, monitor, fonte da música, travar, clique atravessando… |
+| Clique duplo | Mostra os botões da janela: **encolher numa bolha**, **esconder**, **menu** e a alça de redimensionar |
+| Clique direito | Menu: players favoritos, monitor, fonte da música, músicas curtidas, travar, clique atravessando… |
 | Clique do meio | Tocar / pausar |
-| Rodinha do mouse | Volume do sistema |
-| Clique duplo | Abre o app de música |
+| Rodinha do mouse | Volume do app de música (o do sistema, se não der pra achar o app) |
+| Ctrl + rodinha do mouse | Aumenta ou diminui o player |
+
+Os botões da janela também podem aparecer com o mouse em cima, nunca, ou ficar a critério de cada
+player (alguns têm os próprios, como os botões coloridos do Terminal): Configurações → Player
+flutuante.
 
 **Pra trazer de volta** depois de esconder: clique no ícone da bandeja, aperte **Ctrl+Alt+M**
 (dá pra trocar nas Configurações) ou rode `necos-miniplayer --toggle`. Um clique na bolha abre o
 player de novo.
 
+## Fontes de música
+
+O navegador toca muito mais que música. Em Configurações → **Fontes de música** aparece cada app
+que já tocou alguma coisa, com uma regra pra cada um:
+
+- **Sempre**: apps de música (Spotify, VLC, Rhythmbox, Elisa…) começam aqui.
+- **Só música**: navegadores começam aqui. Músicas que vêm com informação de álbum (YouTube
+  Music, Spotify Web, SoundCloud…) aparecem; vídeos (YouTube, TikTok, Instagram…) não, então
+  nunca tomam o lugar da música que você pausou.
+- **Nunca**: o app é ignorado.
+
+## Músicas curtidas
+
+Os apps de música não deixam outros programas curtirem músicas na sua conta, então o Neco's
+Miniplayer guarda a própria lista, de todos os apps juntos: coloque um **botão ♥** no seu player
+(vários modelos já têm) e veja suas curtidas em **Músicas curtidas** (Ctrl+3), com atalhos pra
+procurar cada uma no Spotify, YouTube Music ou YouTube, e exportação em `.csv`.
+
 ## Crie o seu player
 
 Abra **Meus players**, escolha um modelo e clique em **Personalizar**, ou em **Criar do zero**.
-Todo player é feito de camadas, com 10 tipos de elemento: forma/moldura (17 formatos prontos,
-qualquer SVG ou recorte por imagem), capa do álbum, texto, barra de progresso, botão,
-visualizador de som, orbe do grave, imagem/GIF/adesivo, partículas e **HTML/CSS** (cole
-componentes do uiverse.io). Em **qualquer** elemento: animações, reação ao som, quando aparece
-(inclusive **só com o mouse em cima**), o que o clique faz e brilho/sombra. As cores podem
-acompanhar a música (`auto:main`, `auto:dark`…).
+Todo player é feito de camadas, com 12 tipos de elemento: forma/moldura (17 formatos prontos,
+como retângulo com **cada canto arredondado do seu jeito**, squircle, nuvem e ingresso, uma
+**forma que muda na batida**, uma bolha que **dança com a música**, qualquer SVG ou recorte por
+imagem), capa do álbum (com furo de vinil de qualquer tamanho e cor), texto, barra de progresso,
+botão (inclusive **curtir**), **controle de volume**, visualizador de som, orbe do grave,
+imagem/GIF/adesivo, partículas, **líquido/lava** e **HTML/CSS** (cole componentes do
+uiverse.io). Em **qualquer** elemento: animações, reação ao som, quando aparece (inclusive **só
+com o mouse em cima**), o que o clique faz, brilho/sombra e como ele acompanha o player quando
+é redimensionado. As cores podem acompanhar a música (`auto:main`, `auto:dark`…).
 
 Um player é um único arquivo `.neco` (JSON com as imagens, GIFs e fontes dentro). Exporte pela
 galeria ou pelo editor e mande pra quem quiser; a pessoa importa com **Importar .neco**, com um
