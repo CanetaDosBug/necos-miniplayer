@@ -46,10 +46,13 @@ private slots:
         for (const auto &v : list)
             ids << v.toMap().value("id").toString();
         for (const auto &expected : {"builtin:fluffy-cloud", "builtin:neon-hud", "builtin:living-cover", "builtin:bass-orb",
-                                     "builtin:frosted-glass", "builtin:pixel-retro", "builtin:tiny-pill", "builtin:synthwave"})
+                                     "builtin:frosted-glass", "builtin:pixel-retro", "builtin:tiny-pill", "builtin:synthwave",
+                                     "builtin:album-card", "builtin:lava-lamp", "builtin:jelly", "builtin:polaroid",
+                                     "builtin:retro-radio", "builtin:square-widget", "builtin:kitty-window", "builtin:pulse"})
             QVERIFY2(ids.contains(QString::fromLatin1(expected)), expected);
         QCOMPARE(ids.first(), SkinManager::kDefaultSkin); // gallery order: the default comes first
-        QVERIFY(ids.size() >= 25);
+        QVERIFY(ids.size() >= 35);
+        int upright = 0;
         for (const auto &v : list) {
             const auto map = v.toMap();
             const QString id = map.value("id").toString();
@@ -63,11 +66,49 @@ private slots:
             QVERIFY2(!map.value("description").toString().isEmpty(), qPrintable(id));
             QVERIFY2(!map.value("tags").toStringList().isEmpty(), qPrintable(id));
             const auto canvas = obj.value("canvas").toObject();
-            QVERIFY2(canvas.value("width").toInt() <= 390 && canvas.value("height").toInt() <= 198, qPrintable(id));
+            QVERIFY2(canvas.value("width").toInt() <= 390 && canvas.value("height").toInt() <= 264, qPrintable(id));
+            // The gallery sorts players by their real shape ("Square & tall").
+            QCOMPARE(map.value("width").toDouble(), canvas.value("width").toDouble());
+            QCOMPARE(map.value("height").toDouble(), canvas.value("height").toDouble());
+            if (canvas.value("width").toDouble() <= canvas.value("height").toDouble() * 1.15)
+                ++upright;
+            QCOMPARE(obj.value("version").toInt(), 2);
             // No built-in template may need Chromium: the gallery has to stay light.
             for (const auto &e : obj.value("elements").toArray())
                 QVERIFY2(e.toObject().value("type").toString() != "html", qPrintable(id));
         }
+        QVERIFY2(upright >= 8, "square and portrait templates");
+    }
+
+    // Imported files are data: window settings and resize constraints only keep known values.
+    void windowSettingsAreSanitized()
+    {
+        QJsonObject el{{"type", "text"}, {"name", "T"}, {"x", 10}, {"y", 10}, {"w", 100}, {"h", 20},
+                       {"pin", QJsonObject{{"h", "stretch"}, {"v", "sideways"}}}, {"hideBelowW", "wide"}, {"hideBelowH", 90},
+                       {"props", QJsonObject{{"text", "{title}"}}}};
+        QJsonObject skin{{"format", "necos-miniplayer-skin"}, {"version", 2}, {"meta", QJsonObject{{"name", "Sizes"}}},
+                         {"canvas", QJsonObject{{"width", 300}, {"height", 120}}}, {"elements", QJsonArray{el}},
+                         {"window", QJsonObject{{"chrome", "explode"}, {"resize", "free"}, {"songChange", "pulse"},
+                                                {"clickRipple", "yes"}, {"minWidth", 500}, {"maxWidth", 200},
+                                                {"minHeight", -5}, {"maxHeight", 1e9}}}};
+        QVERIFY(SkinManager::validate(skin).isEmpty());
+        const auto w = skin.value("window").toObject();
+        QVERIFY(!w.contains("chrome"));
+        QCOMPARE(w.value("resize").toString(), QString("free"));
+        QCOMPARE(w.value("songChange").toString(), QString("pulse"));
+        QVERIFY(!w.contains("clickRipple"));
+        QVERIFY(!w.contains("minWidth") && !w.contains("maxWidth")); // min above max: back to defaults
+        QCOMPARE(w.value("minHeight").toDouble(), 40.0);
+        QCOMPARE(w.value("maxHeight").toDouble(), 4000.0);
+        const auto out = skin.value("elements").toArray().first().toObject();
+        QCOMPARE(out.value("pin").toObject(), (QJsonObject{{"h", "stretch"}}));
+        QVERIFY(!out.contains("hideBelowW"));
+        QCOMPARE(out.value("hideBelowH").toDouble(), 90.0);
+
+        QJsonObject junk = skin;
+        junk["window"] = QJsonObject{{"chrome", 3}};
+        QVERIFY(SkinManager::validate(junk).isEmpty());
+        QVERIFY(!junk.contains("window"));
     }
 
     void templatesFollowTheLanguage()
@@ -89,8 +130,22 @@ private slots:
         QCOMPARE(QCoreApplication::translate("Schema", "Album art"), QStringLiteral("Capa do álbum"));
         QCOMPARE(QCoreApplication::translate("EditorPage", "Light"), QStringLiteral("Claro"));
         QCOMPARE(QCoreApplication::translate("Schema", "Light"), QStringLiteral("Fino"));
+        // Opening a template in the editor: its name and its layers are in the app's language too.
+        auto layerNames = [&m](const QString &id) {
+            QStringList out;
+            const auto obj = QJsonDocument::fromJson(m.loadSkin(id).toUtf8()).object();
+            for (const auto &e : obj.value("elements").toArray())
+                out << e.toObject().value("name").toString();
+            return std::pair{obj.value("meta").toObject().value("name").toString(), out};
+        };
+        auto [ptName, ptLayers] = layerNames("builtin:fluffy-cloud");
+        QCOMPARE(ptName, QStringLiteral("Nuvem Fofa"));
+        QVERIFY2(ptLayers.contains("Gatinho") && ptLayers.contains("Nuvem") && ptLayers.contains("Capa do álbum"), qPrintable(ptLayers.join(", ")));
         lang.setLanguage(QStringLiteral("en"));
         QCOMPARE(nameOf("builtin:fluffy-cloud"), QStringLiteral("Fluffy Cloud"));
+        auto [enName, enLayers] = layerNames("builtin:fluffy-cloud");
+        QCOMPARE(enName, QStringLiteral("Fluffy Cloud"));
+        QVERIFY(enLayers.contains("Kitty") && enLayers.contains("Cloud"));
         // Your own players keep their names in every language.
         const QString id = m.saveSkin(json(minimalSkin(QStringLiteral("Fluffy Cloud"))));
         lang.setLanguage(QStringLiteral("pt_BR"));

@@ -1,0 +1,281 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 2,
+ "meta": {
+  "name": "Jelly",
+  "author": "Neco's Miniplayer",
+  "description": "A wobbly jelly around the album art that changes form on every beat: circle, flower, star.",
+  "tags": [
+   "cute"
+  ]
+ },
+ "canvas": {
+  "width": 240,
+  "height": 260
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Card",
+   "x": 10,
+   "y": 10,
+   "w": 220,
+   "h": 240,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 40,
+    "fillType": "linear",
+    "angle": 160,
+    "fill": "#ffeafff6",
+    "fill2": "#fff3e8ff",
+    "stroke": "#ffd9c9ff",
+    "strokeWidth": 2
+   },
+   "fx": {
+    "glow": 0.3,
+    "glowColor": "#55a37cff",
+    "shadowY": 4
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Jelly",
+   "x": 66,
+   "y": 24,
+   "w": 108,
+   "h": 108,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "morph",
+    "morphForms": "floral",
+    "morphTrigger": "beat",
+    "wobble": 0.7,
+    "fillType": "radial",
+    "fill": "#ffffc4e6",
+    "fill2": "#ffff86c8",
+    "stroke": "#ffffffff",
+    "strokeWidth": 3
+   },
+   "fx": {
+    "glow": 0.4,
+    "glowColor": "#88ff86c8"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 87,
+   "y": 45,
+   "w": 66,
+   "h": 66,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "borderWidth": 3,
+    "borderColor": "#ffffffff",
+    "placeholder": "#ffc49bff"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 26,
+   "y": 142,
+   "w": 188,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 16,
+    "weight": "700",
+    "align": "center",
+    "color": "#ff5a3f73",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 26,
+   "y": 164,
+   "w": 188,
+   "h": 17,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 12,
+    "align": "center",
+    "color": "#ff9a83b0",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 60,
+   "y": 189,
+   "w": 120,
+   "h": 8,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "dots",
+    "thickness": 6,
+    "color": "#ffff86c8",
+    "track": "#33a37cff"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Like",
+   "x": 26,
+   "y": 206,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffb59bd6",
+    "activeColor": "#ffff5ca8",
+    "action": "like"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 73,
+   "y": 206,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ff9a83b0",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 105,
+   "y": 204,
+   "w": 30,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "color": "#ffffffff",
+    "bg": "#ffff86c8",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 141,
+   "y": 206,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ff9a83b0",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "volume",
+   "name": "Volume",
+   "x": 186,
+   "y": 205,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "direction": "up",
+    "color": "#ffb59bd6",
+    "bg": "#1aa37cff",
+    "fillColor": "#ffff86c8",
+    "track": "#26a37cff",
+    "length": 100
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ],
+ "window": {
+  "songChange": "pulse"
+ }
+}

@@ -33,13 +33,26 @@ void main()
             break;
         float sx = 0.29 + 0.07 * fract(fi * 0.618);
         float sy = 0.23 + 0.05 * fract(fi * 0.382);
-        vec2 c = vec2(sin(time * sx + fi * 1.7) * 0.34 * aspect, cos(time * sy + fi * 2.3) * 0.32);
+        float r0 = (0.095 + 0.035 * sin(fi * 3.1 + 0.5)) * blobSize;
+        // Each blob drifts only as far as its loudest size still fits in the box, with some extra
+        // room for the swelling that happens when blobs merge near the edge.
+        vec2 room = max(vec2(0.5 * aspect, 0.5) - vec2(r0 * (1.0 + react) * 1.45), vec2(0.0));
+        vec2 c = vec2(sin(time * sx + fi * 1.7), cos(time * sy + fi * 2.3)) * room;
         float band = mod(fi, 3.0) < 0.5 ? bass : (mod(fi, 3.0) < 1.5 ? mid : treble);
-        float r = (0.095 + 0.035 * sin(fi * 3.1 + 0.5)) * blobSize * (1.0 + react * (0.55 * bass + 0.45 * band));
+        float r = r0 * (1.0 + react * (0.55 * bass + 0.45 * band));
         vec2 d = p - c;
         f += r * r / max(dot(d, d), 1e-5);
     }
-    float body = smoothstep(1.0 - aa, 1.0 + aa, f);
+    // Blobs that merge can still reach the sides: there they round off like lava touching the
+    // glass, instead of being cut flat by the edge of the box.
+    float wall = min(min(qt_TexCoord0.x, 1.0 - qt_TexCoord0.x) * aspect, min(qt_TexCoord0.y, 1.0 - qt_TexCoord0.y));
+    f *= smoothstep(0.0, 0.06, wall);
+    // Antialias over one screen pixel wherever the surface is (the field is steep around small
+    // blobs and shallow around merged ones, so a fixed width would blur some edges).
+    // The field spikes at each blob's center: clamp it first, or the derivative blows up there.
+    float fc = min(f, 4.0);
+    float fw = max(fwidth(fc) * 0.85, 0.002);
+    float body = smoothstep(1.0 - fw, 1.0 + fw, fc);
     vec4 col = mix(c1, c2, qt_TexCoord0.y);
     vec4 outCol = vec4(col.rgb * col.a, col.a) * body;
     if (edge.a > 0.0) {

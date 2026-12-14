@@ -1,17 +1,17 @@
 {
  "format": "necos-miniplayer-skin",
- "version": 1,
+ "version": 2,
  "meta": {
   "name": "Clean Card",
   "author": "Neco's Miniplayer",
-  "description": "A crisp light widget, at home on bright wallpapers.",
+  "description": "A crisp light widget, at home on bright wallpapers. Resize it freely.",
   "tags": [
    "minimal"
   ]
  },
  "canvas": {
-  "width": 360,
-  "height": 124
+  "width": 364,
+  "height": 136
  },
  "assets": {},
  "elements": [
@@ -20,13 +20,13 @@
    "name": "Card",
    "x": 10,
    "y": 10,
-   "w": 340,
-   "h": 104,
+   "w": 344,
+   "h": 116,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "shape": "rounded",
+    "shape": "rect",
     "radius": 22,
     "fillType": "solid",
     "fill": "#fffcfcfd",
@@ -41,15 +41,19 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "stretch"
+   }
   },
   {
    "type": "cover",
    "name": "Album art",
-   "x": 22,
-   "y": 22,
-   "w": 80,
-   "h": 80,
+   "x": 26,
+   "y": 26,
+   "w": 84,
+   "h": 84,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -62,15 +66,19 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "text",
    "name": "Title",
-   "x": 116,
-   "y": 22,
-   "w": 220,
-   "h": 22,
+   "x": 124,
+   "y": 26,
+   "w": 214,
+   "h": 21,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -84,15 +92,19 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "text",
    "name": "Artist",
-   "x": 116,
-   "y": 43,
-   "w": 220,
-   "h": 18,
+   "x": 124,
+   "y": 47,
+   "w": 214,
+   "h": 17,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -105,14 +117,18 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "progress",
    "name": "Progress",
-   "x": 116,
-   "y": 66,
-   "w": 222,
+   "x": 124,
+   "y": 68,
+   "w": 214,
    "h": 10,
    "rotation": 0,
    "opacity": 1,
@@ -130,15 +146,19 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "text",
    "name": "Time",
-   "x": 116,
-   "y": 82,
-   "w": 80,
-   "h": 16,
+   "x": 124,
+   "y": 88,
+   "w": 56,
+   "h": 18,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -152,13 +172,18 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   },
+   "hideBelowW": 362
   },
   {
    "type": "button",
    "name": "Previous",
-   "x": 232,
-   "y": 82,
+   "x": 187,
+   "y": 84,
    "w": 24,
    "h": 24,
    "rotation": 0,
@@ -173,13 +198,17 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "center",
+    "v": "center"
+   }
   },
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 260,
-   "y": 80,
+   "x": 217,
+   "y": 82,
    "w": 28,
    "h": 28,
    "rotation": 0,
@@ -195,13 +224,17 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "center",
+    "v": "center"
+   }
   },
   {
    "type": "button",
    "name": "Next",
-   "x": 292,
-   "y": 82,
+   "x": 251,
+   "y": 84,
    "w": 24,
    "h": 24,
    "rotation": 0,
@@ -216,7 +249,45 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "center",
+    "v": "center"
+   }
+  },
+  {
+   "type": "volume",
+   "name": "Volume",
+   "x": 312,
+   "y": 83,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#ff1d1b24",
+    "bg": "#0f1d1b24",
+    "fillColor": "#ff1d1b24",
+    "track": "#1f1d1b24",
+    "length": 110
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
   }
- ]
+ ],
+ "window": {
+  "resize": "free",
+  "minWidth": 300,
+  "maxWidth": 640,
+  "minHeight": 116,
+  "maxHeight": 180
+ }
 }

@@ -1,6 +1,6 @@
 {
  "format": "necos-miniplayer-skin",
- "version": 1,
+ "version": 2,
  "meta": {
   "name": "Fluffy Cloud",
   "author": "Neco's Miniplayer",
@@ -11,7 +11,7 @@
  },
  "canvas": {
   "width": 380,
-  "height": 176
+  "height": 204
  },
  "assets": {},
  "elements": [
@@ -19,15 +19,15 @@
    "type": "frame",
    "name": "Cloud",
    "x": 10,
-   "y": 38,
+   "y": 50,
    "w": 360,
-   "h": 128,
+   "h": 144,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "shape": "cloud",
-    "bump": 16,
+    "bump": 14,
     "fillType": "linear",
     "angle": 180,
     "fill": "#fffff8fc",
@@ -48,10 +48,10 @@
   {
    "type": "particles",
    "name": "Hearts",
-   "x": 24,
-   "y": 4,
-   "w": 330,
-   "h": 128,
+   "x": 30,
+   "y": 22,
+   "w": 320,
+   "h": 160,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -74,10 +74,10 @@
   {
    "type": "cover",
    "name": "Album art",
-   "x": 42,
-   "y": 72,
-   "w": 66,
-   "h": 66,
+   "x": 40,
+   "y": 80,
+   "w": 84,
+   "h": 84,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -86,6 +86,8 @@
     "spin": true,
     "spinSeconds": 9,
     "hole": true,
+    "holeSize": 0.14,
+    "holeColor": "#fffff8fc",
     "placeholder": "#ffffa8cc",
     "borderWidth": 3,
     "borderColor": "#ffffffff"
@@ -102,10 +104,10 @@
   {
    "type": "text",
    "name": "Title",
-   "x": 120,
-   "y": 68,
+   "x": 140,
+   "y": 79,
    "w": 200,
-   "h": 22,
+   "h": 21,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -124,10 +126,10 @@
   {
    "type": "text",
    "name": "Artist",
-   "x": 120,
-   "y": 89,
+   "x": 140,
+   "y": 100,
    "w": 200,
-   "h": 18,
+   "h": 17,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -145,16 +147,16 @@
   {
    "type": "progress",
    "name": "Progress",
-   "x": 120,
-   "y": 110,
-   "w": 204,
-   "h": 12,
+   "x": 140,
+   "y": 122,
+   "w": 200,
+   "h": 11,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "style": "bar",
-    "thickness": 6,
+    "thickness": 5,
     "color": "#ffff8fc7",
     "color2": "#ffc49bff",
     "track": "#30ff8fc7",
@@ -170,10 +172,10 @@
   {
    "type": "button",
    "name": "Previous",
-   "x": 150,
-   "y": 130,
-   "w": 28,
-   "h": 28,
+   "x": 140,
+   "y": 139,
+   "w": 24,
+   "h": 24,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -191,10 +193,10 @@
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 184,
-   "y": 126,
-   "w": 36,
-   "h": 36,
+   "x": 170,
+   "y": 137,
+   "w": 28,
+   "h": 28,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -216,10 +218,10 @@
   {
    "type": "button",
    "name": "Next",
-   "x": 226,
-   "y": 130,
-   "w": 28,
-   "h": 28,
+   "x": 204,
+   "y": 139,
+   "w": 24,
+   "h": 24,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -237,10 +239,10 @@
   {
    "type": "visualizer",
    "name": "Little bars",
-   "x": 270,
-   "y": 130,
-   "w": 54,
-   "h": 26,
+   "x": 276,
+   "y": 140,
+   "w": 60,
+   "h": 24,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -280,5 +282,8 @@
    "show": "always",
    "click": "playpause"
   }
- ]
+ ],
+ "window": {
+  "songChange": "pulse"
+ }
 }

@@ -1,6 +1,6 @@
 {
  "format": "necos-miniplayer-skin",
- "version": 1,
+ "version": 2,
  "meta": {
   "name": "Neon Sign",
   "author": "Neco's Miniplayer",
@@ -12,7 +12,7 @@
  },
  "canvas": {
   "width": 380,
-  "height": 132
+  "height": 158
  },
  "assets": {},
  "elements": [
@@ -22,13 +22,13 @@
    "x": 10,
    "y": 10,
    "w": 360,
-   "h": 112,
+   "h": 138,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "shape": "rounded",
-    "radius": 20,
+    "shape": "rect",
+    "radius": 22,
     "fillType": "solid",
     "fill": "#c70a0912",
     "strokeType": "none"
@@ -42,16 +42,16 @@
   {
    "type": "frame",
    "name": "Tube",
-   "x": 24,
-   "y": 22,
-   "w": 332,
-   "h": 88,
+   "x": 26,
+   "y": 24,
+   "w": 328,
+   "h": 110,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "shape": "rounded",
-    "radius": 16,
+    "shape": "rect",
+    "radius": 18,
     "fillType": "none",
     "stroke": "#ffff4fd8",
     "strokeWidth": 3
@@ -72,9 +72,9 @@
   {
    "type": "text",
    "name": "Title",
-   "x": 40,
-   "y": 34,
-   "w": 300,
+   "x": 42,
+   "y": 40,
+   "w": 296,
    "h": 32,
    "rotation": 0,
    "opacity": 1,
@@ -98,9 +98,9 @@
   {
    "type": "text",
    "name": "Artist",
-   "x": 40,
-   "y": 66,
-   "w": 300,
+   "x": 42,
+   "y": 72,
+   "w": 296,
    "h": 20,
    "rotation": 0,
    "opacity": 1,
@@ -126,9 +126,9 @@
   {
    "type": "progress",
    "name": "Progress",
-   "x": 90,
-   "y": 92,
-   "w": 200,
+   "x": 110,
+   "y": 108,
+   "w": 160,
    "h": 6,
    "rotation": 0,
    "opacity": 1,
@@ -147,14 +147,14 @@
    },
    "react": {},
    "anim": {},
-   "show": "always",
+   "show": "nothover",
    "click": "none"
   },
   {
    "type": "button",
    "name": "Previous",
-   "x": 146,
-   "y": 52,
+   "x": 143,
+   "y": 98,
    "w": 26,
    "h": 26,
    "rotation": 0,
@@ -174,10 +174,10 @@
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 178,
-   "y": 48,
-   "w": 34,
-   "h": 34,
+   "x": 175,
+   "y": 96,
+   "w": 30,
+   "h": 30,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -196,8 +196,8 @@
   {
    "type": "button",
    "name": "Next",
-   "x": 218,
-   "y": 52,
+   "x": 211,
+   "y": 98,
    "w": 26,
    "h": 26,
    "rotation": 0,

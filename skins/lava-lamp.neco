@@ -1,0 +1,231 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 2,
+ "meta": {
+  "name": "Lava Lamp",
+  "author": "Neco's Miniplayer",
+  "description": "Warm lava blobs drift around the album art, melt into each other and swell with the music.",
+  "tags": [
+   "chill"
+  ]
+ },
+ "canvas": {
+  "width": 200,
+  "height": 264
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Glass",
+   "x": 10,
+   "y": 10,
+   "w": 180,
+   "h": 244,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 64,
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#f21c0a2a",
+    "fill2": "#f2300b1c",
+    "strokeType": "gradient",
+    "stroke": "#ffffb02e",
+    "stroke2": "#ffff3d7f",
+    "strokeWidth": 2
+   },
+   "fx": {
+    "glow": 0.45,
+    "glowColor": "#88ff6a3d"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "liquid",
+   "name": "Lava",
+   "x": 34,
+   "y": 26,
+   "w": 132,
+   "h": 114,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#ffffb02e",
+    "color2": "#ffff3d7f",
+    "blobs": 5,
+    "size": 0.95,
+    "speed": 0.7
+   },
+   "fx": {},
+   "react": 0.55,
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 72,
+   "y": 55,
+   "w": 56,
+   "h": 56,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "borderWidth": 2,
+    "borderColor": "#66ffffff",
+    "placeholder": "#ffff7a3d"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 26,
+   "y": 148,
+   "w": 148,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 15,
+    "weight": "700",
+    "align": "center",
+    "color": "#fffff1e6",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 26,
+   "y": 170,
+   "w": 148,
+   "h": 17,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 12,
+    "align": "center",
+    "color": "#ffffb59a",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 46,
+   "y": 194,
+   "w": 108,
+   "h": 8,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "glow",
+    "thickness": 3,
+    "color": "#ffffb02e",
+    "color2": "#ffff3d7f",
+    "track": "#26ffb02e",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 55,
+   "y": 211,
+   "w": 24,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffd2bd",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 85,
+   "y": 208,
+   "w": 30,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "color": "#ff2a0b14",
+    "bg": "#ffff7a3d",
+    "action": "playpause"
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#aaff7a3d"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 121,
+   "y": 211,
+   "w": 24,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffd2bd",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

@@ -1,0 +1,273 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 2,
+ "meta": {
+  "name": "Polaroid",
+  "author": "Neco's Miniplayer",
+  "description": "An instant photo of the album with a handwritten caption. Hover the photo for the controls.",
+  "tags": [
+   "cute",
+   "retro"
+  ]
+ },
+ "canvas": {
+  "width": 216,
+  "height": 264
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Paper",
+   "x": 10,
+   "y": 12,
+   "w": 196,
+   "h": 244,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 6,
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#fffffdf8",
+    "fill2": "#fff4f0e8",
+    "stroke": "#ffe6e0d4",
+    "strokeWidth": 1
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#66000000",
+    "shadowY": 5
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Tape",
+   "x": 80,
+   "y": 2,
+   "w": 56,
+   "h": 20,
+   "rotation": -4,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 2,
+    "fillType": "solid",
+    "fill": "#a6f3e3b8",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Photo",
+   "x": 30,
+   "y": 28,
+   "w": 156,
+   "h": 156,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 2,
+    "placeholder": "#ff9fb7c9"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Hover veil",
+   "x": 30,
+   "y": 28,
+   "w": 156,
+   "h": 156,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 2,
+    "fillType": "solid",
+    "fill": "#59000000",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 46,
+   "y": 91,
+   "w": 30,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 86,
+   "y": 84,
+   "w": 44,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "bg": "#e6ffffff",
+    "color": "#ff2f2a40",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 140,
+   "y": 91,
+   "w": 30,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Like",
+   "x": 152,
+   "y": 36,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "activeColor": "#ffff6f91",
+    "action": "like"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 30,
+   "y": 190,
+   "w": 156,
+   "h": 6,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "line",
+    "thickness": 3,
+    "color": "#ff4a4458",
+    "color2": "#ff4a4458",
+    "track": "#1f4a4458",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 26,
+   "y": 199,
+   "w": 164,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Fantasque Sans Mono",
+    "size": 16,
+    "align": "center",
+    "color": "#ff2f2a40",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 26,
+   "y": 220,
+   "w": 164,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Fantasque Sans Mono",
+    "size": 12,
+    "align": "center",
+    "color": "#ff7d7690",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

@@ -1,10 +1,10 @@
 {
  "format": "necos-miniplayer-skin",
- "version": 1,
+ "version": 2,
  "meta": {
   "name": "Mini Bubble",
   "author": "Neco's Miniplayer",
-  "description": "A round mini player: album art and a progress ring. Hover it for the controls.",
+  "description": "A round mini player: album art and a progress ring. Hover it for the controls; drag the edge to scale it.",
   "tags": [
    "minimal",
    "cute"
@@ -112,10 +112,10 @@
   {
    "type": "button",
    "name": "Previous",
-   "x": 36,
-   "y": 62,
-   "w": 26,
-   "h": 26,
+   "x": 37,
+   "y": 64,
+   "w": 22,
+   "h": 22,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -155,10 +155,10 @@
   {
    "type": "button",
    "name": "Next",
-   "x": 88,
-   "y": 62,
-   "w": 26,
-   "h": 26,
+   "x": 91,
+   "y": 64,
+   "w": 22,
+   "h": 22,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -173,5 +173,10 @@
    "show": "hover",
    "click": "none"
   }
- ]
+ ],
+ "window": {
+  "resize": "scale",
+  "minWidth": 100,
+  "maxWidth": 320
+ }
 }

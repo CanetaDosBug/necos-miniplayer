@@ -1,0 +1,305 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 2,
+ "meta": {
+  "name": "Retro Radio",
+  "author": "Neco's Miniplayer",
+  "description": "A 50s tabletop radio: the speaker grille dances, the dial needle tunes through the song.",
+  "tags": [
+   "retro"
+  ]
+ },
+ "canvas": {
+  "width": 264,
+  "height": 252
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Body",
+   "x": 10,
+   "y": 10,
+   "w": 244,
+   "h": 232,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 30,
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#ffd9534a",
+    "fill2": "#ffb8392f",
+    "stroke": "#ff8f2a22",
+    "strokeWidth": 2
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#88000000",
+    "shadowY": 5
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Grille",
+   "x": 26,
+   "y": 26,
+   "w": 212,
+   "h": 74,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 14,
+    "fillType": "solid",
+    "fill": "#ff5a1f19",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "visualizer",
+   "name": "Speaker",
+   "x": 36,
+   "y": 32,
+   "w": 192,
+   "h": 62,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "dots",
+    "bands": 16,
+    "color": "#fff6e7c8",
+    "color2": "#ffffd89a",
+    "gap": 0.3,
+    "roundness": 1
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Dial",
+   "x": 26,
+   "y": 110,
+   "w": 212,
+   "h": 62,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 12,
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#fffff4dc",
+    "fill2": "#fff3dfb8",
+    "stroke": "#ff8f2a22",
+    "strokeWidth": 2
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 38,
+   "y": 116,
+   "w": 188,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Noto Serif",
+    "size": 15,
+    "weight": "700",
+    "color": "#ff4a1d14",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 38,
+   "y": 137,
+   "w": 188,
+   "h": 17,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Noto Serif",
+    "size": 11,
+    "italic": true,
+    "color": "#ff8a4a36",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Tuning needle",
+   "x": 38,
+   "y": 155,
+   "w": 188,
+   "h": 12,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "line",
+    "thickness": 2,
+    "color": "#ff4a1d14",
+    "color2": "#ff4a1d14",
+    "track": "#334a1d14",
+    "knob": true,
+    "knobColor": "#ffd9534a",
+    "knobSize": 1.2
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "volume",
+   "name": "Volume knob",
+   "x": 30,
+   "y": 188,
+   "w": 34,
+   "h": 34,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "direction": "up",
+    "color": "#ff4a1d14",
+    "bg": "#fff6e7c8",
+    "fillColor": "#ffd9534a",
+    "track": "#334a1d14",
+    "length": 120
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 76,
+   "y": 191,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#fff6e7c8",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 112,
+   "y": 185,
+   "w": 40,
+   "h": 40,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "bg": "#fff6e7c8",
+    "color": "#ffd9534a",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 160,
+   "y": 191,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#fff6e7c8",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Like",
+   "x": 200,
+   "y": 188,
+   "w": 34,
+   "h": 34,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "bg": "#fff6e7c8",
+    "color": "#ffd9534a",
+    "activeColor": "#ffd9534a",
+    "action": "like"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

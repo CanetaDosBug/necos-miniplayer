@@ -1,0 +1,258 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 2,
+ "meta": {
+  "name": "Album Card",
+  "author": "Neco's Miniplayer",
+  "description": "A portrait card: big album art over its own blurred colors, with like and volume. Drag the edge to scale it.",
+  "tags": [
+   "minimal"
+  ]
+ },
+ "canvas": {
+  "width": 220,
+  "height": 264
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Card",
+   "x": 10,
+   "y": 10,
+   "w": 200,
+   "h": 244,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 28,
+    "fillType": "cover",
+    "fillBlur": 0.9,
+    "fillDim": 0.5,
+    "stroke": "auto:light/25",
+    "strokeWidth": 1
+   },
+   "fx": {
+    "glow": 0.45,
+    "glowColor": "#aa000000",
+    "shadowY": 6
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 52,
+   "y": 26,
+   "w": 116,
+   "h": 116,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 18,
+    "placeholder": "auto:main"
+   },
+   "fx": {
+    "glow": 0.4,
+    "glowColor": "auto:dark/90",
+    "shadowY": 3
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 26,
+   "y": 150,
+   "w": 168,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 16,
+    "weight": "700",
+    "align": "center",
+    "color": "#ffffffff",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 26,
+   "y": 172,
+   "w": 168,
+   "h": 17,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 12,
+    "align": "center",
+    "color": "auto:light/80",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 26,
+   "y": 194,
+   "w": 168,
+   "h": 10,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "bar",
+    "thickness": 4,
+    "color": "auto:light",
+    "color2": "auto:light",
+    "track": "auto:light/20",
+    "knob": true,
+    "knobColor": "#ffffffff"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Like",
+   "x": 28,
+   "y": 210,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "auto:light/85",
+    "activeColor": "auto:light",
+    "action": "like"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 63,
+   "y": 210,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "auto:light",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 95,
+   "y": 208,
+   "w": 30,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "color": "auto:dark",
+    "bg": "#ffffffff",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 131,
+   "y": 210,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "auto:light",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "volume",
+   "name": "Volume",
+   "x": 166,
+   "y": 210,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "direction": "up",
+    "color": "auto:light/85",
+    "bg": "#33000000",
+    "fillColor": "auto:light",
+    "track": "auto:light/25",
+    "length": 110
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ],
+ "window": {
+  "resize": "scale",
+  "minWidth": 170,
+  "maxWidth": 400
+ }
+}

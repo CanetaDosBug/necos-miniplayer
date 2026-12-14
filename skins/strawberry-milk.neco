@@ -1,6 +1,6 @@
 {
  "format": "necos-miniplayer-skin",
- "version": 1,
+ "version": 2,
  "meta": {
   "name": "Strawberry Milk",
   "author": "Neco's Miniplayer",
@@ -11,7 +11,7 @@
  },
  "canvas": {
   "width": 380,
-  "height": 160
+  "height": 168
  },
  "assets": {},
  "elements": [
@@ -19,15 +19,15 @@
    "type": "frame",
    "name": "Milk",
    "x": 10,
-   "y": 18,
+   "y": 22,
    "w": 360,
-   "h": 132,
+   "h": 136,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "shape": "scallop",
-    "bump": 14,
+    "bump": 12,
     "fillType": "linear",
     "angle": 180,
     "fill": "#fffff7f9",
@@ -49,7 +49,7 @@
    "type": "sticker",
    "name": "Bow",
    "x": 166,
-   "y": 0,
+   "y": 2,
    "w": 48,
    "h": 34,
    "rotation": 0,
@@ -72,10 +72,10 @@
   {
    "type": "cover",
    "name": "Album art",
-   "x": 32,
-   "y": 46,
-   "w": 78,
-   "h": 78,
+   "x": 36,
+   "y": 48,
+   "w": 84,
+   "h": 84,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -95,9 +95,9 @@
   {
    "type": "text",
    "name": "Title",
-   "x": 124,
+   "x": 136,
    "y": 46,
-   "w": 222,
+   "w": 210,
    "h": 22,
    "rotation": 0,
    "opacity": 1,
@@ -117,10 +117,10 @@
   {
    "type": "text",
    "name": "Artist",
-   "x": 124,
+   "x": 136,
    "y": 68,
-   "w": 222,
-   "h": 18,
+   "w": 210,
+   "h": 17,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -138,16 +138,16 @@
   {
    "type": "progress",
    "name": "Progress",
-   "x": 124,
-   "y": 92,
-   "w": 222,
+   "x": 136,
+   "y": 90,
+   "w": 210,
    "h": 12,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "style": "bar",
-    "thickness": 7,
+    "thickness": 5,
     "color": "#ffff6f91",
     "color2": "#ffffa0b8",
     "track": "#26ff6f91",
@@ -163,10 +163,10 @@
   {
    "type": "button",
    "name": "Previous",
-   "x": 158,
-   "y": 111,
-   "w": 26,
-   "h": 26,
+   "x": 136,
+   "y": 108,
+   "w": 24,
+   "h": 24,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -184,10 +184,10 @@
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 190,
-   "y": 108,
-   "w": 32,
-   "h": 32,
+   "x": 166,
+   "y": 106,
+   "w": 28,
+   "h": 28,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -206,10 +206,10 @@
   {
    "type": "button",
    "name": "Next",
-   "x": 228,
-   "y": 111,
-   "w": 26,
-   "h": 26,
+   "x": 200,
+   "y": 108,
+   "w": 24,
+   "h": 24,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -225,28 +225,29 @@
    "click": "none"
   },
   {
-   "type": "sticker",
-   "name": "Heart",
+   "type": "button",
+   "name": "Like",
    "x": 318,
-   "y": 112,
-   "w": 18,
-   "h": 18,
+   "y": 107,
+   "w": 26,
+   "h": 26,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "color": "#ffff6f91",
-    "src": "builtin:heart"
+    "style": "plain",
+    "color": "#ffe28aa2",
+    "activeColor": "#ffff6f91",
+    "action": "like"
    },
    "fx": {},
    "react": {},
-   "anim": {
-    "type": "heartbeat",
-    "speed": 0.8,
-    "amount": 1.4
-   },
+   "anim": {},
    "show": "always",
    "click": "none"
   }
- ]
+ ],
+ "window": {
+  "songChange": "pulse"
+ }
 }

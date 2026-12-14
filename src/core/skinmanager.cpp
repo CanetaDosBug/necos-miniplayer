@@ -56,10 +56,12 @@ void migrateFromV1(QJsonObject &el)
 
 // Order in which the built-in templates appear in the gallery.
 const QStringList kBuiltinOrder = {
-    QStringLiteral("fluffy-cloud"), QStringLiteral("neon-hud"), QStringLiteral("living-cover"), QStringLiteral("bass-orb"),
-    QStringLiteral("prism"), QStringLiteral("frosted-glass"), QStringLiteral("vinyl-deck"), QStringLiteral("cassette"),
-    QStringLiteral("synthwave"), QStringLiteral("sakura"), QStringLiteral("midnight"), QStringLiteral("strawberry-milk"),
-    QStringLiteral("rgb-gamer"), QStringLiteral("lofi-cafe"), QStringLiteral("terminal"), QStringLiteral("ocean"),
+    QStringLiteral("fluffy-cloud"), QStringLiteral("neon-hud"), QStringLiteral("living-cover"), QStringLiteral("album-card"),
+    QStringLiteral("bass-orb"), QStringLiteral("jelly"), QStringLiteral("prism"), QStringLiteral("frosted-glass"),
+    QStringLiteral("square-widget"), QStringLiteral("vinyl-deck"), QStringLiteral("lava-lamp"), QStringLiteral("cassette"),
+    QStringLiteral("synthwave"), QStringLiteral("polaroid"), QStringLiteral("sakura"), QStringLiteral("midnight"),
+    QStringLiteral("kitty-window"), QStringLiteral("strawberry-milk"), QStringLiteral("rgb-gamer"), QStringLiteral("pulse"),
+    QStringLiteral("lofi-cafe"), QStringLiteral("terminal"), QStringLiteral("retro-radio"), QStringLiteral("ocean"),
     QStringLiteral("aurora"), QStringLiteral("cyber-glitch"), QStringLiteral("neon-sign"), QStringLiteral("bubblegum"),
     QStringLiteral("matcha"), QStringLiteral("spooky"), QStringLiteral("pixel-retro"), QStringLiteral("clean-card"),
     QStringLiteral("tiny-pill"), QStringLiteral("mini-bubble"), QStringLiteral("bare-text"),
@@ -73,55 +75,192 @@ const QStringList kBuiltinOrder = {
     QT_TRANSLATE_NOOP("Templates", "Neon HUD"),
     QT_TRANSLATE_NOOP("Templates", "A sci-fi panel with a spinning neon border that glows with the bass."),
     QT_TRANSLATE_NOOP("Templates", "Living Cover"),
-    QT_TRANSLATE_NOOP("Templates", "The background is the blurred album art, and every color follows the song."),
+    QT_TRANSLATE_NOOP("Templates", "The background is the blurred album art, and every color follows the song. Resize it freely."),
+    QT_TRANSLATE_NOOP("Templates", "Album Card"),
+    QT_TRANSLATE_NOOP("Templates", "A portrait card: big album art over its own blurred colors, with like and volume. Drag the edge to scale it."),
     QT_TRANSLATE_NOOP("Templates", "Bass Orb"),
     QT_TRANSLATE_NOOP("Templates", "A ball that pulses with the bass and sends out a wave on every beat, ringed by light rays."),
+    QT_TRANSLATE_NOOP("Templates", "Jelly"),
+    QT_TRANSLATE_NOOP("Templates", "A wobbly jelly around the album art that changes form on every beat: circle, flower, star."),
     QT_TRANSLATE_NOOP("Templates", "Prism"),
-    QT_TRANSLATE_NOOP("Templates", "A rainbow border that keeps turning, with a rainbow spectrum to match."),
+    QT_TRANSLATE_NOOP("Templates", "A rainbow border that keeps turning, with a rainbow spectrum to match. Resize it freely."),
     QT_TRANSLATE_NOOP("Templates", "Frosted Glass"),
     QT_TRANSLATE_NOOP("Templates", "Real frosted glass on KDE Plasma. It doesn't listen to the audio, so it barely uses any CPU."),
+    QT_TRANSLATE_NOOP("Templates", "Square Widget"),
+    QT_TRANSLATE_NOOP("Templates", "A home-screen style square: the art, the app it plays from, like and volume, over the art's own colors."),
     QT_TRANSLATE_NOOP("Templates", "Vinyl Deck"),
     QT_TRANSLATE_NOOP("Templates", "A record player in warm wood: the album art spins as the label, at 33 rpm."),
+    QT_TRANSLATE_NOOP("Templates", "Lava Lamp"),
+    QT_TRANSLATE_NOOP("Templates", "Warm lava blobs drift around the album art, melt into each other and swell with the music."),
     QT_TRANSLATE_NOOP("Templates", "Cassette"),
     QT_TRANSLATE_NOOP("Templates", "A mixtape with a handwritten label. The reels turn while the music plays."),
     QT_TRANSLATE_NOOP("Templates", "Synthwave"),
-    QT_TRANSLATE_NOOP("Templates", "An 80s sunset: magenta skies, a striped sun and a glowing horizon."),
+    QT_TRANSLATE_NOOP("Templates", "An 80s sunset: magenta skies, a sliced sun setting behind a glowing grid."),
+    QT_TRANSLATE_NOOP("Templates", "Polaroid"),
+    QT_TRANSLATE_NOOP("Templates", "An instant photo of the album with a handwritten caption. Hover the photo for the controls."),
     QT_TRANSLATE_NOOP("Templates", "Sakura"),
     QT_TRANSLATE_NOOP("Templates", "Soft blossom pink, with petals drifting down."),
     QT_TRANSLATE_NOOP("Templates", "Midnight"),
     QT_TRANSLATE_NOOP("Templates", "A quiet navy night: a floating moon, drifting stars and a serif title."),
+    QT_TRANSLATE_NOOP("Templates", "Kitty Window"),
+    QT_TRANSLATE_NOOP("Templates", "A kitty sits on the windowsill while the album plays outside. The sill fills up as the song goes."),
     QT_TRANSLATE_NOOP("Templates", "Strawberry Milk"),
     QT_TRANSLATE_NOOP("Templates", "Creamy pink with a scalloped edge and a bow on top."),
     QT_TRANSLATE_NOOP("Templates", "RGB Gamer"),
     QT_TRANSLATE_NOOP("Templates", "Chamfered corners and an RGB border that cycles fast, like your keyboard."),
-    QT_TRANSLATE_NOOP("Templates", "Lo-fi Café"),
+    QT_TRANSLATE_NOOP("Templates", "Pulse"),
+    QT_TRANSLATE_NOOP("Templates", "A neon shape that jumps to a new form on every beat around the album art. Made for dancing."),
+    QT_TRANSLATE_NOOP("Templates", "Lofi Café"),
     QT_TRANSLATE_NOOP("Templates", "A paper ticket in coffee tones, with a café cat keeping you company."),
     QT_TRANSLATE_NOOP("Templates", "Terminal"),
-    QT_TRANSLATE_NOOP("Templates", "A tiny shell window: monospaced, green and blinking."),
+    QT_TRANSLATE_NOOP("Templates", "A tiny shell window: monospaced, green and blinking. Its traffic lights hide, shrink and open the menu."),
+    QT_TRANSLATE_NOOP("Templates", "Retro Radio"),
+    QT_TRANSLATE_NOOP("Templates", "A 50s tabletop radio: the speaker grille dances, the dial needle tunes through the song."),
     QT_TRANSLATE_NOOP("Templates", "Ocean"),
     QT_TRANSLATE_NOOP("Templates", "Deep blue waves with bubbles rising to the surface."),
     QT_TRANSLATE_NOOP("Templates", "Aurora"),
-    QT_TRANSLATE_NOOP("Templates", "Northern lights in a living blob that breathes with the bass."),
+    QT_TRANSLATE_NOOP("Templates", "Northern lights in a living blob that ripples with the music around a dark glass panel."),
     QT_TRANSLATE_NOOP("Templates", "Cyber Glitch"),
     QT_TRANSLATE_NOOP("Templates", "Targeting brackets, an oscilloscope, and a title that flickers with the highs."),
     QT_TRANSLATE_NOOP("Templates", "Neon Sign"),
     QT_TRANSLATE_NOOP("Templates", "A glowing neon tube sign that flickers ever so slightly. Controls show up on hover."),
     QT_TRANSLATE_NOOP("Templates", "Bubblegum"),
-    QT_TRANSLATE_NOOP("Templates", "Y2K bubble pop: a pink-to-lilac blob with twinkling stars."),
-    QT_TRANSLATE_NOOP("Templates", "Matcha Latte"),
+    QT_TRANSLATE_NOOP("Templates", "Y2K bubble pop: a pink-to-lilac capsule, a gum bubble that wobbles with the bass, twinkling stars."),
+    QT_TRANSLATE_NOOP("Templates", "Matcha"),
     QT_TRANSLATE_NOOP("Templates", "Soft green and cream, calm as a cup of matcha."),
     QT_TRANSLATE_NOOP("Templates", "Spooky"),
     QT_TRANSLATE_NOOP("Templates", "A friendly little ghost, pumpkin orange and fireflies."),
     QT_TRANSLATE_NOOP("Templates", "Pixel Retro"),
     QT_TRANSLATE_NOOP("Templates", "Stair-stepped corners, a monospaced font and LEDs: an old handheld console."),
     QT_TRANSLATE_NOOP("Templates", "Clean Card"),
-    QT_TRANSLATE_NOOP("Templates", "A crisp light widget, at home on bright wallpapers."),
+    QT_TRANSLATE_NOOP("Templates", "A crisp light widget, at home on bright wallpapers. Resize it freely."),
     QT_TRANSLATE_NOOP("Templates", "Tiny Pill"),
-    QT_TRANSLATE_NOOP("Templates", "Teeny tiny: the controls only show up when the mouse comes by."),
+    QT_TRANSLATE_NOOP("Templates", "Teeny tiny: the controls only show up when the mouse comes by. Drag the edge to widen it."),
     QT_TRANSLATE_NOOP("Templates", "Mini Bubble"),
-    QT_TRANSLATE_NOOP("Templates", "A round mini player: album art and a progress ring. Hover it for the controls."),
-    QT_TRANSLATE_NOOP("Templates", "Just Text"),
-    QT_TRANSLATE_NOOP("Templates", "No box at all: just the song over your wallpaper. Controls appear on hover."),
+    QT_TRANSLATE_NOOP("Templates", "A round mini player: album art and a progress ring. Hover it for the controls; drag the edge to scale it."),
+    QT_TRANSLATE_NOOP("Templates", "Bare Text"),
+    QT_TRANSLATE_NOOP("Templates", "No box at all: just the song over your wallpaper. Controls appear on hover; drag the edge to widen it."),
+};
+
+// Layer names used by the built-in templates (loadSkin() shows them in the app's language).
+[[maybe_unused]] const char *const kLayerNames[] = {
+    QT_TRANSLATE_NOOP("Layers", "Album art"),
+    QT_TRANSLATE_NOOP("Layers", "Album-art background"),
+    QT_TRANSLATE_NOOP("Layers", "App"),
+    QT_TRANSLATE_NOOP("Layers", "Artist"),
+    QT_TRANSLATE_NOOP("Layers", "Aurora"),
+    QT_TRANSLATE_NOOP("Layers", "Backdrop"),
+    QT_TRANSLATE_NOOP("Layers", "Background spectrum"),
+    QT_TRANSLATE_NOOP("Layers", "Blossom"),
+    QT_TRANSLATE_NOOP("Layers", "Body"),
+    QT_TRANSLATE_NOOP("Layers", "Bow"),
+    QT_TRANSLATE_NOOP("Layers", "Brackets"),
+    QT_TRANSLATE_NOOP("Layers", "Bubble"),
+    QT_TRANSLATE_NOOP("Layers", "Bubbles"),
+    QT_TRANSLATE_NOOP("Layers", "Café cat"),
+    QT_TRANSLATE_NOOP("Layers", "Card"),
+    QT_TRANSLATE_NOOP("Layers", "Cassette"),
+    QT_TRANSLATE_NOOP("Layers", "Clock"),
+    QT_TRANSLATE_NOOP("Layers", "Close"),
+    QT_TRANSLATE_NOOP("Layers", "Cloud"),
+    QT_TRANSLATE_NOOP("Layers", "Cursor"),
+    QT_TRANSLATE_NOOP("Layers", "Curtain rod"),
+    QT_TRANSLATE_NOOP("Layers", "Dial"),
+    QT_TRANSLATE_NOOP("Layers", "Fireflies"),
+    QT_TRANSLATE_NOOP("Layers", "Ghost"),
+    QT_TRANSLATE_NOOP("Layers", "Glass"),
+    QT_TRANSLATE_NOOP("Layers", "Grid"),
+    QT_TRANSLATE_NOOP("Layers", "Grille"),
+    QT_TRANSLATE_NOOP("Layers", "Grooves"),
+    QT_TRANSLATE_NOOP("Layers", "Grooves 2"),
+    QT_TRANSLATE_NOOP("Layers", "Ground"),
+    QT_TRANSLATE_NOOP("Layers", "Gum bubble"),
+    QT_TRANSLATE_NOOP("Layers", "Heart"),
+    QT_TRANSLATE_NOOP("Layers", "Hearts"),
+    QT_TRANSLATE_NOOP("Layers", "Horizon"),
+    QT_TRANSLATE_NOOP("Layers", "Hover veil"),
+    QT_TRANSLATE_NOOP("Layers", "Jelly"),
+    QT_TRANSLATE_NOOP("Layers", "Kitty"),
+    QT_TRANSLATE_NOOP("Layers", "LEDs"),
+    QT_TRANSLATE_NOOP("Layers", "Label"),
+    QT_TRANSLATE_NOOP("Layers", "Label stripe"),
+    QT_TRANSLATE_NOOP("Layers", "Lava"),
+    QT_TRANSLATE_NOOP("Layers", "Left curtain"),
+    QT_TRANSLATE_NOOP("Layers", "Left hub"),
+    QT_TRANSLATE_NOOP("Layers", "Left tape"),
+    QT_TRANSLATE_NOOP("Layers", "Left teeth"),
+    QT_TRANSLATE_NOOP("Layers", "Like"),
+    QT_TRANSLATE_NOOP("Layers", "Little bars"),
+    QT_TRANSLATE_NOOP("Layers", "Little blossom"),
+    QT_TRANSLATE_NOOP("Layers", "Menu"),
+    QT_TRANSLATE_NOOP("Layers", "Meter"),
+    QT_TRANSLATE_NOOP("Layers", "Milk"),
+    QT_TRANSLATE_NOOP("Layers", "Minimize"),
+    QT_TRANSLATE_NOOP("Layers", "Moon"),
+    QT_TRANSLATE_NOOP("Layers", "Mullion"),
+    QT_TRANSLATE_NOOP("Layers", "Next"),
+    QT_TRANSLATE_NOOP("Layers", "Night"),
+    QT_TRANSLATE_NOOP("Layers", "Orb"),
+    QT_TRANSLATE_NOOP("Layers", "Panel"),
+    QT_TRANSLATE_NOOP("Layers", "Paper"),
+    QT_TRANSLATE_NOOP("Layers", "Path"),
+    QT_TRANSLATE_NOOP("Layers", "Perforation"),
+    QT_TRANSLATE_NOOP("Layers", "Petals"),
+    QT_TRANSLATE_NOOP("Layers", "Photo"),
+    QT_TRANSLATE_NOOP("Layers", "Pill"),
+    QT_TRANSLATE_NOOP("Layers", "Pivot"),
+    QT_TRANSLATE_NOOP("Layers", "Pixel frame"),
+    QT_TRANSLATE_NOOP("Layers", "Platter"),
+    QT_TRANSLATE_NOOP("Layers", "Play / pause"),
+    QT_TRANSLATE_NOOP("Layers", "Plinth"),
+    QT_TRANSLATE_NOOP("Layers", "Previous"),
+    QT_TRANSLATE_NOOP("Layers", "Progress"),
+    QT_TRANSLATE_NOOP("Layers", "Progress ring"),
+    QT_TRANSLATE_NOOP("Layers", "Prompt"),
+    QT_TRANSLATE_NOOP("Layers", "Pulse"),
+    QT_TRANSLATE_NOOP("Layers", "RGB bars"),
+    QT_TRANSLATE_NOOP("Layers", "Rainbow spectrum"),
+    QT_TRANSLATE_NOOP("Layers", "Rays"),
+    QT_TRANSLATE_NOOP("Layers", "Record label"),
+    QT_TRANSLATE_NOOP("Layers", "Remaining"),
+    QT_TRANSLATE_NOOP("Layers", "Repeat"),
+    QT_TRANSLATE_NOOP("Layers", "Right curtain"),
+    QT_TRANSLATE_NOOP("Layers", "Right hub"),
+    QT_TRANSLATE_NOOP("Layers", "Right tape"),
+    QT_TRANSLATE_NOOP("Layers", "Right teeth"),
+    QT_TRANSLATE_NOOP("Layers", "Ring"),
+    QT_TRANSLATE_NOOP("Layers", "Scope"),
+    QT_TRANSLATE_NOOP("Layers", "Screws"),
+    QT_TRANSLATE_NOOP("Layers", "Sea"),
+    QT_TRANSLATE_NOOP("Layers", "Shuffle"),
+    QT_TRANSLATE_NOOP("Layers", "Sill"),
+    QT_TRANSLATE_NOOP("Layers", "Sky"),
+    QT_TRANSLATE_NOOP("Layers", "Speaker"),
+    QT_TRANSLATE_NOOP("Layers", "Stage"),
+    QT_TRANSLATE_NOOP("Layers", "Star"),
+    QT_TRANSLATE_NOOP("Layers", "Star 2"),
+    QT_TRANSLATE_NOOP("Layers", "Star 3"),
+    QT_TRANSLATE_NOOP("Layers", "Stars"),
+    QT_TRANSLATE_NOOP("Layers", "Sun"),
+    QT_TRANSLATE_NOOP("Layers", "Swell"),
+    QT_TRANSLATE_NOOP("Layers", "Tape"),
+    QT_TRANSLATE_NOOP("Layers", "Tape window"),
+    QT_TRANSLATE_NOOP("Layers", "Ticket"),
+    QT_TRANSLATE_NOOP("Layers", "Time"),
+    QT_TRANSLATE_NOOP("Layers", "Title"),
+    QT_TRANSLATE_NOOP("Layers", "Title bar"),
+    QT_TRANSLATE_NOOP("Layers", "Tonearm"),
+    QT_TRANSLATE_NOOP("Layers", "Transom"),
+    QT_TRANSLATE_NOOP("Layers", "Tube"),
+    QT_TRANSLATE_NOOP("Layers", "Tuning needle"),
+    QT_TRANSLATE_NOOP("Layers", "View"),
+    QT_TRANSLATE_NOOP("Layers", "Volume"),
+    QT_TRANSLATE_NOOP("Layers", "Volume knob"),
+    QT_TRANSLATE_NOOP("Layers", "Wall"),
+    QT_TRANSLATE_NOOP("Layers", "Wave"),
+    QT_TRANSLATE_NOOP("Layers", "Widget"),
+    QT_TRANSLATE_NOOP("Layers", "Window"),
+    QT_TRANSLATE_NOOP("Layers", "Window frame"),
 };
 
 
@@ -291,6 +430,8 @@ QVariantList SkinManager::listSkins() const
             {QStringLiteral("author"), meta.value(QStringLiteral("author")).toString()},
             {QStringLiteral("description"), description},
             {QStringLiteral("tags"), meta.value(QStringLiteral("tags")).toVariant().toStringList()},
+            {QStringLiteral("width"), obj.value(QStringLiteral("canvas")).toObject().value(QStringLiteral("width")).toDouble()},
+            {QStringLiteral("height"), obj.value(QStringLiteral("canvas")).toObject().value(QStringLiteral("height")).toDouble()},
             {QStringLiteral("builtin"), builtin},
             {QStringLiteral("favorite"), m_favorites.contains(id)},
             {QStringLiteral("active"), id == m_active},
@@ -318,6 +459,21 @@ QString SkinManager::loadSkin(const QString &id) const
     if (!validate(obj).isEmpty())
         return {};
     obj.insert(QStringLiteral("id"), id);
+    if (isBuiltin(id)) {
+        // Built-in templates speak the app's language: their name, description and layer names
+        // (a copy made with "Customize" keeps them that way).
+        auto meta = obj.value(QStringLiteral("meta")).toObject();
+        for (const auto &k : {QStringLiteral("name"), QStringLiteral("description")})
+            meta[k] = QCoreApplication::translate("Templates", meta.value(k).toString().toUtf8().constData());
+        obj[QStringLiteral("meta")] = meta;
+        QJsonArray elements;
+        for (const auto &v : obj.value(QStringLiteral("elements")).toArray()) {
+            QJsonObject el = v.toObject();
+            el[QStringLiteral("name")] = QCoreApplication::translate("Layers", el.value(QStringLiteral("name")).toString().toUtf8().constData());
+            elements.append(el);
+        }
+        obj[QStringLiteral("elements")] = elements;
+    }
     return QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact));
 }
 
@@ -445,6 +601,38 @@ QString SkinManager::validate(QJsonObject &skin)
     canvas[QStringLiteral("height")] = qBound(40, canvas.value(QStringLiteral("height")).toInt(140), 2000);
     skin[QStringLiteral("canvas")] = canvas;
 
+    // How the player behaves on screen (window buttons, resizing, effects): known values only.
+    if (skin.contains(QStringLiteral("window"))) {
+        const QJsonObject w = skin.value(QStringLiteral("window")).toObject();
+        QJsonObject fixed;
+        auto pick = [&w, &fixed](const QString &k, const QStringList &allowed) {
+            if (allowed.contains(w.value(k).toString()))
+                fixed[k] = w.value(k).toString();
+        };
+        pick(QStringLiteral("chrome"), {QStringLiteral("doubleclick"), QStringLiteral("hover"), QStringLiteral("never")});
+        pick(QStringLiteral("resize"), {QStringLiteral("fixed"), QStringLiteral("scale"), QStringLiteral("free")});
+        pick(QStringLiteral("songChange"), {QStringLiteral("ripple"), QStringLiteral("pulse"), QStringLiteral("none")});
+        if (w.value(QStringLiteral("clickRipple")).isBool())
+            fixed[QStringLiteral("clickRipple")] = w.value(QStringLiteral("clickRipple")).toBool();
+        for (const auto &k : {QStringLiteral("minWidth"), QStringLiteral("maxWidth"), QStringLiteral("minHeight"), QStringLiteral("maxHeight")}) {
+            const QJsonValue v = w.value(k);
+            if (v.isDouble() && std::isfinite(v.toDouble()))
+                fixed[k] = std::clamp(v.toDouble(), 40.0, 4000.0);
+        }
+        // A minimum above the maximum can't be honored: fall back to the defaults for that axis.
+        for (const auto &[lo, hi] : {std::pair{QStringLiteral("minWidth"), QStringLiteral("maxWidth")},
+                                     std::pair{QStringLiteral("minHeight"), QStringLiteral("maxHeight")}}) {
+            if (fixed.contains(lo) && fixed.contains(hi) && fixed.value(lo).toDouble() > fixed.value(hi).toDouble()) {
+                fixed.remove(lo);
+                fixed.remove(hi);
+            }
+        }
+        if (fixed.isEmpty())
+            skin.remove(QStringLiteral("window"));
+        else
+            skin[QStringLiteral("window")] = fixed;
+    }
+
     // Only known types get through and every number is checked: a skin is data, never code.
     QJsonArray clean;
     for (const auto &v : skin.value(QStringLiteral("elements")).toArray()) {
@@ -485,6 +673,32 @@ QString SkinManager::validate(QJsonObject &skin)
             else
                 props.remove(QStringLiteral("corners"));
             el[QStringLiteral("props")] = props;
+        }
+        // Resizing constraints (Figma-like pins) and "hide when smaller than": known values only.
+        if (el.contains(QStringLiteral("pin"))) {
+            static const QStringList hModes = {QStringLiteral("left"), QStringLiteral("right"), QStringLiteral("center"),
+                                               QStringLiteral("stretch"), QStringLiteral("scale")};
+            static const QStringList vModes = {QStringLiteral("top"), QStringLiteral("bottom"), QStringLiteral("center"),
+                                               QStringLiteral("stretch"), QStringLiteral("scale")};
+            const QJsonObject pin = el.value(QStringLiteral("pin")).toObject();
+            QJsonObject fixed;
+            if (hModes.contains(pin.value(QStringLiteral("h")).toString()))
+                fixed[QStringLiteral("h")] = pin.value(QStringLiteral("h")).toString();
+            if (vModes.contains(pin.value(QStringLiteral("v")).toString()))
+                fixed[QStringLiteral("v")] = pin.value(QStringLiteral("v")).toString();
+            if (fixed.isEmpty())
+                el.remove(QStringLiteral("pin"));
+            else
+                el[QStringLiteral("pin")] = fixed;
+        }
+        for (const auto &k : {QStringLiteral("hideBelowW"), QStringLiteral("hideBelowH")}) {
+            if (!el.contains(k))
+                continue;
+            const QJsonValue v = el.value(k);
+            if (v.isDouble() && std::isfinite(v.toDouble()) && v.toDouble() > 0)
+                el[k] = std::min(v.toDouble(), 4000.0);
+            else
+                el.remove(k);
         }
         for (const auto &k : {QStringLiteral("name"), QStringLiteral("show"), QStringLiteral("click")}) {
             if (el.contains(k) && !el.value(k).isString())

@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Checks the built-in templates (skins/*.neco) for layout problems before they ship.
+
+    python3 tools/lint_templates.py [skins/*.neco]
+
+It looks for what is easy to get wrong when placing elements by hand:
+  * content (text, buttons, progress, art…) too close to the real edge of its panel. The edge is
+    the drawn outline: the valleys of a cloud or scallop, the notches of a ticket, the arcs of a
+    rounded corner, the cut corners of a chamfer, the inside of an ellipse;
+  * content that isn't vertically centered in its panel;
+  * text boxes too short for their font, progress knobs taller than their box;
+  * controls overlapping each other, elements leaving the canvas, volume sliders that open
+    outside the panel;
+  * no room around the panel for its glow/shadow;
+  * canvas too big to preview at 1:1 in the gallery; fonts that are not bundled.
+"""
+import json
+import math
+import sys
+from pathlib import Path
+
+BUNDLED_FONTS = {"", "Adwaita Sans", "Adwaita Mono", "Fantasque Sans Mono", "Noto Serif"}
+CONTENT = {"text", "cover", "progress", "button", "volume", "visualizer", "orb", "liquid"}
+MAX_W, MAX_H = 390, 264
+MIN_PAD = 16          # content to a straight panel edge
+CURVE_PAD = 12        # content to a curved or notched edge (valleys, arcs, cut corners)
+MIN_OUTER = 6         # panel to canvas edge (glow room)
+CENTER_SLACK = 6      # allowed difference between the space above and below the content
+
+# Elements that are meant to go edge to edge (backgrounds, rays, decorations), by template.
+EXEMPT = {
+    "aurora": {"Aurora"},                       # the living blob behind the panel
+    "bass-orb": {"Rays"},                       # rays around the orb, reach the panel on purpose
+    "neon-hud": {"Background spectrum"},
+    "ocean": {"Swell"},
+    "cyber-glitch": {"Scope", "Backdrop"},
+    "mini-bubble": {"Ring", "Album art", "Hover veil"},
+    "lava-lamp": {"Lava"},                      # blobs drift inside their box, never to its corners
+    "terminal": {"Close", "Minimize", "Menu", "Path"},  # the title bar, like a real window's
+}
+# Content that is meant to sit lower or higher than the middle (scenery takes part of the panel).
+NOT_CENTERED = {
+    "synthwave": "the ground under the horizon is scenery",
+    "terminal": "the title bar takes the top of the window",
+}
+# Compact players: an even ring of 8px around the content looks right at that size.
+COMPACT_PAD = {"tiny-pill": 8, "mini-bubble": 6}
+
+
+def rect(e):
+    return (e["x"], e["y"], e["x"] + e["w"], e["y"] + e["h"])
+
+
+def overlap(a, b):
+    return min(a[2], b[2]) - max(a[0], b[0]) > 1 and min(a[3], b[3]) - max(a[1], b[1]) > 1
+
+
+def corner_radii(p, w, h):
+    """Per-corner radii of a rect frame, scaled down like CSS when they don't fit."""
+    rs = p.get("corners") or [p.get("radius", 22)] * 4
+    rs = [max(0.0, float(r)) for r in rs]
+    f = 1.0
+    for a, b, side in ((rs[0], rs[1], w), (rs[3], rs[2], w), (rs[0], rs[3], h), (rs[1], rs[2], h)):
+        if a + b > side:
+            f = min(f, side / (a + b))
+    return [r * f for r in rs]
+
+
+def is_round(e):
+    p = e.get("props") or {}
+    t = e["type"]
+    return (t == "cover" and p.get("shape") == "circle") or t in ("orb", "button", "volume") or \
+        (t == "progress" and p.get("style") == "ring") or (t == "visualizer" and p.get("style") in ("radial", "circle"))
+
+
+def outline_points(e):
+    """Points on the drawn outline of an element: a box (with its own rounded corners), the glyph
+    band of a text, or a circle."""
+    x0, y0, x1, y1 = rect(e)
+    p = e.get("props") or {}
+    if e["type"] == "text":
+        # Glyphs fill about one font size, centered in the box.
+        inset = max(0.0, (e["h"] - p.get("size", 16)) / 2)
+        y0, y1 = y0 + inset, y1 - inset
+    if e["type"] == "cover" and p.get("shape", "rounded") == "rounded":
+        rs = p.get("corners") or [p.get("radius", 14)] * 4
+        rs = [min(float(r), (x1 - x0) / 2, (y1 - y0) / 2) for r in rs]
+        centers = ((x0 + rs[0], y0 + rs[0]), (x1 - rs[1], y0 + rs[1]), (x1 - rs[2], y1 - rs[2]), (x0 + rs[3], y1 - rs[3]))
+        starts = (180, 270, 0, 90)
+        return tuple((cx + rs[i] * math.cos(math.radians(starts[i] + k * 22.5)), cy + rs[i] * math.sin(math.radians(starts[i] + k * 22.5)))
+                      for i, (cx, cy) in enumerate(centers) for k in range(5))
+    if not is_round(e):
+        return ((x0, y0), (x1, y0), (x1, y1), (x0, y1))
+    cx, cy, r = (x0 + x1) / 2, (y0 + y1) / 2, min(x1 - x0, y1 - y0) / 2
+    return tuple((cx + r * math.cos(a * math.pi / 12), cy + r * math.sin(a * math.pi / 12)) for a in range(24))
+
+
+def edge_problems(e, panel_el, curve_pad=CURVE_PAD, straight_pad=MIN_PAD):
+    """How far `e` is from the drawn outline of the panel, minus what it needs. Returns messages."""
+    p = panel_el.get("props") or {}
+    shape = p.get("shape", "rect")
+    X0, Y0, X1, Y1 = rect(panel_el)
+    W, H = X1 - X0, Y1 - Y0
+    x0, y0, x1, y1 = rect(e)
+    out = []
+    # Straight sides, pushed in by whatever the outline does on that side.
+    ins = {"l": 0.0, "t": 0.0, "r": 0.0, "b": 0.0}
+    bump = p.get("bump", 16)
+    if shape in ("cloud", "scallop"):
+        b = max(3, min(bump, W / 4, H / 4)) * (1.15 if shape == "cloud" else 1)
+        ins = {k: b for k in ins}
+    elif shape == "wave":
+        a = max(1, min(bump / 2, H / 6)) * 2
+        ins.update(t=a, b=a)
+    elif shape == "ticket":
+        r = max(0, min(p.get("radius", 22), W / 4, H / 4))
+        notch = max(2, min(bump, H / 2 - r - 1))
+        ins.update(l=notch, r=notch)
+    elif shape == "bubble":
+        ins["b"] = max(4, min(bump, H / 3))
+    elif shape == "tech":
+        c = max(4, min(p.get("radius", 22), W / 3, H / 2))
+        notch = min(c / 2.5, H / 6)
+        mid, a = X0 + W / 2, W * 0.14
+        if x1 > mid - a - notch and x0 < mid + a + notch:
+            ins["t"] = notch
+    pads = {"l": x0 - X0 - ins["l"], "t": y0 - Y0 - ins["t"], "r": X1 - x1 - ins["r"], "b": Y1 - y1 - ins["b"]}
+    for side, pad in pads.items():
+        need = curve_pad if ins[side] > 0 else straight_pad
+        if pad < need:
+            what = {"l": "left", "t": "top", "r": "right", "b": "bottom"}[side]
+            out.append(f"'{e['name']}' is {pad:g}px from the {what} edge of the panel (needs {need})")
+    # Curved corners and round panels: the outline of the element must stay inside the panel's.
+    pts = outline_points(e)
+    if shape in ("rect", "bubble", "ticket"):
+        if shape == "rect":
+            rs = corner_radii(p, W, H)
+        else:
+            r = max(0, min(p.get("radius", 22), W / 2, H / 2))
+            rs = [r] * 4
+        body_bottom = Y1 - ins["b"] if shape == "bubble" else Y1
+        centers = ((X0 + rs[0], Y0 + rs[0]), (X1 - rs[1], Y0 + rs[1]), (X1 - rs[2], body_bottom - rs[2]), (X0 + rs[3], body_bottom - rs[3]))
+        worst = None
+        for px, py in pts:
+            for i, (cx, cy) in enumerate(centers):
+                inside_zone = (px < cx if i in (0, 3) else px > cx) and (py < cy if i in (0, 1) else py > cy)
+                if inside_zone and rs[i] > 0:
+                    room = rs[i] - math.hypot(px - cx, py - cy)
+                    worst = room if worst is None else min(worst, room)
+        if worst is not None and worst < curve_pad:
+            out.append(f"'{e['name']}' is {worst:.0f}px from a rounded corner of the panel (needs {curve_pad})")
+    elif shape in ("chamfer", "tech"):
+        if shape == "chamfer":
+            c = max(0, min(p.get("radius", 22), W / 2, H / 2))
+            cuts = [c] * 4
+        else:
+            c = max(4, min(p.get("radius", 22), W / 3, H / 2))
+            cuts = [c, c / 3, c, c / 3]
+        corners = ((X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1))
+        worst = min((abs(px - cx) + abs(py - cy) - cuts[i]) / math.sqrt(2) for px, py in pts for i, (cx, cy) in enumerate(corners))
+        if worst < curve_pad:
+            out.append(f"'{e['name']}' is {worst:.0f}px from a cut corner of the panel (needs {curve_pad})")
+    elif shape in ("circle", "blob"):
+        k = 1.0 if shape == "circle" else 0.82
+        cx, cy, a, b = (X0 + X1) / 2, (Y0 + Y1) / 2, W / 2 * k - curve_pad, H / 2 * k - curve_pad
+        for px, py in pts:
+            if a <= 0 or b <= 0 or ((px - cx) / a) ** 2 + ((py - cy) / b) ** 2 > 1.0001:
+                out.append(f"'{e['name']}' pokes out of the round panel")
+                break
+    return out
+
+
+def lint(path):
+    skin = json.loads(Path(path).read_text())
+    sid = Path(path).stem
+    problems = []
+    exempt = EXEMPT.get(sid, set())
+    canvas = skin["canvas"]
+    CW, CH = canvas["width"], canvas["height"]
+    if CW > MAX_W or CH > MAX_H:
+        problems.append(f"canvas {CW}×{CH} is larger than {MAX_W}×{MAX_H} (won't preview at 1:1)")
+    els = [e for e in skin["elements"] if e.get("visible", True)]
+    for e in els:
+        x0, y0, x1, y1 = rect(e)
+        if x0 < 0 or y0 < 0 or x1 > CW or y1 > CH:
+            problems.append(f"'{e['name']}' leaves the canvas")
+    frames = [e for e in els if e["type"] == "frame" and e["name"] not in exempt]
+    panel_el = max(frames, key=lambda e: e["w"] * e["h"], default=None)
+    content = [e for e in els if e["type"] in CONTENT and e["name"] not in exempt]
+    if panel_el:
+        panel = rect(panel_el)
+        outer = min(panel[0], panel[1], CW - panel[2], CH - panel[3])
+        fx = panel_el.get("fx") or {}
+        if (fx.get("glow", 0) > 0 or fx.get("shadowY", 0) > 0) and outer < MIN_OUTER:
+            problems.append(f"panel '{panel_el['name']}' has a glow but only {outer:g}px of room around it")
+        for e in content:
+            if sid in COMPACT_PAD:
+                problems += edge_problems(e, panel_el, COMPACT_PAD[sid], COMPACT_PAD[sid])
+            else:
+                problems += edge_problems(e, panel_el)
+        # Harmony: the content block should sit in the middle of the panel, top to bottom. Shapes
+        # drawn inside the panel (a jelly around the art, a tape window…) count as content here.
+        inside = lambda r: r[0] >= panel[0] and r[1] >= panel[1] and r[2] <= panel[2] and r[3] <= panel[3]
+        # Background effects that are free to sit anywhere (rays, swells) don't count; a lava that
+        # is the main picture does.
+        block = [e for e in els if (e["type"] in CONTENT and (e["name"] not in exempt or e["type"] == "liquid"))
+                 or (e["type"] == "frame" and e is not panel_el and e["name"] not in exempt)]
+        always = [rect(e) for e in block if e.get("show", "always") != "hover" and inside(rect(e))]
+        if always and sid not in NOT_CENTERED:
+            top = min(r[1] for r in always) - panel[1]
+            bottom = panel[3] - max(r[3] for r in always)
+            shape = (panel_el.get("props") or {}).get("shape", "rect")
+            if shape == "bubble":
+                bottom -= max(4, min((panel_el.get("props") or {}).get("bump", 16), (panel[3] - panel[1]) / 3))
+            if abs(top - bottom) > CENTER_SLACK:
+                problems.append(f"content is off-center: {top:g}px above, {bottom:g}px below")
+        # Volume sliders open over the player: they must stay inside the panel.
+        for e in els:
+            if e["type"] != "volume":
+                continue
+            pr = e.get("props") or {}
+            d, n = pr.get("direction", "left"), pr.get("length", 110)
+            x0, y0, x1, y1 = rect(e)
+            ext = {"left": (x0 - n, y0, x1, y1), "right": (x0, y0, x1 + n, y1),
+                   "up": (x0, y0 - n, x1, y1), "down": (x0, y0, x1, y1 + n)}[d]
+            if ext[0] < panel[0] + 8 or ext[1] < panel[1] + 8 or ext[2] > panel[2] - 8 or ext[3] > panel[3] - 8:
+                problems.append(f"volume '{e['name']}' opens outside the panel ({d}, {n}px)")
+    for e in els:
+        pr = e.get("props") or {}
+        if e["type"] == "text":
+            size = pr.get("size", 16)
+            if e["h"] < size * 1.25:
+                problems.append(f"text '{e['name']}' is {e['h']}px tall for a {size}px font (glyphs get cut)")
+            font = pr.get("font", "")
+            if font not in BUNDLED_FONTS and not str(font).startswith("asset:"):
+                problems.append(f"text '{e['name']}' uses '{font}', which is not bundled")
+        if e["type"] == "progress" and pr.get("knob", True) and pr.get("style", "bar") in ("bar", "line", "glow", "wave"):
+            knob = max(pr.get("thickness", 6) * 2.2, 10) * pr.get("knobSize", 1)
+            if e["h"] + 0.5 < knob:
+                problems.append(f"progress '{e['name']}' is {e['h']}px tall but its knob is {knob:.0f}px")
+    controls = [e for e in els if e["type"] in ("button", "volume", "progress", "text") and e["name"] not in exempt]
+    for i, a in enumerate(controls):
+        for b in controls[i + 1:]:
+            if a["type"] == "text" and b["type"] == "text":
+                continue
+            # A hover-only control may sit where an always-visible one hides on hover.
+            sa, sb = a.get("show", "always"), b.get("show", "always")
+            if {sa, sb} == {"hover", "nothover"}:
+                continue
+            if overlap(rect(a), rect(b)):
+                problems.append(f"'{a['name']}' overlaps '{b['name']}'")
+    return problems
+
+
+def main():
+    files = sys.argv[1:] or sorted(str(p) for p in Path(__file__).resolve().parent.parent.glob("skins/*.neco"))
+    bad = 0
+    for f in files:
+        problems = lint(f)
+        if problems:
+            bad += 1
+            print(f"{Path(f).stem}:")
+            for p in problems:
+                print(f"  - {p}")
+    print(f"{len(files) - bad}/{len(files)} templates clean")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,32 +1,33 @@
 {
  "format": "necos-miniplayer-skin",
- "version": 1,
+ "version": 2,
  "meta": {
   "name": "Tiny Pill",
   "author": "Neco's Miniplayer",
-  "description": "Teeny tiny: the controls only show up when the mouse comes by.",
+  "description": "Teeny tiny: the controls only show up when the mouse comes by. Drag the edge to widen it.",
   "tags": [
    "minimal"
   ]
  },
  "canvas": {
-  "width": 300,
-  "height": 64
+  "width": 308,
+  "height": 76
  },
  "assets": {},
  "elements": [
   {
    "type": "frame",
    "name": "Pill",
-   "x": 4,
-   "y": 4,
+   "x": 8,
+   "y": 8,
    "w": 292,
-   "h": 56,
+   "h": 60,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "shape": "pill",
+    "shape": "rect",
+    "radius": 9999,
     "fillType": "solid",
     "fill": "#eb131219",
     "stroke": "#26ffffff",
@@ -40,13 +41,17 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "stretch"
+   }
   },
   {
    "type": "cover",
    "name": "Album art",
-   "x": 12,
-   "y": 12,
+   "x": 18,
+   "y": 18,
    "w": 40,
    "h": 40,
    "rotation": 0,
@@ -62,15 +67,19 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "text",
    "name": "Title",
-   "x": 62,
-   "y": 13,
-   "w": 156,
-   "h": 20,
+   "x": 68,
+   "y": 18,
+   "w": 132,
+   "h": 18,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -84,14 +93,18 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "text",
    "name": "Artist",
-   "x": 62,
-   "y": 32,
-   "w": 156,
+   "x": 68,
+   "y": 36,
+   "w": 132,
    "h": 16,
    "rotation": 0,
    "opacity": 1,
@@ -105,105 +118,18 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
-  },
-  {
-   "type": "visualizer",
-   "name": "Little bars",
-   "x": 230,
-   "y": 18,
-   "w": 52,
-   "h": 28,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "style": "bars",
-    "bands": 6,
-    "color": "#ffff8fc7",
-    "color2": "#ffb07cff",
-    "gap": 0.4,
-    "roundness": 1
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "nothover",
-   "click": "none"
-  },
-  {
-   "type": "button",
-   "name": "Previous",
-   "x": 222,
-   "y": 20,
-   "w": 24,
-   "h": 24,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "style": "plain",
-    "color": "#ccffffff",
-    "iconScale": 0.75,
-    "action": "previous"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "hover",
-   "click": "none"
-  },
-  {
-   "type": "button",
-   "name": "Play / pause",
-   "x": 246,
-   "y": 17,
-   "w": 30,
-   "h": 30,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "style": "circle",
-    "bg": "#ffff8fc7",
-    "color": "#ff2a0f1f",
-    "iconScale": 0.6,
-    "action": "playpause"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "hover",
-   "click": "none"
-  },
-  {
-   "type": "button",
-   "name": "Next",
-   "x": 274,
-   "y": 20,
-   "w": 24,
-   "h": 24,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "style": "plain",
-    "color": "#ccffffff",
-    "iconScale": 0.75,
-    "action": "next"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "hover",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "progress",
    "name": "Progress",
-   "x": 62,
-   "y": 50,
-   "w": 156,
+   "x": 68,
+   "y": 54,
+   "w": 132,
    "h": 4,
    "rotation": 0,
    "opacity": 1,
@@ -220,7 +146,125 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "visualizer",
+   "name": "Little bars",
+   "x": 222,
+   "y": 24,
+   "w": 56,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "bars",
+    "bands": 6,
+    "color": "#ffff8fc7",
+    "color2": "#ffb07cff",
+    "gap": 0.4,
+    "roundness": 1
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "nothover",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 212,
+   "y": 27,
+   "w": 22,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ccffffff",
+    "iconScale": 0.75,
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 236,
+   "y": 24,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "bg": "#ffff8fc7",
+    "color": "#ff2a0f1f",
+    "iconScale": 0.6,
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 266,
+   "y": 27,
+   "w": 22,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ccffffff",
+    "iconScale": 0.75,
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
   }
- ]
+ ],
+ "window": {
+  "resize": "free",
+  "minWidth": 240,
+  "maxWidth": 520,
+  "minHeight": 76,
+  "maxHeight": 76
+ }
 }

@@ -1,10 +1,10 @@
 {
  "format": "necos-miniplayer-skin",
- "version": 1,
+ "version": 2,
  "meta": {
   "name": "Bubblegum",
   "author": "Neco's Miniplayer",
-  "description": "Y2K bubble pop: a pink-to-lilac blob with twinkling stars.",
+  "description": "Y2K bubble pop: a pink-to-lilac capsule, a gum bubble that wobbles with the bass, twinkling stars.",
   "tags": [
    "cute",
    "retro"
@@ -12,7 +12,7 @@
  },
  "canvas": {
   "width": 380,
-  "height": 164
+  "height": 168
  },
  "assets": {},
  "elements": [
@@ -20,14 +20,15 @@
    "type": "frame",
    "name": "Bubble",
    "x": 10,
-   "y": 14,
+   "y": 16,
    "w": 360,
    "h": 136,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "shape": "blob",
+    "shape": "rect",
+    "radius": 9999,
     "fillType": "linear",
     "angle": 120,
     "fill": "#ffff9ad5",
@@ -46,12 +47,39 @@
    "click": "none"
   },
   {
+   "type": "frame",
+   "name": "Gum bubble",
+   "x": 24,
+   "y": 30,
+   "w": 108,
+   "h": 108,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "morph",
+    "morphForms": "bubbly",
+    "morphTrigger": "beat",
+    "wobble": 0.45,
+    "fillType": "radial",
+    "fill": "#59ffffff",
+    "fill2": "#1fffffff",
+    "stroke": "#ccffffff",
+    "strokeWidth": 2
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
    "type": "sticker",
    "name": "Star",
-   "x": 26,
-   "y": 6,
-   "w": 26,
-   "h": 26,
+   "x": 24,
+   "y": 4,
+   "w": 24,
+   "h": 24,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -72,8 +100,8 @@
   {
    "type": "sticker",
    "name": "Star 2",
-   "x": 336,
-   "y": 120,
+   "x": 340,
+   "y": 132,
    "w": 20,
    "h": 20,
    "rotation": 0,
@@ -96,8 +124,8 @@
   {
    "type": "sticker",
    "name": "Star 3",
-   "x": 320,
-   "y": 16,
+   "x": 322,
+   "y": 8,
    "w": 14,
    "h": 14,
    "rotation": 0,
@@ -120,10 +148,10 @@
   {
    "type": "cover",
    "name": "Album art",
-   "x": 54,
-   "y": 46,
-   "w": 74,
-   "h": 74,
+   "x": 36,
+   "y": 42,
+   "w": 84,
+   "h": 84,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -142,9 +170,9 @@
   {
    "type": "text",
    "name": "Title",
-   "x": 140,
-   "y": 46,
-   "w": 180,
+   "x": 136,
+   "y": 35,
+   "w": 190,
    "h": 24,
    "rotation": 0,
    "opacity": 1,
@@ -167,9 +195,9 @@
   {
    "type": "text",
    "name": "Artist",
-   "x": 140,
-   "y": 70,
-   "w": 180,
+   "x": 136,
+   "y": 59,
+   "w": 190,
    "h": 18,
    "rotation": 0,
    "opacity": 1,
@@ -192,9 +220,9 @@
   {
    "type": "progress",
    "name": "Progress",
-   "x": 140,
-   "y": 94,
-   "w": 176,
+   "x": 136,
+   "y": 83,
+   "w": 190,
    "h": 12,
    "rotation": 0,
    "opacity": 1,
@@ -216,8 +244,8 @@
   {
    "type": "button",
    "name": "Previous",
-   "x": 164,
-   "y": 111,
+   "x": 136,
+   "y": 104,
    "w": 26,
    "h": 26,
    "rotation": 0,
@@ -237,8 +265,8 @@
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 196,
-   "y": 108,
+   "x": 168,
+   "y": 101,
    "w": 32,
    "h": 32,
    "rotation": 0,
@@ -259,8 +287,8 @@
   {
    "type": "button",
    "name": "Next",
-   "x": 234,
-   "y": 111,
+   "x": 206,
+   "y": 104,
    "w": 26,
    "h": 26,
    "rotation": 0,
@@ -276,6 +304,31 @@
    "anim": {},
    "show": "always",
    "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Like",
+   "x": 306,
+   "y": 104,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "activeColor": "#ffffffff",
+    "action": "like"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
   }
- ]
+ ],
+ "window": {
+  "songChange": "pulse"
+ }
 }

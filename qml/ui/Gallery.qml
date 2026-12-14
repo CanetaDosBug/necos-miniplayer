@@ -22,7 +22,8 @@ Item {
         { id: "futuristic", label: qsTr("Futuristic") },
         { id: "minimal", label: qsTr("Minimal") },
         { id: "retro", label: qsTr("Retro") },
-        { id: "chill", label: qsTr("Chill") }
+        { id: "chill", label: qsTr("Chill") },
+        { id: "upright", label: qsTr("Square & tall") }
     ]
     readonly property var shown: {
         const q = search.trim().toLowerCase();
@@ -31,7 +32,10 @@ Item {
                 return false;
             if (filter === "favorites" && !s.favorite)
                 return false;
-            if (["all", "mine", "favorites"].indexOf(filter) < 0 && (s.tags || []).indexOf(filter) < 0)
+            // Square and portrait players, by their real shape (yours count too).
+            if (filter === "upright" && !(s.width > 0 && s.width <= s.height * 1.15))
+                return false;
+            if (["all", "mine", "favorites", "upright"].indexOf(filter) < 0 && (s.tags || []).indexOf(filter) < 0)
                 return false;
             return !q || (s.displayName + " " + s.displayDescription + " " + s.author).toLowerCase().indexOf(q) >= 0;
         });

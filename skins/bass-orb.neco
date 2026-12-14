@@ -1,6 +1,6 @@
 {
  "format": "necos-miniplayer-skin",
- "version": 1,
+ "version": 2,
  "meta": {
   "name": "Bass Orb",
   "author": "Neco's Miniplayer",
@@ -10,8 +10,8 @@
   ]
  },
  "canvas": {
-  "width": 384,
-  "height": 192
+  "width": 388,
+  "height": 196
  },
  "assets": {},
  "elements": [
@@ -20,14 +20,14 @@
    "name": "Panel",
    "x": 10,
    "y": 10,
-   "w": 364,
-   "h": 172,
+   "w": 368,
+   "h": 176,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "shape": "rounded",
-    "radius": 34,
+    "shape": "rect",
+    "radius": 36,
     "fillType": "radial",
     "fill": "#f2241640",
     "fill2": "#f20b0716",
@@ -46,10 +46,10 @@
   {
    "type": "visualizer",
    "name": "Rays",
-   "x": 14,
-   "y": 14,
-   "w": 164,
-   "h": 164,
+   "x": 20,
+   "y": 20,
+   "w": 156,
+   "h": 156,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -72,8 +72,8 @@
   {
    "type": "orb",
    "name": "Orb",
-   "x": 38,
-   "y": 38,
+   "x": 40,
+   "y": 40,
    "w": 116,
    "h": 116,
    "rotation": 0,
@@ -101,9 +101,9 @@
   {
    "type": "text",
    "name": "Title",
-   "x": 188,
-   "y": 48,
-   "w": 172,
+   "x": 196,
+   "y": 44,
+   "w": 166,
    "h": 24,
    "rotation": 0,
    "opacity": 1,
@@ -123,9 +123,9 @@
   {
    "type": "text",
    "name": "Artist",
-   "x": 188,
-   "y": 72,
-   "w": 172,
+   "x": 196,
+   "y": 68,
+   "w": 166,
    "h": 18,
    "rotation": 0,
    "opacity": 1,
@@ -144,9 +144,9 @@
   {
    "type": "progress",
    "name": "Progress",
-   "x": 188,
-   "y": 98,
-   "w": 172,
+   "x": 196,
+   "y": 96,
+   "w": 166,
    "h": 12,
    "rotation": 0,
    "opacity": 1,
@@ -167,8 +167,8 @@
   {
    "type": "button",
    "name": "Previous",
-   "x": 212,
-   "y": 124,
+   "x": 227,
+   "y": 120,
    "w": 28,
    "h": 28,
    "rotation": 0,
@@ -188,8 +188,8 @@
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 246,
-   "y": 120,
+   "x": 261,
+   "y": 116,
    "w": 36,
    "h": 36,
    "rotation": 0,
@@ -213,8 +213,8 @@
   {
    "type": "button",
    "name": "Next",
-   "x": 288,
-   "y": 124,
+   "x": 303,
+   "y": 120,
    "w": 28,
    "h": 28,
    "rotation": 0,
