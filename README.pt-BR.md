@@ -31,11 +31,22 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
 - **Reage ao som de verdade.** Escuta o que sai das caixas de som (PipeWire/PulseAudio, WASAPI
   loopback) e separa graves, médios, agudos e batidas. Visualizadores de espectro, uma orbe que
   solta ondas a cada batida, formas que **mudam de formato na batida**, lava que derrete com a
-  música, e *qualquer* elemento pode dançar. Troca de música e clique nos botões espalham uma
-  onda pelo player.
-- **35 modelos caprichados**, deitados, **quadrados e em pé**, e um **editor visual** completo
-  pra criar o seu: camadas, encaixe magnético, desfazer/refazer, copiar/colar, prévia ao vivo na
-  tela, arrastar e soltar imagens, GIFs, SVGs e fontes, arredondamento de cada canto, e atalhos
+  música, e *qualquer* elemento pode dançar.
+- **Toda troca vira um showzinho.** Uma música nova pode chegar com 20 efeitos (um reflexo de
+  vidro, uma falha digital, uma explosão de brilhos, uma gelatina, pixels grandes…), os títulos
+  trocam com 14 transições (máquina de escrever, decodificar, letras em onda, virar, desfoque…),
+  as capas com 9, e os botões têm efeitos de clique e animações próprias. Intensidade, duração e
+  cor são escolha sua, e o **Testar troca de música** do editor mostra tudo enquanto você cria.
+- **45 modelos caprichados**, deitados, **quadrados e em pé**: fofos, futuristas, minimalistas,
+  e uma leva direto do desktop dos anos 2000: vidro e brilho **Frutiger Aero**, uma janela do fim
+  dos anos 90, uma barra de título azul do começo dos 2000, um som com LCD e uma página
+  **webcore** com contador de visitas.
+- **Um editor visual de verdade** pra criar o seu: camadas, encaixe magnético,
+  desfazer/refazer, copiar/colar, prévia ao vivo na tela, arrastar e soltar imagens, GIFs, SVGs
+  e fontes, arredondamento de cada canto e **vidro e profundidade em qualquer forma** (brilho de
+  vidro, bordas 3D suaves ou clássicas, em relevo ou afundadas, brilho interno), com sombras que
+  você suaviza e move pra onde quiser. Ctrl + rodinha dá zoom onde está o mouse, o botão do meio
+  (ou Espaço + arrastar) move o canvas, e as bordas dele se arrastam pra mudar o tamanho. Atalhos
   de teclado pra tudo (aperte **F1**). Marque os favoritos com estrela pra tê-los a um clique no
   menu do player.
 - **Do tamanho que você quiser.** O player pode ter tamanho fixo, crescer inteiro como um zoom
@@ -49,7 +60,7 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
 
 ## Players prontos
 
-![Os 35 modelos prontos](docs/templates.png)
+![Os 45 modelos prontos](docs/templates.png)
 
 | Meus players | Editor |
 |---|---|
@@ -102,6 +113,11 @@ sudo cmake --install build
 | Clique do meio | Tocar / pausar |
 | Rodinha do mouse | Volume do app de música (o do sistema, se não der pra achar o app) |
 | Ctrl + rodinha do mouse | Aumenta ou diminui o player |
+| Rodinha numa barra de progresso | Avança ou volta 5 segundos |
+
+O menu também tem **Esta música** (copiar o nome, ou procurar no Spotify, YouTube Music ou
+YouTube) e um **timer pra dormir** que pausa a música em 15, 30, 60 ou 90 minutos (um player pode
+ter um botão de lua pra isso também).
 
 Os botões da janela também podem aparecer com o mouse em cima, nunca, ou ficar a critério de cada
 player (alguns têm os próprios, como os botões coloridos do Terminal): Configurações → Player
@@ -121,6 +137,9 @@ que já tocou alguma coisa, com uma regra pra cada um:
   Music, Spotify Web, SoundCloud…) aparecem; vídeos (YouTube, TikTok, Instagram…) não, então
   nunca tomam o lugar da música que você pausou.
 - **Nunca**: o app é ignorado.
+
+O navegador tem um único controle de mídia pra todas as abas: se um vídeo começar no mesmo
+navegador da sua música pausada, o player continua mostrando a música em vez de sumir.
 
 ## Músicas curtidas
 

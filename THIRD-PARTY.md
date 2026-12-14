@@ -7,7 +7,13 @@
 | [Adwaita Sans and Adwaita Mono](https://gitlab.gnome.org/GNOME/adwaita-fonts) | SIL OFL 1.1 | `fonts/`, subset to Latin, Greek, Cyrillic and symbols. License: `fonts/LICENSE-Adwaita.txt`. |
 | [Fantasque Sans Mono](https://github.com/belluzj/fantasque-sans) | SIL OFL 1.1 | `fonts/`, subset; Nerd Font glyphs removed. License: `fonts/LICENSE-FantasqueSansMono.txt`. |
 | [Noto Serif](https://notofonts.github.io) | Apache 2.0 | `fonts/`, subset. License: `fonts/LICENSE-Noto.txt`. |
+| [Selawik](https://github.com/microsoft/Selawik) (Microsoft) | SIL OFL 1.1 | `fonts/`, unmodified (release 1.01). Reserved Font Name "Selawik". License: `fonts/LICENSE-Selawik.txt`. |
+| [DSEG7 Classic](https://github.com/keshikan/DSEG) (keshikan) | SIL OFL 1.1 | `fonts/`, unmodified (0.46). Reserved Font Name "DSEG". License: `fonts/LICENSE-DSEG.txt`. |
+| [VT323](https://fonts.google.com/specimen/VT323) | SIL OFL 1.1 | `fonts/`, unmodified. License: `fonts/LICENSE-VT323.txt`. |
+| [Comic Neue](https://fonts.google.com/specimen/Comic+Neue) | SIL OFL 1.1 | `fonts/`, unmodified. License: `fonts/LICENSE-ComicNeue.txt`. |
 | [Material Icons](https://fonts.google.com/icons) | Apache 2.0 | The media and interface icon paths in `qml/engine/Icon.qml` follow these designs. |
+| Photos from [Wikimedia Commons](https://commons.wikimedia.org) | CC0 | Backgrounds of the Aero Glass, Sky Gadget, Aero Meadow and Lakeside templates: sources and authors in `tools/template-assets/README.md`. |
 
-The fonts were subset (characters outside Latin, Greek, Cyrillic and common symbols removed) to
-keep the app small; song titles in other scripts fall back to your system fonts.
+Adwaita, Fantasque Sans Mono and Noto Serif were subset (characters outside Latin, Greek, Cyrillic
+and common symbols removed) to keep the app small; song titles in other scripts fall back to your
+system fonts. Selawik, DSEG7, VT323 and Comic Neue are shipped as released.
