@@ -1,6 +1,7 @@
 // Tests media control against FAKE MPRIS players on D-Bus: the same protocol that
 // Spotify, Firefox, Chrome/Brave (YouTube, YT Music…) and VLC speak.
 #include "mediacontroller.h"
+#include "sourcefilter.h"
 
 #include <QDBusAbstractAdaptor>
 #include <QDBusConnection>
@@ -80,7 +81,7 @@ class FakeMpris : public QObject
     Q_OBJECT
 public:
     FakeMpris(const QString &suffix, const QString &identity)
-        : conn(QDBusConnection::connectToBus(QDBusConnection::SessionBus, "fake-" + suffix))
+        : conn(QDBusConnection::connectToBus(QDBusConnection::SessionBus, "fake-" + QString(suffix).replace('.', '_')))
         , service("org.mpris.MediaPlayer2." + suffix)
     {
         root = new FakeRoot(this, identity);
@@ -239,6 +240,105 @@ private slots:
         const QString service = fake->service;
         delete fake;
         QTRY_VERIFY(!mc.players().contains(service));
+    }
+
+    void sourceKeysAndMusicDetection()
+    {
+        QCOMPARE(SourceFilter::appKey("org.mpris.MediaPlayer2.brave.instance2"), QStringLiteral("brave"));
+        QCOMPARE(SourceFilter::appKey("org.mpris.MediaPlayer2.firefox.instance_1_29"), QStringLiteral("firefox"));
+        QCOMPARE(SourceFilter::appKey("org.mpris.MediaPlayer2.spotify"), QStringLiteral("spotify"));
+        QCOMPARE(SourceFilter::appKey("Spotify.exe"), QStringLiteral("spotify"));               // Windows
+        QCOMPARE(SourceFilter::appKey("308046B0AF4A39CB"), QStringLiteral("firefox"));          // Windows Firefox
+        QCOMPARE(SourceFilter::appKey("Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic"), QStringLiteral("mediaplayer"));
+        QCOMPARE(SourceFilter::defaultRule("spotify"), SourceFilter::Always);
+        QCOMPARE(SourceFilter::defaultRule("brave"), SourceFilter::MusicOnly);
+        QCOMPARE(SourceFilter::defaultRule("some-new-app"), SourceFilter::MusicOnly);
+
+        TrackInfo song{"Song", "Artist", "Album", {}, {}, {}, 0};
+        TrackInfo clip{"funny cat #fyp", "someone", {}, {}, {}, {}, 0};
+        TrackInfo topic{"Song", "Artist - Topic", {}, {}, {}, {}, 0};
+        TrackInfo ytMusic{"Song", "Artist", {}, {}, {}, "https://music.youtube.com/watch?v=x", 0};
+        TrackInfo youtube{"Song", "Artist", "Album", {}, {}, "https://www.youtube.com/watch?v=x", 0};
+        QVERIFY(SourceFilter::looksLikeMusic(song));
+        QVERIFY(!SourceFilter::looksLikeMusic(clip));
+        QVERIFY(SourceFilter::looksLikeMusic(topic));
+        QVERIFY(SourceFilter::looksLikeMusic(ytMusic));  // music site, even without an album
+        QVERIFY(!SourceFilter::looksLikeMusic(youtube)); // video site, even with an album
+    }
+
+    // The scenario that motivated it: your song is paused in Spotify, then a video starts in the
+    // browser. The player keeps showing your song.
+    void videosInTheBrowserDontTakeOver()
+    {
+        MediaController mc(nullptr);
+        mc.setPreferredPlayer({});
+        mc.setFilterSources(true);
+        FakeMpris spotify("spotify", "Spotify");
+        spotify.setStatus("Paused");
+        QTRY_COMPARE(mc.activePlayer(), spotify.service);
+
+        FakeMpris browser("brave", "Brave"); // ".instanceN" names are covered by sourceKeysAndMusicDetection()
+        QVariantMap clip = browser.player->m_meta;
+        clip.remove("xesam:album");
+        clip["xesam:title"] = "funny cat compilation";
+        browser.player->m_meta = clip;
+        browser.changed({{"Metadata", clip}});
+        browser.setStatus("Playing");
+        QTRY_VERIFY(mc.players().contains(browser.service));
+        QTest::qWait(150);
+        QCOMPARE(mc.activePlayer(), spotify.service); // the video is ignored
+        QVERIFY(!mc.allowed(browser.service));
+        QVERIFY(mc.available());
+
+        // A song in the browser (it has an album) is welcome.
+        QVariantMap song = clip;
+        song["xesam:album"] = "Some Album";
+        song["xesam:title"] = "A real song";
+        browser.player->m_meta = song;
+        browser.changed({{"Metadata", song}});
+        QTRY_COMPARE(mc.activePlayer(), browser.service);
+
+        // Blocking the browser altogether.
+        mc.setSourceRule("brave", "never");
+        QTRY_COMPARE(mc.activePlayer(), spotify.service);
+        bool listed = false;
+        for (const auto &v : mc.sources()) {
+            const auto m = v.toMap();
+            if (m["key"] == "brave") {
+                listed = true;
+                QCOMPARE(m["rule"].toString(), QStringLiteral("never"));
+                QVERIFY(m["present"].toBool());
+            }
+        }
+        QVERIFY(listed);
+        mc.setSourceRule("brave", "music");
+
+        // Filter off: whatever plays wins again.
+        mc.setFilterSources(false);
+        QTRY_COMPARE(mc.activePlayer(), browser.service);
+        mc.setFilterSources(true);
+    }
+
+    void likesAreRemembered()
+    {
+        MediaController mc(nullptr);
+        FakeMpris fake("necotest8", "Liker");
+        mc.setPreferredPlayer(fake.service);
+        QTRY_VERIFY(!mc.title().isEmpty());
+        const int before = mc.likedSongs().size();
+        QVERIFY(!mc.liked());
+        mc.toggleLike();
+        QVERIFY(mc.liked());
+        QCOMPARE(mc.likedSongs().size(), before + 1);
+        QCOMPARE(mc.likedSongs().first().toMap().value("title").toString(), mc.title());
+        {
+            MediaController again(nullptr); // saved on disk
+            QCOMPARE(again.likedSongs().size(), before + 1);
+        }
+        mc.toggleLike();
+        QVERIFY(!mc.liked());
+        QCOMPARE(mc.likedSongs().size(), before);
+        mc.setPreferredPlayer({});
     }
 
     void paletteFromCover()

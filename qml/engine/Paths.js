@@ -232,9 +232,24 @@ function organic(x, y, w, h, o) {
         for (var j = 0; j < harm.length; ++j)
             dv += Math.sin(harm[j][0] * a + t * harm[j][2] + j * 1.3) * (0.012 + harm[j][1] * 0.075);
         r *= (1 + wob * dv * 1.6) * (1 + (o.punch || 0) * 0.08) / reach;
-        pts.push([cx + Math.cos(a) * r * w / 2, cy + Math.sin(a) * r * h / 2]);
+        pts.push([Math.cos(a) * r, Math.sin(a) * r]);
     }
-    return smoothClosed(pts);
+    // Smooth curve through the points, then a limiter: on the loudest peaks the whole shape
+    // shrinks a touch instead of spilling out of its box (control points included).
+    var segs = [], m = 1;
+    for (i = 0; i < count; ++i) {
+        var p0 = pts[(i - 1 + count) % count], p1 = pts[i], p2 = pts[(i + 1) % count], p3 = pts[(i + 2) % count];
+        var seg = [[p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6], p2];
+        for (var q = 0; q < 3; ++q)
+            m = Math.max(m, Math.abs(seg[q][0]), Math.abs(seg[q][1]));
+        segs.push(seg);
+    }
+    function X(p) { return n(cx + p[0] / m * w / 2); }
+    function Y(p) { return n(cy + p[1] / m * h / 2); }
+    var d = "M" + X(pts[0]) + " " + Y(pts[0]);
+    for (i = 0; i < count; ++i)
+        d += " C" + X(segs[i][0]) + " " + Y(segs[i][0]) + " " + X(segs[i][1]) + " " + Y(segs[i][1]) + " " + X(segs[i][2]) + " " + Y(segs[i][2]);
+    return d + " Z";
 }
 
 function smoothClosed(pts) {

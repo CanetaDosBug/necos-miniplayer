@@ -4,6 +4,7 @@ import Necos
 import "qrc:/qt/qml/Necos/Paths.js" as Paths
 import "qrc:/qt/qml/Necos/SvgPath.js" as SvgPath
 import "qrc:/qt/qml/Necos/Schema.js" as Schema
+import "qrc:/qt/qml/Necos/Layout.js" as Sizing
 
 TestCase {
     name: "Engine"
@@ -104,5 +105,54 @@ TestCase {
         vol.props.source = "volume";
         verify(Schema.usesVolume({ elements: [vol] }));
         verify(!Schema.usesVolume(quiet));
+    }
+
+    function test_cornersScaleDownLikeCss() {
+        compare(Paths.corners(10, null, 100, 50), [10, 10, 10, 10]);
+        compare(Paths.corners(0, [5, 10, 15, 20], 100, 100), [5, 10, 15, 20]);
+        // 80 + 80 on a 100-wide side: everything shrinks by the same factor (100 / 160).
+        const c = Paths.corners(0, [80, 80, 0, 0], 100, 100);
+        compare(c[0], 50);
+        compare(c[1], 50);
+        const d = Paths.rounded(0, 0, 100, 60, [0, 20, 0, 10]);
+        verify(d.indexOf("NaN") < 0);
+        verify(/A20 20/.test(d) && /A10 10/.test(d), d);
+    }
+
+    function test_morphingShapesStayInTheBox() {
+        const energy = [1, 0.8, 0.6, 0.4, 0.3, 0.2, 0.1, 1];
+        for (const set in Paths.morphSets) {
+            const forms = Paths.morphSets[set];
+            for (let i = 0; i < forms.length; ++i) {
+                for (const mix of [0, 0.5, 1]) {
+                    const d = Paths.organic(0, 0, 300, 120, { from: forms[i], to: forms[(i + 1) % forms.length], mix: mix,
+                                                              t: 2.3, energy: energy, wobble: 1, punch: 1 });
+                    verify(d.indexOf("NaN") < 0 && d.indexOf("Infinity") < 0, set + " " + forms[i]);
+                    const b = SvgPath.bounds(SvgPath.parse(d));
+                    verify(b.x >= -2 && b.y >= -2 && b.x + b.w <= 302 && b.y + b.h <= 122,
+                           set + " " + forms[i] + " → " + JSON.stringify(b));
+                }
+            }
+        }
+    }
+
+    function test_constraintsPlaceElements() {
+        const el = { x: 300, y: 20, w: 40, h: 40 };
+        // Designed at 400×100, shown at 500×160.
+        let r = Sizing.place(Object.assign({ pin: { h: "right", v: "bottom" } }, el), 400, 100, 500, 160);
+        compare([r.x, r.y, r.w, r.h], [400, 80, 40, 40]);
+        r = Sizing.place(Object.assign({ pin: { h: "stretch", v: "center" } }, el), 400, 100, 500, 160);
+        compare([r.x, r.y, r.w, r.h], [300, 50, 140, 40]);
+        r = Sizing.place(Object.assign({ pin: { h: "scale", v: "scale" } }, el), 400, 100, 800, 200);
+        compare([r.x, r.y, r.w, r.h], [600, 40, 80, 80]);
+        r = Sizing.place(el, 400, 100, 500, 160); // no constraints: stays put
+        compare([r.x, r.y, r.w, r.h], [300, 20, 40, 40]);
+
+        const skin = { canvas: { width: 300, height: 100 }, window: { resize: "free", minWidth: 200, maxWidth: 500, minHeight: 80, maxHeight: 300 } };
+        const info = Sizing.resizeInfo(skin);
+        compare(Sizing.clampSize(info, 1000, 10), [500, 80]);
+        const zoom = Sizing.resizeInfo({ canvas: { width: 300, height: 100 }, window: { resize: "scale", maxWidth: 600 } });
+        compare(Sizing.clampSize(zoom, 900, 0), [600, 200]); // zoom keeps the proportions
+        compare(Sizing.resizeInfo({ canvas: { width: 300, height: 100 } }).mode, "fixed");
     }
 }
