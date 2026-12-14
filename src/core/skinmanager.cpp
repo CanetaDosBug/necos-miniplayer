@@ -196,6 +196,12 @@ SkinManager::SkinManager(QObject *parent)
     QDir().mkpath(m_dir);
     QDir().mkpath(m_cacheDir);
     m_active = QSettings().value(QStringLiteral("skin/active"), kDefaultSkin).toString();
+    // A few favorites to start with; star more in the gallery.
+    m_favorites = QSettings().value(QStringLiteral("skin/favorites"),
+                                    QStringList{QStringLiteral("builtin:fluffy-cloud"), QStringLiteral("builtin:neon-hud"),
+                                                QStringLiteral("builtin:living-cover"), QStringLiteral("builtin:frosted-glass"),
+                                                QStringLiteral("builtin:synthwave"), QStringLiteral("builtin:lofi-cafe")})
+                      .toStringList();
     if (!exists(m_active))
         m_active = kDefaultSkin;
 
@@ -286,6 +292,7 @@ QVariantList SkinManager::listSkins() const
             {QStringLiteral("description"), description},
             {QStringLiteral("tags"), meta.value(QStringLiteral("tags")).toVariant().toStringList()},
             {QStringLiteral("builtin"), builtin},
+            {QStringLiteral("favorite"), m_favorites.contains(id)},
             {QStringLiteral("active"), id == m_active},
         };
     };
@@ -324,11 +331,17 @@ QString SkinManager::saveSkin(const QString &json)
         id = uniqueId(obj.value(QStringLiteral("meta")).toObject().value(QStringLiteral("name")).toString());
     obj.remove(QStringLiteral("id"));
 
+    const bool isNew = !QFile::exists(pathFor(id));
     QFile f(pathFor(id));
     if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
         return {};
     f.write(QJsonDocument(obj).toJson(QJsonDocument::Indented));
     f.close();
+    if (isNew && !m_favorites.contains(id)) { // players you make or import are starred right away
+        m_favorites << id;
+        QSettings().setValue(QStringLiteral("skin/favorites"), m_favorites);
+        emit favoritesChanged();
+    }
     notifyChanged();
     emit skinSaved(id);
     return id;
@@ -355,6 +368,10 @@ bool SkinManager::deleteSkin(const QString &id)
         return false;
     if (id == m_active)
         setActiveSkinId(kDefaultSkin);
+    if (m_favorites.removeAll(id)) {
+        QSettings().setValue(QStringLiteral("skin/favorites"), m_favorites);
+        emit favoritesChanged();
+    }
     notifyChanged();
     return true;
 }
@@ -662,3 +679,16 @@ QUrl SkinManager::assetUrl(const QString &dataUri)
 }
 
 void SkinManager::openSkinsFolder() const { QDesktopServices::openUrl(QUrl::fromLocalFile(m_dir)); }
+
+void SkinManager::setFavorite(const QString &id, bool on)
+{
+    if (on == m_favorites.contains(id) || (on && !exists(id)))
+        return;
+    if (on)
+        m_favorites << id;
+    else
+        m_favorites.removeAll(id);
+    QSettings().setValue(QStringLiteral("skin/favorites"), m_favorites);
+    emit favoritesChanged();
+    emit skinsChanged();
+}

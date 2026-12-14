@@ -96,7 +96,16 @@ Dialog {
                     onActivated: (i) => Floating.screenName = Floating.screens[i]
                 }
                 Hint { text: qsTr("Tip: you can also just drag the player to another monitor.") }
-                Toggle { text: qsTr("Show buttons on hover (shrink, hide, menu)"); checked: Floating.hoverButtons; onToggled: Floating.hoverButtons = checked }
+                Label { text: qsTr("Window buttons (shrink, hide, menu, resize)"); color: Theme.text }
+                ComboBox {
+                    Layout.fillWidth: true
+                    readonly property var modes: ["auto", "doubleclick", "hover", "never"]
+                    model: [qsTr("Up to the player (double click by default)"), qsTr("Double click the player"),
+                            qsTr("When the mouse is over it"), qsTr("Never (use the menu and the tray)")]
+                    currentIndex: Math.max(0, modes.indexOf(Floating.chromeMode))
+                    onActivated: (i) => Floating.chromeMode = modes[i]
+                }
+                Hint { text: qsTr("Right click always opens the menu. Ctrl + mouse wheel resizes the player.") }
                 Toggle { text: qsTr("Lock position"); checked: Floating.locked; onToggled: Floating.locked = checked }
                 Toggle { text: qsTr("Pause animations while the music is paused (saves CPU)"); checked: Floating.freezeWhenPaused; onToggled: Floating.freezeWhenPaused = checked }
                 Toggle { text: qsTr("Ignore the mouse (clicks go through the player)"); checked: Floating.clickThrough; onToggled: Floating.clickThrough = checked }
@@ -113,7 +122,8 @@ Dialog {
                     checked: Floating.collapsed
                     onToggled: if (dlg.host) dlg.host.setCollapsed(checked)
                 }
-                Toggle { text: qsTr("Hide when nothing is playing"); checked: Floating.hideWhenIdle; onToggled: Floating.hideWhenIdle = checked }
+                Toggle { text: qsTr("Show it only while music is playing or paused"); checked: Floating.onlyWithMusic; onToggled: Floating.onlyWithMusic = checked }
+                Toggle { text: qsTr("Also hide it a few seconds after the music pauses"); checked: Floating.hideWhenIdle; onToggled: Floating.hideWhenIdle = checked }
                 RowLayout {
                     Layout.fillWidth: true
                     visible: Floating.shortcutSupported
@@ -130,6 +140,52 @@ Dialog {
                         : qsTr("This desktop has no system-wide shortcuts for apps. Use the tray icon: a click shows or hides the player.")
                 }
                 Hint { text: qsTr("The tray icon also hides and shows it: left click toggles, middle click plays/pauses.") }
+
+                // ---------------------------------------------------------------- sources
+                Heading { text: qsTr("Music sources") }
+                Toggle {
+                    text: qsTr("Filter what shows up on the player")
+                    checked: Media.filterSources
+                    onToggled: Media.filterSources = checked
+                }
+                Hint {
+                    text: qsTr("Only music: shows songs that come with album info (YouTube Music, Spotify Web…) and skips videos (YouTube, TikTok…), so a random video never replaces your paused song.")
+                }
+                Repeater {
+                    model: Media.filterSources ? Media.sources : []
+                    delegate: RowLayout {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        spacing: 10
+                        Rectangle {
+                            Layout.preferredWidth: 8
+                            Layout.preferredHeight: 8
+                            radius: 4
+                            color: modelData.showing ? Theme.ok : modelData.present ? "#f2c66d" : Theme.faint
+                            ToolTip.visible: dotHover.hovered
+                            ToolTip.text: modelData.showing ? qsTr("Open, and allowed right now")
+                                        : modelData.present ? qsTr("Open, but filtered out right now") : qsTr("Not open")
+                            HoverHandler { id: dotHover }
+                        }
+                        Label {
+                            text: modelData.name
+                            color: Theme.text
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+                        ComboBox {
+                            Layout.preferredWidth: 170
+                            readonly property var rules: ["always", "music", "never"]
+                            model: [qsTr("Always"), qsTr("Only music"), qsTr("Never")]
+                            currentIndex: Math.max(0, rules.indexOf(modelData.rule))
+                            onActivated: (i) => Media.setSourceRule(modelData.key, rules[i])
+                        }
+                    }
+                }
+                Hint {
+                    visible: Media.filterSources && Media.sources.length === 0
+                    text: qsTr("Apps show up here as soon as they play something.")
+                }
 
                 // ---------------------------------------------------------------- music
                 Heading { text: qsTr("Music") }

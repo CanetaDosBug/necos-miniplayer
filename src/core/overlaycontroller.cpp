@@ -54,7 +54,8 @@ OverlayController::OverlayController(QObject *parent)
     m_clickThrough = s.value(QStringLiteral("overlay/clickThrough"), false).toBool();
     m_hideWhenIdle = s.value(QStringLiteral("overlay/hideWhenIdle"), false).toBool();
     m_freezeWhenPaused = s.value(QStringLiteral("overlay/freezeWhenPaused"), true).toBool();
-    m_hoverButtons = s.value(QStringLiteral("overlay/hoverButtons"), true).toBool();
+    m_chromeMode = s.value(QStringLiteral("overlay/chrome"), QStringLiteral("auto")).toString();
+    m_onlyWithMusic = s.value(QStringLiteral("overlay/onlyWithMusic"), true).toBool();
     m_aboveFullscreen = s.value(QStringLiteral("overlay/aboveFullscreen"), false).toBool();
     m_collapsed = s.value(QStringLiteral("overlay/collapsed"), false).toBool();
     m_scale = qBound(0.4, s.value(QStringLiteral("overlay/scale"), 1.0).toDouble(), 3.0);
@@ -522,13 +523,34 @@ void OverlayController::setFreezeWhenPaused(bool on)
     emit freezeWhenPausedChanged();
 }
 
-void OverlayController::setHoverButtons(bool on)
+void OverlayController::setChromeMode(const QString &mode)
 {
-    if (on == m_hoverButtons)
+    static const QStringList modes = {QStringLiteral("auto"), QStringLiteral("doubleclick"), QStringLiteral("hover"), QStringLiteral("never")};
+    if (mode == m_chromeMode || !modes.contains(mode))
         return;
-    m_hoverButtons = on;
-    QSettings().setValue(QStringLiteral("overlay/hoverButtons"), on);
-    emit hoverButtonsChanged();
+    m_chromeMode = mode;
+    QSettings().setValue(QStringLiteral("overlay/chrome"), mode);
+    emit chromeModeChanged();
+}
+
+void OverlayController::setOnlyWithMusic(bool on)
+{
+    if (on == m_onlyWithMusic)
+        return;
+    m_onlyWithMusic = on;
+    QSettings().setValue(QStringLiteral("overlay/onlyWithMusic"), on);
+    emit onlyWithMusicChanged();
+}
+
+QSizeF OverlayController::playerSize(const QString &skinId) const
+{
+    const QVariant v = QSettings().value(QStringLiteral("sizes/") + QString(skinId).replace(QLatin1Char('/'), QLatin1Char('_')));
+    return v.isValid() ? v.toSizeF() : QSizeF();
+}
+
+void OverlayController::setPlayerSize(const QString &skinId, qreal width, qreal height)
+{
+    QSettings().setValue(QStringLiteral("sizes/") + QString(skinId).replace(QLatin1Char('/'), QLatin1Char('_')), QSizeF(width, height));
 }
 
 void OverlayController::setAboveFullscreen(bool on)
@@ -800,8 +822,14 @@ void OverlayController::buildMenu()
     bubble->setCheckable(true);
     connect(bubble, &QAction::triggered, this, &OverlayController::collapseToggleRequested);
     auto *skinsMenu = m_menu->addMenu(tr("Switch player"));
+    auto *openApp = m_menu->addAction(tr("Open the music app"));
+    connect(openApp, &QAction::triggered, this, [] {
+        if (auto *media = MediaController::instance())
+            media->raise();
+    });
     m_menu->addSeparator();
     m_menu->addAction(tr("My players…"), this, &OverlayController::galleryRequested);
+    m_menu->addAction(tr("Liked songs…"), this, &OverlayController::likedRequested);
     m_menu->addAction(tr("Edit player…"), this, &OverlayController::editorRequested);
     m_menu->addAction(tr("Settings…"), this, &OverlayController::settingsRequested);
     m_menu->addSeparator();
@@ -828,10 +856,15 @@ void OverlayController::buildMenu()
         through->setChecked(m_clickThrough);
         idle->setChecked(m_hideWhenIdle);
 
+        openApp->setEnabled(MediaController::instance() && MediaController::instance()->available());
         skinsMenu->clear();
         if (auto *skins = SkinManager::instance()) {
+            // Only your starred players (and the one in use): the list stays short however many
+            // players you have.
             for (const auto &v : skins->listSkins()) {
                 const auto m = v.toMap();
+                if (!m.value(QStringLiteral("favorite")).toBool() && !m.value(QStringLiteral("active")).toBool())
+                    continue;
                 auto *a = skinsMenu->addAction(m.value(QStringLiteral("displayName")).toString());
                 a->setCheckable(true);
                 a->setChecked(m.value(QStringLiteral("active")).toBool());
@@ -841,6 +874,9 @@ void OverlayController::buildMenu()
                     setShown(true);
                 });
             }
+            skinsMenu->addSeparator();
+            auto *more = skinsMenu->addAction(tr("Star players in My players to list them here…"));
+            connect(more, &QAction::triggered, this, &OverlayController::galleryRequested);
         }
 
         source->clear();

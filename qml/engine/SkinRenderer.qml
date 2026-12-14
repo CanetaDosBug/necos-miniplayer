@@ -1,5 +1,5 @@
 import QtQuick
-import "Layout.js" as Layout
+import "Layout.js" as Sizing
 
 // Draws a whole player from its JSON. The same component runs the floating player, the editor and the gallery.
 Item {

@@ -172,6 +172,17 @@ ApplicationWindow {
                         ToolTip.delay: 600
                         ToolTip.text: "Ctrl+2"
                     }
+                    PillButton {
+                        text: qsTr("Liked songs")
+                        iconName: "heart"
+                        compact: true
+                        checkable: true
+                        checked: win.page === "liked"
+                        onClicked: win.showPage("liked")
+                        ToolTip.visible: hovered
+                        ToolTip.delay: 600
+                        ToolTip.text: "Ctrl+3"
+                    }
                 }
             }
 
@@ -227,7 +238,7 @@ ApplicationWindow {
 
     StackLayout {
         anchors.fill: parent
-        currentIndex: win.page === "editor" ? 1 : 0
+        currentIndex: win.page === "editor" ? 1 : win.page === "liked" ? 2 : 0
 
         Gallery {
             id: gallery
@@ -242,6 +253,9 @@ ApplicationWindow {
             toast: toast
             confirm: confirm
             active: win.page === "editor"
+        }
+        LikedPage {
+            toast: toast
         }
     }
 
@@ -267,6 +281,7 @@ ApplicationWindow {
             { keys: ["F1"], label: qsTr("Show keyboard shortcuts"), run: () => shortcutsHelp.open(), when: () => !shortcutsHelp.opened },
             { keys: ["Ctrl+1"], label: qsTr("My players"), run: () => win.showPage("gallery") },
             { keys: ["Ctrl+2"], label: qsTr("Editor"), run: () => win.showPage("editor") },
+            { keys: ["Ctrl+3"], label: qsTr("Liked songs"), run: () => win.showPage("liked") },
             { keys: ["Ctrl+,"], label: qsTr("Settings"), run: () => settings.open() },
             { keys: ["Ctrl+N"], label: qsTr("New player from scratch"), run: () => win.newFrom(""), when: () => !win.anyPopupOpen },
             { keys: ["Ctrl+O"], label: qsTr("Import .neco players"), run: () => gallery.openImport(), when: () => !win.anyPopupOpen },

@@ -1,5 +1,5 @@
 import QtQuick
-import "Layout.js" as Layout
+import "Layout.js" as Sizing
 
 // Wraps every element: position/size, glow/shadow, continuous animation, "react to sound",
 // when it shows up (always, only while playing, only on hover…) and what a click does.
@@ -19,7 +19,7 @@ Item {
     property real designHeight: 0
     property real viewWidth: designWidth
     property real viewHeight: designHeight
-    readonly property var box: Layout.place(el, designWidth, designHeight, viewWidth, viewHeight)
+    readonly property var box: Sizing.place(el, designWidth, designHeight, viewWidth, viewHeight)
     // Responsive: an element can hide itself when the player gets too small for it.
     readonly property bool fitsView: !el || ((!(el.hideBelowW > 0) || viewWidth >= el.hideBelowW)
                                              && (!(el.hideBelowH > 0) || viewHeight >= el.hideBelowH))

@@ -34,8 +34,11 @@ class OverlayController : public QObject
     Q_PROPERTY(bool clickThrough READ clickThrough WRITE setClickThrough NOTIFY clickThroughChanged)
     Q_PROPERTY(bool hideWhenIdle READ hideWhenIdle WRITE setHideWhenIdle NOTIFY hideWhenIdleChanged)
     Q_PROPERTY(bool freezeWhenPaused READ freezeWhenPaused WRITE setFreezeWhenPaused NOTIFY freezeWhenPausedChanged)
-    // Small minimize / hide / menu buttons that fade in while the mouse is over the player.
-    Q_PROPERTY(bool hoverButtons READ hoverButtons WRITE setHoverButtons NOTIFY hoverButtonsChanged)
+    // Window buttons (shrink, hide, menu, resize): "auto" (the player decides, double click by
+    // default), "doubleclick", "hover" or "never".
+    Q_PROPERTY(QString chromeMode READ chromeMode WRITE setChromeMode NOTIFY chromeModeChanged)
+    // Show the player only while music (from an allowed source) is playing or paused.
+    Q_PROPERTY(bool onlyWithMusic READ onlyWithMusic WRITE setOnlyWithMusic NOTIFY onlyWithMusicChanged)
     Q_PROPERTY(bool aboveFullscreen READ aboveFullscreen WRITE setAboveFullscreen NOTIFY aboveFullscreenChanged)
     Q_PROPERTY(bool fullscreenActive READ fullscreenActive NOTIFY fullscreenActiveChanged)
     Q_PROPERTY(double scale READ scale WRITE setScale NOTIFY scaleChanged)
@@ -74,8 +77,10 @@ public:
     void setHideWhenIdle(bool on);
     bool freezeWhenPaused() const { return m_freezeWhenPaused; }
     void setFreezeWhenPaused(bool on);
-    bool hoverButtons() const { return m_hoverButtons; }
-    void setHoverButtons(bool on);
+    QString chromeMode() const { return m_chromeMode; }
+    void setChromeMode(const QString &mode);
+    bool onlyWithMusic() const { return m_onlyWithMusic; }
+    void setOnlyWithMusic(bool on);
     bool aboveFullscreen() const { return m_aboveFullscreen; }
     void setAboveFullscreen(bool on);
     bool fullscreenActive() const { return m_fullscreenActive; }
@@ -110,6 +115,9 @@ public:
     Q_INVOKABLE void moveToScreen(const QString &name) { setScreenName(name); }
     // The player's menu (same as the tray's), opened at a point of the player (scene coordinates).
     Q_INVOKABLE void showMenu(qreal sceneX, qreal sceneY);
+    // Size chosen for a resizable player (by its id), or an invalid size if never resized.
+    Q_INVOKABLE QSizeF playerSize(const QString &skinId) const;
+    Q_INVOKABLE void setPlayerSize(const QString &skinId, qreal width, qreal height);
     // Real glass: `masks` = [{image, x, y, w}] in skin coordinates (unscaled).
     Q_INVOKABLE void setBlurMasks(const QVariantList &masks);
 
@@ -128,7 +136,9 @@ signals:
     void clickThroughChanged();
     void hideWhenIdleChanged();
     void freezeWhenPausedChanged();
-    void hoverButtonsChanged();
+    void chromeModeChanged();
+    void onlyWithMusicChanged();
+    void likedRequested();
     void aboveFullscreenChanged();
     void fullscreenActiveChanged();
     void scaleChanged();
@@ -179,7 +189,8 @@ private:
     bool m_clickThrough = false;
     bool m_hideWhenIdle = false;
     bool m_freezeWhenPaused = true;
-    bool m_hoverButtons = true;
+    QString m_chromeMode = QStringLiteral("auto");
+    bool m_onlyWithMusic = true;
     bool m_aboveFullscreen = false;
     bool m_fullscreenActive = false;
     double m_scale = 1.0;

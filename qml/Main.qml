@@ -1,6 +1,7 @@
 import QtQuick
 import QtQml
 import "Schema.js" as Schema
+import "Layout.js" as Sizing
 
 // App root: the floating player + the main window (which only exists in memory while open).
 QtObject {
@@ -18,6 +19,32 @@ QtObject {
     readonly property var shownSkin: previewSkin || skin
     readonly property bool needsAudio: Schema.usesAudio(shownSkin)
     readonly property real bubbleSize: Math.round(64 * Floating.scale)
+
+    // ---- size: fixed players keep their designed size; resizable ones remember yours ----
+    readonly property var resize: Sizing.resizeInfo(shownSkin)
+    readonly property string skinKey: shownSkin && shownSkin.id ? shownSkin.id : Skins.activeSkinId
+    property size chosenSize: Qt.size(0, 0)
+    readonly property var viewSize: {
+        if (resize.mode === "fixed" || chosenSize.width <= 0)
+            return [resize.width, resize.height];
+        return Sizing.clampSize(resize, chosenSize.width, chosenSize.height);
+    }
+    // Proportional players are zoomed; free ones lay out again at the new size.
+    readonly property real playerZoom: resize.mode === "scale" ? viewSize[0] / resize.width : 1
+    readonly property real layoutWidth: resize.mode === "free" ? viewSize[0] : resize.width
+    readonly property real layoutHeight: resize.mode === "free" ? viewSize[1] : resize.height
+    readonly property real totalScale: Floating.scale * playerZoom
+    function loadChosenSize() {
+        const s = Floating.playerSize(skinKey);
+        chosenSize = s.width > 0 ? s : Qt.size(0, 0);
+    }
+    onSkinKeyChanged: loadChosenSize()
+    function setChosenSize(w, h, save) {
+        const c = Sizing.clampSize(resize, w, h);
+        chosenSize = Qt.size(c[0], c[1]);
+        if (save)
+            Floating.setPlayerSize(skinKey, c[0], c[1]);
+    }
 
     function loadActive() {
         const txt = Skins.loadSkin(Skins.activeSkinId);
@@ -49,6 +76,7 @@ QtObject {
     function openGallery() { openWindow("gallery"); }
     function openEditor() { openWindow("editor"); }
     function openSettings() { openWindow("settings"); }
+    function openLiked() { openWindow("liked"); }
     function closeWindow() {
         if (mainWindow) {
             mainWindow.destroy();
@@ -67,16 +95,43 @@ QtObject {
 
     // Shrinks the player into a small bubble (or back), keeping it in the same corner.
     function setCollapsed(on) {
-        Floating.setCollapsed(on, Math.ceil(renderer.width * Floating.scale), Math.ceil(renderer.height * Floating.scale),
-                              bubbleSize, bubbleSize);
+        Floating.setCollapsed(on, overlay.fullWidth, overlay.fullHeight, bubbleSize, bubbleSize);
         Floating.shown = true;
+        peek();
     }
 
-    Component.onCompleted: loadActive()
+    // ---- "only with music": with nothing playing the player stays out of sight, but when you
+    // ask to see it (switching players, the shortcut, the tray) it shows up for a few seconds ----
+    property bool peeking: false
+    property Timer peekTimer: Timer {
+        interval: 6000
+        onTriggered: app.peeking = false
+    }
+    function peek() {
+        peeking = true;
+        peekTimer.restart();
+    }
+    readonly property bool hasMusic: Media.available || Media.demoMode || !!previewSkin || peeking
+    readonly property bool wantVisible: ready && Floating.shown && !(Floating.hideWhenIdle && idleHidden)
+                                        && !Floating.fullscreenActive && (hasMusic || !Floating.onlyWithMusic)
+
+    Component.onCompleted: {
+        loadActive();
+        loadChosenSize();
+    }
+    onReadyChanged: if (ready) peek() // say hello for a moment, even with nothing playing
+
+    // Window buttons: the player decides (double click unless it says otherwise), unless you
+    // picked a mode in Settings.
+    readonly property string chromeMode: Floating.chromeMode !== "auto" ? Floating.chromeMode
+        : (shownSkin && shownSkin.window && ["doubleclick", "hover", "never"].indexOf(shownSkin.window.chrome) >= 0
+           ? shownSkin.window.chrome : "doubleclick")
+    property bool chromeOpen: false // double-click mode
+    onChromeModeChanged: chromeOpen = false
 
     // Shared by the full player and the bubble: drag to move (across monitors), right click
-    // for the menu, middle click to play/pause, wheel for the volume, double click to open the
-    // music app. Interactive parts of the player (buttons, progress) sit on top and win.
+    // for the menu, middle click to play/pause, wheel for the volume (Ctrl + wheel resizes),
+    // double click for the window buttons. Interactive parts of the player sit on top and win.
     component DragArea: MouseArea {
         id: area
         anchors.fill: parent
@@ -87,6 +142,7 @@ QtObject {
         property point lastAt
         property bool armed: false
         signal tapped()
+        signal doubleTapped()
         onPressed: (m) => {
             const p = mapToItem(null, m.x, m.y);
             if (m.button === Qt.RightButton) {
@@ -134,13 +190,31 @@ QtObject {
                 Floating.endDrag(lastAt.x, lastAt.y);
             armed = false;
         }
-        onDoubleClicked: (m) => { if (m.button === Qt.LeftButton) Media.raise(); }
-        onWheel: (w) => Media.changeSystemVolume(w.angleDelta.y > 0 ? 0.05 : -0.05)
+        onDoubleClicked: (m) => { if (m.button === Qt.LeftButton) doubleTapped(); }
+        onWheel: (w) => {
+            if (w.modifiers & Qt.ControlModifier) {
+                app.wheelResize(w.angleDelta.y > 0 ? 1.06 : 1 / 1.06);
+                return;
+            }
+            Media.changeAppVolume(w.angleDelta.y > 0 ? 0.05 : -0.05);
+        }
+    }
+
+    // Ctrl + wheel: resizable players grow or shrink; fixed ones change the global zoom.
+    function wheelResize(k) {
+        if (resize.mode === "fixed") {
+            Floating.scale = Floating.scale * k;
+            return;
+        }
+        setChosenSize(viewSize[0] * k, viewSize[1] * k, true);
     }
 
     property Connections skinsWatch: Connections {
         target: Skins
-        function onActiveSkinIdChanged() { app.loadActive(); }
+        function onActiveSkinIdChanged() {
+            app.loadActive();
+            app.peek();
+        }
         function onSkinSaved(id) { if (id === Skins.activeSkinId) app.loadActive(); }
     }
     property Connections trayWatch: Connections {
@@ -148,8 +222,10 @@ QtObject {
         function onEditorRequested() { app.openEditor(); }
         function onGalleryRequested() { app.openGallery(); }
         function onSettingsRequested() { app.openSettings(); }
+        function onLikedRequested() { app.openLiked(); }
         function onCollapseToggleRequested() { app.setCollapsed(!Floating.collapsed); }
         function onHideWhenIdleChanged() { if (!Floating.hideWhenIdle) app.idleHidden = false; }
+        function onShownChanged() { if (Floating.shown) app.peek(); }
     }
 
     // "Hide when nothing is playing" waits a few seconds before disappearing.
@@ -180,114 +256,185 @@ QtObject {
         objectName: "overlay"
         title: "Neco's Miniplayer"
         color: "transparent"
-        // fullscreenActive: Windows only, a game/video/slideshow is fullscreen (unless "stay above" is on).
-        visible: app.ready && Floating.shown && !(Floating.hideWhenIdle && app.idleHidden) && !Floating.fullscreenActive
-        width: Floating.collapsed ? app.bubbleSize : Math.ceil(renderer.width * Floating.scale)
-        height: Floating.collapsed ? app.bubbleSize : Math.ceil(renderer.height * Floating.scale)
+        readonly property int fullWidth: Math.ceil(app.layoutWidth * app.totalScale)
+        readonly property int fullHeight: Math.ceil(app.layoutHeight * app.totalScale)
+        width: Floating.collapsed ? app.bubbleSize : fullWidth
+        height: Floating.collapsed ? app.bubbleSize : fullHeight
+
+        // Fades in and out instead of popping.
+        property real shownT: app.wantVisible ? 1 : 0
+        Behavior on shownT { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        visible: app.wantVisible || shownT > 0.01
 
         // ---------------- the full player ----------------
         Item {
             id: stage
-            width: renderer.width
-            height: renderer.height
-            scale: Floating.scale
+            width: app.layoutWidth
+            height: app.layoutHeight
+            scale: app.totalScale
             transformOrigin: Item.TopLeft
             visible: !Floating.collapsed
             // While a drag ghost stands in for the player (Wayland), the real one steps aside.
-            opacity: Floating.ghosted ? 0 : Floating.playerOpacity
+            opacity: (Floating.ghosted ? 0 : Floating.playerOpacity) * overlay.shownT
 
             HoverHandler { id: hover }
 
-            DragArea {}
+            DragArea {
+                onDoubleTapped: {
+                    if (app.chromeMode === "doubleclick")
+                        app.chromeOpen = !app.chromeOpen;
+                    else
+                        Media.raise();
+                }
+            }
 
             SkinRenderer {
                 id: renderer
                 skin: app.shownSkin
                 demo: Media.demoMode
                 rev: app.previewSkin ? app.previewRev : 0
+                viewWidth: app.layoutWidth
+                viewHeight: app.layoutHeight
                 active: overlay.visible && !Floating.collapsed
                 // Animations only run while the music plays (or while you edit): a paused player is still.
                 running: active && (renderer.now.playing || !Floating.freezeWhenPaused || !!app.previewSkin)
-                pixelScale: Floating.scale
+                pixelScale: app.totalScale
                 hovered: hover.hovered
                 onGalleryRequested: app.openGallery()
                 onHideRequested: Floating.shown = false
                 onCollapseRequested: app.setCollapsed(true)
+                onMenuRequested: (p) => Floating.showMenu(p.x, p.y)
             }
 
-            // Minimize / hide / menu: fade in while the mouse rests on the player.
-            Rectangle {
+            // Window buttons: shrink to a bubble, hide, menu (+ a resize grip for resizable players).
+            Item {
                 id: chrome
-                readonly property bool wanted: Floating.hoverButtons && hover.hovered && !Floating.dragging && !app.snapshotMode
-                anchors.top: parent.top
-                anchors.right: parent.right
-                anchors.margins: 6
-                width: chromeRow.implicitWidth + 6
-                height: 24
-                radius: 12
-                color: "#d9141019"
-                border.color: "#33ffffff"
-                border.width: 1
-                scale: 1 / Math.max(0.5, Floating.scale) // same on-screen size at any player scale
-                transformOrigin: Item.TopRight
+                anchors.fill: parent
+                readonly property bool wanted: !app.snapshotMode && !Floating.dragging
+                    && (app.chromeMode === "hover" ? hover.hovered : app.chromeMode === "doubleclick" ? app.chromeOpen : false)
                 opacity: 0
                 visible: opacity > 0
                 states: State {
                     when: chrome.wanted
                     PropertyChanges { chrome.opacity: 1 }
                 }
-                transitions: [
-                    Transition {
-                        to: "*"
-                        SequentialAnimation {
-                            PauseAnimation { duration: chrome.wanted ? 250 : 0 } // passing by doesn't flash it
-                            NumberAnimation { property: "opacity"; duration: 140; easing.type: Easing.OutCubic }
-                        }
+                transitions: Transition {
+                    SequentialAnimation {
+                        PauseAnimation { duration: chrome.wanted && app.chromeMode === "hover" ? 250 : 0 } // passing by doesn't flash it
+                        NumberAnimation { property: "opacity"; duration: 140; easing.type: Easing.OutCubic }
                     }
-                ]
+                }
+                // Double-click mode: the buttons go away by themselves once the mouse leaves.
+                Timer {
+                    interval: 1400
+                    running: app.chromeOpen && !hover.hovered && !gripMouse.pressed
+                    onTriggered: app.chromeOpen = false
+                }
 
-                Row {
-                    id: chromeRow
-                    anchors.centerIn: parent
-                    spacing: 0
-                    Repeater {
-                        model: [
-                            { icon: "minimize", act: "collapse" },
-                            { icon: "eyeoff", act: "hide" },
-                            { icon: "more", act: "menu" }
-                        ]
-                        Rectangle {
-                            id: chromeButton
-                            required property var modelData
-                            width: 24
-                            height: 20
-                            radius: 10
-                            color: chromeMouse.pressed ? "#40ffffff" : chromeMouse.containsMouse ? "#26ffffff" : "transparent"
-                            Icon {
-                                anchors.centerIn: parent
-                                width: 14
-                                height: 14
-                                name: chromeButton.modelData.icon
-                                color: "#f2eef8"
-                            }
-                            MouseArea {
-                                id: chromeMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: (m) => {
-                                    const act = chromeButton.modelData.act;
-                                    if (act === "collapse")
-                                        app.setCollapsed(true);
-                                    else if (act === "hide")
-                                        Floating.shown = false;
-                                    else {
-                                        const p = mapToItem(null, m.x, m.y);
-                                        Floating.showMenu(p.x, p.y);
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.margins: 6
+                    width: chromeRow.implicitWidth + 6
+                    height: 24
+                    radius: 12
+                    color: "#d9141019"
+                    border.color: "#33ffffff"
+                    border.width: 1
+                    scale: 1 / Math.max(0.5, app.totalScale) // same on-screen size at any player scale
+                    transformOrigin: Item.TopRight
+
+                    Row {
+                        id: chromeRow
+                        anchors.centerIn: parent
+                        Repeater {
+                            model: [
+                                { icon: "minimize", act: "collapse" },
+                                { icon: "eyeoff", act: "hide" },
+                                { icon: "more", act: "menu" }
+                            ]
+                            Rectangle {
+                                id: chromeButton
+                                required property var modelData
+                                width: 24
+                                height: 20
+                                radius: 10
+                                color: chromeMouse.pressed ? "#40ffffff" : chromeMouse.containsMouse ? "#26ffffff" : "transparent"
+                                Icon {
+                                    anchors.centerIn: parent
+                                    width: 14
+                                    height: 14
+                                    name: chromeButton.modelData.icon
+                                    color: "#f2eef8"
+                                }
+                                MouseArea {
+                                    id: chromeMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: (m) => {
+                                        const act = chromeButton.modelData.act;
+                                        app.chromeOpen = false;
+                                        if (act === "collapse")
+                                            app.setCollapsed(true);
+                                        else if (act === "hide")
+                                            Floating.shown = false;
+                                        else {
+                                            const p = mapToItem(null, m.x, m.y);
+                                            Floating.showMenu(p.x, p.y);
+                                        }
                                     }
                                 }
                             }
                         }
+                    }
+                }
+
+                // Resize grip (resizable players only).
+                Rectangle {
+                    visible: app.resize.mode !== "fixed"
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.margins: 4
+                    width: 22
+                    height: 22
+                    radius: 7
+                    color: gripMouse.pressed ? "#e6201a2b" : "#cc141019"
+                    border.color: "#33ffffff"
+                    scale: 1 / Math.max(0.5, app.totalScale)
+                    transformOrigin: Item.BottomRight
+                    Icon {
+                        anchors.centerIn: parent
+                        width: 14
+                        height: 14
+                        name: "grip"
+                        color: "#f2eef8"
+                    }
+                    MouseArea {
+                        id: gripMouse
+                        anchors.fill: parent
+                        anchors.margins: -4
+                        cursorShape: Qt.SizeFDiagCursor
+                        property point start
+                        property var startSize
+                        onPressed: (m) => {
+                            start = mapToItem(null, m.x, m.y);
+                            startSize = app.viewSize.slice();
+                        }
+                        onPositionChanged: (m) => {
+                            if (!pressed)
+                                return;
+                            // Window grows to the bottom-right: the pointer stays on the grip.
+                            const p = mapToItem(null, m.x, m.y);
+                            const dx = (p.x - start.x) / Floating.scale, dy = (p.y - start.y) / Floating.scale;
+                            if (app.resize.mode === "scale") {
+                                const k = Math.max((startSize[0] + dx) / startSize[0], (startSize[1] + dy) / startSize[1]);
+                                app.setChosenSize(startSize[0] * k, startSize[1] * k, false);
+                            } else {
+                                app.setChosenSize(startSize[0] + dx, startSize[1] + dy, false);
+                            }
+                        }
+                        onReleased: app.setChosenSize(app.viewSize[0], app.viewSize[1], true)
                     }
                 }
             }
@@ -298,7 +445,7 @@ QtObject {
             active: Floating.collapsed
             anchors.fill: parent
             sourceComponent: Item {
-                opacity: Floating.ghosted ? 0 : Floating.playerOpacity
+                opacity: (Floating.ghosted ? 0 : Floating.playerOpacity) * overlay.shownT
                 Bubble {
                     anchors.fill: parent
                     now: renderer.now
@@ -329,7 +476,9 @@ QtObject {
                         continue;
                     }
                     target.grabToImage((result) => {
-                        masks.push({ image: result.image, x: h.x, y: h.y, w: h.width, h: h.height });
+                        // Positions in the window, scaled like the player.
+                        masks.push({ image: result.image, x: h.x * app.playerZoom, y: h.y * app.playerZoom,
+                                     w: h.width * app.playerZoom, h: h.height * app.playerZoom });
                         if (--pending === 0)
                             Floating.setBlurMasks(masks);
                     });
@@ -337,6 +486,8 @@ QtObject {
             }
         }
         onVisibleChanged: if (visible) blurUpdate.restart()
+        onWidthChanged: blurUpdate.restart()
+        onHeightChanged: blurUpdate.restart()
     }
     property Connections blurWatch: Connections {
         target: app

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "Schema.js" as Schema
+import "Layout.js" as Sizing
 
 // Right panel: properties of the selected element (or of the player, when nothing is selected).
 Rectangle {
@@ -104,6 +105,72 @@ Rectangle {
                     color: Theme.dim
                     font.pixelSize: 11
                 }
+
+                // ---- how the player behaves on screen ----
+                InspectorSection {
+                    id: onScreen
+                    title: qsTr("On screen")
+                    iconName: "monitor"
+                    readonly property var win: { insp.editor.rev; return insp.editor.skin && insp.editor.skin.window ? insp.editor.skin.window : ({}); }
+                    FieldRow {
+                        Layout.fillWidth: true
+                        field: ({ k: "chrome", l: QT_TR_NOOP("Window buttons (shrink, hide, menu)"), t: "enum", ctx: "Inspector", opts: [
+                            ["doubleclick", QT_TR_NOOP("Show on double click (recommended)")],
+                            ["hover", QT_TR_NOOP("Show on hover")],
+                            ["never", QT_TR_NOOP("Never: this player has its own buttons")]],
+                            hint: QT_TR_NOOP("Your own buttons can shrink, hide or open the menu too (Button → Action).") })
+                        value: onScreen.win.chrome || "doubleclick"
+                        onEdited: (v) => insp.editor.setWindow("chrome", v === "doubleclick" ? "" : v)
+                    }
+                    FieldRow {
+                        Layout.fillWidth: true
+                        field: ({ k: "resize", l: QT_TR_NOOP("Resizing"), t: "enum", ctx: "Inspector", opts: [
+                            ["fixed", QT_TR_NOOP("Fixed size")],
+                            ["scale", QT_TR_NOOP("Zoom (everything grows together)")],
+                            ["free", QT_TR_NOOP("Free (the layout adapts)")]],
+                            hint: QT_TR_NOOP("Free: set each element's constraints in Position and size. People resize it with the corner grip or Ctrl + mouse wheel.") })
+                        value: onScreen.win.resize || "fixed"
+                        onEdited: (v) => insp.editor.setWindow("resize", v === "fixed" ? "" : v)
+                    }
+                    GridLayout {
+                        visible: insp.editor.resizeMode !== "fixed"
+                        Layout.fillWidth: true
+                        columns: 2
+                        columnSpacing: 8
+                        rowSpacing: 4
+                        Repeater {
+                            model: insp.editor.resizeMode === "free"
+                                   ? [["minWidth", qsTr("Min. width")], ["maxWidth", qsTr("Max. width")], ["minHeight", qsTr("Min. height")], ["maxHeight", qsTr("Max. height")]]
+                                   : [["minWidth", qsTr("Min. width")], ["maxWidth", qsTr("Max. width")]]
+                            delegate: ColumnLayout {
+                                required property var modelData
+                                spacing: 1
+                                Layout.fillWidth: true
+                                Label { text: modelData[1]; color: Theme.dim; font.pixelSize: 11 }
+                                SpinBox {
+                                    Layout.fillWidth: true
+                                    from: 40; to: 4000; editable: true
+                                    readonly property var info: { insp.editor.rev; return Sizing.resizeInfo(insp.editor.skin); }
+                                    value: info[modelData[0]]
+                                    onValueModified: insp.editor.setWindow(modelData[0], value)
+                                }
+                            }
+                        }
+                    }
+                    FieldRow {
+                        Layout.fillWidth: true
+                        field: ({ k: "songChange", l: QT_TR_NOOP("When the song changes"), t: "enum", ctx: "Inspector", opts: [
+                            ["ripple", QT_TR_NOOP("A ripple from the middle")], ["pulse", QT_TR_NOOP("A soft pulse")], ["none", QT_TR_NOOP("Nothing")]] })
+                        value: onScreen.win.songChange || "ripple"
+                        onEdited: (v) => insp.editor.setWindow("songChange", v === "ripple" ? "" : v)
+                    }
+                    ToggleSwitch {
+                        Layout.fillWidth: true
+                        text: qsTr("Buttons send a ripple across the player")
+                        checked: onScreen.win.clickRipple !== false
+                        onToggled: insp.editor.setWindow("clickRipple", checked ? "" : false)
+                    }
+                }
             }
 
             // ---------------- selected element ----------------
@@ -177,6 +244,46 @@ Rectangle {
                         IconButton { size: 28; iconName: "alignTop"; tip: qsTr("Align top"); onClicked: insp.editor.align("top") }
                         IconButton { size: 28; iconName: "alignVCenter"; tip: qsTr("Center vertically"); onClicked: insp.editor.align("vcenter") }
                         IconButton { size: 28; iconName: "alignBottom"; tip: qsTr("Align bottom"); onClicked: insp.editor.align("bottom") }
+                    }
+                    // Constraints (free resizing): where this element goes when the player is resized.
+                    GridLayout {
+                        visible: insp.editor.resizeMode === "free"
+                        Layout.fillWidth: true
+                        columns: 2
+                        columnSpacing: 8
+                        rowSpacing: 2
+                        Label { text: qsTr("When resized, horizontally"); color: Theme.dim; font.pixelSize: 11; Layout.columnSpan: 2 }
+                        ComboBox {
+                            Layout.fillWidth: true
+                            Layout.columnSpan: 2
+                            readonly property var modes: ["left", "right", "center", "stretch", "scale"]
+                            model: [qsTr("Stay on the left"), qsTr("Follow the right edge"), qsTr("Stay centered"), qsTr("Stretch with it"), qsTr("Scale with it")]
+                            currentIndex: Math.max(0, modes.indexOf(insp.el && insp.el.pin ? insp.el.pin.h || "left" : "left"))
+                            onActivated: (i) => { const m = modes[i]; insp.editor.mutate(e => e.pin = Object.assign({}, e.pin || {}, { h: m }), "pin.h"); }
+                        }
+                        Label { text: qsTr("…and vertically"); color: Theme.dim; font.pixelSize: 11; Layout.columnSpan: 2 }
+                        ComboBox {
+                            Layout.fillWidth: true
+                            Layout.columnSpan: 2
+                            readonly property var modes: ["top", "bottom", "center", "stretch", "scale"]
+                            model: [qsTr("Stay at the top"), qsTr("Follow the bottom edge"), qsTr("Stay centered"), qsTr("Stretch with it"), qsTr("Scale with it")]
+                            currentIndex: Math.max(0, modes.indexOf(insp.el && insp.el.pin ? insp.el.pin.v || "top" : "top"))
+                            onActivated: (i) => { const m = modes[i]; insp.editor.mutate(e => e.pin = Object.assign({}, e.pin || {}, { v: m }), "pin.v"); }
+                        }
+                        Label { text: qsTr("Hide if narrower than"); color: Theme.dim; font.pixelSize: 11 }
+                        Label { text: qsTr("…or shorter than"); color: Theme.dim; font.pixelSize: 11 }
+                        SpinBox {
+                            Layout.fillWidth: true
+                            from: 0; to: 4000; editable: true
+                            value: insp.el ? insp.el.hideBelowW || 0 : 0
+                            onValueModified: { const v = value; insp.editor.mutate(e => e.hideBelowW = v, "hideBelowW"); }
+                        }
+                        SpinBox {
+                            Layout.fillWidth: true
+                            from: 0; to: 4000; editable: true
+                            value: insp.el ? insp.el.hideBelowH || 0 : 0
+                            onValueModified: { const v = value; insp.editor.mutate(e => e.hideBelowH = v, "hideBelowH"); }
+                        }
                     }
                     FieldRow {
                         Layout.fillWidth: true

@@ -81,6 +81,7 @@ set(QML_SOURCES
     qml/ui/ShortcutsDialog.qml
     qml/ui/KeyRecorder.qml
     qml/ui/ToggleSwitch.qml
+    qml/ui/LikedPage.qml
     qml/ui/ConfirmDialog.qml
     qml/ui/Toast.qml
 )

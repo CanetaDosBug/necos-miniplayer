@@ -16,6 +16,7 @@ Item {
 
     readonly property var categories: [
         { id: "all", label: qsTr("All") },
+        { id: "favorites", label: qsTr("★ Favorites") },
         { id: "mine", label: qsTr("Mine") },
         { id: "cute", label: qsTr("Cute") },
         { id: "futuristic", label: qsTr("Futuristic") },
@@ -28,7 +29,9 @@ Item {
         return skins.filter(s => {
             if (filter === "mine" && s.builtin)
                 return false;
-            if (filter !== "all" && filter !== "mine" && (s.tags || []).indexOf(filter) < 0)
+            if (filter === "favorites" && !s.favorite)
+                return false;
+            if (["all", "mine", "favorites"].indexOf(filter) < 0 && (s.tags || []).indexOf(filter) < 0)
                 return false;
             return !q || (s.displayName + " " + s.displayDescription + " " + s.author).toLowerCase().indexOf(q) >= 0;
         });
@@ -92,9 +95,9 @@ Item {
         // Wide cards, so most players preview at 1:1 (pixel-exact).
         readonly property int columns: Math.max(1, Math.floor((width - 16) / 420))
         cellWidth: Math.floor((width - 16) / columns)
-        cellHeight: 340
+        cellHeight: 402
         boundsBehavior: Flickable.StopAtBounds
-        cacheBuffer: 340
+        cacheBuffer: 402
         ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
         header: ColumnLayout {
@@ -220,6 +223,7 @@ Item {
                 author: modelData.author
                 description: modelData.displayDescription
                 builtin: modelData.builtin
+                favorite: modelData.favorite
                 active: modelData.id === Skins.activeSkinId
                 onUse: gallery.useSkin(modelData.id, modelData.displayName)
                 onEdit: gallery.editRequested(modelData.id)

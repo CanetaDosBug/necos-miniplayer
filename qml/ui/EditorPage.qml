@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
 import "Schema.js" as Schema
+import "Layout.js" as Sizing
 
 // Editor: layers on the left, stage in the middle, properties on the right.
 Item {
@@ -91,6 +92,24 @@ Item {
         skin.canvas = { width: Math.max(40, Math.min(2000, w)), height: Math.max(40, Math.min(2000, h)) };
         touch();
     }
+    // Player-level behavior (window buttons, resizing, effects): skin.window.
+    function setWindow(key, value) {
+        remember("window." + key);
+        const w = Object.assign({}, skin.window || {});
+        if (value === undefined || value === null || value === "")
+            delete w[key];
+        else
+            w[key] = value;
+        skin.window = w;
+        touch();
+    }
+    readonly property string resizeMode: { rev; return skin && skin.window && skin.window.resize ? skin.window.resize : "fixed"; }
+    // Try a size (free resizing): the stage shows the player laid out at that size.
+    property real previewW: 0
+    property real previewH: 0
+    readonly property bool previewing: resizeMode === "free" && previewW > 0
+                                       && (previewW !== skin.canvas.width || previewH !== skin.canvas.height)
+    onResizeModeChanged: { previewW = 0; previewH = 0; }
     function addElement(type, init) {
         if (!skin) return -1;
         remember("add");
@@ -428,8 +447,10 @@ Item {
 
             Item {
                 id: stage
-                width: page.skin ? page.skin.canvas.width * page.zoom : 0
-                height: page.skin ? page.skin.canvas.height * page.zoom : 0
+                readonly property real viewW: page.previewing ? page.previewW : (page.skin ? page.skin.canvas.width : 0)
+                readonly property real viewH: page.previewing ? page.previewH : (page.skin ? page.skin.canvas.height : 0)
+                width: viewW * page.zoom
+                height: viewH * page.zoom
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: -12
 
@@ -443,7 +464,8 @@ Item {
                 Label {
                     anchors.bottom: parent.top
                     anchors.bottomMargin: 6
-                    text: page.skin ? page.skin.canvas.width + " × " + page.skin.canvas.height : ""
+                    text: !page.skin ? "" : page.previewing ? qsTr("Previewing %1 × %2 (designed at %3 × %4)").arg(Math.round(stage.viewW)).arg(Math.round(stage.viewH)).arg(page.skin.canvas.width).arg(page.skin.canvas.height)
+                                                             : page.skin.canvas.width + " × " + page.skin.canvas.height
                     color: page.stageBg === "light" ? "#77708a" : "#a8a2bc"
                     font.pixelSize: 11
                 }
@@ -455,9 +477,51 @@ Item {
                         skin: page.skin
                         rev: page.rev
                         demo: true
-                        editMode: true
+                        editMode: !page.previewing
                         running: page.active
                         pixelScale: page.zoom
+                        viewWidth: stage.viewW
+                        viewHeight: stage.viewH
+                    }
+                }
+
+                // Free resizing: drag this corner to try the player at other sizes.
+                Rectangle {
+                    visible: page.resizeMode === "free"
+                    x: stage.width - width / 2
+                    y: stage.height - height / 2
+                    width: 16
+                    height: 16
+                    radius: 8
+                    color: previewGrip.pressed ? Theme.accent : Theme.accent2
+                    border.color: "white"
+                    border.width: 2
+                    z: 50
+                    ToolTip.visible: previewGrip.containsMouse && !previewGrip.pressed
+                    ToolTip.text: qsTr("Drag to try other sizes (double click to go back)")
+                    MouseArea {
+                        id: previewGrip
+                        anchors.fill: parent
+                        anchors.margins: -6
+                        hoverEnabled: true
+                        cursorShape: Qt.SizeFDiagCursor
+                        property point start
+                        property size startSize
+                        onPressed: (m) => {
+                            start = mapToItem(stageArea, m.x, m.y);
+                            startSize = Qt.size(stage.viewW, stage.viewH);
+                        }
+                        onPositionChanged: (m) => {
+                            if (!pressed)
+                                return;
+                            const p = mapToItem(stageArea, m.x, m.y);
+                            // The stage is centered: it grows both ways, so the pointer moves half as much.
+                            const c = Sizing.clampSize(Sizing.resizeInfo(page.skin), startSize.width + (p.x - start.x) * 2 / page.zoom,
+                                                       startSize.height + (p.y - start.y) * 2 / page.zoom);
+                            page.previewW = c[0];
+                            page.previewH = c[1];
+                        }
+                        onDoubleClicked: { page.previewW = 0; page.previewH = 0; }
                     }
                 }
 
@@ -467,6 +531,7 @@ Item {
 
                 MouseArea {
                     id: stageMouse
+                    enabled: !page.previewing // editing happens at the designed size
                     anchors.fill: parent
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     property point start
@@ -541,7 +606,7 @@ Item {
                 // Selection + handles on the four corners
                 Rectangle {
                     id: selBox
-                    visible: !!page.selEl
+                    visible: !!page.selEl && !page.previewing
                     x: page.selEl ? page.selEl.x * page.zoom - 1 : 0
                     y: page.selEl ? page.selEl.y * page.zoom - 1 : 0
                     width: page.selEl ? page.selEl.w * page.zoom + 2 : 0
@@ -691,6 +756,12 @@ Item {
                     }
                     Label { text: Math.round(page.zoom * 100) + "%"; color: Theme.text; font.pixelSize: 12; Layout.preferredWidth: 42 }
                     PillButton { compact: true; text: qsTr("Fit"); onClicked: page.fitZoom() }
+                    PillButton {
+                        visible: page.previewing
+                        compact: true
+                        text: qsTr("Back to the designed size")
+                        onClicked: { page.previewW = 0; page.previewH = 0; }
+                    }
                 }
             }
         }

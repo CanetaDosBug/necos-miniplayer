@@ -111,17 +111,25 @@ private slots:
     {
         {
             OverlayController o(nullptr);
-            QVERIFY(o.hoverButtons()); // on by default: the easy way to shrink or hide the player
-            QVERIFY(!o.aboveFullscreen()); // fullscreen games cover the player by default
-            o.setHoverButtons(false);
+            QCOMPARE(o.chromeMode(), QStringLiteral("auto")); // the player decides: double click by default
+            QVERIFY(o.onlyWithMusic());                       // out of sight when nothing plays
+            QVERIFY(!o.aboveFullscreen());                    // fullscreen games cover the player by default
+            o.setChromeMode(QStringLiteral("hover"));
+            o.setChromeMode(QStringLiteral("nonsense"));      // ignored
+            o.setOnlyWithMusic(false);
             o.setAboveFullscreen(true);
             o.setFreezeWhenPaused(false);
+            o.setPlayerSize(QStringLiteral("builtin:fluffy-cloud"), 420, 190);
         }
         OverlayController again(nullptr);
-        QVERIFY(!again.hoverButtons());
+        QCOMPARE(again.chromeMode(), QStringLiteral("hover"));
+        QVERIFY(!again.onlyWithMusic());
         QVERIFY(again.aboveFullscreen());
         QVERIFY(!again.freezeWhenPaused());
-        again.setHoverButtons(true);
+        QCOMPARE(again.playerSize(QStringLiteral("builtin:fluffy-cloud")), QSizeF(420, 190));
+        QVERIFY(!again.playerSize(QStringLiteral("builtin:never-resized")).isValid());
+        again.setChromeMode(QStringLiteral("auto"));
+        again.setOnlyWithMusic(true);
         again.setAboveFullscreen(false);
         again.setFreezeWhenPaused(true);
     }

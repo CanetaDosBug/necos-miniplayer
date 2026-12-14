@@ -22,6 +22,8 @@ class SkinManager : public QObject
     Q_PROPERTY(QString activeSkinId READ activeSkinId WRITE setActiveSkinId NOTIFY activeSkinIdChanged)
     Q_PROPERTY(QString skinsFolder READ skinsFolder CONSTANT)
     Q_PROPERTY(int revision READ revision NOTIFY skinsChanged)
+    // Starred players: the only ones listed in the tray / player menu.
+    Q_PROPERTY(QStringList favorites READ favorites NOTIFY favoritesChanged)
     // The HTML/CSS element uses Chromium; NECO_NO_WEB=1 turns it off (tests, machines without a GPU).
     Q_PROPERTY(bool webEnabled READ webEnabled CONSTANT)
 
@@ -49,6 +51,9 @@ public:
     Q_INVOKABLE bool deleteSkin(const QString &id);
     Q_INVOKABLE bool isBuiltin(const QString &id) const;
     Q_INVOKABLE bool exists(const QString &id) const;
+    QStringList favorites() const { return m_favorites; }
+    Q_INVOKABLE bool isFavorite(const QString &id) const { return m_favorites.contains(id); }
+    Q_INVOKABLE void setFavorite(const QString &id, bool on);
 
     Q_INVOKABLE QString exportSkin(const QString &json, const QUrl &file) const; // "" = ok, else an error
     Q_INVOKABLE QVariantMap importSkin(const QUrl &file);                         // {ok, id, name, error}
@@ -64,6 +69,7 @@ public:
     static QVariantMap svgToPath(const QByteArray &svg);
 
 signals:
+    void favoritesChanged();
     void activeSkinIdChanged();
     void skinSaved(const QString &id);
     void skinsChanged();
@@ -79,6 +85,7 @@ private:
     QString m_dir;
     QString m_cacheDir;
     QString m_active;
+    QStringList m_favorites;
     int m_revision = 0;
     QHash<QString, QUrl> m_assetCache;
     QFileSystemWatcher m_watcher;

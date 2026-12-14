@@ -11,6 +11,7 @@ Rectangle {
     property string description
     property bool builtin
     property bool active
+    property bool favorite
     property var skinData: null
     signal use()
     signal edit()
@@ -44,7 +45,7 @@ Rectangle {
         Rectangle { // preview
             id: previewBox
             Layout.fillWidth: true
-            Layout.preferredHeight: 214
+            Layout.preferredHeight: 276
             radius: 10
             clip: true
             gradient: Gradient {
@@ -73,6 +74,20 @@ Rectangle {
                     scale: fit.k
                     transformOrigin: Item.TopLeft
                 }
+            }
+            // Star: starred players are the ones listed in the floating player's menu.
+            IconButton {
+                anchors.top: parent.top
+                anchors.right: parent.right
+                anchors.margins: 6
+                size: 30
+                z: 2
+                iconName: card.favorite ? "star" : "starOutline"
+                tint: card.favorite ? "#ffd166" : "#ccffffff"
+                tip: card.favorite ? qsTr("Remove from favorites") : qsTr("Add to favorites (listed in the player's menu)")
+                onClicked: Skins.setFavorite(card.skinId, !card.favorite)
+                opacity: card.favorite || hh.hovered ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 120 } }
             }
             MouseArea { // clicking the preview uses the player; double click edits it
                 anchors.fill: parent
