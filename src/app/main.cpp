@@ -298,18 +298,23 @@ int main(int argc, char *argv[])
     if (!cli.isSet(snapshotOpt)) {
         QLocalSocket probe;
         probe.connectToServer(socketName);
-        if (probe.waitForConnected(300)) {
+        if (probe.waitForConnected(1000)) {
             probe.write(messages.join(QLatin1Char('\n')).toUtf8() + '\n');
             probe.waitForBytesWritten(500);
             probe.disconnectFromServer();
             return 0;
         }
     }
-    QLocalServer::removeServer(socketName);
     QLocalServer instanceServer;
     instanceServer.setSocketOptions(QLocalServer::UserAccessOption);
-    if (!cli.isSet(snapshotOpt))
-        instanceServer.listen(socketName);
+    // `--snapshot` may run next to your real player: it never touches its socket (removing it
+    // would make the next launch start a second player instead of talking to the first one).
+    if (!cli.isSet(snapshotOpt)) {
+        QLocalServer::removeServer(socketName); // nobody answered: a leftover from a crash
+        if (!instanceServer.listen(socketName))
+            qWarning("Could not open the single-instance socket (%s): a second launch will start another player",
+                     qPrintable(instanceServer.errorString()));
+    }
 
     // ---- Normal mode: floating player + tray (+ main window on demand) ----
     engine.loadFromModule("Necos", "Main");
@@ -359,6 +364,21 @@ int main(int argc, char *argv[])
             QObject::connect(c, &QLocalSocket::disconnected, c, &QObject::deleteLater);
         }
     });
+
+#ifndef Q_OS_WIN
+    // If something wipes the socket file (a /tmp cleaner…), put it back, or the next launch would
+    // start a second player instead of talking to this one.
+    if (!cli.isSet(snapshotOpt)) {
+        auto *socketGuard = new QTimer(&app);
+        QObject::connect(socketGuard, &QTimer::timeout, &app, [&instanceServer, socketName] {
+            if (!QFile::exists(instanceServer.fullServerName())) {
+                instanceServer.close();
+                instanceServer.listen(socketName);
+            }
+        });
+        socketGuard->start(30 * 1000);
+    }
+#endif
 
     // First launch: show the gallery so people pick a look.
     QSettings settings;
