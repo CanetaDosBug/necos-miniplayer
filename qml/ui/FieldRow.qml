@@ -69,7 +69,7 @@ ColumnLayout {
 
     Component {
         id: numC
-        SpinBox {
+        ThemeSpinBox {
             from: row.field.min !== undefined ? row.field.min : -9999
             to: row.field.max !== undefined ? row.field.max : 9999
             value: Math.round(row.value || 0)
@@ -81,7 +81,7 @@ ColumnLayout {
         id: sliderC
         RowLayout {
             spacing: 8
-            Slider {
+            ThemeSlider {
                 id: sl
                 Layout.fillWidth: true
                 from: row.field.min; to: row.field.max
@@ -117,7 +117,7 @@ ColumnLayout {
     }
     Component {
         id: enumC
-        ComboBox {
+        ThemeComboBox {
             model: row.field.opts.map(o => ({ value: o[0], text: qsTranslate("Schema", o[1]) }))
             textRole: "text"
             valueRole: "value"
@@ -129,7 +129,7 @@ ColumnLayout {
         id: fontC
         ColumnLayout {
             spacing: 4
-            ComboBox {
+            ThemeComboBox {
                 Layout.fillWidth: true
                 readonly property var custom: row.assetNames("font")
                 // App font, the bundled fonts, fonts stored in the player, then every system font.
@@ -154,7 +154,7 @@ ColumnLayout {
             readonly property var list: row.props && row.props.corners && row.props.corners.length === 4 ? row.props.corners : null
             RowLayout {
                 spacing: 6
-                SpinBox {
+                ThemeSpinBox {
                     Layout.fillWidth: true
                     enabled: !cornersBox.list
                     from: row.field.min !== undefined ? row.field.min : 0
@@ -191,7 +191,7 @@ ColumnLayout {
                         spacing: 1
                         Layout.fillWidth: true
                         Label { text: modelData; color: Theme.faint; font.pixelSize: 10 }
-                        SpinBox {
+                        ThemeSpinBox {
                             Layout.fillWidth: true
                             from: 0
                             to: row.field.max !== undefined ? row.field.max : 400
@@ -210,7 +210,7 @@ ColumnLayout {
     }
     Component {
         id: textC
-        TextField {
+        ThemeTextField {
             text: row.value === undefined ? "" : row.value
             selectByMouse: true
             onTextEdited: row.edited(text)
@@ -260,7 +260,7 @@ ColumnLayout {
         id: imageC
         ColumnLayout {
             spacing: 4
-            ComboBox {
+            ThemeComboBox {
                 Layout.fillWidth: true
                 readonly property var custom: row.assetNames("image")
                 model: (row.field.assetsOnly ? [{ value: "", text: qsTr("(none)") }] : Schema.builtinImages.map(o => ({ value: o[0], text: qsTranslate("Schema", o[1]) })))

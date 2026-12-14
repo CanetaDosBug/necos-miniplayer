@@ -149,9 +149,9 @@ Item {
         }
     }
 
-    Rectangle { // HTML turned off (NECO_NO_WEB / no WebEngine): just an outline where it would be
+    Rectangle { // HTML turned off (NECO_NO_WEB) or Qt WebEngine missing: just an outline where it would be
         anchors.fill: parent
-        visible: host.type === "html" && !Skins.webEnabled
+        visible: host.type === "html" && (!Skins.webEnabled || htmlLoader.status === Loader.Error)
         color: "#22b07cff"
         border.color: "#b07cff"
         radius: 8

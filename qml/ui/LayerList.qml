@@ -75,7 +75,7 @@ Rectangle {
                             opacity: row.e && row.e.visible === false ? 0.4 : 1
                             font.pixelSize: 13
                         }
-                        TextField {
+                        ThemeTextField {
                             id: nameEdit
                             anchors.fill: parent
                             anchors.topMargin: 4

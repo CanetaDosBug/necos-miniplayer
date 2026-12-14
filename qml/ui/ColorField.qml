@@ -55,7 +55,7 @@ RowLayout {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: dialog.open() }
     }
 
-    TextField {
+    ThemeTextField {
         Layout.fillWidth: true
         text: field.value
         placeholderText: field.optional ? qsTr("none") : "#AARRGGBB"

@@ -57,13 +57,13 @@ Rectangle {
                     text: qsTr("Click an element on the stage (or in the layer list) to edit it. The player's name and size are below.")
                 }
                 Label { text: qsTr("Name"); color: Theme.dim; font.pixelSize: 11 }
-                TextField {
+                ThemeTextField {
                     Layout.fillWidth: true
                     text: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.meta.name : ""; }
                     onTextEdited: insp.editor.setMeta("name", text)
                 }
                 Label { text: qsTr("Author"); color: Theme.dim; font.pixelSize: 11 }
-                TextField {
+                ThemeTextField {
                     Layout.fillWidth: true
                     placeholderText: qsTr("your @, for whoever gets this player")
                     text: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.meta.author || "" : ""; }
@@ -79,13 +79,13 @@ Rectangle {
                 }
                 Label { text: qsTr("Canvas size (width × height)"); color: Theme.dim; font.pixelSize: 11 }
                 RowLayout {
-                    SpinBox {
+                    ThemeSpinBox {
                         from: 40; to: 2000; editable: true
                         value: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.canvas.width : 0; }
                         onValueModified: insp.editor.setCanvas(value, insp.editor.skin.canvas.height)
                     }
                     Label { text: "×"; color: Theme.dim }
-                    SpinBox {
+                    ThemeSpinBox {
                         from: 40; to: 2000; editable: true
                         value: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.canvas.height : 0; }
                         onValueModified: insp.editor.setCanvas(insp.editor.skin.canvas.width, value)
@@ -147,7 +147,7 @@ Rectangle {
                                 spacing: 1
                                 Layout.fillWidth: true
                                 Label { text: modelData[1]; color: Theme.dim; font.pixelSize: 11 }
-                                SpinBox {
+                                ThemeSpinBox {
                                     Layout.fillWidth: true
                                     from: 40; to: 4000; editable: true
                                     readonly property var info: { insp.editor.rev; return Sizing.resizeInfo(insp.editor.skin); }
@@ -198,7 +198,7 @@ Rectangle {
                         Label { text: insp.type ? qsTranslate("Schema", insp.type.description) : ""; color: Theme.faint; font.pixelSize: 11; Layout.fillWidth: true; elide: Text.ElideRight }
                     }
                 }
-                TextField {
+                ThemeTextField {
                     objectName: "layerNameField"
                     Layout.fillWidth: true
                     Layout.topMargin: 6
@@ -223,7 +223,7 @@ Rectangle {
                                 spacing: 2
                                 Layout.fillWidth: true
                                 Label { text: modelData[1]; color: Theme.dim; font.pixelSize: 11 }
-                                SpinBox {
+                                ThemeSpinBox {
                                     Layout.fillWidth: true
                                     from: modelData[0] === "w" || modelData[0] === "h" ? 1 : -4000
                                     to: 4000
@@ -253,7 +253,7 @@ Rectangle {
                         columnSpacing: 8
                         rowSpacing: 2
                         Label { text: qsTr("When resized, horizontally"); color: Theme.dim; font.pixelSize: 11; Layout.columnSpan: 2 }
-                        ComboBox {
+                        ThemeComboBox {
                             Layout.fillWidth: true
                             Layout.columnSpan: 2
                             readonly property var modes: ["left", "right", "center", "stretch", "scale"]
@@ -262,7 +262,7 @@ Rectangle {
                             onActivated: (i) => { const m = modes[i]; insp.editor.mutate(e => e.pin = Object.assign({}, e.pin || {}, { h: m }), "pin.h"); }
                         }
                         Label { text: qsTr("…and vertically"); color: Theme.dim; font.pixelSize: 11; Layout.columnSpan: 2 }
-                        ComboBox {
+                        ThemeComboBox {
                             Layout.fillWidth: true
                             Layout.columnSpan: 2
                             readonly property var modes: ["top", "bottom", "center", "stretch", "scale"]
@@ -272,13 +272,13 @@ Rectangle {
                         }
                         Label { text: qsTr("Hide if narrower than"); color: Theme.dim; font.pixelSize: 11 }
                         Label { text: qsTr("…or shorter than"); color: Theme.dim; font.pixelSize: 11 }
-                        SpinBox {
+                        ThemeSpinBox {
                             Layout.fillWidth: true
                             from: 0; to: 4000; editable: true
                             value: insp.el ? insp.el.hideBelowW || 0 : 0
                             onValueModified: { const v = value; insp.editor.mutate(e => e.hideBelowW = v, "hideBelowW"); }
                         }
-                        SpinBox {
+                        ThemeSpinBox {
                             Layout.fillWidth: true
                             from: 0; to: 4000; editable: true
                             value: insp.el ? insp.el.hideBelowH || 0 : 0

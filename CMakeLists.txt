@@ -81,6 +81,10 @@ set(QML_SOURCES
     qml/ui/ShortcutsDialog.qml
     qml/ui/KeyRecorder.qml
     qml/ui/ToggleSwitch.qml
+    qml/ui/ThemeSlider.qml
+    qml/ui/ThemeComboBox.qml
+    qml/ui/ThemeSpinBox.qml
+    qml/ui/ThemeTextField.qml
     qml/ui/LikedPage.qml
     qml/ui/ConfirmDialog.qml
     qml/ui/Toast.qml

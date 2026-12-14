@@ -736,7 +736,7 @@ Item {
                     anchors.centerIn: parent
                     spacing: 6
                     Label { text: qsTr("Background"); color: Theme.dim; font.pixelSize: 12; Layout.leftMargin: 4 }
-                    ComboBox {
+                    ThemeComboBox {
                         Layout.preferredWidth: 150
                         model: [{ v: "wallpaper", t: qsTr("Wallpaper") }, { v: "checker", t: qsTr("Checkerboard") }, { v: "dark", t: qsTr("Dark") }, { v: "light", t: qsTr("Light") }]
                         focusPolicy: Qt.NoFocus
@@ -747,7 +747,7 @@ Item {
                     }
                     Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 22; color: Theme.border }
                     Label { text: qsTr("Zoom"); color: Theme.dim; font.pixelSize: 12 }
-                    Slider {
+                    ThemeSlider {
                         focusPolicy: Qt.NoFocus
                         from: 0.25; to: 6
                         value: page.zoom

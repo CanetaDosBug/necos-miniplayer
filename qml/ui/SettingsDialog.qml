@@ -17,6 +17,17 @@ Dialog {
     background: Rectangle { radius: Theme.radius + 4; color: Theme.panel; border.color: Theme.borderStrong }
     Overlay.modal: Rectangle { color: "#a60a0810" }
 
+    // Scrolls to a section (the docs pictures use it to show the music sources).
+    function showSection(name) {
+        if (name === "sources")
+            sectionScroll.restart();
+    }
+    Timer {
+        id: sectionScroll
+        interval: 350 // after the dialog has opened and laid out its content
+        onTriggered: scroller.contentItem.contentY = Math.max(0, Math.min(sourcesHeading.y - 8, scroller.contentItem.contentHeight - scroller.height))
+    }
+
     component Heading: Label {
         color: Theme.accent
         font.pixelSize: 12
@@ -47,6 +58,7 @@ Dialog {
         Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
 
         ScrollView {
+            id: scroller
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentWidth: availableWidth
@@ -62,7 +74,7 @@ Dialog {
                 RowLayout {
                     Layout.fillWidth: true
                     Icon { Layout.preferredWidth: 18; Layout.preferredHeight: 18; name: "language"; color: Theme.dim }
-                    ComboBox {
+                    ThemeComboBox {
                         Layout.fillWidth: true
                         model: Lang.languages
                         textRole: "name"
@@ -75,21 +87,21 @@ Dialog {
                 // ---------------------------------------------------------------- player
                 Heading { text: qsTr("Floating player") }
                 Label { text: qsTr("Size: %1%").arg(Math.round(Floating.scale * 100)); color: Theme.text }
-                Slider {
+                ThemeSlider {
                     Layout.fillWidth: true
                     from: 0.5; to: 2.5; stepSize: 0.05
                     value: Floating.scale
                     onMoved: Floating.scale = value
                 }
                 Label { text: qsTr("Opacity: %1%").arg(Math.round(Floating.playerOpacity * 100)); color: Theme.text }
-                Slider {
+                ThemeSlider {
                     Layout.fillWidth: true
                     from: 0.2; to: 1; stepSize: 0.05
                     value: Floating.playerOpacity
                     onMoved: Floating.playerOpacity = value
                 }
                 Label { text: qsTr("Monitor"); color: Theme.text }
-                ComboBox {
+                ThemeComboBox {
                     Layout.fillWidth: true
                     model: Floating.screens
                     currentIndex: Math.max(0, Floating.screens.indexOf(Floating.screenName))
@@ -97,7 +109,7 @@ Dialog {
                 }
                 Hint { text: qsTr("Tip: you can also just drag the player to another monitor.") }
                 Label { text: qsTr("Window buttons (shrink, hide, menu, resize)"); color: Theme.text }
-                ComboBox {
+                ThemeComboBox {
                     Layout.fillWidth: true
                     readonly property var modes: ["auto", "doubleclick", "hover", "never"]
                     model: [qsTr("Up to the player (double click by default)"), qsTr("Double click the player"),
@@ -142,7 +154,7 @@ Dialog {
                 Hint { text: qsTr("The tray icon also hides and shows it: left click toggles, middle click plays/pauses.") }
 
                 // ---------------------------------------------------------------- sources
-                Heading { text: qsTr("Music sources") }
+                Heading { id: sourcesHeading; text: qsTr("Music sources") }
                 Toggle {
                     text: qsTr("Filter what shows up on the player")
                     checked: Media.filterSources
@@ -173,7 +185,7 @@ Dialog {
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
-                        ComboBox {
+                        ThemeComboBox {
                             Layout.preferredWidth: 170
                             readonly property var rules: ["always", "music", "never"]
                             model: [qsTr("Always"), qsTr("Only music"), qsTr("Never")]
@@ -190,7 +202,7 @@ Dialog {
                 // ---------------------------------------------------------------- music
                 Heading { text: qsTr("Music") }
                 Label { text: qsTr("Where the music comes from"); color: Theme.text }
-                ComboBox {
+                ThemeComboBox {
                     Layout.fillWidth: true
                     readonly property var ids: [""].concat(Media.players)
                     model: [qsTr("Automatic (whatever is playing)")].concat(Media.playerNames)
@@ -208,7 +220,7 @@ Dialog {
                 RowLayout {
                     Label { text: qsTr("Frames per second"); color: Theme.text }
                     Item { Layout.fillWidth: true }
-                    ComboBox {
+                    ThemeComboBox {
                         model: [30, 60]
                         currentIndex: Audio.fps >= 60 ? 1 : 0
                         onActivated: Audio.fps = currentValue
@@ -216,7 +228,7 @@ Dialog {
                 }
                 Hint { text: qsTr("30 frames per second uses less CPU; 60 is smoother.") }
                 Label { text: qsTr("Sound sensitivity: %1×").arg(Audio.sensitivity.toFixed(1)); color: Theme.text }
-                Slider {
+                ThemeSlider {
                     Layout.fillWidth: true
                     from: 0.3; to: 3; stepSize: 0.1
                     value: Audio.sensitivity
@@ -234,6 +246,7 @@ Dialog {
                 Heading { text: qsTr("System") }
                 Toggle { text: qsTr("Start with the computer"); checked: Floating.autostart; onToggled: Floating.autostart = checked }
                 Hint {
+                    visible: !(dlg.host && dlg.host.snapshotMode) // the docs pictures are taken offscreen
                     text: qsTr("Version %1 · platform: %2").arg(Qt.application.version).arg(Floating.platform)
                         + (Floating.layerShell ? " · " + qsTr("always-on-top overlay (layer-shell)") : "")
                         + (Floating.blurSupported ? " · " + qsTr("KDE glass available") : "")
