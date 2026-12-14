@@ -4,6 +4,7 @@
 #include "systemvolume.h"
 
 #include <QDateTime>
+#include <QDesktopServices>
 #include <QJSEngine>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -102,7 +103,23 @@ void MediaController::connectBackend()
         if (it == m_players.end())
             return;
         const bool newTrack = it->track.trackId != track.trackId || it->track.title != track.title || it->track.artist != track.artist;
+        if (passes(id, track)) {
+            it->holding = false;
+        } else if (!it->holding && !it->track.title.isEmpty() && passes(id, it->track)
+                   && m_filter.rule(SourceFilter::appKey(id)) == SourceFilter::MusicOnly) {
+            // The source moved on from a song to something filtered: keep the song, paused where it was.
+            qint64 ms = it->positionMs;
+            if (it->status == QLatin1String("Playing") && it->positionClock.isValid())
+                ms += qint64(it->positionClock.elapsed() * it->flags.rate);
+            it->held = it->track;
+            it->heldPositionMs = it->track.lengthMs > 0 ? qBound<qint64>(0, ms, it->track.lengthMs) : qMax<qint64>(0, ms);
+            it->holding = true;
+        }
         it->track = track;
+        // Music that plays counts as "played last", even when the status didn't change (a browser
+        // going back from a video to the song it was playing).
+        if (!it->holding && it->status == QLatin1String("Playing") && passes(id, track))
+            it->lastPlayingAt = QDateTime::currentMSecsSinceEpoch();
         if (newTrack) {
             // A new song: the old position is meaningless until the player tells us otherwise.
             it->positionMs = 0;
@@ -128,7 +145,7 @@ void MediaController::connectBackend()
             it->positionMs += qint64(it->positionClock.elapsed() * it->flags.rate);
         it->positionClock.restart();
         it->status = status;
-        if (status == QLatin1String("Playing"))
+        if (status == QLatin1String("Playing") && !it->holding)
             it->lastPlayingAt = QDateTime::currentMSecsSinceEpoch();
         const QString before = m_active;
         chooseActive();
@@ -206,17 +223,19 @@ void MediaController::setDemoMode(bool on)
     emit positionChanged();
 }
 
-QString MediaController::title() const { return cur() ? cur()->track.title : QString(); }
-QString MediaController::artist() const { return cur() ? cur()->track.artist : QString(); }
-QString MediaController::album() const { return cur() ? cur()->track.album : QString(); }
-QString MediaController::artUrl() const { return cur() ? cur()->track.artUrl : QString(); }
-qint64 MediaController::length() const { return cur() ? cur()->track.lengthMs : 0; }
+QString MediaController::title() const { return cur() ? cur()->shownTrack().title : QString(); }
+QString MediaController::artist() const { return cur() ? cur()->shownTrack().artist : QString(); }
+QString MediaController::album() const { return cur() ? cur()->shownTrack().album : QString(); }
+QString MediaController::artUrl() const { return cur() ? cur()->shownTrack().artUrl : QString(); }
+qint64 MediaController::length() const { return cur() ? cur()->shownTrack().lengthMs : 0; }
 
 qint64 MediaController::position() const
 {
     const auto *p = cur();
     if (!p)
         return 0;
+    if (p->holding)
+        return p->heldPositionMs;
     qint64 ms = p->positionMs;
     if (p->status == QLatin1String("Playing") && p->positionClock.isValid())
         ms += qint64(p->positionClock.elapsed() * p->flags.rate);
@@ -224,11 +243,11 @@ qint64 MediaController::position() const
     return len > 0 ? qBound<qint64>(0, ms, len) : qMax<qint64>(0, ms);
 }
 
-bool MediaController::playing() const { return cur() && cur()->status == QLatin1String("Playing"); }
+bool MediaController::playing() const { return cur() && cur()->shownStatus() == QLatin1String("Playing"); }
 bool MediaController::shuffle() const { return cur() && cur()->flags.shuffle; }
 QString MediaController::loopStatus() const { return cur() ? cur()->flags.loop : QStringLiteral("None"); }
 double MediaController::volume() const { return cur() ? cur()->flags.volume : 1.0; }
-bool MediaController::canSeek() const { return cur() && cur()->flags.canSeek; }
+bool MediaController::canSeek() const { return cur() && !cur()->holding && cur()->flags.canSeek; }
 
 void MediaController::playPause()
 {
@@ -289,12 +308,26 @@ void MediaController::raise()
         m_backend->raise(m_active);
 }
 
+bool MediaController::passes(const QString &id, const TrackInfo &track) const
+{
+    return !m_filterSources || m_filter.allows(id, track);
+}
+
 bool MediaController::allowed(const QString &id) const
 {
     const auto it = m_players.constFind(id);
     if (it == m_players.cend())
         return false;
-    return !m_filterSources || m_filter.allows(id, it->track);
+    return passes(id, it->track) || (it->holding && m_filter.rule(SourceFilter::appKey(id)) == SourceFilter::MusicOnly);
+}
+
+// The filter or a rule changed: a source that now passes shows what it really plays again.
+void MediaController::releaseHolds()
+{
+    for (auto it = m_players.begin(); it != m_players.end(); ++it) {
+        if (it->holding && passes(it.key(), it->track))
+            it->holding = false;
+    }
 }
 
 void MediaController::chooseActive()
@@ -309,7 +342,8 @@ void MediaController::chooseActive()
         for (auto it = m_players.cbegin(); it != m_players.cend(); ++it) {
             if (!allowed(it.key()))
                 continue;
-            const int tier = it->status == QLatin1String("Playing") ? 2 : it->status == QLatin1String("Paused") ? 1 : 0;
+            const QString status = it->shownStatus();
+            const int tier = status == QLatin1String("Playing") ? 2 : status == QLatin1String("Paused") ? 1 : 0;
             const qint64 score = tier * 100'000'000'000'000LL + it->lastPlayingAt;
             if (score > best || (score == best && it.key() < pick)) {
                 best = score;
@@ -518,8 +552,11 @@ void MediaController::setFilterSources(bool on)
         return;
     m_filterSources = on;
     QSettings().setValue(QStringLiteral("sources/filter"), on);
+    releaseHolds();
     emit sourcesChanged();
     chooseActive();
+    emit metadataChanged();
+    emit statusChanged();
 }
 
 QVariantList MediaController::sources() const
@@ -557,8 +594,11 @@ QVariantList MediaController::sources() const
 void MediaController::setSourceRule(const QString &appKey, const QString &rule)
 {
     m_filter.setRule(appKey, SourceFilter::ruleFromName(rule, SourceFilter::defaultRule(appKey)));
+    releaseHolds();
     emit sourcesChanged();
     chooseActive();
+    emit metadataChanged();
+    emit statusChanged();
 }
 
 void MediaController::retargetAppVolume()
@@ -593,10 +633,74 @@ void MediaController::toggleAppMute()
         toggleMute();
 }
 
+int MediaController::sleepMinutes() const
+{
+    if (!m_sleep.isActive())
+        return 0;
+    return int((m_sleep.remainingTime() + 59'999) / 60'000);
+}
+
+void MediaController::setSleepTimer(int minutes)
+{
+    if (minutes <= 0) {
+        m_sleep.stop();
+        m_sleepMinute.stop();
+        m_sleepTotal = 0;
+        emit sleepChanged();
+        return;
+    }
+    if (!m_sleep.isSingleShot()) {
+        m_sleep.setSingleShot(true);
+        connect(&m_sleep, &QTimer::timeout, this, [this] {
+            // Time's up: pause whatever plays (only if it plays: never start it).
+            if (playing())
+                playPause();
+            m_sleepMinute.stop();
+            m_sleepTotal = 0;
+            emit sleepChanged();
+        });
+        connect(&m_sleepMinute, &QTimer::timeout, this, &MediaController::sleepChanged);
+    }
+    m_sleepTotal = minutes;
+    m_sleep.start(minutes * 60'000);
+    m_sleepMinute.start(15'000);
+    emit sleepChanged();
+}
+
+void MediaController::cycleSleepTimer()
+{
+    static const int steps[] = {15, 30, 60, 90};
+    int next = 0;
+    if (m_sleepTotal == 0)
+        next = steps[0];
+    for (int i = 0; i < 3; ++i) {
+        if (m_sleepTotal == steps[i])
+            next = steps[i + 1];
+    }
+    setSleepTimer(next);
+}
+
+QString MediaController::songText() const
+{
+    const QString t = title(), a = artist();
+    return a.isEmpty() ? t : t.isEmpty() ? a : t + QStringLiteral(" — ") + a;
+}
+
+void MediaController::searchSong(const QString &site) const
+{
+    const QString q = QString::fromLatin1(QUrl::toPercentEncoding((title() + QLatin1Char(' ') + artist()).trimmed()));
+    if (q.isEmpty())
+        return;
+    const QString url = site == QLatin1String("spotify") ? QStringLiteral("https://open.spotify.com/search/") + q
+                      : site == QLatin1String("ytmusic") ? QStringLiteral("https://music.youtube.com/search?q=") + q
+                                                         : QStringLiteral("https://www.youtube.com/results?search_query=") + q;
+    QDesktopServices::openUrl(QUrl(url));
+}
+
 bool MediaController::liked() const
 {
     const Player *p = cur();
-    return p && !m_demoMode && m_liked->contains(p->track.title, p->track.artist);
+    return p && !m_demoMode && m_liked->contains(p->shownTrack().title, p->shownTrack().artist);
 }
 
 QVariantList MediaController::likedSongs() const { return m_liked->list(); }
@@ -604,7 +708,7 @@ QVariantList MediaController::likedSongs() const { return m_liked->list(); }
 void MediaController::toggleLike()
 {
     if (const Player *p = cur(); p && !m_demoMode)
-        m_liked->toggle(p->track, p->identity);
+        m_liked->toggle(p->shownTrack(), p->identity);
 }
 
 void MediaController::removeLiked(int index) { m_liked->remove(index); }

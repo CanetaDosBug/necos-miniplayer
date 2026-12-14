@@ -21,7 +21,30 @@ ElementBase {
     readonly property bool layeredFill: maskShape || fillType === "image" || fillType === "cover"
     readonly property string dash: v("dash")
     readonly property bool wantsBlur: v("blurBehind")
+    // Resized players: corners (and bumps) keep their size, or grow and shrink with the shape.
+    readonly property real cornerK: v("radiusMode") === "scale" && el && el.w > 0 && el.h > 0
+                                    ? Math.max(0.05, Math.min(width / el.w, height / el.h)) : 1
+    readonly property var cornerList: {
+        const c = raw("corners");
+        return c && c.length === 4 ? c.map(r => r * cornerK) : c;
+    }
+    // Glass and depth over the whole shape (gloss, 3D edge, inner glow).
+    readonly property bool hasMaterial: v("gloss") > 0 || v("bevel") > 0 || v("innerGlow") > 0
+    layer.enabled: hasMaterial
+    layer.smooth: true
+    layer.textureSize: texSize
+    layer.effect: MaterialFx {
+        props: ({ gloss: root.v("gloss"), glossSize: root.v("glossSize"), bevel: root.v("bevel"), bevelSize: root.v("bevelSize"),
+                  bevelStyle: root.v("bevelStyle"), innerGlow: root.v("innerGlow") })
+        glowTint: root.v("innerGlowColor")
+        texScale: root.texScale
+    }
     readonly property size texSize: Qt.size(Math.max(1, Math.ceil(width * texScale)), Math.max(1, Math.ceil(height * texScale)))
+    // Picture fills are decoded at 256, 512 or 1024 px: enough for the frame, stable while resizing.
+    readonly property int decodeSize: {
+        const need = Math.max(texSize.width, texSize.height);
+        return need <= 256 ? 256 : need <= 512 ? 512 : 1024;
+    }
 
     readonly property color c1: v("fill")
     readonly property color c2: v("fill2")
@@ -33,12 +56,14 @@ ElementBase {
     readonly property color s3: hasS3 ? v("stroke3") : s2
 
     // Animations pause (keeping their pose) instead of stopping: nothing jumps when they resume.
+    // The organic shapes mix waves at 0.7, 1.1, 1.3… times this clock: it runs ten turns before it
+    // starts over, so every wave is back exactly where it began and the loop is seamless.
     property real phase: 0
     NumberAnimation on phase {
         running: root.organic
         paused: running && !root.live
-        from: 0; to: Math.PI * 2
-        duration: 7000
+        from: 0; to: Math.PI * 20
+        duration: 70000
         loops: Animation.Infinite
     }
     property real fillSpin: 0
@@ -127,7 +152,7 @@ ElementBase {
         if (maskShape)
             return Paths.rounded(0, 0, width, height, 0);
         return Paths.frame(shape, width, height, {
-            radius: v("radius"), corners: raw("corners"), bump: v("bump"), sides: v("sides"), inner: v("inner"),
+            radius: v("radius") * cornerK, corners: cornerList, bump: v("bump") * cornerK, sides: v("sides"), inner: v("inner"),
             exponent: v("exponent"), strokeWidth: sw, t: phase, energy: 0, organic: organicOpts
         });
     }
@@ -204,27 +229,48 @@ ElementBase {
                 Item {
                     anchors.fill: parent
                     visible: root.fillType === "image" || root.fillType === "cover"
-                    Image {
-                        id: fillImg
+                    // No picture (yet): a gradient in the palette colors, underneath.
+                    Rectangle {
                         anchors.fill: parent
-                        source: root.fillType === "cover" ? (root.now ? root.now.artUrl : "") : root.assetUrl(root.raw("fillImage"))
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        sourceSize: Qt.size(Math.min(512, root.texSize.width), Math.min(512, root.texSize.height))
-                        visible: false
-                    }
-                    Rectangle { // no album art: a gradient in the palette colors
-                        anchors.fill: parent
-                        visible: fillImg.status !== Image.Ready
+                        visible: !fillImg.shown
                         gradient: Gradient {
                             GradientStop { position: 0; color: root.now ? root.now.color("auto:main") : "#ff8fc7" }
                             GradientStop { position: 1; color: root.now ? root.now.color("auto:dark") : "#1d1a2b" }
                         }
                     }
+                    // The blur reads a layer the size of the frame, and it never switches off while
+                    // a new picture loads (a new cover, or a decode size after a resize): the old one
+                    // stays until the new one is ready, so the fill never blinks or goes missing.
+                    Item {
+                        id: picture
+                        anchors.fill: parent
+                        visible: false
+                        layer.enabled: true
+                        layer.smooth: true
+                        layer.textureSize: root.texSize
+                        Image {
+                            id: fillImg
+                            // True once a picture is on screen; it stays true while the next one loads.
+                            property bool shown: false
+                            anchors.fill: parent
+                            source: root.fillType === "cover" ? (root.now ? root.now.artUrl : "") : root.assetUrl(root.raw("fillImage"))
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            retainWhileLoading: true
+                            // Decoded at a size that only changes in big steps (not on every pixel of a resize).
+                            sourceSize: Qt.size(root.decodeSize, root.decodeSize)
+                            onStatusChanged: {
+                                if (status === Image.Ready)
+                                    shown = true;
+                                else if (status === Image.Error || status === Image.Null)
+                                    shown = false;
+                            }
+                            onSourceChanged: if (String(source) === "") shown = false
+                        }
+                    }
                     MultiEffect {
                         anchors.fill: parent
-                        source: fillImg
-                        visible: fillImg.status === Image.Ready
+                        source: picture
                         blurEnabled: root.v("fillBlur") > 0
                         blur: root.v("fillBlur")
                         blurMax: 64

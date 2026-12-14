@@ -20,6 +20,27 @@ Item {
     property bool dirty: false
     property real zoom: 2
     property bool autoZoom: true // keeps fitting the window until the zoom is changed by hand
+    // Where the canvas sits: centered, plus however far it was moved by hand (pixels on screen).
+    property real panX: 0
+    property real panY: 0
+    property bool spacePan: false // Space held: dragging moves the canvas
+    // "Try a song change": for a moment the stage plays the transitions and effects of a new song.
+    // With real music playing it switches to the sample songs instead, so your song is never skipped.
+    property bool tryingSong: false
+    property bool tryingDemo: false
+    function trySongChange() {
+        tryingSong = true;
+        if (stageRenderer.now.useDemo)
+            stageRenderer.now.act("next");
+        else
+            tryingDemo = true;
+        tryTimer.restart();
+    }
+    Timer {
+        id: tryTimer
+        interval: 2600
+        onTriggered: { page.tryingSong = false; page.tryingDemo = false; }
+    }
     property string stageBg: "wallpaper"
     property bool livePreview: false
     property var clipboard: null
@@ -170,7 +191,18 @@ Item {
     // Clicking the stage or the layer list takes the keyboard back from text fields,
     // so Del, arrows and the other shortcuts act on the selected element.
     function takeFocus() { keyCatcher.forceActiveFocus(); }
-    Item { id: keyCatcher; focus: true }
+    Item {
+        id: keyCatcher
+        focus: true
+        // Space held + drag moves the canvas (like in drawing apps).
+        Keys.onPressed: (k) => {
+            if (k.key === Qt.Key_Space && !k.isAutoRepeat) { page.spacePan = true; k.accepted = true; }
+        }
+        Keys.onReleased: (k) => {
+            if (k.key === Qt.Key_Space && !k.isAutoRepeat) { page.spacePan = false; k.accepted = true; }
+        }
+        onActiveFocusChanged: if (!activeFocus) page.spacePan = false
+    }
     readonly property bool keyFocus: keyCatcher.activeFocus
     readonly property bool popupOpen: addPopup.opened || stageMenu.opened
     function align(where) {
@@ -294,11 +326,42 @@ Item {
             return;
         }
         zoom = Math.max(0.25, Math.min(4, (stageArea.width - 120) / skin.canvas.width, (stageArea.height - 140) / skin.canvas.height));
+        panX = 0;
+        panY = 0;
         autoZoom = true;
     }
-    function setZoom(z) {
-        zoom = Math.max(0.25, Math.min(6, z));
+    // Zooms keeping the canvas point under (ax, ay) — a point of the stage area, by default its
+    // middle — exactly where it is, like any drawing app.
+    function setZoom(z, ax, ay) {
+        const z2 = Math.max(0.25, Math.min(8, z));
+        if (ax === undefined) { ax = stageArea.width / 2; ay = stageArea.height / 2; }
+        const px = (ax - stage.x) / zoom, py = (ay - stage.y) / zoom;
+        zoom = z2;
+        panX = ax - px * z2 - (stageArea.width - stage.viewW * z2) / 2;
+        panY = ay - py * z2 - (stageArea.height - stage.viewH * z2) / 2 + 12;
         autoZoom = false;
+    }
+    function panBy(dx, dy) {
+        panX += dx;
+        panY += dy;
+        autoZoom = false;
+    }
+    // Shrinks or grows the canvas around everything on it, with a small margin.
+    function fitCanvasToContent() {
+        if (!skin || skin.elements.length === 0) return;
+        let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        for (const e of skin.elements) {
+            if (e.visible === false) continue;
+            x0 = Math.min(x0, e.x); y0 = Math.min(y0, e.y);
+            x1 = Math.max(x1, e.x + e.w); y1 = Math.max(y1, e.y + e.h);
+        }
+        if (x1 < x0) return;
+        const m = 10, dx = m - x0, dy = m - y0;
+        remember("canvas");
+        for (const e of skin.elements) { e.x = Math.round(e.x + dx); e.y = Math.round(e.y + dy); }
+        skin.canvas = { width: Math.max(40, Math.round(x1 - x0 + 2 * m)), height: Math.max(40, Math.round(y1 - y0 + 2 * m)) };
+        touch();
+        lastTag = "";
     }
     Timer { id: fitRetry; interval: 60; onTriggered: page.fitZoom() }
     onActiveChanged: if (active) Qt.callLater(fitZoom)
@@ -423,15 +486,21 @@ Item {
             onWidthChanged: if (page.autoZoom) Qt.callLater(page.fitZoom)
             onHeightChanged: if (page.autoZoom) Qt.callLater(page.fitZoom)
 
-            Canvas { // checkerboard
+            Canvas { // checkerboard: shows exactly what is transparent
                 anchors.fill: parent
                 visible: page.stageBg === "checker"
+                // A Canvas only paints when asked: again whenever it is shown or resized.
+                onVisibleChanged: if (visible) requestPaint()
+                onWidthChanged: if (visible) requestPaint()
+                onHeightChanged: if (visible) requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
-                    ctx.fillStyle = "#272333";
-                    for (let y = 0; y < height; y += 16)
-                        for (let x = (y / 16) % 2 * 16; x < width; x += 32)
-                            ctx.fillRect(x, y, 16, 16);
+                    ctx.fillStyle = "#3a3546";
+                    ctx.fillRect(0, 0, width, height);
+                    ctx.fillStyle = "#5a536b";
+                    for (let y = 0; y < height; y += 12)
+                        for (let x = (Math.floor(y / 12) % 2) * 12; x < width; x += 24)
+                            ctx.fillRect(x, y, 12, 12);
                 }
             }
             Rectangle { // a "wallpaper" to test against a colorful background
@@ -445,21 +514,124 @@ Item {
                 }
             }
 
+            // Navigation: Ctrl + wheel zooms where the mouse is, the wheel scrolls (Shift + wheel
+            // sideways), and the middle button (or Space + drag) moves the canvas.
+            MouseArea {
+                id: navMouse
+                anchors.fill: parent
+                acceptedButtons: Qt.MiddleButton
+                cursorShape: pressed ? Qt.ClosedHandCursor : Qt.ArrowCursor
+                property point last
+                onPressed: (m) => { last = Qt.point(m.x, m.y); page.takeFocus(); }
+                onPositionChanged: (m) => {
+                    page.panBy(m.x - last.x, m.y - last.y);
+                    last = Qt.point(m.x, m.y);
+                }
+                onWheel: (w) => {
+                    if (w.modifiers & Qt.ControlModifier) {
+                        const steps = (w.angleDelta.y || w.pixelDelta.y / 8) / 120;
+                        page.setZoom(page.zoom * Math.pow(1.15, steps), w.x, w.y);
+                    } else if (w.pixelDelta.x !== 0 || w.pixelDelta.y !== 0) { // touchpad: both ways
+                        page.panBy(w.pixelDelta.x, w.pixelDelta.y);
+                    } else if (w.modifiers & Qt.ShiftModifier) {
+                        page.panBy(w.angleDelta.y / 3 || w.angleDelta.x / 3, 0);
+                    } else {
+                        page.panBy(w.angleDelta.x / 3, w.angleDelta.y / 3);
+                    }
+                }
+            }
+
             Item {
                 id: stage
                 readonly property real viewW: page.previewing ? page.previewW : (page.skin ? page.skin.canvas.width : 0)
                 readonly property real viewH: page.previewing ? page.previewH : (page.skin ? page.skin.canvas.height : 0)
                 width: viewW * page.zoom
                 height: viewH * page.zoom
-                anchors.centerIn: parent
-                anchors.verticalCenterOffset: -12
+                x: Math.round((stageArea.width - width) / 2 + page.panX)
+                y: Math.round((stageArea.height - height) / 2 - 12 + page.panY)
 
                 Rectangle { // bounds of the player window
                     anchors.fill: parent
                     anchors.margins: -1
                     color: "transparent"
-                    border.color: "#66ffffff"
-                    border.width: 1
+                    border.color: canvasGrips.active ? Theme.accent : "#66ffffff"
+                    border.width: canvasGrips.active ? 1.5 : 1
+                }
+
+                // Canvas size: drag the right edge, the bottom edge or the corner. The top-left
+                // corner stays put while dragging, so the edge follows the mouse exactly.
+                Item {
+                    id: canvasGrips
+                    anchors.fill: parent
+                    visible: !page.previewing && !!page.skin
+                    z: 40
+                    property bool active: false
+                    property point start
+                    property size startSize
+                    property point startPan
+                    function begin(m, item) {
+                        page.takeFocus();
+                        start = item.mapToItem(stageArea, m.x, m.y);
+                        startSize = Qt.size(page.skin.canvas.width, page.skin.canvas.height);
+                        startPan = Qt.point(page.panX, page.panY);
+                        active = true;
+                    }
+                    function drag(m, item, wx, hy) {
+                        const p = item.mapToItem(stageArea, m.x, m.y);
+                        let w = startSize.width, h = startSize.height;
+                        if (wx) w = Math.round(startSize.width + (p.x - start.x) / page.zoom);
+                        if (hy) h = Math.round(startSize.height + (p.y - start.y) / page.zoom);
+                        if (m.modifiers & Qt.ShiftModifier && wx && hy) { // Shift keeps the proportions
+                            const k = Math.max(w / startSize.width, h / startSize.height);
+                            w = Math.round(startSize.width * k);
+                            h = Math.round(startSize.height * k);
+                        }
+                        w = Math.max(40, Math.min(2000, w));
+                        h = Math.max(40, Math.min(2000, h));
+                        page.setCanvas(w, h);
+                        // The stage is centered: move it back by half the growth.
+                        page.panX = startPan.x + (w - startSize.width) * page.zoom / 2;
+                        page.panY = startPan.y + (h - startSize.height) * page.zoom / 2;
+                        page.autoZoom = false;
+                    }
+                    function end() { active = false; page.lastTag = ""; }
+
+                    // Inline components can't see the ids around them: the grips get their owner.
+                    component Grip: Rectangle {
+                        id: grip
+                        property Item host
+                        property bool wx
+                        property bool hy
+                        property alias hovered: gripArea.containsMouse
+                        color: gripArea.pressed ? Theme.accent : gripArea.containsMouse ? Theme.accent2 : "#ccffffff"
+                        border.color: "#80000000"
+                        border.width: 1
+                        MouseArea {
+                            id: gripArea
+                            anchors.fill: parent
+                            anchors.margins: -6
+                            hoverEnabled: true
+                            cursorShape: grip.wx && grip.hy ? Qt.SizeFDiagCursor : grip.wx ? Qt.SizeHorCursor : Qt.SizeVerCursor
+                            onPressed: (m) => grip.host.begin(m, gripArea)
+                            onPositionChanged: (m) => { if (pressed) grip.host.drag(m, gripArea, grip.wx, grip.hy); }
+                            onReleased: grip.host.end()
+                        }
+                        ToolTip.visible: gripArea.containsMouse && !gripArea.pressed
+                        ToolTip.delay: 500
+                        ToolTip.text: qsTr("Drag to change the canvas size (Shift keeps the proportions)")
+                    }
+                    Grip { host: canvasGrips; wx: true; hy: false; x: parent.width + 5; y: parent.height / 2 - height / 2; width: 6; height: 28; radius: 3 }
+                    Grip { host: canvasGrips; wx: false; hy: true; y: parent.height + 5; x: parent.width / 2 - width / 2; width: 28; height: 6; radius: 3 }
+                    Grip { host: canvasGrips; wx: true; hy: true; x: parent.width + 3; y: parent.height + 3; width: 10; height: 10; radius: 3 }
+                    Label { // the size, while dragging
+                        visible: canvasGrips.active
+                        x: parent.width + 18
+                        y: parent.height + 14
+                        text: page.skin ? page.skin.canvas.width + " × " + page.skin.canvas.height : ""
+                        color: Theme.accent
+                        font.pixelSize: 11
+                        font.weight: Font.DemiBold
+                    }
                 }
                 Label {
                     anchors.bottom: parent.top
@@ -474,10 +646,12 @@ Item {
                     scale: page.zoom
                     transformOrigin: Item.TopLeft
                     SkinRenderer {
+                        id: stageRenderer
                         skin: page.skin
                         rev: page.rev
                         demo: true
-                        editMode: !page.previewing
+                        forceDemo: page.tryingDemo
+                        editMode: !page.previewing && !page.tryingSong
                         running: page.active
                         pixelScale: page.zoom
                         viewWidth: stage.viewW
@@ -487,9 +661,9 @@ Item {
 
                 // Free resizing: drag this corner to try the player at other sizes.
                 Rectangle {
-                    visible: page.resizeMode === "free"
-                    x: stage.width - width / 2
-                    y: stage.height - height / 2
+                    visible: page.resizeMode === "free" || page.previewing
+                    x: stage.width + 22
+                    y: stage.height + 22
                     width: 16
                     height: 16
                     radius: 8
@@ -531,7 +705,7 @@ Item {
 
                 MouseArea {
                     id: stageMouse
-                    enabled: !page.previewing // editing happens at the designed size
+                    enabled: !page.previewing && !page.tryingSong // editing happens at the designed size
                     anchors.fill: parent
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     property point start
@@ -595,12 +769,7 @@ Item {
                         guideV.visible = guideH.visible = false;
                         page.lastTag = "";
                     }
-                    onWheel: (w) => {
-                        if (w.modifiers & Qt.ControlModifier)
-                            page.setZoom(page.zoom * (w.angleDelta.y > 0 ? 1.12 : 1 / 1.12));
-                        else
-                            w.accepted = false;
-                    }
+                    onWheel: (w) => { w.accepted = false; } // the navigation area below handles it
                 }
 
                 // Selection + handles on the four corners
@@ -668,6 +837,21 @@ Item {
                 }
             }
 
+            MouseArea { // Space held: drag to move the canvas
+                anchors.fill: parent
+                z: 200
+                enabled: page.spacePan
+                visible: enabled
+                acceptedButtons: Qt.LeftButton
+                cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                property point last
+                onPressed: (m) => last = Qt.point(m.x, m.y)
+                onPositionChanged: (m) => {
+                    page.panBy(m.x - last.x, m.y - last.y);
+                    last = Qt.point(m.x, m.y);
+                }
+            }
+
             Menu {
                 id: stageMenu
                 MenuItem { text: qsTr("Add element…"); onTriggered: addPopup.open() }
@@ -716,7 +900,7 @@ Item {
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
-                text: qsTr("Drag to move (snaps by itself, hold Alt to stop it) · corners resize (Shift keeps proportions) · drop images, GIFs, SVGs and fonts here · F1 shows every shortcut")
+                text: qsTr("Drag to move (snaps by itself, hold Alt to stop it) · Ctrl + wheel zooms · middle button or Space + drag moves the canvas · drag the canvas edges to resize it · F1 shows every shortcut")
                 font.pixelSize: 11
                 color: page.stageBg === "light" ? "#77708a" : "#a8a2bc"
             }
@@ -756,6 +940,17 @@ Item {
                     }
                     Label { text: Math.round(page.zoom * 100) + "%"; color: Theme.text; font.pixelSize: 12; Layout.preferredWidth: 42 }
                     PillButton { compact: true; text: qsTr("Fit"); onClicked: page.fitZoom() }
+                    Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 22; color: Theme.border }
+                    PillButton {
+                        compact: true
+                        iconName: "next"
+                        text: qsTr("Try a song change")
+                        enabled: !page.tryingSong
+                        onClicked: page.trySongChange()
+                        ToolTip.visible: hovered
+                        ToolTip.delay: 600
+                        ToolTip.text: qsTr("Plays the text transitions and the song-change effect of this player")
+                    }
                     PillButton {
                         visible: page.previewing
                         compact: true

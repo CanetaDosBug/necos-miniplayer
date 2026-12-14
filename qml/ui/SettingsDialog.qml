@@ -163,6 +163,9 @@ Dialog {
                 Hint {
                     text: qsTr("Only music: shows songs that come with album info (YouTube Music, Spotify Web…) and skips videos (YouTube, TikTok…), so a random video never replaces your paused song.")
                 }
+                Hint {
+                    text: qsTr("When a video plays in the same browser as your song, the player keeps showing the song. Browsers let only one tab be controlled at a time: to resume the song from the player, pause or close the video first.")
+                }
                 Repeater {
                     model: Media.filterSources ? Media.sources : []
                     delegate: RowLayout {

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 
 ElementBase {
     id: root
@@ -14,45 +15,82 @@ ElementBase {
     readonly property int renderType: label.renderType
     property real offset: 0
 
-    onStrChanged: {
-        offset = 0;
-        if (scroll.running)
-            scroll.restart();
-        prevStr = curStr;
-        curStr = str;
-        changedAt = Date.now();
-    }
-
-    // ---- song change: the old line slides/fades out while the new one comes in ----
+    // ---- song change: the old line leaves while the new one comes in ----
+    // Texts with a clock in them ({position}, {time}…) change every second: they just switch.
     readonly property string transition: v("transition")
+    readonly property bool transitionable: !/\{(position|remaining|time|date|volume|status)\}/.test(String(raw("text")))
     property string curStr: ""
-    property string prevStr: ""
-    property double changedAt: 0
     property string leavingStr: ""
     property real enterT: 1
+    readonly property bool moving: enter.running
     NumberAnimation {
         id: enter
         target: root
         property: "enterT"
         from: 0
         to: 1
-        duration: 460
-        easing.type: Easing.OutCubic
+        duration: Math.max(80, root.v("transitionTime"))
         onFinished: root.leavingStr = ""
     }
-    function beginTransition() {
-        // Only when this text really changed with the song (not a clock ticking).
-        if (transition === "none" || editMode || preview || Date.now() - changedAt > 150 || prevStr === "" || prevStr === curStr)
-            return;
-        leavingStr = prevStr;
-        enter.restart();
+
+    // The first text counts as "the previous one" for the first song change (no change signal
+    // comes for the value a text starts with).
+    Component.onCompleted: curStr = str
+
+    onStrChanged: {
+        offset = 0;
+        if (scroll.running)
+            scroll.restart();
+        const old = curStr;
+        curStr = str;
+        // Captured right here, before anything is drawn: the new line never flashes in first.
+        if (transition !== "none" && transitionable && !editMode && !preview && old !== "" && old !== str) {
+            leavingStr = old;
+            enterT = 0;
+            enter.restart();
+        }
     }
-    Connections {
-        target: root.now
-        function onTrackSerialChanged() { Qt.callLater(root.beginTransition); }
+
+    function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+    function easeBack(t) { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
+    readonly property real tIn: moving ? enterT : 1
+    readonly property real e: easeOut(tIn)
+    readonly property real travel: Math.max(12, Math.min(36, height * 0.9))
+    readonly property real sideTravel: Math.max(24, Math.min(80, width * 0.3))
+    readonly property bool letterByLetter: transition === "typewriter" || transition === "scramble" || transition === "wave"
+
+    // The new line
+    readonly property real inOpacity: !moving ? 1 : letterByLetter ? 1 : transition === "flip" ? (tIn < 0.5 ? 0 : 1) : e
+    readonly property real inX: !moving ? 0 : transition === "slideleft" ? (1 - e) * sideTravel : transition === "slideright" ? -(1 - e) * sideTravel : 0
+    readonly property real inY: !moving ? 0 : transition === "slide" ? (1 - e) * travel : transition === "slidedown" ? -(1 - e) * travel
+                                : transition === "bounce" ? (1 - easeBack(tIn)) * travel : 0
+    readonly property real inScale: !moving ? 1 : transition === "zoom" ? 0.55 + 0.45 * e : transition === "zoomout" ? 1.6 - 0.6 * e : 1
+    readonly property real inFlip: !moving || transition !== "flip" ? 0 : tIn < 0.5 ? -90 : -90 + easeOut((tIn - 0.5) * 2) * 90
+    readonly property real inBlur: moving && transition === "blur" ? 1 - e : 0
+    // The old line
+    readonly property real outOpacity: letterByLetter ? Math.max(0, 1 - tIn * 4) : transition === "flip" ? (tIn < 0.5 ? 1 : 0) : 1 - e
+    readonly property real outX: transition === "slideleft" ? -e * sideTravel : transition === "slideright" ? e * sideTravel : 0
+    readonly property real outY: transition === "slide" || transition === "bounce" ? -e * travel : transition === "slidedown" ? e * travel : 0
+    readonly property real outScale: transition === "zoom" ? 1 + 0.5 * e : transition === "zoomout" ? 1 - 0.45 * e : 1
+    readonly property real outFlip: transition === "flip" ? (tIn < 0.5 ? easeOut(tIn * 2) * 90 : 90) : 0
+    readonly property real outBlur: transition === "blur" ? e : 0
+
+    // Typewriter and "decode": the new line builds up letter by letter.
+    readonly property string shownStr: {
+        if (!moving)
+            return str;
+        if (transition === "typewriter")
+            return str.slice(0, Math.ceil(str.length * tIn));
+        if (transition === "scramble") {
+            const glyphs = "#%&*+=?@ABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
+            const solved = Math.floor(str.length * tIn), frame = Math.floor(tIn * 28);
+            let out = str.slice(0, solved);
+            for (let i = solved; i < str.length; ++i)
+                out += str[i] === " " ? " " : glyphs[Math.abs(Math.floor(Math.sin(i * 7.31 + frame * 3.77) * 997)) % glyphs.length];
+            return out;
+        }
+        return str;
     }
-    readonly property real enterOffset: transition === "slide" ? (1 - enterT) * Math.min(14, root.height * 0.6) : 0
-    readonly property real enterScale: transition === "zoom" ? 0.92 + 0.08 * enterT : 1
 
     TextMetrics { id: appFont } // its font is the app font (Qt.application.font is gone in Qt 6)
 
@@ -68,18 +106,23 @@ ElementBase {
         width: root.width
         height: root.height * 3
         clip: root.scrolling
-        opacity: root.leavingStr !== "" ? root.enterT : 1
+        opacity: root.inOpacity
         transform: [
-            Translate { y: root.enterOffset },
-            Scale { origin.x: lane.width / 2; origin.y: lane.height / 2; xScale: root.enterScale; yScale: root.enterScale }
+            Translate { x: root.inX; y: root.inY },
+            Scale { origin.x: lane.width / 2; origin.y: lane.height / 2; xScale: root.inScale; yScale: root.inScale },
+            Rotation { origin.x: lane.width / 2; origin.y: lane.height / 2; axis { x: 1; y: 0; z: 0 } angle: root.inFlip }
         ]
+        layer.enabled: root.inBlur > 0.01
+        layer.effect: MultiEffect { blurEnabled: true; blur: root.inBlur; blurMax: 24 }
     Text {
         id: label
         x: root.scrolling ? Math.round(root.offset * 2) / 2 : 0
         y: root.height
         width: root.scrolling ? implicitWidth : root.width
         height: root.height
-        text: root.str
+        text: root.shownStr
+        // While the letters wave in, they are drawn one by one below instead.
+        visible: !(root.moving && root.transition === "wave")
         color: root.v("color")
         // Sharp text: hinted native glyphs when nothing transforms the element, otherwise
         // resolution-independent curves (zoom, rotation, scaling and animations stay smooth).
@@ -107,14 +150,47 @@ ElementBase {
     }
     }
 
+    // Letters waving in, one after the other.
+    Row {
+        id: waveRow
+        visible: root.moving && root.transition === "wave"
+        y: 0
+        x: root.v("align") === "center" ? (root.width - width) / 2 : root.v("align") === "right" ? root.width - width : 0
+        height: root.height
+        Repeater {
+            model: waveRow.visible ? root.str.length : 0
+            Text {
+                required property int index
+                readonly property real ti: Math.max(0, Math.min(1, root.tIn * 1.7 - index / Math.max(1, root.str.length) * 0.7))
+                text: root.str[index]
+                height: root.height
+                y: (1 - root.easeBack(ti)) * root.travel * 0.8
+                opacity: Math.min(1, ti * 2.5)
+                color: label.color
+                renderType: Text.CurveRendering
+                font: label.font
+                style: label.style
+                styleColor: label.styleColor
+                verticalAlignment: Text.AlignVCenter
+            }
+        }
+    }
+
     // The previous song's line on its way out.
     Text {
-        visible: root.leavingStr !== ""
+        id: leaving
+        visible: root.leavingStr !== "" && root.moving
         width: root.width
         height: root.height
         text: root.leavingStr
-        opacity: 1 - root.enterT
-        transform: Translate { y: root.transition === "slide" ? -root.enterT * Math.min(14, root.height * 0.6) : 0 }
+        opacity: root.outOpacity
+        transform: [
+            Translate { x: root.outX; y: root.outY },
+            Scale { origin.x: leaving.width / 2; origin.y: leaving.height / 2; xScale: root.outScale; yScale: root.outScale },
+            Rotation { origin.x: leaving.width / 2; origin.y: leaving.height / 2; axis { x: 1; y: 0; z: 0 } angle: root.outFlip }
+        ]
+        layer.enabled: root.outBlur > 0.01
+        layer.effect: MultiEffect { blurEnabled: true; blur: root.outBlur; blurMax: 24 }
         color: label.color
         renderType: Text.CurveRendering
         font: label.font

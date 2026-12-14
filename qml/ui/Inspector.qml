@@ -160,15 +160,59 @@ Rectangle {
                     FieldRow {
                         Layout.fillWidth: true
                         field: ({ k: "songChange", l: QT_TR_NOOP("When the song changes"), t: "enum", ctx: "Inspector", opts: [
-                            ["ripple", QT_TR_NOOP("A ripple from the middle")], ["pulse", QT_TR_NOOP("A soft pulse")], ["none", QT_TR_NOOP("Nothing")]] })
+                            ["ripple", QT_TR_NOOP("A ripple from the middle")], ["pulse", QT_TR_NOOP("A soft pulse")],
+                            ["pop", QT_TR_NOOP("A pop")], ["bounce", QT_TR_NOOP("A bounce")], ["jelly", QT_TR_NOOP("A jelly wobble")],
+                            ["shake", QT_TR_NOOP("A shake")], ["spin", QT_TR_NOOP("A little twist")], ["shine", QT_TR_NOOP("A glassy shine sweeps across")],
+                            ["flash", QT_TR_NOOP("A flash of color")], ["colorwave", QT_TR_NOOP("A wave of color")], ["wave", QT_TR_NOOP("A wavy wobble")],
+                            ["zoomblur", QT_TR_NOOP("A zoom blur")], ["split", QT_TR_NOOP("Colors split apart")], ["glitch", QT_TR_NOOP("A glitch")],
+                            ["pixelate", QT_TR_NOOP("Big pixels")], ["sparkles", QT_TR_NOOP("A burst of sparkles")], ["hearts", QT_TR_NOOP("A burst of hearts")],
+                            ["stars", QT_TR_NOOP("A burst of stars")], ["notes", QT_TR_NOOP("A burst of music notes")], ["none", QT_TR_NOOP("Nothing")]] })
                         value: onScreen.win.songChange || "ripple"
                         onEdited: (v) => insp.editor.setWindow("songChange", v === "ripple" ? "" : v)
                     }
-                    ToggleSwitch {
+                    FieldRow {
                         Layout.fillWidth: true
-                        text: qsTr("Buttons send a ripple across the player")
-                        checked: onScreen.win.clickRipple !== false
-                        onToggled: insp.editor.setWindow("clickRipple", checked ? "" : false)
+                        visible: (onScreen.win.songChange || "ripple") !== "none"
+                        field: ({ k: "songChangeStrength", l: QT_TR_NOOP("How strong"), t: "slider", min: 0.2, max: 2, step: 0.05, ctx: "Inspector" })
+                        value: onScreen.win.songChangeStrength !== undefined ? onScreen.win.songChangeStrength : 1
+                        onEdited: (v) => insp.editor.setWindow("songChangeStrength", v === 1 ? "" : v)
+                    }
+                    FieldRow {
+                        Layout.fillWidth: true
+                        visible: (onScreen.win.songChange || "ripple") !== "none"
+                        field: ({ k: "songChangeTime", l: QT_TR_NOOP("How long (ms, 0 = its own)"), t: "num", min: 0, max: 4000, ctx: "Inspector" })
+                        value: onScreen.win.songChangeTime || 0
+                        onEdited: (v) => insp.editor.setWindow("songChangeTime", v > 0 ? v : "")
+                    }
+                    FieldRow {
+                        Layout.fillWidth: true
+                        visible: (onScreen.win.songChange || "ripple") !== "none"
+                        field: ({ k: "songChangeColor", l: QT_TR_NOOP("Effect color (empty = from the album art)"), t: "color", optional: true, ctx: "Inspector" })
+                        value: onScreen.win.songChangeColor || ""
+                        onEdited: (v) => insp.editor.setWindow("songChangeColor", v)
+                    }
+                    FieldRow {
+                        Layout.fillWidth: true
+                        field: ({ k: "clickEffect", l: QT_TR_NOOP("When a button is pressed"), t: "enum", ctx: "Inspector", opts: [
+                            ["ripple", QT_TR_NOOP("A ripple across the player")], ["ring", QT_TR_NOOP("A ring")], ["glow", QT_TR_NOOP("A glow")],
+                            ["shine", QT_TR_NOOP("A glassy shine")], ["sparkles", QT_TR_NOOP("Sparkles")], ["hearts", QT_TR_NOOP("Hearts")],
+                            ["stars", QT_TR_NOOP("Stars")], ["notes", QT_TR_NOOP("Music notes")], ["none", QT_TR_NOOP("Nothing")]] })
+                        value: onScreen.win.clickEffect || (onScreen.win.clickRipple === false ? "none" : "ripple")
+                        onEdited: (v) => { insp.editor.setWindow("clickRipple", ""); insp.editor.setWindow("clickEffect", v === "ripple" ? "" : v); }
+                    }
+                    FieldRow {
+                        Layout.fillWidth: true
+                        visible: (onScreen.win.clickEffect || "ripple") !== "none" && onScreen.win.clickRipple !== false
+                        field: ({ k: "clickSize", l: QT_TR_NOOP("Size"), t: "slider", min: 0.4, max: 2.5, step: 0.05, ctx: "Inspector" })
+                        value: onScreen.win.clickSize !== undefined ? onScreen.win.clickSize : 1
+                        onEdited: (v) => insp.editor.setWindow("clickSize", v === 1 ? "" : v)
+                    }
+                    FieldRow {
+                        Layout.fillWidth: true
+                        visible: (onScreen.win.clickEffect || "ripple") !== "none" && onScreen.win.clickRipple !== false
+                        field: ({ k: "clickColor", l: QT_TR_NOOP("Effect color (empty = the button's)"), t: "color", optional: true, ctx: "Inspector" })
+                        value: onScreen.win.clickColor || ""
+                        onEdited: (v) => insp.editor.setWindow("clickColor", v)
                     }
                 }
             }

@@ -20,7 +20,8 @@ var actions = [
     ["volup", QT_TR_NOOP("Volume up")], ["voldown", QT_TR_NOOP("Volume down")], ["mute", QT_TR_NOOP("Mute")],
     ["open", QT_TR_NOOP("Open the music app")], ["gallery", QT_TR_NOOP("Open My players")],
     ["hide", QT_TR_NOOP("Hide the player")], ["collapse", QT_TR_NOOP("Shrink to bubble")],
-    ["menu", QT_TR_NOOP("Open the player menu")], ["like", QT_TR_NOOP("Like (save to your liked songs)")]
+    ["menu", QT_TR_NOOP("Open the player menu")], ["like", QT_TR_NOOP("Like (save to your liked songs)")],
+    ["sleep", QT_TR_NOOP("Sleep timer (15, 30, 60, 90 min)")]
 ];
 
 var icons = [
@@ -44,7 +45,7 @@ var builtinImages = [
 ];
 
 // Fonts bundled with the app (they look the same on every computer).
-var bundledFonts = ["Adwaita Sans", "Adwaita Mono", "Fantasque Sans Mono", "Noto Serif"];
+var bundledFonts = ["Adwaita Sans", "Adwaita Mono", "Fantasque Sans Mono", "Noto Serif", "Selawik", "DSEG7 Classic", "VT323", "Comic Neue"];
 
 function shapeUses(p, list) { return isOneOf(p.shape, list); }
 
@@ -54,7 +55,8 @@ var groups = {
     record: QT_TR_NOOP("Record"), empty: QT_TR_NOOP("Without album art"), content: QT_TR_NOOP("Content"),
     typography: QT_TR_NOOP("Typography"), layout: QT_TR_NOOP("Layout"), outline: QT_TR_NOOP("Outline"),
     look: QT_TR_NOOP("Look"), knob: QT_TR_NOOP("Knob"), behavior: QT_TR_NOOP("Behavior"), details: QT_TR_NOOP("Details"),
-    motion: QT_TR_NOOP("Motion"), sound: QT_TR_NOOP("Sound"), options: QT_TR_NOOP("Options"), slider: QT_TR_NOOP("Slider")
+    motion: QT_TR_NOOP("Motion"), sound: QT_TR_NOOP("Sound"), options: QT_TR_NOOP("Options"), slider: QT_TR_NOOP("Slider"),
+    material: QT_TR_NOOP("Glass & depth")
 };
 function groupOf(f) { return f.g || "look"; }
 
@@ -76,6 +78,9 @@ var types = {
             { k: "radius", l: QT_TR_NOOP("Corner / cut size"), t: "num", d: 22, min: 0, max: 400, g: "shape",
               when: function (p) { return shapeUses(p, ["chamfer", "tech", "brackets", "ticket", "bubble"]); } },
             { k: "corners", l: "", t: "hidden", d: null, g: "shape" },
+            { k: "radiusMode", l: QT_TR_NOOP("When the player is resized"), t: "enum", d: "fixed", g: "shape", opts: [
+                ["fixed", QT_TR_NOOP("Corners keep their size")], ["scale", QT_TR_NOOP("Corners grow and shrink with it")]],
+              when: function (p) { return shapeUses(p, ["rect", "chamfer", "tech", "brackets", "ticket", "bubble", "cloud", "scallop", "wave", "pixel"]); } },
             { k: "exponent", l: QT_TR_NOOP("Corner smoothness"), t: "slider", d: 4.5, min: 2.5, max: 12, step: 0.5, g: "shape",
               when: function (p) { return p.shape === "squircle"; } },
             { k: "bump", l: QT_TR_NOOP("Detail size"), t: "num", d: 16, min: 2, max: 120, g: "shape",
@@ -137,7 +142,19 @@ var types = {
               when: function (p) { return p.strokeType !== "none" && p.dash === "dashed"; } },
             { k: "dashGap", l: QT_TR_NOOP("Gap between dashes"), t: "slider", d: 2.5, min: 0.5, max: 20, step: 0.5, g: "border",
               when: function (p) { return p.strokeType !== "none" && p.dash !== "none"; } },
-            { k: "blurBehind", l: QT_TR_NOOP("Glass: blur what is behind (KDE)"), t: "bool", d: false, g: "effects" }
+            { k: "blurBehind", l: QT_TR_NOOP("Glass: blur what is behind (KDE)"), t: "bool", d: false, g: "effects" },
+            { k: "gloss", l: QT_TR_NOOP("Glossy shine"), t: "slider", d: 0, min: 0, max: 1, step: 0.05, g: "material" },
+            { k: "glossSize", l: QT_TR_NOOP("Shine height"), t: "slider", d: 0.48, min: 0.15, max: 0.9, step: 0.01, g: "material",
+              when: function (p) { return p.gloss > 0; } },
+            { k: "bevel", l: QT_TR_NOOP("3D edge (bevel)"), t: "slider", d: 0, min: 0, max: 1, step: 0.05, g: "material" },
+            { k: "bevelStyle", l: QT_TR_NOOP("Edge style"), t: "enum", d: "soft", g: "material", opts: [
+                ["soft", QT_TR_NOOP("Rounded, raised")], ["sunken", QT_TR_NOOP("Rounded, sunken")],
+                ["hard", QT_TR_NOOP("Classic, raised (old desktops)")], ["hardsunken", QT_TR_NOOP("Classic, sunken")]],
+              when: function (p) { return p.bevel > 0; } },
+            { k: "bevelSize", l: QT_TR_NOOP("Edge size"), t: "num", d: 6, min: 1, max: 60, g: "material", when: function (p) { return p.bevel > 0; } },
+            { k: "innerGlow", l: QT_TR_NOOP("Inner glow"), t: "slider", d: 0, min: 0, max: 1, step: 0.05, g: "material" },
+            { k: "innerGlowColor", l: QT_TR_NOOP("Inner glow color"), t: "color", d: "#ccffffff", g: "material",
+              when: function (p) { return p.innerGlow > 0; } }
         ]
     },
     cover: {
@@ -147,6 +164,16 @@ var types = {
             { k: "shape", l: QT_TR_NOOP("Shape"), t: "enum", d: "rounded", g: "shape", opts: [["rounded", QT_TR_NOOP("Rectangle")], ["circle", QT_TR_NOOP("Circle")]] },
             { k: "radius", l: QT_TR_NOOP("Corner radius"), t: "corners", d: 14, min: 0, max: 400, g: "shape", when: function (p) { return p.shape !== "circle"; } },
             { k: "corners", l: "", t: "hidden", d: null, g: "shape" },
+            { k: "radiusMode", l: QT_TR_NOOP("When the player is resized"), t: "enum", d: "fixed", g: "shape", opts: [
+                ["fixed", QT_TR_NOOP("Corners keep their size")], ["scale", QT_TR_NOOP("Corners grow and shrink with it")]],
+              when: function (p) { return p.shape !== "circle"; } },
+            { k: "transition", l: QT_TR_NOOP("When the song changes"), t: "enum", d: "fade", g: "behavior", opts: [
+                ["none", QT_TR_NOOP("Just switch")], ["fade", QT_TR_NOOP("Crossfade")], ["slideleft", QT_TR_NOOP("Slide in from the side")],
+                ["slideup", QT_TR_NOOP("Slide up")], ["push", QT_TR_NOOP("Push the old one out")], ["zoom", QT_TR_NOOP("Zoom in")],
+                ["flip", QT_TR_NOOP("Flip like a card")], ["spin", QT_TR_NOOP("Spin in")], ["blur", QT_TR_NOOP("Blur in")]] },
+            { k: "transitionTime", l: QT_TR_NOOP("Transition length (ms)"), t: "num", d: 420, min: 80, max: 3000, g: "behavior",
+              when: function (p) { return p.transition !== "none"; } },
+            { k: "gloss", l: QT_TR_NOOP("Glossy shine"), t: "slider", d: 0, min: 0, max: 1, step: 0.05, g: "material" },
             { k: "spin", l: QT_TR_NOOP("Spin like vinyl"), t: "bool", d: false, g: "record" },
             { k: "spinSeconds", l: QT_TR_NOOP("Seconds per turn"), t: "slider", d: 8, min: 1, max: 30, step: 0.5, g: "record", when: function (p) { return p.spin; } },
             { k: "hole", l: QT_TR_NOOP("Vinyl hole"), t: "bool", d: false, g: "record" },
@@ -163,7 +190,7 @@ var types = {
         description: QT_TR_NOOP("Title, artist, time, clock… or any text of yours."),
         fields: [
             { k: "text", l: QT_TR_NOOP("Text"), g: "content", t: "text", d: "{title}",
-              hint: "{title} {artist} {album} {position} {duration} {remaining} {player} {status} {time} {date} {volume}" },
+              hint: "{title} {artist} {album} {position} {duration} {remaining} {player} {status} {time} {date} {volume} {sleep}" },
             { k: "font", l: QT_TR_NOOP("Font"), g: "typography", t: "font", d: "" },
             { k: "size", l: QT_TR_NOOP("Size"), g: "typography", t: "num", d: 16, min: 6, max: 160 },
             { k: "color", l: QT_TR_NOOP("Color"), g: "typography", t: "color", d: "#ffffffff" },
@@ -175,7 +202,14 @@ var types = {
             { k: "overflow", l: QT_TR_NOOP("When it does not fit"), g: "layout", t: "enum", d: "marquee", opts: [["marquee", QT_TR_NOOP("Scroll (marquee)")], ["elide", QT_TR_NOOP("Cut with …")], ["wrap", QT_TR_NOOP("Wrap lines")], ["shrink", QT_TR_NOOP("Shrink the font")]] },
             { k: "lineHeight", l: QT_TR_NOOP("Line height"), g: "layout", t: "slider", d: 1, min: 0.7, max: 2.5, step: 0.05, when: function (p) { return p.overflow === "wrap"; } },
             { k: "transition", l: QT_TR_NOOP("When the song changes"), g: "behavior", t: "enum", d: "slide", opts: [
-                ["none", QT_TR_NOOP("Just switch")], ["fade", QT_TR_NOOP("Fade")], ["slide", QT_TR_NOOP("Slide up")], ["zoom", QT_TR_NOOP("Zoom in")]] },
+                ["none", QT_TR_NOOP("Just switch")], ["fade", QT_TR_NOOP("Fade")], ["slide", QT_TR_NOOP("Slide up")],
+                ["slidedown", QT_TR_NOOP("Slide down")], ["slideleft", QT_TR_NOOP("Slide in from the right")],
+                ["slideright", QT_TR_NOOP("Slide in from the left")], ["zoom", QT_TR_NOOP("Zoom in")], ["zoomout", QT_TR_NOOP("Zoom out")],
+                ["blur", QT_TR_NOOP("Blur in")], ["flip", QT_TR_NOOP("Flip")], ["bounce", QT_TR_NOOP("Bounce in")],
+                ["typewriter", QT_TR_NOOP("Typewriter")], ["scramble", QT_TR_NOOP("Decode (scrambled letters)")],
+                ["wave", QT_TR_NOOP("Letters wave in")]] },
+            { k: "transitionTime", l: QT_TR_NOOP("Transition length (ms)"), g: "behavior", t: "num", d: 450, min: 80, max: 4000,
+              when: function (p) { return p.transition !== "none"; } },
             { k: "outline", l: QT_TR_NOOP("Outline"), g: "outline", t: "enum", d: "none", opts: [["none", QT_TR_NOOP("None")], ["outline", QT_TR_NOOP("Outline")], ["raised", QT_TR_NOOP("Raised")], ["sunken", QT_TR_NOOP("Sunken")]] },
             { k: "outlineColor", l: QT_TR_NOOP("Outline color"), g: "outline", t: "color", d: "#cc000000", when: function (p) { return p.outline !== "none"; } }
         ]
@@ -203,18 +237,30 @@ var types = {
         description: QT_TR_NOOP("Play, skip, shuffle, volume… with an icon or your own image."),
         fields: [
             { k: "action", l: QT_TR_NOOP("Action"), g: "content", t: "enum", d: "playpause", opts: actions },
-            { k: "style", l: QT_TR_NOOP("Style"), t: "enum", d: "circle", opts: [["plain", QT_TR_NOOP("Icon only")], ["circle", QT_TR_NOOP("Circle")], ["rounded", QT_TR_NOOP("Rounded square")], ["outline", QT_TR_NOOP("Outline")]] },
+            { k: "style", l: QT_TR_NOOP("Style"), t: "enum", d: "circle", opts: [["plain", QT_TR_NOOP("Icon only")], ["circle", QT_TR_NOOP("Circle")], ["rounded", QT_TR_NOOP("Rounded square")], ["outline", QT_TR_NOOP("Outline")], ["glossy", QT_TR_NOOP("Glossy glass (orb)")]] },
             { k: "icon", l: QT_TR_NOOP("Icon"), g: "content", t: "enum", d: "auto", opts: icons },
             { k: "image", l: QT_TR_NOOP("Image instead of the icon"), g: "content", t: "image", d: "", assetsOnly: true },
             { k: "imageOn", l: QT_TR_NOOP("Image while playing / on"), g: "content", t: "image", d: "", assetsOnly: true, when: function (p) { return p.image !== ""; } },
             { k: "pixelated", l: QT_TR_NOOP("Pixel art (no smoothing)"), g: "content", t: "bool", d: false, when: function (p) { return p.image !== ""; } },
             { k: "color", l: QT_TR_NOOP("Icon color"), t: "color", d: "#ffffffff" },
-            { k: "bg", l: QT_TR_NOOP("Background color"), t: "color", d: "#33ffffff", when: function (p) { return isOneOf(p.style, ["circle", "rounded"]); } },
+            { k: "bg", l: QT_TR_NOOP("Background color"), t: "color", d: "#33ffffff", when: function (p) { return isOneOf(p.style, ["circle", "rounded", "glossy"]); } },
             { k: "activeColor", l: QT_TR_NOOP("Color when on"), t: "color", d: "#ffff8fc7" },
             { k: "iconScale", l: QT_TR_NOOP("Icon size"), t: "slider", d: 0.55, min: 0.2, max: 1.2, step: 0.05 },
             { k: "radius", l: QT_TR_NOOP("Corner roundness"), t: "slider", d: 0.28, min: 0, max: 0.5, step: 0.02, when: function (p) { return p.style === "rounded"; } },
-            { k: "ripple", l: QT_TR_NOOP("Ripple across the player when pressed"), t: "bool", d: true, g: "behavior" },
-            { k: "hoverGrow", l: QT_TR_NOOP("Grow on hover"), g: "behavior", t: "bool", d: true }
+            { k: "gloss", l: QT_TR_NOOP("Glossy shine"), t: "slider", d: 0, min: 0, max: 1, step: 0.05, g: "material",
+              when: function (p) { return isOneOf(p.style, ["circle", "rounded", "glossy"]); } },
+            { k: "bevel", l: QT_TR_NOOP("3D edge (bevel)"), t: "slider", d: 0, min: 0, max: 1, step: 0.05, g: "material",
+              when: function (p) { return isOneOf(p.style, ["circle", "rounded"]); } },
+            { k: "bevelStyle", l: QT_TR_NOOP("Edge style"), t: "enum", d: "soft", g: "material", opts: [
+                ["soft", QT_TR_NOOP("Rounded, raised")], ["sunken", QT_TR_NOOP("Rounded, sunken")],
+                ["hard", QT_TR_NOOP("Classic, raised (old desktops)")], ["hardsunken", QT_TR_NOOP("Classic, sunken")]],
+              when: function (p) { return p.bevel > 0 && isOneOf(p.style, ["circle", "rounded"]); } },
+            { k: "press", l: QT_TR_NOOP("When pressed"), t: "enum", d: "squish", g: "behavior", opts: [
+                ["squish", QT_TR_NOOP("Squish")], ["bounce", QT_TR_NOOP("Bounce")], ["pop", QT_TR_NOOP("Pop")],
+                ["spin", QT_TR_NOOP("Spin the icon")], ["jelly", QT_TR_NOOP("Jelly")], ["none", QT_TR_NOOP("Nothing")]] },
+            { k: "hover", l: QT_TR_NOOP("Under the mouse"), t: "enum", d: "grow", g: "behavior", opts: [
+                ["grow", QT_TR_NOOP("Grow")], ["lift", QT_TR_NOOP("Lift")], ["glow", QT_TR_NOOP("Light up")], ["none", QT_TR_NOOP("Nothing")]] },
+            { k: "ripple", l: QT_TR_NOOP("Play the player's click effect"), t: "bool", d: true, g: "behavior" }
         ]
     },
     visualizer: {
@@ -235,7 +281,9 @@ var types = {
             { k: "innerRadius", l: QT_TR_NOOP("Inner radius"), g: "details", t: "slider", d: 0.5, min: 0.1, max: 0.9, step: 0.05, when: function (p) { return isOneOf(p.style, ["radial", "circle"]); } },
             { k: "gain", l: QT_TR_NOOP("Intensity"), g: "details", t: "slider", d: 1, min: 0.2, max: 3, step: 0.1 },
             { k: "peaks", l: QT_TR_NOOP("Falling peaks"), g: "details", t: "bool", d: false, when: function (p) { return p.style === "bars"; } },
-            { k: "fill", l: QT_TR_NOOP("Filled"), g: "details", t: "bool", d: true, when: function (p) { return isOneOf(p.style, ["wave", "circle"]); } }
+            { k: "fill", l: QT_TR_NOOP("Filled"), g: "details", t: "bool", d: true, when: function (p) { return isOneOf(p.style, ["wave", "circle"]); } },
+            { k: "addBars", l: QT_TR_NOOP("When resized, add bars instead of widening them"), g: "details", t: "bool", d: true,
+              when: function (p) { return isOneOf(p.style, ["bars", "mirror", "dots", "radial"]); } }
         ]
     },
     orb: {
@@ -364,8 +412,11 @@ var animFields = [
 
 var fxFields = [
     { k: "glow", l: QT_TR_NOOP("Glow / shadow"), t: "slider", d: 0, min: 0, max: 1, step: 0.05 },
-    { k: "glowColor", l: QT_TR_NOOP("Glow color"), t: "color", d: "#aaff8fc7", when: function (f) { return f.glow > 0 || f.shadowY > 0; } },
-    { k: "shadowY", l: QT_TR_NOOP("Move the shadow down"), t: "num", d: 0, min: 0, max: 40 }
+    { k: "glowColor", l: QT_TR_NOOP("Glow color"), t: "color", d: "#aaff8fc7", when: function (f) { return f.glow > 0 || f.shadowY !== 0 || f.shadowX !== 0; } },
+    { k: "blur", l: QT_TR_NOOP("Softness (px, 0 = automatic)"), t: "num", d: 0, min: 0, max: 80, when: function (f) { return f.glow > 0 || f.shadowY !== 0 || f.shadowX !== 0; } },
+    { k: "spread", l: QT_TR_NOOP("Spread"), t: "slider", d: 0, min: 0, max: 1, step: 0.05, when: function (f) { return f.glow > 0 || f.shadowY !== 0 || f.shadowX !== 0; } },
+    { k: "shadowX", l: QT_TR_NOOP("Move the shadow sideways"), t: "num", d: 0, min: -60, max: 60 },
+    { k: "shadowY", l: QT_TR_NOOP("Move the shadow down"), t: "num", d: 0, min: -60, max: 60 }
 ];
 
 var reactFields = [

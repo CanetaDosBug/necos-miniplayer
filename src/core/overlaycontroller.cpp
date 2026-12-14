@@ -13,6 +13,7 @@
 #include <QGuiApplication>
 #include <QIcon>
 #include <QJSEngine>
+#include <QClipboard>
 #include <QMenu>
 #include <QQuickWindow>
 #include <QScreen>
@@ -827,6 +828,23 @@ void OverlayController::buildMenu()
         if (auto *media = MediaController::instance())
             media->raise();
     });
+    // The song on the player: copy its name, or look it up on another service.
+    auto *song = m_menu->addMenu(tr("This song"));
+    auto *copySong = song->addAction(tr("Copy its name"));
+    connect(copySong, &QAction::triggered, this, [] {
+        if (auto *media = MediaController::instance())
+            QGuiApplication::clipboard()->setText(media->songText());
+    });
+    song->addSeparator();
+    for (const auto &[site, label] : {std::pair{QStringLiteral("spotify"), tr("Find it on Spotify")},
+                                      std::pair{QStringLiteral("ytmusic"), tr("Find it on YouTube Music")},
+                                      std::pair{QStringLiteral("youtube"), tr("Find it on YouTube")}}) {
+        connect(song->addAction(label), &QAction::triggered, this, [site] {
+            if (auto *media = MediaController::instance())
+                media->searchSong(site);
+        });
+    }
+    auto *sleep = m_menu->addMenu(tr("Sleep timer"));
     m_menu->addSeparator();
     m_menu->addAction(tr("My players…"), this, &OverlayController::galleryRequested);
     m_menu->addAction(tr("Liked songs…"), this, &OverlayController::likedRequested);
@@ -857,6 +875,19 @@ void OverlayController::buildMenu()
         idle->setChecked(m_hideWhenIdle);
 
         openApp->setEnabled(MediaController::instance() && MediaController::instance()->available());
+        song->setEnabled(MediaController::instance() && !MediaController::instance()->songText().isEmpty());
+        sleep->clear();
+        if (auto *media = MediaController::instance()) {
+            const int left = media->sleepMinutes();
+            auto *off = sleep->addAction(left > 0 ? tr("Off (%n min left)", nullptr, left) : tr("Off"));
+            off->setCheckable(true);
+            off->setChecked(left == 0);
+            connect(off, &QAction::triggered, this, [] { MediaController::instance()->setSleepTimer(0); });
+            for (const int m : {15, 30, 60, 90}) {
+                auto *a = sleep->addAction(tr("Pause the music in %n minutes", nullptr, m));
+                connect(a, &QAction::triggered, this, [m] { MediaController::instance()->setSleepTimer(m); });
+            }
+        }
         skinsMenu->clear();
         if (auto *skins = SkinManager::instance()) {
             // Only your starred players (and the one in use): the list stays short however many

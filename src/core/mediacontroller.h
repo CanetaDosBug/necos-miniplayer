@@ -73,6 +73,8 @@ class MediaController : public QObject
 
     // ♥: the current song is in your liked songs; the whole list.
     Q_PROPERTY(bool liked READ liked NOTIFY likedChanged)
+    // Sleep timer: minutes left before the music pauses by itself (0 = off).
+    Q_PROPERTY(int sleepMinutes READ sleepMinutes NOTIFY sleepChanged)
     Q_PROPERTY(QVariantList likedSongs READ likedSongs NOTIFY likedChanged)
 
     // Pretends nothing is playing (screenshots/demos without showing what you listen to).
@@ -141,6 +143,12 @@ public:
     Q_INVOKABLE void cycleLoop();
     Q_INVOKABLE void setVolume(double v);
     Q_INVOKABLE void raise();
+    int sleepMinutes() const;
+    Q_INVOKABLE void setSleepTimer(int minutes); // 0 turns it off
+    Q_INVOKABLE void cycleSleepTimer();          // off → 15 → 30 → 60 → 90 → off
+    // The song on the player, as "Title — Artist" (to copy, or to look it up somewhere).
+    Q_INVOKABLE QString songText() const;
+    Q_INVOKABLE void searchSong(const QString &site) const; // "spotify", "ytmusic", "youtube"
 
     Q_INVOKABLE void setSystemVolume(double v);
     Q_INVOKABLE void changeSystemVolume(double delta) { setSystemVolume(systemVolume() + delta); }
@@ -173,6 +181,7 @@ signals:
     void sourcesChanged();
     void appVolumeChanged();
     void likedChanged();
+    void sleepChanged();
 
 private:
     struct Player {
@@ -183,9 +192,19 @@ private:
         qint64 positionMs = 0;
         QElapsedTimer positionClock;
         qint64 lastPlayingAt = 0;
+        // A browser has one set of media controls for all its tabs: when it moves from your song
+        // to a video the filter skips, the player keeps showing the song (paused) instead of
+        // vanishing, until the browser plays music again.
+        TrackInfo held;
+        qint64 heldPositionMs = 0;
+        bool holding = false;
+        const TrackInfo &shownTrack() const { return holding ? held : track; }
+        QString shownStatus() const { return holding ? QStringLiteral("Paused") : status; }
     };
 
     const Player *cur() const;
+    bool passes(const QString &id, const TrackInfo &track) const;
+    void releaseHolds();
     void connectBackend();
     void chooseActive();
     void updatePalette();
@@ -207,6 +226,10 @@ private:
     QString m_preferred;
     QTimer m_tick;
     QTimer m_poll;
+    QTimer m_sleep;       // fires when the sleep timer is up
+    QTimer m_sleepMinute; // updates the minutes left
+    QElapsedTimer m_sleepClock;
+    int m_sleepTotal = 0;
     QTimer m_volumePoll;
     bool m_watchVolume = false;
     bool m_demoMode = false;

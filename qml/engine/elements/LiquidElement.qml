@@ -4,13 +4,15 @@ import QtQuick
 // meet. Drawn by a small shader; the motion pauses with the player (no jump on resume).
 ElementBase {
     id: root
+    // One long loop (0..1); the shader moves every blob a whole number of turns per loop, so it
+    // starts over without a jump.
     property real time: 0
     NumberAnimation on time {
         running: true
         paused: !root.live
         from: 0
-        to: 2000
-        duration: 2000 * 1000 / Math.max(0.05, root.v("speed"))
+        to: 1
+        duration: 600 * 1000 / Math.max(0.05, root.v("speed"))
         loops: Animation.Infinite
     }
     // The sound only pushes the blobs while the player is live, and lets go smoothly.

@@ -31,8 +31,9 @@ void main()
         float fi = float(i);
         if (fi >= count)
             break;
-        float sx = 0.29 + 0.07 * fract(fi * 0.618);
-        float sy = 0.23 + 0.05 * fract(fi * 0.382);
+        // Whole turns per loop (time goes 0..1 over 10 minutes): about 0.3 rad/s, like before.
+        float sx = 6.2831853 * floor(28.0 + 7.0 * fract(fi * 0.618));
+        float sy = 6.2831853 * floor(22.0 + 5.0 * fract(fi * 0.382));
         float r0 = (0.095 + 0.035 * sin(fi * 3.1 + 0.5)) * blobSize;
         // Each blob drifts only as far as its loudest size still fits in the box, with some extra
         // room for the swelling that happens when blobs merge near the edge.

@@ -100,16 +100,19 @@ Item {
 
     // ---- glow / shadow: drawn behind the element, which itself stays crisp ----
     readonly property real glowAmount: Math.min(1, (fx.glow || 0) + (rc.glow || 0) * rv)
-    readonly property bool wantsGlow: (fx.glow || 0) > 0 || (rc.glow || 0) > 0 || (fx.shadowY || 0) > 0
+    readonly property bool wantsGlow: (fx.glow || 0) > 0 || (rc.glow || 0) > 0 || (fx.shadowY || 0) !== 0 || (fx.shadowX || 0) !== 0
     Loader {
         active: host.wantsGlow && !!loader.item
         z: -1
         sourceComponent: GlowFx {
             source: loader
             color: host.now && host.fx.glowColor ? host.now.color(host.fx.glowColor) : (host.fx.glowColor || "#aaff8fc7")
-            radius: 5 + 30 * Math.max(0.05, host.glowAmount)
+            // Softness: chosen by hand (px), or following the amount.
+            radius: host.fx.blur > 0 ? host.fx.blur : 5 + 30 * Math.max(0.05, host.glowAmount)
+            offsetX: host.fx.shadowX || 0
             offsetY: host.fx.shadowY || 0
-            strength: 0.55 + host.glowAmount * 2.2
+            // Spread makes it denser, so it reaches further before fading.
+            strength: (0.55 + host.glowAmount * 2.2) * (1 + (host.fx.spread || 0) * 2.5)
             pixelScale: host.pixelScale
         }
     }

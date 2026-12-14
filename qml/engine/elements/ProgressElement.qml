@@ -185,6 +185,16 @@ ElementBase {
             }
             return Math.max(0, Math.min(1, (x - root.trackX) / root.trackW));
         }
+        // The wheel nudges it: 5 seconds of the song, or 5% of the volume.
+        onWheel: (w) => {
+            const up = (w.angleDelta.y || w.angleDelta.x) > 0;
+            if (root.isAppVolume)
+                Media.changeAppVolume(up ? 0.05 : -0.05);
+            else if (root.isVolume)
+                Media.changeSystemVolume(up ? 0.05 : -0.05);
+            else
+                root.now.seek(Math.max(0, Math.min(root.now.length, root.now.position + (up ? 5000 : -5000))));
+        }
         function commit(f) {
             if (root.isAppVolume)
                 Media.setAppVolume(f);
@@ -197,11 +207,5 @@ ElementBase {
         onPositionChanged: (m) => { if (pressed) { root.dragValue = at(m.x, m.y); if (root.isVolume) commit(root.dragValue); } }
         onReleased: (m) => { commit(at(m.x, m.y)); root.smoothed = at(m.x, m.y); root.dragging = false; root.smoothed = Qt.binding(() => root.frac); }
         onCanceled: { root.dragging = false; }
-        onWheel: (w) => {
-            if (root.isAppVolume)
-                Media.changeAppVolume(w.angleDelta.y > 0 ? 0.05 : -0.05);
-            else if (root.isVolume)
-                Media.changeSystemVolume(w.angleDelta.y > 0 ? 0.05 : -0.05);
-        }
     }
 }

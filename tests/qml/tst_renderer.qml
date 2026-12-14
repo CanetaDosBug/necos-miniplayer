@@ -150,4 +150,82 @@ TestCase {
         const mid = img.pixel(Math.floor(40 * k), Math.floor(40 * k));
         verify(mid.b > 0.6 && mid.r < 0.4, data.tag + ": inside is " + mid);
     }
+
+    // A picture fill (image or blurred album art) keeps filling its frame when the player is
+    // resized, not just the dimmed, semi-transparent layer on top of it.
+    function test_pictureFillFollowsResize_data() {
+        return [{ tag: "designed", w: 200, h: 80 }, { tag: "wider", w: 320, h: 80 }, { tag: "taller", w: 200, h: 140 },
+                { tag: "smaller", w: 150, h: 60 }];
+    }
+    function test_pictureFillFollowsResize(data) {
+        if (tc.GraphicsInfo.api === GraphicsInfo.Software)
+            skip("needs a GPU renderer (set QT_QUICK_BACKEND=rhi)");
+        const asset = Skins.fileToAsset(Qt.resolvedUrl("../data/fit-test.png"));
+        verify(asset.ok, "test image");
+        const skin = skinWith({ type: "frame", x: 0, y: 0, w: 200, h: 80, pin: { h: "stretch", v: "stretch" },
+                                props: { shape: "rect", radius: 0, fillType: "image", fillImage: "asset:fit.png", fillBlur: 0,
+                                         fillDim: 0, strokeType: "none" } });
+        skin.assets["fit.png"] = asset.data;
+        skin.window = { resize: "free" };
+        const r = createTemporaryObject(rendererComp, tc, { skin: skin });
+        wait(120);
+        r.viewWidth = data.w;
+        r.viewHeight = data.h;
+        wait(250);
+        const img = grabImage(tc);
+        const k = img.width / tc.width;
+        const mid = img.pixel(Math.floor(data.w / 2 * k), Math.floor(data.h / 2 * k));
+        verify(mid.a > 0.95 && mid.b > 0.5 && mid.r < 0.4, data.tag + ": the middle is " + mid);
+    }
+
+    // Every song-change and click effect runs without a single QML warning.
+    function test_everyPlayerEffectRuns() {
+        failOnWarning(/.*/);
+        const el = { type: "text", x: 10, y: 10, w: 150, h: 30, props: { text: "hi" } };
+        const r = createTemporaryObject(rendererComp, tc, { skin: skinWith(el) });
+        const song = ["ripple", "pulse", "pop", "bounce", "jelly", "shake", "spin", "shine", "flash", "colorwave", "wave", "zoomblur",
+                      "split", "glitch", "pixelate", "sparkles", "hearts", "stars", "notes"];
+        for (const e of song) {
+            r.songFx(e);
+            wait(40);
+        }
+        const click = ["ripple", "ring", "glow", "shine", "sparkles", "hearts", "stars", "notes"];
+        for (const c of click) {
+            r.skin = Object.assign({}, r.skin, { window: { clickEffect: c } });
+            r.clickFx(r.mapToItem(null, 40, 20), "#ff8fc7");
+            wait(40);
+        }
+        wait(1300); // everything finishes and cleans up after itself
+    }
+
+    // Every text transition plays when the text changes with the song, then settles.
+    function test_everyTextTransitionPlays_data() {
+        return ["fade", "slide", "slidedown", "slideleft", "slideright", "zoom", "zoomout", "blur", "flip", "bounce", "typewriter",
+                "scramble", "wave"].map(t => ({ tag: t, kind: t }));
+    }
+    function test_everyTextTransitionPlays(data) {
+        failOnWarning(/.*/);
+        const skin = skinWith({ type: "text", x: 10, y: 10, w: 180, h: 30, props: { text: "{title}", transition: data.kind, transitionTime: 300 } });
+        const r = createTemporaryObject(rendererComp, tc, { skin: skin });
+        const t = r.hostAt(0).content;
+        wait(50);
+        const first = r.now.title;
+        r.now.act("next"); // the sample player moves on to its next song
+        verify(r.now.title !== first);
+        tryVerify(() => t.moving, 500, "starts");
+        compare(t.leavingStr, first);
+        tryVerify(() => !t.moving, 1500, "settles");
+        compare(t.shownStr, r.now.title);
+    }
+
+    // A text with a clock in it just switches (it changes every second).
+    function test_clockTextsDontAnimate() {
+        const skin = skinWith({ type: "text", x: 10, y: 10, w: 180, h: 30, props: { text: "{position} {title}", transition: "slide" } });
+        const r = createTemporaryObject(rendererComp, tc, { skin: skin });
+        const t = r.hostAt(0).content;
+        wait(50);
+        r.now.act("next");
+        wait(60);
+        verify(!t.moving);
+    }
 }

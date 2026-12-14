@@ -7,13 +7,14 @@ Item {
     property Item source
     property color color: "#aaff8fc7"
     property real radius: 16    // blur radius, logical pixels
+    property real offsetX: 0
     property real offsetY: 0
     property real strength: 1
     property real pixelScale: 1 // outside zoom, keeps the mip choice right
 
-    readonly property real pad: Math.ceil(radius + Math.abs(offsetY) + 2)
+    readonly property real pad: Math.ceil(radius + 2)
     readonly property real res: 0.5 // the glow is blurry anyway: half resolution is plenty
-    x: -pad
+    x: -pad + offsetX
     y: -pad + offsetY
     width: (source ? source.width : 0) + pad * 2
     height: (source ? source.height : 0) + pad * 2

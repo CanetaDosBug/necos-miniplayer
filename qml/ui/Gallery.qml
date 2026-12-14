@@ -22,6 +22,7 @@ Item {
         { id: "futuristic", label: qsTr("Futuristic") },
         { id: "minimal", label: qsTr("Minimal") },
         { id: "retro", label: qsTr("Retro") },
+        { id: "aero", label: qsTr("Aero & glossy") },
         { id: "chill", label: qsTr("Chill") },
         { id: "upright", label: qsTr("Square & tall") }
     ]
@@ -159,19 +160,24 @@ Item {
             }
             RowLayout { // categories + search
                 Layout.fillWidth: true
-                spacing: 6
-                Repeater {
-                    model: gallery.categories
-                    delegate: PillButton {
-                        required property var modelData
-                        compact: true
-                        checkable: true
-                        checked: gallery.filter === modelData.id
-                        text: modelData.label
-                        onClicked: gallery.filter = modelData.id
+                spacing: 12
+                // The categories wrap onto a second line when the window is narrow.
+                Flow {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 100 // takes what is left, then wraps
+                    spacing: 6
+                    Repeater {
+                        model: gallery.categories
+                        delegate: PillButton {
+                            required property var modelData
+                            compact: true
+                            checkable: true
+                            checked: gallery.filter === modelData.id
+                            text: modelData.label
+                            onClicked: gallery.filter = modelData.id
+                        }
                     }
                 }
-                Item { Layout.fillWidth: true }
                 TextField {
                     id: searchField
                     Layout.preferredWidth: 240

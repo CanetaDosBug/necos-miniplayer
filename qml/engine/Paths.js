@@ -214,6 +214,8 @@ function formFit(name) { // how far the form reaches, so it can be scaled to fil
 }
 
 // o: { from, to, mix (0..1), t (phase), energy ([8] 0..1), wobble (0..1), punch (bass 0..1) }
+// Every wave runs at a multiple of t/10 (0.7, 1.1, 1.3…): with t looping over 0..20π the
+// motion repeats seamlessly.
 function organic(x, y, w, h, o) {
     var A = forms[o.from] ? o.from : "circle", B = forms[o.to] ? o.to : A;
     var k = Math.max(0, Math.min(1, o.mix || 0));

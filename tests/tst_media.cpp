@@ -268,6 +268,63 @@ private slots:
 
     // The scenario that motivated it: your song is paused in Spotify, then a video starts in the
     // browser. The player keeps showing your song.
+    // A browser has one set of media controls for all its tabs: pausing your song and opening a
+    // video in another tab must not make the player lose the song (or vanish).
+    void browserKeepsTheSongWhileAVideoPlays()
+    {
+        MediaController mc(nullptr);
+        mc.setPreferredPlayer({});
+        mc.setFilterSources(true);
+        FakeMpris browser("brave", "Brave");
+        QVariantMap song = browser.player->m_meta;
+        song["xesam:title"] = "A real song";
+        song["xesam:album"] = "Some Album";
+        browser.player->m_meta = song;
+        browser.changed({{"Metadata", song}});
+        browser.setStatus("Playing");
+        QTRY_COMPARE(mc.activePlayer(), browser.service);
+        QTRY_COMPARE(mc.title(), QStringLiteral("A real song"));
+        browser.setStatus("Paused");
+        QTRY_VERIFY(!mc.playing());
+
+        // The same browser now plays a video: the song stays on the player, paused.
+        QVariantMap clip = song;
+        clip.remove("xesam:album");
+        clip["xesam:title"] = "funny cat compilation";
+        browser.player->m_meta = clip;
+        browser.changed({{"Metadata", clip}});
+        browser.setStatus("Playing");
+        QTest::qWait(150);
+        QCOMPARE(mc.activePlayer(), browser.service);
+        QCOMPARE(mc.title(), QStringLiteral("A real song"));
+        QVERIFY(!mc.playing());
+        QVERIFY(mc.available());
+        QVERIFY(!mc.canSeek());
+
+        // Music in another app takes over, as it would from any paused song.
+        FakeMpris spotify("spotify", "Spotify");
+        spotify.setStatus("Playing");
+        QTRY_COMPARE(mc.activePlayer(), spotify.service);
+        spotify.setStatus("Paused");
+        QTest::qWait(100);
+
+        // Back to the song in the browser: it is simply the browser's song again.
+        browser.player->m_meta = song;
+        browser.changed({{"Metadata", song}});
+        QTRY_COMPARE(mc.activePlayer(), browser.service);
+        QCOMPARE(mc.title(), QStringLiteral("A real song"));
+        QTRY_VERIFY(mc.playing());
+
+        // Filter off: the browser shows whatever it plays.
+        browser.player->m_meta = clip;
+        browser.changed({{"Metadata", clip}});
+        QTest::qWait(100);
+        QCOMPARE(mc.title(), QStringLiteral("A real song"));
+        mc.setFilterSources(false);
+        QTRY_COMPARE(mc.title(), QStringLiteral("funny cat compilation"));
+        mc.setFilterSources(true);
+    }
+
     void videosInTheBrowserDontTakeOver()
     {
         MediaController mc(nullptr);

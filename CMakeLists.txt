@@ -50,6 +50,8 @@ set(QML_SOURCES
     qml/engine/Icon.qml
     qml/engine/ImageFx.qml
     qml/engine/GlowFx.qml
+    qml/engine/MaterialFx.qml
+    qml/engine/BurstFx.qml
     qml/engine/elements/ElementBase.qml
     qml/engine/elements/FrameElement.qml
     qml/engine/elements/CoverElement.qml
@@ -107,6 +109,7 @@ qt_add_shaders(necos_core "necos_shaders"
     PREFIX /
     FILES shaders/imagefx.frag shaders/glow.frag shaders/gradient.frag
           shaders/roundmask.frag shaders/alphamask.frag shaders/liquid.frag shaders/ripple.frag
+          shaders/material.frag shaders/playerfx.frag
 )
 
 file(GLOB BUILTIN_SKINS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS skins/*.neco)
@@ -227,6 +230,12 @@ if(NECO_BUILD_TESTS)
     find_package(Qt6 REQUIRED COMPONENTS Test QuickTest)
 
     find_program(DBUS_RUN_SESSION dbus-run-session)
+    # Every test gets a private D-Bus when it can: the music playing on the machine (and its
+    # album art) must never leak into a test, and the tests must never touch the real session.
+    set(NECO_TEST_LAUNCHER)
+    if(DBUS_RUN_SESSION)
+        set(NECO_TEST_LAUNCHER ${DBUS_RUN_SESSION} --)
+    endif()
     set(NECO_TESTS skins audio overlay)
     if(UNIX AND NOT APPLE)
         list(APPEND NECO_TESTS media) # fake MPRIS players on D-Bus
@@ -234,24 +243,19 @@ if(NECO_BUILD_TESTS)
     foreach(_t IN LISTS NECO_TESTS)
         qt_add_executable(tst_${_t} tests/tst_${_t}.cpp)
         target_link_libraries(tst_${_t} PRIVATE necos_core necos_coreplugin Qt6::Test)
-        if(_t STREQUAL "media" AND DBUS_RUN_SESSION)
-            # A private D-Bus: music players open on the machine don't disturb the test.
-            add_test(NAME ${_t} COMMAND ${DBUS_RUN_SESSION} -- $<TARGET_FILE:tst_${_t}>)
-        else()
-            add_test(NAME ${_t} COMMAND tst_${_t})
-        endif()
+        add_test(NAME ${_t} COMMAND ${NECO_TEST_LAUNCHER} $<TARGET_FILE:tst_${_t}>)
         set_tests_properties(${_t} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1;NECO_TEST_DATA=${CMAKE_CURRENT_SOURCE_DIR}/tests/data")
     endforeach()
 
     # The same overlay tests on a virtual two-monitor layout (dragging between monitors).
-    add_test(NAME overlay-two-monitors COMMAND tst_overlay dragAcrossMonitors)
+    add_test(NAME overlay-two-monitors COMMAND ${NECO_TEST_LAUNCHER} $<TARGET_FILE:tst_overlay> dragAcrossMonitors)
     set_tests_properties(overlay-two-monitors PROPERTIES ENVIRONMENT
         "QT_QPA_PLATFORM=offscreen:configfile=${CMAKE_CURRENT_SOURCE_DIR}/tests/data/two-monitors.json;QT_FORCE_STDERR_LOGGING=1")
 
     qt_add_executable(tst_qml tests/tst_qml.cpp)
     target_link_libraries(tst_qml PRIVATE necos_core necos_coreplugin Qt6::QuickTest)
     target_compile_definitions(tst_qml PRIVATE QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/qml")
-    add_test(NAME qml COMMAND tst_qml)
+    add_test(NAME qml COMMAND ${NECO_TEST_LAUNCHER} $<TARGET_FILE:tst_qml>)
     if(WIN32)
         set_tests_properties(qml PROPERTIES ENVIRONMENT "QT_FORCE_STDERR_LOGGING=1;NECO_NO_WEB=1")
     else()

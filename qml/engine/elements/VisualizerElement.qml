@@ -15,7 +15,14 @@ ElementBase {
         live: root.live
         preview: root.preview
         style: root.v("style")
-        bands: root.v("bands")
+        // Resized players: bars keep their width and more of them fit (instead of fat, round ones).
+        bands: {
+            const n = root.v("bands"), style = root.v("style");
+            if (!root.v("addBars") || !root.el || !(root.el.w > 0) || ["bars", "mirror", "dots", "radial"].indexOf(style) < 0)
+                return n;
+            const k = style === "radial" ? Math.min(root.width / root.el.w, root.height / root.el.h) : root.width / root.el.w;
+            return Math.max(4, Math.min(96, Math.round(n * k)));
+        }
         color: root.v("color")
         color2: root.v("color2")
         gap: root.v("gap")

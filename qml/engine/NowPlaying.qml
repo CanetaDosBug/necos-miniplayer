@@ -16,9 +16,17 @@ QtObject {
     property string demoLoop: "None"
     readonly property int demoLength: 184000
 
-    readonly property string title: useDemo ? qsTr("Late-night lofi to code to") : (Media.title || qsTr("Nothing playing"))
-    readonly property string artist: useDemo ? qsTr("Kitten Records") : Media.artist
-    readonly property string album: useDemo ? qsTr("Night Sessions") : Media.album
+    // Sample songs: "next" and "previous" move between them, so song changes can be tried out.
+    property int demoTrack: 0
+    readonly property var demoTracks: [
+        [qsTr("Late-night lofi to code to"), qsTr("Kitten Records"), qsTr("Night Sessions")],
+        [qsTr("Strawberry Skies"), qsTr("Mochi Pop"), qsTr("Sweet Tooth")],
+        [qsTr("Neon Rain"), qsTr("Midnight Arcade"), qsTr("City Lights")]
+    ]
+    readonly property var demoSong: demoTracks[((demoTrack % demoTracks.length) + demoTracks.length) % demoTracks.length]
+    readonly property string title: useDemo ? demoSong[0] : (Media.title || qsTr("Nothing playing"))
+    readonly property string artist: useDemo ? demoSong[1] : Media.artist
+    readonly property string album: useDemo ? demoSong[2] : Media.album
     readonly property string artUrl: useDemo ? "" : Media.artUrl
     readonly property real length: useDemo ? demoLength : Media.length
     readonly property real position: useDemo ? demoPos : Media.position
@@ -36,6 +44,9 @@ QtObject {
     readonly property bool liked: useDemo ? demoLiked : Media.liked
     // Bumps on every new song: elements use it to play their change transitions.
     property int trackSerial: 0
+    // Sleep timer: minutes before the music pauses by itself (0 = off).
+    property int demoSleep: 0
+    readonly property int sleepMinutes: useDemo ? demoSleep : Media.sleepMinutes
     readonly property string trackKey: title + "\u001f" + artist
     onTrackKeyChanged: trackSerial++
 
@@ -99,6 +110,7 @@ QtObject {
             case "time": return now.clock.toLocaleTimeString(now.locale, Locale.ShortFormat);
             case "date": return now.clock.toLocaleDateString(now.locale, now.locale.name.startsWith("en") ? "MMM d" : "d MMM");
             case "volume": return Math.round(now.volume * 100) + "%";
+            case "sleep": return now.sleepMinutes > 0 ? qsTr("%1 min").arg(now.sleepMinutes) : "";
             default: return m;
             }
         });
@@ -129,12 +141,16 @@ QtObject {
         case "appvolup": Media.changeAppVolume(0.05); return;
         case "appvoldown": Media.changeAppVolume(-0.05); return;
         case "appmute": Media.toggleAppMute(); return;
+        case "sleep":
+            if (useDemo) demoSleep = demoSleep === 0 ? 15 : demoSleep === 15 ? 30 : demoSleep === 30 ? 60 : demoSleep === 60 ? 90 : 0;
+            else Media.cycleSleepTimer();
+            return;
         }
         if (useDemo) {
             if (action === "playpause") demoPlaying = !demoPlaying;
             else if (action === "shuffle") demoShuffle = !demoShuffle;
             else if (action === "repeat") demoLoop = demoLoop === "None" ? "Playlist" : demoLoop === "Playlist" ? "Track" : "None";
-            else if (action === "next" || action === "previous") demoPos = 0;
+            else if (action === "next" || action === "previous") { demoPos = 0; demoTrack += action === "next" ? 1 : -1; }
             else if (action === "seekback") seek(demoPos - 10000);
             else if (action === "seekfwd") seek(demoPos + 10000);
             return;
