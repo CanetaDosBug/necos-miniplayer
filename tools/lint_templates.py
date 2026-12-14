@@ -19,7 +19,7 @@ import math
 import sys
 from pathlib import Path
 
-BUNDLED_FONTS = {"", "Adwaita Sans", "Adwaita Mono", "Fantasque Sans Mono", "Noto Serif"}
+BUNDLED_FONTS = {"", "Adwaita Sans", "Adwaita Mono", "Fantasque Sans Mono", "Noto Serif", "Selawik", "DSEG7 Classic", "VT323", "Comic Neue"}
 CONTENT = {"text", "cover", "progress", "button", "volume", "visualizer", "orb", "liquid"}
 MAX_W, MAX_H = 390, 264
 MIN_PAD = 16          # content to a straight panel edge
@@ -37,11 +37,18 @@ EXEMPT = {
     "mini-bubble": {"Ring", "Album art", "Hover veil"},
     "lava-lamp": {"Lava"},                      # blobs drift inside their box, never to its corners
     "terminal": {"Close", "Minimize", "Menu", "Path"},  # the title bar, like a real window's
+    "aero-glass": {"App", "Menu", "Minimize", "Close"},
+    "classic-98": {"Caption", "Minimize", "Close", "Menu"},
+    "luna": {"Caption", "Minimize", "Menu", "Close", "Icon"},
+    "aero-bubble": {"Ring"},                    # the progress ring goes around the play orb
 }
 # Content that is meant to sit lower or higher than the middle (scenery takes part of the panel).
 NOT_CENTERED = {
     "synthwave": "the ground under the horizon is scenery",
     "terminal": "the title bar takes the top of the window",
+    "aero-glass": "the title bar takes the top of the window",
+    "classic-98": "the title bar takes the top of the window",
+    "luna": "the title bar takes the top of the window",
 }
 # Compact players: an even ring of 8px around the content looks right at that size.
 COMPACT_PAD = {"tiny-pill": 8, "mini-bubble": 6}
@@ -132,9 +139,11 @@ def edge_problems(e, panel_el, curve_pad=CURVE_PAD, straight_pad=MIN_PAD):
             out.append(f"'{e['name']}' is {pad:g}px from the {what} edge of the panel (needs {need})")
     # Curved corners and round panels: the outline of the element must stay inside the panel's.
     pts = outline_points(e)
-    if shape in ("rect", "bubble", "ticket"):
+    if shape in ("rect", "bubble", "ticket", "squircle"):
         if shape == "rect":
             rs = corner_radii(p, W, H)
+        elif shape == "squircle":
+            rs = [min(W, H) * 0.32] * 4
         else:
             r = max(0, min(p.get("radius", 22), W / 2, H / 2))
             rs = [r] * 4

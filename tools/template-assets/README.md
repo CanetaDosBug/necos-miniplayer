@@ -1,0 +1,12 @@
+# Template assets
+
+Photos used by built-in templates (`tools/templates.py` embeds them into the `.neco` files).
+All are CC0 (public domain dedication) from Wikimedia Commons, cropped, resized and
+color-graded for the players.
+
+| File | Used by | Source (CC0) |
+|---|---|---|
+| `aero-sky-tall.jpg` | Sky Gadget | [Bright blue sky with scenic white cloud patterns](https://commons.wikimedia.org/wiki/File:Bright_blue_sky_with_scenic_white_cloud_patterns.jpg), by Trixia Lao |
+| `aero-sky-wide.jpg` | Aero Glass | same photo, a band across the middle |
+| `lake-dusk.jpg` | Lakeside | [Sky Clouds Sea](https://commons.wikimedia.org/wiki/File:Sky_Clouds_Sea.jpg) |
+| `meadow.jpg` | Aero Meadow | [Green Wetland Grass and Distant Ridge under Blue Sky - Lake Hodges, California](https://commons.wikimedia.org/wiki/File:Green_Wetland_Grass_and_Distant_Ridge_under_Blue_Sky_-_Lake_Hodges,_California.jpg), by Z3lvs (saturation raised) |

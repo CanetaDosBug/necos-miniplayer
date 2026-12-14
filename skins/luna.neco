@@ -1,0 +1,427 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 2,
+ "meta": {
+  "name": "Luna",
+  "author": "Neco's Miniplayer",
+  "description": "A blue glossy title bar over a cream window, green-block progress and glossy buttons: the early-2000s desktop.",
+  "tags": [
+   "retro",
+   "aero"
+  ]
+ },
+ "canvas": {
+  "width": 388,
+  "height": 190
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Window",
+   "x": 10,
+   "y": 10,
+   "w": 368,
+   "h": 170,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 10,
+    "corners": [
+     10,
+     10,
+     3,
+     3
+    ],
+    "fillType": "solid",
+    "fill": "#ffece9d8",
+    "stroke": "#ff0831d9",
+    "strokeWidth": 2
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#88000000",
+    "blur": 12,
+    "shadowY": 5
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Title bar",
+   "x": 10,
+   "y": 10,
+   "w": 368,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 10,
+    "corners": [
+     10,
+     10,
+     0,
+     0
+    ],
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#ff3a8cf5",
+    "fill2": "#ff0846c8",
+    "fill3": "#ff0a5fe0",
+    "strokeType": "none",
+    "gloss": 0.4,
+    "glossSize": 0.45
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Icon",
+   "x": 18,
+   "y": 15,
+   "w": 18,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#ffffffff",
+    "src": "builtin:note"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Caption",
+   "x": 40,
+   "y": 14,
+   "w": 230,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Selawik",
+    "size": 13,
+    "weight": "700",
+    "color": "#ffffffff",
+    "overflow": "elide",
+    "text": "{player}"
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#aa001a66",
+    "blur": 3,
+    "shadowY": 1
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Minimize",
+   "x": 298,
+   "y": 14,
+   "w": 22,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "rounded",
+    "radius": 0.18,
+    "bg": "#ff2f7bf5",
+    "gloss": 0.5,
+    "color": "#ffffffff",
+    "iconScale": 0.6,
+    "ripple": false,
+    "action": "collapse"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Menu",
+   "x": 322,
+   "y": 14,
+   "w": 22,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "rounded",
+    "radius": 0.18,
+    "bg": "#ff2f7bf5",
+    "gloss": 0.5,
+    "color": "#ffffffff",
+    "iconScale": 0.6,
+    "ripple": false,
+    "action": "menu"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Close",
+   "x": 346,
+   "y": 14,
+   "w": 22,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "icon": "close",
+    "style": "rounded",
+    "radius": 0.18,
+    "bg": "#ffe0482c",
+    "gloss": 0.5,
+    "color": "#ffffffff",
+    "iconScale": 0.6,
+    "ripple": false,
+    "action": "hide"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 26,
+   "y": 56,
+   "w": 100,
+   "h": 100,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 2,
+    "borderWidth": 1,
+    "borderColor": "#ff7f9db9",
+    "placeholder": "#ff5d8de0"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 142,
+   "y": 56,
+   "w": 220,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Selawik",
+    "size": 15,
+    "weight": "700",
+    "color": "#ff1e3a8a",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 142,
+   "y": 78,
+   "w": 220,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Selawik",
+    "size": 12,
+    "color": "#ff4d6b9e",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 142,
+   "y": 104,
+   "w": 220,
+   "h": 14,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "segments",
+    "thickness": 10,
+    "color": "#ff33c433",
+    "track": "#ffdfe8f5"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 142,
+   "y": 128,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "glossy",
+    "bg": "#ff2f6fe0",
+    "color": "#ffffffff",
+    "iconScale": 0.5,
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 174,
+   "y": 124,
+   "w": 34,
+   "h": 34,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "glossy",
+    "bg": "#ff35b535",
+    "color": "#ffffffff",
+    "iconScale": 0.5,
+    "press": "pop",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 214,
+   "y": 128,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "glossy",
+    "bg": "#ff2f6fe0",
+    "color": "#ffffffff",
+    "iconScale": 0.5,
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Like",
+   "x": 300,
+   "y": 130,
+   "w": 22,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ff4d6b9e",
+    "activeColor": "#ffe0482c",
+    "action": "like"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "volume",
+   "name": "Volume",
+   "x": 330,
+   "y": 128,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#ff1e3a8a",
+    "bg": "#00ffffff",
+    "fillColor": "#ff2f7bf5",
+    "track": "#331e3a8a",
+    "length": 120
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ],
+ "window": {
+  "chrome": "never",
+  "songChange": "pulse",
+  "clickEffect": "ring"
+ }
+}
