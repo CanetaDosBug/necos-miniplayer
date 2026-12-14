@@ -75,7 +75,10 @@ TestCase {
             compare(el.type, type);
             verify(el.w > 0 && el.h > 0 && el.x >= 0 && el.y >= 0, type);
             for (const f of t.fields) {
+                if (f.t === "hidden") // stored, but edited by another field (e.g. per-corner radii)
+                    continue;
                 verify(f.k && f.l && f.t, type + "." + f.k);
+                verify(Schema.groups[Schema.groupOf(f)] !== undefined, type + "." + f.k + " belongs to a known group");
                 verify(f.d !== undefined, type + "." + f.k + " has a default");
                 if (f.t === "enum") {
                     verify(f.opts.some(o => o[0] === f.d), type + "." + f.k + " default is one of the options");
@@ -86,7 +89,7 @@ TestCase {
                     f.when(Schema.withDefaults(t.fields, {})); // must not throw
             }
         }
-        compare(Schema.def("frame", "shape"), "rounded");
+        compare(Schema.def("frame", "shape"), "rect"); // one rectangle with a corner radius (format 2)
         compare(Schema.def("does-not-exist", "x"), undefined);
     }
 

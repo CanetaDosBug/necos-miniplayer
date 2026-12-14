@@ -10,6 +10,7 @@ struct TrackInfo {
     QString album;
     QString artUrl;  // file:// or https:// image
     QString trackId; // opaque id used for seeking (MPRIS)
+    QString url;     // page or file being played, when the player tells (xesam:url)
     qint64 lengthMs = 0;
 };
 
@@ -38,6 +39,8 @@ public:
     virtual void setVolume(const QString &id, double volume) = 0;
     virtual void raise(const QString &id) = 0;
     virtual void refreshPosition(const QString &id) = 0;
+    // Process that owns the player (0 = unknown); helps find its audio stream for per-app volume.
+    virtual qint64 processId(const QString &id) const { Q_UNUSED(id) return 0; }
 
 signals:
     void playerAdded(const QString &id, const QString &identity);

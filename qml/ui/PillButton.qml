@@ -44,7 +44,7 @@ AbstractButton {
             Icon {
                 visible: btn.iconName !== ""
                 Layout.preferredWidth: btn.compact ? 15 : 17
-                Layout.preferredHeight: Layout.preferredWidth
+                Layout.preferredHeight: btn.compact ? 15 : 17
                 name: btn.iconName
                 color: btn.primary ? Theme.accentInk : btn.danger ? Theme.danger : Theme.text
             }

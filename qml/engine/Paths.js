@@ -4,16 +4,38 @@
 
 function n(v) { return Math.round(v * 100) / 100; }
 
+// Corner radii [top-left, top-right, bottom-right, bottom-left] for a w×h box: one radius for all
+// corners, or one per corner. Like CSS, radii that don't fit are scaled down together.
+function corners(radius, list, w, h) {
+    var r = list && list.length === 4 ? list.slice() : [radius, radius, radius, radius];
+    for (var i = 0; i < 4; ++i)
+        r[i] = Math.max(0, Number(r[i]) || 0);
+    var f = Math.min(1, w / Math.max(1e-6, r[0] + r[1]), w / Math.max(1e-6, r[3] + r[2]),
+                     h / Math.max(1e-6, r[0] + r[3]), h / Math.max(1e-6, r[1] + r[2]));
+    return [r[0] * f, r[1] * f, r[2] * f, r[3] * f];
+}
+
+// Rectangle with rounded corners: `r` is one radius or [tl, tr, br, bl].
 function rounded(x, y, w, h, r) {
-    r = Math.max(0, Math.min(r, w / 2, h / 2));
-    if (r < 0.5)
-        return "M" + n(x) + " " + n(y) + " H" + n(x + w) + " V" + n(y + h) + " H" + n(x) + " Z";
-    var a = " A" + n(r) + " " + n(r) + " 0 0 1 ";
-    return "M" + n(x + r) + " " + n(y) +
-        " H" + n(x + w - r) + a + n(x + w) + " " + n(y + r) +
-        " V" + n(y + h - r) + a + n(x + w - r) + " " + n(y + h) +
-        " H" + n(x + r) + a + n(x) + " " + n(y + h - r) +
-        " V" + n(y + r) + a + n(x + r) + " " + n(y) + " Z";
+    var c = corners(typeof r === "number" ? r : 0, typeof r === "number" ? null : r, w, h);
+    function arc(rad, ex, ey) { return rad < 0.5 ? " L" + n(ex) + " " + n(ey) : " A" + n(rad) + " " + n(rad) + " 0 0 1 " + n(ex) + " " + n(ey); }
+    return "M" + n(x + c[0]) + " " + n(y) +
+        " H" + n(x + w - c[1]) + arc(c[1], x + w, y + c[1]) +
+        " V" + n(y + h - c[2]) + arc(c[2], x + w - c[2], y + h) +
+        " H" + n(x + c[3]) + arc(c[3], x, y + h - c[3]) +
+        " V" + n(y + c[0]) + arc(c[0], x + c[0], y) + " Z";
+}
+
+// Superellipse ("squircle"): the soft, continuous corners of app icons.
+function squircle(x, y, w, h, exponent) {
+    var e = 2 / Math.max(2.2, exponent || 4.5), cx = x + w / 2, cy = y + h / 2, d = "";
+    for (var i = 0; i < 96; ++i) {
+        var a = i / 96 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+        var px = cx + Math.sign(c) * Math.pow(Math.abs(c), e) * w / 2;
+        var py = cy + Math.sign(s) * Math.pow(Math.abs(s), e) * h / 2;
+        d += (i === 0 ? "M" : " L") + n(px) + " " + n(py);
+    }
+    return d + " Z";
 }
 
 function ellipse(x, y, w, h) {
@@ -157,6 +179,75 @@ function wave(x, y, w, h, amp) {
     return d + " Z";
 }
 
+// ---- Organic shapes that really change with the music ----
+// Each form is an outline radius (1 = touches the box) for an angle; shapes morph by blending
+// two forms, and the music deforms the outline with waves whose strength follows the spectrum
+// (bass bends it in big, slow lobes, treble adds small fast ripples).
+var forms = {
+    circle: function (a) { return 1; },
+    squircle: function (a) { var c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)); return Math.pow(Math.pow(c, 4) + Math.pow(s, 4), -0.25); },
+    flower: function (a) { return 0.8 + 0.2 * Math.cos(6 * a); },
+    star: function (a) { return 0.6 + 0.4 * Math.pow(0.5 + 0.5 * Math.cos(5 * (a + Math.PI / 2)), 2.2); },
+    triangle: function (a) { return 0.78 + 0.22 * Math.cos(3 * (a + Math.PI / 2)); },
+    blob: function (a) { return 1 + 0.09 * Math.sin(3 * a + 1) + 0.06 * Math.sin(5 * a + 2) + 0.04 * Math.sin(2 * a + 4); },
+    cloud: function (a) { return 0.86 + 0.14 * Math.pow(Math.abs(Math.cos(4 * a)), 0.6); },
+    gear: function (a) { return 0.84 + 0.16 * Math.max(-0.4, Math.min(0.4, Math.cos(10 * a))) / 0.4; }
+};
+var morphSets = {
+    soft: ["circle", "squircle", "blob"],
+    floral: ["circle", "flower", "star", "flower"],
+    geometric: ["squircle", "triangle", "star", "circle"],
+    bubbly: ["blob", "cloud", "flower", "circle"],
+    techno: ["gear", "squircle", "star", "triangle"]
+};
+var _fit = {};
+function formFit(name) { // how far the form reaches, so it can be scaled to fill the box exactly
+    if (_fit[name] === undefined) {
+        var m = 0;
+        for (var i = 0; i < 360; ++i) {
+            var a = i / 360 * Math.PI * 2, r = forms[name](a);
+            m = Math.max(m, Math.abs(Math.cos(a)) * r, Math.abs(Math.sin(a)) * r);
+        }
+        _fit[name] = m;
+    }
+    return _fit[name];
+}
+
+// o: { from, to, mix (0..1), t (phase), energy ([8] 0..1), wobble (0..1), punch (bass 0..1) }
+function organic(x, y, w, h, o) {
+    var A = forms[o.from] ? o.from : "circle", B = forms[o.to] ? o.to : A;
+    var k = Math.max(0, Math.min(1, o.mix || 0));
+    k = k * k * (3 - 2 * k); // smoothstep: soft start and landing
+    var fa = 1 / formFit(A), fb = 1 / formFit(B);
+    var e = o.energy || [], wob = o.wobble || 0, t = o.t || 0;
+    function en(i) { return Math.min(1, e[i] || 0); }
+    // Wave strengths per harmonic: low harmonics follow the bass, high ones the treble.
+    var harm = [[2, en(0), 0.7], [3, en(1), -1.1], [4, en(2), 1.3], [5, en(3), -0.9], [6, (en(4) + en(5)) / 2, 1.7], [8, (en(6) + en(7)) / 2, -2.1]];
+    var reach = 1 + wob * 0.24 + (o.punch || 0) * 0.08; // room kept for the deformation
+    var cx = x + w / 2, cy = y + h / 2, count = 72, pts = [];
+    for (var i = 0; i < count; ++i) {
+        var a = i / count * Math.PI * 2;
+        var r = forms[A](a) * fa * (1 - k) + forms[B](a) * fb * k;
+        var dv = 0;
+        for (var j = 0; j < harm.length; ++j)
+            dv += Math.sin(harm[j][0] * a + t * harm[j][2] + j * 1.3) * (0.012 + harm[j][1] * 0.075);
+        r *= (1 + wob * dv * 1.6) * (1 + (o.punch || 0) * 0.08) / reach;
+        pts.push([cx + Math.cos(a) * r * w / 2, cy + Math.sin(a) * r * h / 2]);
+    }
+    return smoothClosed(pts);
+}
+
+function smoothClosed(pts) {
+    var count = pts.length, d = "M" + n(pts[0][0]) + " " + n(pts[0][1]);
+    for (var i = 0; i < count; ++i) {
+        var p0 = pts[(i - 1 + count) % count], p1 = pts[i], p2 = pts[(i + 1) % count], p3 = pts[(i + 2) % count];
+        d += " C" + n(p1[0] + (p2[0] - p0[0]) / 6) + " " + n(p1[1] + (p2[1] - p0[1]) / 6) +
+             " " + n(p2[0] - (p3[0] - p1[0]) / 6) + " " + n(p2[1] - (p3[1] - p1[1]) / 6) +
+             " " + n(p2[0]) + " " + n(p2[1]);
+    }
+    return d + " Z";
+}
+
 // Organic blob; t (phase) and energy (bass) make it "breathe".
 function blob(x, y, w, h, t, energy) {
     var cx = x + w / 2, cy = y + h / 2, count = 14, amp = 0.05 + energy * 0.09;
@@ -177,15 +268,18 @@ function blob(x, y, w, h, t, energy) {
     return d + " Z";
 }
 
-var shapes = ["rounded", "rect", "pill", "circle", "cloud", "scallop", "wave", "blob", "chamfer", "tech",
+var shapes = ["rect", "circle", "squircle", "cloud", "scallop", "wave", "blob", "morph", "chamfer", "tech",
               "brackets", "pixel", "ticket", "bubble", "heart", "star", "polygon"];
 
 function frame(shape, w, h, o) {
     var s = (o.strokeWidth || 0) / 2;
     var x = s, y = s, W = Math.max(1, w - 2 * s), H = Math.max(1, h - 2 * s);
     switch (shape) {
-    case "rect": return rounded(x, y, W, H, 0);
-    case "pill": return rounded(x, y, W, H, H / 2);
+    case "rect": return rounded(x, y, W, H, o.corners && o.corners.length === 4 ? o.corners : (o.radius || 0));
+    case "rounded": return rounded(x, y, W, H, o.radius || 0); // before format 2
+    case "pill": return rounded(x, y, W, H, H / 2);           // before format 2
+    case "squircle": return squircle(x, y, W, H, o.exponent);
+    case "morph": return organic(x, y, W, H, o.organic || {});
     case "circle": return ellipse(x, y, W, H);
     case "cloud": return bumpy(x, y, W, H, o.bump, true);
     case "scallop": return bumpy(x, y, W, H, o.bump, false);
@@ -199,7 +293,7 @@ function frame(shape, w, h, o) {
     case "star": return star(x, y, W, H, o.sides || 5, o.inner === undefined ? 0.5 : o.inner);
     case "polygon": return star(x, y, W, H, o.sides || 6, 1);
     case "wave": return wave(x, y, W, H, o.bump);
-    case "blob": return blob(x, y, W, H, o.t || 0, o.energy || 0);
+    case "blob": return o.organic ? organic(x, y, W, H, o.organic) : blob(x, y, W, H, o.t || 0, o.energy || 0);
     default: return rounded(x, y, W, H, o.radius);
     }
 }

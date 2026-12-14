@@ -76,7 +76,7 @@ ElementBase {
         CoverElement {
             visible: root.v("showCover")
             anchors.fill: parent
-            anchors.margins: root.d * 0.1
+            anchors.margins: root.d * (1 - root.v("coverSize")) / 2
             el: ({ type: "cover", props: { shape: "circle", spin: root.v("spinCover"), spinSeconds: 10, placeholder: "#00000000" } })
             now: root.now
             live: root.live

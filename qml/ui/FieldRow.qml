@@ -10,7 +10,9 @@ ColumnLayout {
     property var field
     property var value
     property var assets: ({})
+    property var props: ({}) // all of the element's values (for fields that edit two keys)
     signal edited(var value)
+    signal editedProp(string key, var value)
     signal pickFile(var field)
     spacing: 4
 
@@ -39,6 +41,8 @@ ColumnLayout {
             case "image": return imageC;
             case "code": return codeC;
             case "path": return pathC;
+            case "corners": return cornersC;
+            case "hidden": return null;
             default: return textC;
             }
         }
@@ -139,6 +143,69 @@ ColumnLayout {
                 onActivated: row.edited(currentValue)
             }
             PillButton { Layout.fillWidth: true; compact: true; text: qsTr("Import a font (.ttf/.otf)…"); onClicked: row.pickFile(row.field) }
+        }
+    }
+    // Corner radius: one value for all corners, or each corner on its own (toggle).
+    Component {
+        id: cornersC
+        ColumnLayout {
+            id: cornersBox
+            spacing: 6
+            readonly property var list: row.props && row.props.corners && row.props.corners.length === 4 ? row.props.corners : null
+            RowLayout {
+                spacing: 6
+                SpinBox {
+                    Layout.fillWidth: true
+                    enabled: !cornersBox.list
+                    from: row.field.min !== undefined ? row.field.min : 0
+                    to: row.field.max !== undefined ? row.field.max : 400
+                    value: Math.round(row.value || 0)
+                    editable: true
+                    onValueModified: row.edited(value)
+                }
+                IconButton {
+                    size: 30
+                    iconName: "corners"
+                    checkable: true
+                    checked: !!cornersBox.list
+                    tip: qsTr("Round each corner on its own")
+                    onClicked: {
+                        const r = Math.round(row.value || 0);
+                        row.editedProp("corners", cornersBox.list ? null : [r, r, r, r]);
+                    }
+                }
+            }
+            GridLayout {
+                visible: !!cornersBox.list
+                columns: 2
+                columnSpacing: 6
+                rowSpacing: 4
+                Layout.fillWidth: true
+                Repeater {
+                    model: [qsTr("Top left"), qsTr("Top right"), qsTr("Bottom left"), qsTr("Bottom right")]
+                    delegate: ColumnLayout {
+                        required property string modelData
+                        required property int index
+                        // grid order (TL, TR, BL, BR) → stored order (TL, TR, BR, BL)
+                        readonly property int slot: [0, 1, 3, 2][index]
+                        spacing: 1
+                        Layout.fillWidth: true
+                        Label { text: modelData; color: Theme.faint; font.pixelSize: 10 }
+                        SpinBox {
+                            Layout.fillWidth: true
+                            from: 0
+                            to: row.field.max !== undefined ? row.field.max : 400
+                            editable: true
+                            value: cornersBox.list ? Math.round(cornersBox.list[parent.slot]) : 0
+                            onValueModified: {
+                                const next = cornersBox.list.slice();
+                                next[parent.slot] = value;
+                                row.editedProp("corners", next);
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
     Component {

@@ -27,6 +27,9 @@ qt_add_library(necos_core STATIC
     src/core/dragghost.h src/core/dragghost.cpp
     src/core/globalshortcut.h src/core/globalshortcut.cpp
     src/core/localization.h src/core/localization.cpp
+    src/core/sourcefilter.h src/core/sourcefilter.cpp
+    src/core/likedsongs.h src/core/likedsongs.cpp
+    src/core/appvolume.h
 )
 target_include_directories(necos_core PUBLIC src/core)
 target_compile_definitions(necos_core PUBLIC PROJECT_VERSION="${PROJECT_VERSION}")
@@ -40,6 +43,7 @@ set(QML_SOURCES
     qml/engine/Schema.js
     qml/engine/Paths.js
     qml/engine/SvgPath.js
+    qml/engine/Layout.js
     qml/engine/SkinRenderer.qml
     qml/engine/ElementHost.qml
     qml/engine/NowPlaying.qml
@@ -58,6 +62,8 @@ set(QML_SOURCES
     qml/engine/elements/CatSticker.qml
     qml/engine/elements/ParticlesElement.qml
     qml/engine/elements/HtmlElement.qml
+    qml/engine/elements/LiquidElement.qml
+    qml/engine/elements/VolumeElement.qml
     qml/ui/Theme.qml
     qml/ui/AppWindow.qml
     qml/ui/Gallery.qml
@@ -95,6 +101,7 @@ qt_add_qml_module(necos_core
 qt_add_shaders(necos_core "necos_shaders"
     PREFIX /
     FILES shaders/imagefx.frag shaders/glow.frag shaders/gradient.frag
+          shaders/roundmask.frag shaders/alphamask.frag shaders/liquid.frag shaders/ripple.frag
 )
 
 file(GLOB BUILTIN_SKINS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS skins/*.neco)
@@ -121,6 +128,7 @@ if(WIN32)
     target_sources(necos_core PRIVATE
         src/core/platform/smtcbackend.cpp
         src/core/platform/systemvolume_win.cpp
+        src/core/platform/appvolume_win.cpp
         src/core/platform/audiocapture_wasapi.cpp)
     target_link_libraries(necos_core PUBLIC windowsapp ole32 oleaut32 shell32 user32 uuid)
     target_compile_definitions(necos_core PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
@@ -134,7 +142,8 @@ elseif(UNIX AND NOT APPLE)
     target_link_libraries(necos_core PUBLIC Qt6::DBus)
     target_sources(necos_core PRIVATE
         src/core/platform/mprisbackend.cpp
-        src/core/platform/systemvolume_linux.cpp)
+        src/core/platform/systemvolume_linux.cpp
+        src/core/platform/appvolume_linux.cpp)
     target_compile_definitions(necos_core PUBLIC HAVE_MPRIS)
 
     find_package(PkgConfig REQUIRED)
@@ -238,5 +247,11 @@ if(NECO_BUILD_TESTS)
     target_link_libraries(tst_qml PRIVATE necos_core necos_coreplugin Qt6::QuickTest)
     target_compile_definitions(tst_qml PRIVATE QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/qml")
     add_test(NAME qml COMMAND tst_qml)
-    set_tests_properties(qml PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1;NECO_NO_WEB=1")
+    if(WIN32)
+        set_tests_properties(qml PROPERTIES ENVIRONMENT "QT_FORCE_STDERR_LOGGING=1;NECO_NO_WEB=1")
+    else()
+        # Real GPU rendering (Mesa works too), so the pixel checks see shaders, shapes and layers.
+        set_tests_properties(qml PROPERTIES ENVIRONMENT
+            "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=rhi;QSG_RHI_BACKEND=opengl;QT_FORCE_STDERR_LOGGING=1;NECO_NO_WEB=1")
+    endif()
 endif()

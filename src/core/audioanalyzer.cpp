@@ -439,3 +439,20 @@ void AudioAnalyzer::simulateStep()
     r.bassEnergy = float(0.002 + 0.05 * kick * kick);
     publish(std::move(r));
 }
+
+QList<qreal> AudioAnalyzer::energy() const
+{
+    QList<qreal> out(8, 0.0);
+    const int per = int(m_bands.size()) / 8;
+    if (per <= 0)
+        return out;
+    for (int g = 0; g < 8; ++g) {
+        double sum = 0, peak = 0;
+        for (int i = g * per; i < (g + 1) * per; ++i) {
+            sum += m_bands[size_t(i)];
+            peak = std::max(peak, double(m_bands[size_t(i)]));
+        }
+        out[g] = std::min(1.0, 0.6 * sum / per + 0.4 * peak); // average with a bit of the peak: lively but stable
+    }
+    return out;
+}

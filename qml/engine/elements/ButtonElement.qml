@@ -9,6 +9,7 @@ ElementBase {
     readonly property bool on: now ? (action === "shuffle" ? now.shuffle
         : action === "repeat" ? now.loopStatus !== "None"
         : action === "mute" ? now.muted
+        : action === "like" ? now.liked
         : action === "playpause" ? now.playing : false) : false
     readonly property bool highlightOn: on && action !== "playpause"
     readonly property string iconName: {
@@ -19,6 +20,10 @@ ElementBase {
         case "playpause": return now && now.playing ? "pause" : "play";
         case "repeat": return now && now.loopStatus === "Track" ? "repeat1" : "repeat";
         case "mute": return now && now.muted ? "mute" : "volup";
+        case "like": return now && now.liked ? "heart" : "heartOutline";
+        case "menu": return "more";
+        case "collapse": return "minimize";
+        case "hide": return "eyeoff";
         default: return action;
         }
     }
@@ -30,7 +35,7 @@ ElementBase {
         anchors.centerIn: parent
         width: root.style === "circle" ? root.side : root.width
         height: root.style === "circle" ? root.side : root.height
-        radius: root.style === "circle" ? width / 2 : root.style === "rounded" ? root.side * 0.28 : root.side / 2
+        radius: root.style === "circle" ? width / 2 : root.style === "rounded" ? root.side * root.v("radius") : root.side / 2
         color: root.style === "plain" || root.style === "outline" ? "transparent" : root.v("bg")
         border.width: root.style === "outline" ? Math.max(1.5, root.side * 0.05) : 0
         border.color: root.highlightOn ? root.v("activeColor") : root.v("color")
@@ -73,6 +78,19 @@ ElementBase {
         enabled: !root.editMode
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.act(root.action)
+        onPressed: (m) => {
+            if (root.v("ripple") && root.now) {
+                const p = mapToItem(null, m.x, m.y);
+                root.now.rippleRequested(Qt.point(p.x, p.y), root.highlightOn ? root.v("activeColor") : root.v("color"));
+            }
+        }
+        onClicked: {
+            if (root.action === "menu" && root.now && !root.editMode) {
+                const p = mapToItem(null, width / 2, height);
+                root.now.menuRequested(Qt.point(p.x, p.y));
+                return;
+            }
+            root.act(root.action);
+        }
     }
 }

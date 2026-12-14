@@ -89,6 +89,12 @@ public:
     {
         QDBusConnection::sessionBus().asyncCall(QDBusMessage::createMethodCall(id, kPath, kRootIface, QStringLiteral("Raise")));
     }
+    qint64 processId(const QString &id) const override
+    {
+        const auto reply = QDBusConnection::sessionBus().interface()->servicePid(id);
+        return reply.isValid() ? qint64(reply.value()) : 0;
+    }
+
     void refreshPosition(const QString &id) override
     {
         auto msg = QDBusMessage::createMethodCall(id, kPath, kPropsIface, QStringLiteral("Get"));
@@ -186,6 +192,7 @@ private:
                 t.artist = artist.userType() == QMetaType::QStringList ? artist.toStringList().join(QStringLiteral(", ")) : artist.toString();
                 t.album = m.value(QStringLiteral("xesam:album")).toString();
                 t.artUrl = m.value(QStringLiteral("mpris:artUrl")).toString();
+                t.url = m.value(QStringLiteral("xesam:url")).toString();
                 // Old Spotify clients send a domain that no longer serves images.
                 t.artUrl.replace(QStringLiteral("https://open.spotify.com/image/"), QStringLiteral("https://i.scdn.co/image/"));
                 t.trackId = m.value(QStringLiteral("mpris:trackid")).toString();

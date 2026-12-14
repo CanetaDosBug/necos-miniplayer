@@ -28,6 +28,16 @@ QtObject {
     readonly property string playerName: useDemo ? qsTr("Sample") : Media.playerName
     readonly property real volume: Media.systemVolume
     readonly property bool muted: Media.systemMuted
+    // Just the music app (falls back to the system volume when its stream can't be found).
+    readonly property bool appVolumeAvailable: Media.appVolumeAvailable
+    readonly property real appVolume: Media.appVolumeAvailable ? Media.appVolume : Media.systemVolume
+    readonly property bool appMuted: Media.appVolumeAvailable ? Media.appMuted : Media.systemMuted
+    property bool demoLiked: false
+    readonly property bool liked: useDemo ? demoLiked : Media.liked
+    // Bumps on every new song: elements use it to play their change transitions.
+    property int trackSerial: 0
+    readonly property string trackKey: title + "\u001f" + artist
+    onTrackKeyChanged: trackSerial++
 
     // Album-art palette, with a smooth transition when the song changes.
     property color main: useDemo ? "#ff8fc7" : Media.coverColor
@@ -101,6 +111,9 @@ QtObject {
     signal galleryRequested()
     signal hideRequested()
     signal collapseRequested()
+    signal menuRequested(point scenePos)
+    // A wave across the whole player, from a point in scene coordinates.
+    signal rippleRequested(point scenePos, color tint)
 
     function act(action) {
         switch (action) {
@@ -110,6 +123,12 @@ QtObject {
         case "gallery": galleryRequested(); return;
         case "hide": hideRequested(); return;
         case "collapse": collapseRequested(); return;
+        case "like":
+            if (useDemo) demoLiked = !demoLiked; else Media.toggleLike();
+            return;
+        case "appvolup": Media.changeAppVolume(0.05); return;
+        case "appvoldown": Media.changeAppVolume(-0.05); return;
+        case "appmute": Media.toggleAppMute(); return;
         }
         if (useDemo) {
             if (action === "playpause") demoPlaying = !demoPlaying;

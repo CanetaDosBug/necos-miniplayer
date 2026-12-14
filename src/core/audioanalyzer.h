@@ -63,6 +63,8 @@ class AudioAnalyzer : public QObject
     Q_PROPERTY(double treble READ treble NOTIFY frame)
     Q_PROPERTY(double level READ level NOTIFY frame)
     Q_PROPERTY(double beat READ beat NOTIFY frame)
+    // The spectrum folded into 8 bands, deep bass first (for shapes that morph with the music).
+    Q_PROPERTY(QList<qreal> energy READ energy NOTIFY frame)
 
 public:
     static constexpr int kBands = AudioDsp::kBands;
@@ -92,6 +94,7 @@ public:
     double beat() const { return m_beat; }
 
     const std::vector<float> &bands() const { return m_bands; }
+    QList<qreal> energy() const;
     const std::vector<float> &wave() const { return m_wave; }
 
     // Diagnostics: opens the capture for `ms` milliseconds and returns {ok, error, peak, rms, source}.

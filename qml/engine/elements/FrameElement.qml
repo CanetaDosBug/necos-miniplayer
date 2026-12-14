@@ -15,6 +15,8 @@ ElementBase {
     readonly property string strokeType: maskShape ? "none" : v("strokeType")
     readonly property real sw: strokeType === "none" ? 0 : v("strokeWidth")
     readonly property bool liquid: shape === "blob" && v("liquid")
+    readonly property bool morphing: shape === "morph"
+    readonly property bool organic: morphing || liquid
     readonly property bool vectorFill: !maskShape && ["solid", "linear", "radial", "conic"].indexOf(fillType) >= 0
     readonly property bool layeredFill: maskShape || fillType === "image" || fillType === "cover"
     readonly property string dash: v("dash")
@@ -33,7 +35,7 @@ ElementBase {
     // Animations pause (keeping their pose) instead of stopping: nothing jumps when they resume.
     property real phase: 0
     NumberAnimation on phase {
-        running: root.liquid
+        running: root.organic
         paused: running && !root.live
         from: 0; to: Math.PI * 2
         duration: 7000
@@ -64,16 +66,72 @@ ElementBase {
         loops: Animation.Infinite
     }
 
+    // ---- shapes that transform with the music ----
+    // The sound only drives the outline while the player is live; when it pauses, the shape
+    // relaxes smoothly instead of freezing mid-wobble (and costs nothing afterwards).
+    property real soundGain: root.live ? 1 : 0
+    Behavior on soundGain { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
+    readonly property var zeroEnergy: [0, 0, 0, 0, 0, 0, 0, 0]
+    readonly property var energyNow: organic && soundGain > 0.001 ? Audio.energy : zeroEnergy
+    readonly property var morphForms: Paths.morphSets[v("morphForms")] || Paths.morphSets.soft
+    property real morphPos: 0
+    readonly property var organicOpts: {
+        if (!organic)
+            return undefined;
+        const n = morphForms.length, base = Math.floor(morphPos);
+        return {
+            from: morphing ? morphForms[((base % n) + n) % n] : "blob",
+            to: morphing ? morphForms[(((base + 1) % n) + n) % n] : "blob",
+            mix: morphing ? morphPos - base : 0,
+            t: phase,
+            energy: energyNow.map(e => e * soundGain),
+            wobble: v("wobble"),
+            punch: (soundGain > 0.001 ? Audio.bass : 0) * soundGain * v("wobble")
+        };
+    }
+    NumberAnimation {
+        id: morphStep
+        target: root
+        property: "morphPos"
+        duration: 750
+        easing.type: Easing.InOutCubic
+        onFinished: if (root.morphPos >= root.morphForms.length) root.morphPos -= root.morphForms.length // same form: no jump
+    }
+    function nextForm() {
+        if (morphStep.running)
+            return;
+        morphStep.to = Math.floor(morphPos) + 1;
+        morphStep.start();
+    }
+    Connections { // morph on strong beats
+        target: Audio
+        enabled: root.morphing && root.live && root.v("morphTrigger") === "beat"
+        function onBeatDetected(strength) { if (strength > 0.35) root.nextForm(); }
+    }
+    Timer { // or every few seconds
+        interval: Math.max(500, root.v("morphSeconds") * 1000)
+        repeat: true
+        running: root.morphing && root.live && root.v("morphTrigger") === "time"
+        onTriggered: root.nextForm()
+    }
+    Binding { // or follow the bass, between the first two forms
+        target: root
+        property: "morphPos"
+        value: Math.min(0.999, (root.soundGain > 0.001 ? Audio.bass : 0) * root.soundGain * 1.3)
+        when: root.morphing && root.v("morphTrigger") === "bass"
+    }
+
     readonly property string pathData: {
         if (shape === "custom")
             return SvgPath.fit(raw("path"), raw("viewBox"), width, height, v("keepAspect"), sw / 2);
         if (maskShape)
             return Paths.rounded(0, 0, width, height, 0);
         return Paths.frame(shape, width, height, {
-            radius: v("radius"), bump: v("bump"), sides: v("sides"), inner: v("inner"),
-            strokeWidth: sw, t: phase, energy: liquid ? Audio.bass : 0
+            radius: v("radius"), corners: raw("corners"), bump: v("bump"), sides: v("sides"), inner: v("inner"),
+            exponent: v("exponent"), strokeWidth: sw, t: phase, energy: 0, organic: organicOpts
         });
     }
+    readonly property var dashes: dash === "dotted" ? [0.01, Math.max(0.5, v("dashGap"))] : [Math.max(0.5, v("dashLength")), Math.max(0.5, v("dashGap"))]
     readonly property var lin: Paths.linearPoints(v("angle"), width, height)
 
     // ---------------- fill gradients ----------------
@@ -180,42 +238,40 @@ ElementBase {
                 }
             }
 
-            // Regular shapes: the outline itself clips the picture, with smooth vector edges.
-            Shape {
+            // The outline (or the cut-out image) is drawn once in white; a tiny shader keeps the
+            // picture only where it is, with the outline's anti-aliased edges.
+            Item {
+                id: maskItem
                 anchors.fill: parent
-                visible: !root.maskShape
-                preferredRendererType: Shape.CurveRenderer
-                ShapePath {
-                    strokeWidth: -1
-                    strokeColor: "transparent"
-                    fillItem: content
-                    PathSvg { path: root.maskShape ? "" : root.pathData }
+                visible: false
+                layer.enabled: true
+                layer.smooth: true
+                layer.textureSize: root.texSize
+                Shape {
+                    anchors.fill: parent
+                    visible: !root.maskShape
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                        strokeWidth: -1
+                        strokeColor: "transparent"
+                        fillColor: "white"
+                        PathSvg { path: root.maskShape ? "" : root.pathData }
+                    }
+                }
+                Image {
+                    anchors.fill: parent
+                    visible: root.maskShape
+                    source: root.maskShape ? root.assetUrl(root.raw("maskImage")) : ""
+                    sourceSize: root.texSize
+                    fillMode: Image.Stretch
+                    smooth: true
                 }
             }
-
-            // "Cut out by an image": the picture's alpha decides the shape.
-            Loader {
+            ShaderEffect {
                 anchors.fill: parent
-                active: root.maskShape
-                sourceComponent: Item {
-                    Image {
-                        id: maskImg
-                        anchors.fill: parent
-                        visible: false
-                        source: root.assetUrl(root.raw("maskImage"))
-                        sourceSize: root.texSize
-                        fillMode: Image.Stretch
-                        smooth: true
-                    }
-                    MultiEffect {
-                        anchors.fill: parent
-                        source: content
-                        maskEnabled: true
-                        maskSource: maskImg
-                        maskThresholdMin: 0.5
-                        maskSpreadAtMin: 1.0
-                    }
-                }
+                readonly property var source: content
+                readonly property var maskSource: maskItem
+                fragmentShader: "qrc:/shaders/alphamask.frag.qsb"
             }
         }
     }
@@ -230,7 +286,7 @@ ElementBase {
             strokeColor: root.s1
             strokeWidth: root.sw
             strokeStyle: root.dash === "none" ? ShapePath.SolidLine : ShapePath.DashLine
-            dashPattern: root.dash === "dotted" ? [0.01, 2] : [3, 2.5]
+            dashPattern: root.dashes
             dashOffset: root.dashOffset
             capStyle: root.dash === "dotted" || root.shape === "brackets" ? ShapePath.RoundCap : ShapePath.FlatCap
             joinStyle: root.shape === "pixel" ? ShapePath.MiterJoin : ShapePath.RoundJoin
@@ -257,7 +313,7 @@ ElementBase {
                     strokeColor: "white"
                     strokeWidth: root.sw
                     strokeStyle: root.dash === "none" ? ShapePath.SolidLine : ShapePath.DashLine
-                    dashPattern: root.dash === "dotted" ? [0.01, 2] : [3, 2.5]
+                    dashPattern: root.dashes
                     dashOffset: root.dashOffset
                     capStyle: root.dash === "dotted" || root.shape === "brackets" ? ShapePath.RoundCap : ShapePath.FlatCap
                     joinStyle: root.shape === "pixel" ? ShapePath.MiterJoin : ShapePath.RoundJoin

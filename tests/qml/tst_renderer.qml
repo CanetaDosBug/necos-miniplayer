@@ -113,4 +113,41 @@ TestCase {
         // Magenta halo just outside the text box, where the element itself draws nothing.
         verify(img.pixel(15, 35).a > 0.02, "glow visible outside the element");
     }
+
+    // Album art always fits its element, whatever the zoom (it used to come out too big or too
+    // small, depending on the texture's pixel size).
+    Component {
+        id: zoomedComp
+        Item {
+            property alias renderer: r
+            property real zoom: 1
+            scale: zoom
+            transformOrigin: Item.TopLeft
+            SkinRenderer { id: r; demo: true; pixelScale: parent.zoom }
+        }
+    }
+    function test_albumArtFitsAtAnyZoom_data() {
+        return [{ tag: "1x", zoom: 1 }, { tag: "2x", zoom: 2 }, { tag: "0.6x", zoom: 0.6 }];
+    }
+    function test_albumArtFitsAtAnyZoom(data) {
+        if (tc.GraphicsInfo.api === GraphicsInfo.Software)
+            skip("needs a GPU renderer (set QT_QUICK_BACKEND=rhi)");
+        const asset = Skins.fileToAsset(Qt.resolvedUrl("../data/fit-test.png"));
+        verify(asset.ok, "test image");
+        const skin = skinWith({ type: "cover", x: 0, y: 0, w: 80, h: 80, props: { shape: "rounded", radius: 0, placeholderImage: "asset:fit.png" } });
+        skin.assets["fit.png"] = asset.data;
+        const box = createTemporaryObject(zoomedComp, tc, { zoom: data.zoom });
+        box.renderer.skin = skin;
+        wait(150);
+        // Grab the whole stage: the zoom is part of what ends up on screen.
+        const img = grabImage(tc);
+        const k = data.zoom * img.width / tc.width;
+        // The red border must be at all four edges: the whole picture is visible, not zoomed in or out.
+        for (const [x, y] of [[40, 3], [77, 40], [40, 77], [3, 40]]) {
+            const c = img.pixel(Math.floor(x * k), Math.floor(y * k));
+            verify(c.r > 0.7 && c.b < 0.4, data.tag + ": border at " + x + "," + y + " is " + c);
+        }
+        const mid = img.pixel(Math.floor(40 * k), Math.floor(40 * k));
+        verify(mid.b > 0.6 && mid.r < 0.4, data.tag + ": inside is " + mid);
+    }
 }

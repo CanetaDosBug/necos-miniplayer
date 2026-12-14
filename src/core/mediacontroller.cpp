@@ -1,4 +1,6 @@
 #include "mediacontroller.h"
+#include "appvolume.h"
+#include "likedsongs.h"
 #include "systemvolume.h"
 
 #include <QDateTime>
@@ -27,6 +29,7 @@ MediaController::MediaController(QObject *parent, MediaBackend *backend)
 {
     s_instance = this;
     m_preferred = QSettings().value(QStringLiteral("media/preferred")).toString();
+    m_filterSources = QSettings().value(QStringLiteral("sources/filter"), true).toBool();
 
     // Position is extrapolated locally; the player itself is only asked once per second.
     m_tick.setInterval(250);
@@ -42,6 +45,12 @@ MediaController::MediaController(QObject *parent, MediaBackend *backend)
     connect(m_systemVolume, &SystemVolume::changed, this, &MediaController::systemVolumeChanged);
     m_volumePoll.setInterval(2000);
     connect(&m_volumePoll, &QTimer::timeout, m_systemVolume, &SystemVolume::refresh);
+    m_appVolume = new AppVolume(this);
+    connect(m_appVolume, &AppVolume::changed, this, &MediaController::appVolumeChanged);
+    connect(&m_volumePoll, &QTimer::timeout, m_appVolume, &AppVolume::refresh);
+    m_liked = new LikedSongs(this);
+    connect(m_liked, &LikedSongs::changed, this, &MediaController::likedChanged);
+    connect(this, &MediaController::metadataChanged, this, &MediaController::likedChanged);
 
     m_backend = backend ? backend : createMediaBackend(this);
     if (m_backend && !m_backend->parent())
@@ -63,12 +72,15 @@ void MediaController::connectBackend()
         Player &p = m_players[id];
         if (p.identity.isEmpty())
             p.identity = identity;
+        m_filter.remember(SourceFilter::appKey(id), p.identity);
         emit playersChanged();
+        emit sourcesChanged();
         chooseActive();
     });
     connect(m_backend, &MediaBackend::playerRemoved, this, [this](const QString &id) {
         if (m_players.remove(id)) {
             emit playersChanged();
+            emit sourcesChanged();
             chooseActive();
         }
     });
@@ -77,9 +89,13 @@ void MediaController::connectBackend()
         if (it == m_players.end() || it->identity == identity)
             return;
         it->identity = identity;
+        m_filter.remember(SourceFilter::appKey(id), identity);
         emit playersChanged();
-        if (id == m_active)
+        emit sourcesChanged();
+        if (id == m_active) {
             emit activePlayerChanged();
+            retargetAppVolume();
+        }
     });
     connect(m_backend, &MediaBackend::trackChanged, this, [this](const QString &id, const TrackInfo &track) {
         auto it = m_players.find(id);
@@ -94,7 +110,9 @@ void MediaController::connectBackend()
             if (m_backend)
                 m_backend->refreshPosition(id);
         }
-        if (id == m_active && !m_demoMode) {
+        const QString before = m_active;
+        chooseActive(); // a browser tab switching from a song to a video may stop being allowed
+        if (id == m_active && before == m_active && !m_demoMode) {
             emit metadataChanged();
             emit positionChanged();
         }
@@ -271,15 +289,26 @@ void MediaController::raise()
         m_backend->raise(m_active);
 }
 
+bool MediaController::allowed(const QString &id) const
+{
+    const auto it = m_players.constFind(id);
+    if (it == m_players.cend())
+        return false;
+    return !m_filterSources || m_filter.allows(id, it->track);
+}
+
 void MediaController::chooseActive()
 {
     QString pick;
-    if (!m_preferred.isEmpty() && m_players.contains(m_preferred)) {
+    if (!m_preferred.isEmpty() && m_players.contains(m_preferred) && allowed(m_preferred)) {
         pick = m_preferred;
     } else {
-        // Playing > paused > stopped; ties go to whoever played most recently.
+        // Playing > paused > stopped; ties go to whoever played most recently. Filtered-out
+        // sources (a video in a browser, an app you blocked) are ignored altogether.
         qint64 best = -1;
         for (auto it = m_players.cbegin(); it != m_players.cend(); ++it) {
+            if (!allowed(it.key()))
+                continue;
             const int tier = it->status == QLatin1String("Playing") ? 2 : it->status == QLatin1String("Paused") ? 1 : 0;
             const qint64 score = tier * 100'000'000'000'000LL + it->lastPlayingAt;
             if (score > best || (score == best && it.key() < pick)) {
@@ -290,6 +319,7 @@ void MediaController::chooseActive()
     }
     if (pick != m_active) {
         m_active = pick;
+        retargetAppVolume();
         emit activePlayerChanged();
         emit metadataChanged();
         emit statusChanged();
@@ -472,8 +502,111 @@ void MediaController::setWatchSystemVolume(bool on)
     emit watchSystemVolumeChanged();
     if (on) {
         m_systemVolume->refresh();
+        m_appVolume->refresh();
         m_volumePoll.start();
     } else {
         m_volumePoll.stop();
     }
 }
+
+// -----------------------------------------------------------------------------------------------
+// Source filter, per-app volume, liked songs
+
+void MediaController::setFilterSources(bool on)
+{
+    if (on == m_filterSources)
+        return;
+    m_filterSources = on;
+    QSettings().setValue(QStringLiteral("sources/filter"), on);
+    emit sourcesChanged();
+    chooseActive();
+}
+
+QVariantList MediaController::sources() const
+{
+    // Apps seen before plus the ones open now; what each would show right now.
+    QHash<QString, QString> names = m_filter.seen();
+    QHash<QString, bool> present, showing;
+    for (auto it = m_players.cbegin(); it != m_players.cend(); ++it) {
+        const QString key = SourceFilter::appKey(it.key());
+        if (!it->identity.isEmpty())
+            names.insert(key, it->identity);
+        else if (!names.contains(key))
+            names.insert(key, key);
+        present[key] = true;
+        showing[key] = showing.value(key) || allowed(it.key());
+    }
+    QStringList keys = names.keys();
+    std::sort(keys.begin(), keys.end(), [&names](const QString &a, const QString &b) {
+        return names.value(a).compare(names.value(b), Qt::CaseInsensitive) < 0;
+    });
+    QVariantList out;
+    for (const auto &k : keys) {
+        out << QVariantMap{
+            {QStringLiteral("key"), k},
+            {QStringLiteral("name"), names.value(k)},
+            {QStringLiteral("rule"), SourceFilter::ruleName(m_filter.rule(k))},
+            {QStringLiteral("defaultRule"), SourceFilter::ruleName(SourceFilter::defaultRule(k))},
+            {QStringLiteral("present"), present.value(k)},
+            {QStringLiteral("showing"), showing.value(k)},
+        };
+    }
+    return out;
+}
+
+void MediaController::setSourceRule(const QString &appKey, const QString &rule)
+{
+    m_filter.setRule(appKey, SourceFilter::ruleFromName(rule, SourceFilter::defaultRule(appKey)));
+    emit sourcesChanged();
+    chooseActive();
+}
+
+void MediaController::retargetAppVolume()
+{
+    if (!m_appVolume)
+        return;
+    const Player *p = cur();
+    if (!p || m_demoMode) {
+        m_appVolume->setTarget({}, {}, 0);
+        return;
+    }
+    m_appVolume->setTarget(SourceFilter::appKey(m_active), p->identity, m_backend ? m_backend->processId(m_active) : 0);
+}
+
+bool MediaController::appVolumeAvailable() const { return m_appVolume && m_appVolume->available(); }
+double MediaController::appVolume() const { return m_appVolume ? m_appVolume->volume() : 1.0; }
+bool MediaController::appMuted() const { return m_appVolume && m_appVolume->muted(); }
+
+void MediaController::setAppVolume(double v)
+{
+    if (m_appVolume && m_appVolume->available())
+        m_appVolume->setVolume(v);
+    else
+        setSystemVolume(v); // no stream found: fall back to the system volume
+}
+
+void MediaController::toggleAppMute()
+{
+    if (m_appVolume && m_appVolume->available())
+        m_appVolume->toggleMute();
+    else
+        toggleMute();
+}
+
+bool MediaController::liked() const
+{
+    const Player *p = cur();
+    return p && !m_demoMode && m_liked->contains(p->track.title, p->track.artist);
+}
+
+QVariantList MediaController::likedSongs() const { return m_liked->list(); }
+
+void MediaController::toggleLike()
+{
+    if (const Player *p = cur(); p && !m_demoMode)
+        m_liked->toggle(p->track, p->identity);
+}
+
+void MediaController::removeLiked(int index) { m_liked->remove(index); }
+
+QString MediaController::exportLiked(const QUrl &file) const { return m_liked->exportCsv(file); }

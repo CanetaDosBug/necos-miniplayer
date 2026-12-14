@@ -1,6 +1,7 @@
 #pragma once
 
 #include "mediabackend.h"
+#include "sourcefilter.h"
 
 #include <QColor>
 #include <QElapsedTimer>
@@ -10,12 +11,15 @@
 #include <QPointer>
 #include <QStringList>
 #include <QTimer>
+#include <QUrl>
 #include <QtQml/qqmlregistration.h>
 
 class QJSEngine;
 class QNetworkAccessManager;
 class QNetworkReply;
 class QQmlEngine;
+class AppVolume;
+class LikedSongs;
 class SystemVolume;
 
 // "What is playing" + media controls + album-art palette + system volume.
@@ -26,12 +30,18 @@ class MediaController : public QObject
     QML_NAMED_ELEMENT(Media)
     QML_SINGLETON
 
-    Q_PROPERTY(bool available READ available NOTIFY playersChanged)
+    // Something allowed by the source filter is playing or paused.
+    Q_PROPERTY(bool available READ available NOTIFY activePlayerChanged)
     Q_PROPERTY(QStringList players READ players NOTIFY playersChanged)
     Q_PROPERTY(QStringList playerNames READ playerNames NOTIFY playersChanged)
     Q_PROPERTY(QString activePlayer READ activePlayer NOTIFY activePlayerChanged)
     Q_PROPERTY(QString playerName READ playerName NOTIFY activePlayerChanged)
     Q_PROPERTY(QString preferredPlayer READ preferredPlayer WRITE setPreferredPlayer NOTIFY preferredPlayerChanged)
+    // App behind the music ("spotify", "brave"…): lets players adapt to it.
+    Q_PROPERTY(QString sourceApp READ sourceApp NOTIFY activePlayerChanged)
+    // Source filter: which apps (and which media inside browsers) the player shows.
+    Q_PROPERTY(bool filterSources READ filterSources WRITE setFilterSources NOTIFY sourcesChanged)
+    Q_PROPERTY(QVariantList sources READ sources NOTIFY sourcesChanged)
 
     Q_PROPERTY(QString title READ title NOTIFY metadataChanged)
     Q_PROPERTY(QString artist READ artist NOTIFY metadataChanged)
@@ -56,6 +66,14 @@ class MediaController : public QObject
     Q_PROPERTY(double systemVolume READ systemVolume NOTIFY systemVolumeChanged)
     Q_PROPERTY(bool systemMuted READ systemMuted NOTIFY systemVolumeChanged)
     Q_PROPERTY(bool watchSystemVolume READ watchSystemVolume WRITE setWatchSystemVolume NOTIFY watchSystemVolumeChanged)
+    // Volume of just the music app (e.g. Spotify), when its audio stream can be found.
+    Q_PROPERTY(bool appVolumeAvailable READ appVolumeAvailable NOTIFY appVolumeChanged)
+    Q_PROPERTY(double appVolume READ appVolume NOTIFY appVolumeChanged)
+    Q_PROPERTY(bool appMuted READ appMuted NOTIFY appVolumeChanged)
+
+    // ♥: the current song is in your liked songs; the whole list.
+    Q_PROPERTY(bool liked READ liked NOTIFY likedChanged)
+    Q_PROPERTY(QVariantList likedSongs READ likedSongs NOTIFY likedChanged)
 
     // Pretends nothing is playing (screenshots/demos without showing what you listen to).
     Q_PROPERTY(bool demoMode READ demoMode WRITE setDemoMode NOTIFY demoModeChanged)
@@ -68,13 +86,20 @@ public:
     static MediaController *instance() { return s_instance; }
     static MediaController *create(QQmlEngine *, QJSEngine *);
 
-    bool available() const { return !m_demoMode && !m_players.isEmpty(); }
+    bool available() const { return !m_demoMode && !m_active.isEmpty(); }
     QStringList players() const;
     QStringList playerNames() const;
     QString activePlayer() const { return m_demoMode ? QString() : m_active; }
     QString playerName() const;
     QString preferredPlayer() const { return m_preferred; }
     void setPreferredPlayer(const QString &id);
+    QString sourceApp() const { return m_demoMode || m_active.isEmpty() ? QString() : SourceFilter::appKey(m_active); }
+    bool filterSources() const { return m_filterSources; }
+    void setFilterSources(bool on);
+    QVariantList sources() const;
+    Q_INVOKABLE void setSourceRule(const QString &appKey, const QString &rule);
+    // Would this player be shown (filter rules applied to what it plays now)?
+    bool allowed(const QString &id) const;
 
     QString title() const;
     QString artist() const;
@@ -98,6 +123,11 @@ public:
     bool systemMuted() const;
     bool watchSystemVolume() const { return m_watchVolume; }
     void setWatchSystemVolume(bool on);
+    bool appVolumeAvailable() const;
+    double appVolume() const;
+    bool appMuted() const;
+    bool liked() const;
+    QVariantList likedSongs() const;
 
     bool demoMode() const { return m_demoMode; }
     void setDemoMode(bool on);
@@ -116,6 +146,12 @@ public:
     Q_INVOKABLE void changeSystemVolume(double delta) { setSystemVolume(systemVolume() + delta); }
     Q_INVOKABLE void toggleMute();
     Q_INVOKABLE void refreshSystemVolume();
+    Q_INVOKABLE void setAppVolume(double v);
+    Q_INVOKABLE void changeAppVolume(double delta) { setAppVolume(appVolume() + delta); }
+    Q_INVOKABLE void toggleAppMute();
+    Q_INVOKABLE void toggleLike();
+    Q_INVOKABLE void removeLiked(int index);
+    Q_INVOKABLE QString exportLiked(const QUrl &file) const;
 
     struct Palette {
         QColor main, second, dark, light, text;
@@ -134,6 +170,9 @@ signals:
     void systemVolumeChanged();
     void watchSystemVolumeChanged();
     void demoModeChanged();
+    void sourcesChanged();
+    void appVolumeChanged();
+    void likedChanged();
 
 private:
     struct Player {
@@ -155,8 +194,14 @@ private:
 
     static MediaController *s_instance;
 
+    void retargetAppVolume();
+
     QPointer<MediaBackend> m_backend;
     SystemVolume *m_systemVolume = nullptr;
+    AppVolume *m_appVolume = nullptr;
+    LikedSongs *m_liked = nullptr;
+    SourceFilter m_filter;
+    bool m_filterSources = true;
     QHash<QString, Player> m_players;
     QString m_active;
     QString m_preferred;

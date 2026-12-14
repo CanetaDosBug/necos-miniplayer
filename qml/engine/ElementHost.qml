@@ -1,4 +1,5 @@
 import QtQuick
+import "Layout.js" as Layout
 
 // Wraps every element: position/size, glow/shadow, continuous animation, "react to sound",
 // when it shows up (always, only while playing, only on hover…) and what a click does.
@@ -13,6 +14,15 @@ Item {
     property real pixelScale: 1
     property bool hovered: false
     property bool preview: false
+    // Resizable players: designed size vs. the size it is shown at (constraints place the element).
+    property real designWidth: 0
+    property real designHeight: 0
+    property real viewWidth: designWidth
+    property real viewHeight: designHeight
+    readonly property var box: Layout.place(el, designWidth, designHeight, viewWidth, viewHeight)
+    // Responsive: an element can hide itself when the player gets too small for it.
+    readonly property bool fitsView: !el || ((!(el.hideBelowW > 0) || viewWidth >= el.hideBelowW)
+                                             && (!(el.hideBelowH > 0) || viewHeight >= el.hideBelowH))
 
     readonly property string type: el ? el.type : ""
     readonly property var fx: el && el.fx ? el.fx : ({})
@@ -34,11 +44,11 @@ Item {
     }
 
     // ---- when it shows up ----
-    readonly property bool shownNow: editMode || showMode === "always"
+    readonly property bool shownNow: fitsView && (editMode || showMode === "always"
         || (showMode === "playing" && !!now && now.playing)
         || (showMode === "paused" && !!now && !now.playing)
         || (showMode === "hover" && hovered)
-        || (showMode === "nothover" && !hovered)
+        || (showMode === "nothover" && !hovered))
     property real showFactor: shownNow ? 1 : 0
     Behavior on showFactor { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
@@ -77,10 +87,10 @@ Item {
         && ["none", "breathe", "blink"].indexOf(animType) >= 0
         && !(rc.scale) && !(rc.rotate) && !(rc.bounce)
 
-    x: el ? el.x : 0
-    y: el ? el.y : 0
-    width: el ? el.w : 0
-    height: el ? el.h : 0
+    x: box.x
+    y: box.y
+    width: box.w
+    height: box.h
     visible: !!el && el.visible !== false && showFactor > 0.001
     opacity: (el && el.opacity !== undefined ? el.opacity : 1) * (1 - (rc.opacity || 0) * (1 - rv)) * animOpacity * showFactor
     rotation: (el ? el.rotation || 0 : 0) + (rc.rotate || 0) * rv + animRot
@@ -118,6 +128,8 @@ Item {
             case "orb": return cOrb;
             case "sticker": return cSticker;
             case "particles": return cParticles;
+            case "liquid": return cLiquid;
+            case "volume": return cVolume;
             default: return null;
             }
         }
@@ -164,5 +176,7 @@ Item {
     Component { id: cVisualizer; VisualizerElement { el: host.el; now: host.now; assets: host.assets; editMode: host.editMode; live: host.live; pixelScale: host.pixelScale; steady: host.steady; preview: host.preview } }
     Component { id: cOrb; OrbElement { el: host.el; now: host.now; assets: host.assets; editMode: host.editMode; live: host.live; pixelScale: host.pixelScale; steady: host.steady; preview: host.preview } }
     Component { id: cSticker; StickerElement { el: host.el; now: host.now; assets: host.assets; editMode: host.editMode; live: host.live; pixelScale: host.pixelScale; steady: host.steady; preview: host.preview } }
+    Component { id: cLiquid; LiquidElement { el: host.el; now: host.now; assets: host.assets; editMode: host.editMode; live: host.live; pixelScale: host.pixelScale; steady: host.steady; preview: host.preview } }
+    Component { id: cVolume; VolumeElement { el: host.el; now: host.now; assets: host.assets; editMode: host.editMode; live: host.live; pixelScale: host.pixelScale; steady: host.steady; preview: host.preview } }
     Component { id: cParticles; ParticlesElement { el: host.el; now: host.now; assets: host.assets; editMode: host.editMode; live: host.live; pixelScale: host.pixelScale; steady: host.steady; preview: host.preview } }
 }

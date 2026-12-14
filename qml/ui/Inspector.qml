@@ -18,6 +18,15 @@ Rectangle {
     readonly property var fxFull: { editor.rev; return el ? Schema.withDefaults(Schema.fxFields, el.fx || {}) : ({}); }
     readonly property var reactFull: { editor.rev; return el ? Schema.withDefaults(Schema.reactFields, el.react || {}) : ({}); }
     readonly property var assets: { editor.rev; return editor.skin ? editor.skin.assets : ({}); }
+    readonly property var fieldGroups: {
+        if (!type)
+            return [];
+        const seen = [];
+        for (const f of type.fields)
+            if (f.t !== "hidden" && seen.indexOf(Schema.groupOf(f)) < 0)
+                seen.push(Schema.groupOf(f));
+        return seen;
+    }
 
     ScrollView {
         anchors.fill: parent
@@ -183,20 +192,35 @@ Rectangle {
                     }
                 }
 
-                InspectorSection {
-                    title: qsTr("Appearance")
-                    iconName: "brush"
-                    Repeater {
-                        model: insp.type ? insp.type.fields : []
-                        delegate: FieldRow {
-                            required property var modelData
-                            Layout.fillWidth: true
-                            visible: !modelData.when || !!modelData.when(insp.propsFull)
-                            field: modelData
-                            assets: insp.assets
-                            value: insp.propsFull[modelData.k]
-                            onEdited: (v) => { const k = modelData.k; insp.editor.mutate(e => e.props[k] = v, "p." + k); }
-                            onPickFile: (f) => insp.editor.pickFile(f)
+                // One section per group of the element's catalog (Shape, Fill, Border, Typography…),
+                // like a regular graphic editor. Sections with nothing to show disappear.
+                Repeater {
+                    model: insp.type ? insp.fieldGroups : []
+                    delegate: InspectorSection {
+                        id: groupSection
+                        required property string modelData
+                        readonly property var groupFields: insp.type.fields.filter(f => Schema.groupOf(f) === modelData && f.t !== "hidden")
+                        readonly property bool anyVisible: { insp.editor.rev; return groupFields.some(f => !f.when || !!f.when(insp.propsFull)); }
+                        visible: anyVisible
+                        title: qsTranslate("Schema", Schema.groups[modelData] || modelData)
+                        iconName: ({ shape: "frame", fill: "brush", border: "frame", effects: "sparkle", record: "album", empty: "image",
+                                     content: "text", typography: "text", layout: "alignLeft", outline: "text", look: "brush",
+                                     knob: "progress", behavior: "touch", details: "tune", motion: "sparkle", sound: "bars",
+                                     options: "tune", slider: "volup" })[modelData] || "tune"
+                        Repeater {
+                            model: groupSection.groupFields
+                            delegate: FieldRow {
+                                required property var modelData
+                                Layout.fillWidth: true
+                                visible: !modelData.when || !!modelData.when(insp.propsFull)
+                                field: modelData
+                                assets: insp.assets
+                                props: insp.propsFull
+                                value: insp.propsFull[modelData.k]
+                                onEdited: (v) => { const k = modelData.k; insp.editor.mutate(e => e.props[k] = v, "p." + k); }
+                                onEditedProp: (k, v) => insp.editor.mutate(e => e.props[k] = v, "p." + k)
+                                onPickFile: (f) => insp.editor.pickFile(f)
+                            }
                         }
                     }
                 }

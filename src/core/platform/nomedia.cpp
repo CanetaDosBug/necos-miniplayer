@@ -17,3 +17,25 @@ void SystemVolume::publish(double volume, bool muted)
 void SystemVolume::refresh() {}
 void SystemVolume::setVolume(double v) { publish(qBound(0.0, v, 1.0), m_muted); }
 void SystemVolume::toggleMute() { publish(m_volume, !m_muted); }
+
+#include "appvolume.h"
+
+struct AppVolume::Private {};
+AppVolume::AppVolume(QObject *parent) : QObject(parent), d(new Private) {}
+AppVolume::~AppVolume() { delete d; }
+void AppVolume::setTarget(const QString &appKey, const QString &name, qint64 pid)
+{
+    m_key = appKey;
+    m_name = name;
+    m_pid = pid;
+}
+void AppVolume::refresh() {}
+void AppVolume::setVolume(double) {}
+void AppVolume::toggleMute() {}
+void AppVolume::publish(bool available, double volume, bool muted)
+{
+    m_available = available;
+    m_volume = volume;
+    m_muted = muted;
+    emit changed();
+}

@@ -27,8 +27,32 @@ constexpr qint64 kMaxAssetBytes = 12 * 1024 * 1024;
 const QStringList kElementTypes = {
     QStringLiteral("frame"), QStringLiteral("cover"), QStringLiteral("text"), QStringLiteral("progress"),
     QStringLiteral("button"), QStringLiteral("visualizer"), QStringLiteral("orb"), QStringLiteral("sticker"),
-    QStringLiteral("particles"), QStringLiteral("html"),
+    QStringLiteral("particles"), QStringLiteral("html"), QStringLiteral("liquid"), QStringLiteral("volume"),
 };
+// Format 2: one "rect" frame shape with a corner radius (and optional per-corner radii) replaces
+// "rect"/"rounded"/"pill"; covers lose "square" (a rectangle with radius 0).
+constexpr int kFormatVersion = 2;
+
+void migrateFromV1(QJsonObject &el)
+{
+    QJsonObject props = el.value(QStringLiteral("props")).toObject();
+    const QString type = el.value(QStringLiteral("type")).toString();
+    if (type == QLatin1String("frame")) {
+        const QString shape = props.value(QStringLiteral("shape")).toString(QStringLiteral("rounded"));
+        if (shape == QLatin1String("rounded")) {
+            props[QStringLiteral("shape")] = QStringLiteral("rect");
+        } else if (shape == QLatin1String("rect")) {
+            props[QStringLiteral("radius")] = 0;
+        } else if (shape == QLatin1String("pill")) {
+            props[QStringLiteral("shape")] = QStringLiteral("rect");
+            props[QStringLiteral("radius")] = 9999;
+        }
+    } else if (type == QLatin1String("cover") && props.value(QStringLiteral("shape")).toString() == QLatin1String("square")) {
+        props[QStringLiteral("shape")] = QStringLiteral("rounded");
+        props[QStringLiteral("radius")] = 0;
+    }
+    el[QStringLiteral("props")] = props;
+}
 
 // Order in which the built-in templates appear in the gallery.
 const QStringList kBuiltinOrder = {
@@ -386,10 +410,11 @@ QString SkinManager::validate(QJsonObject &skin)
     const QString fmt = skin.value(QStringLiteral("format")).toString();
     if (fmt != kFormat && fmt != QLatin1String("miniplayer-skin"))
         return tr("This is not a Neco's Miniplayer player file");
-    if (skin.value(QStringLiteral("version")).toInt(1) > 1)
+    const int version = skin.value(QStringLiteral("version")).toInt(1);
+    if (version > kFormatVersion)
         return tr("This player was made with a newer version of the app");
     skin[QStringLiteral("format")] = kFormat;
-    skin[QStringLiteral("version")] = 1;
+    skin[QStringLiteral("version")] = kFormatVersion;
 
     auto meta = skin.value(QStringLiteral("meta")).toObject();
     QString name = meta.value(QStringLiteral("name")).toString().simplified().left(80);
@@ -425,6 +450,24 @@ QString SkinManager::validate(QJsonObject &skin)
         for (const auto &k : {QStringLiteral("props"), QStringLiteral("fx"), QStringLiteral("react"), QStringLiteral("anim")}) {
             if (!el.value(k).isObject())
                 el[k] = QJsonObject();
+        }
+        if (version < 2)
+            migrateFromV1(el);
+        // Per-corner radii: exactly four finite numbers, or nothing.
+        QJsonObject props = el.value(QStringLiteral("props")).toObject();
+        if (props.contains(QStringLiteral("corners"))) {
+            const QJsonArray c = props.value(QStringLiteral("corners")).toArray();
+            bool ok = c.size() == 4;
+            QJsonArray fixed;
+            for (const auto &r : c) {
+                ok = ok && r.isDouble() && std::isfinite(r.toDouble());
+                fixed.append(std::clamp(r.toDouble(), 0.0, 4000.0));
+            }
+            if (ok)
+                props[QStringLiteral("corners")] = fixed;
+            else
+                props.remove(QStringLiteral("corners"));
+            el[QStringLiteral("props")] = props;
         }
         for (const auto &k : {QStringLiteral("name"), QStringLiteral("show"), QStringLiteral("click")}) {
             if (el.contains(k) && !el.value(k).isString())

@@ -5,15 +5,16 @@ import QtQuick.Shapes
 // and blocks. Click/drag seeks (or changes the volume); the mouse wheel changes the volume.
 ElementBase {
     id: root
-    readonly property bool isVolume: v("source") === "volume"
-    readonly property real frac: isVolume ? (now ? (now.muted ? 0 : now.volume) : 0)
+    readonly property bool isVolume: v("source") === "volume" || v("source") === "appVolume"
+    readonly property bool isAppVolume: v("source") === "appVolume"
+    readonly property real frac: isVolume ? (now ? (isAppVolume ? (now.appMuted ? 0 : now.appVolume) : (now.muted ? 0 : now.volume)) : 0)
         : (now && now.length > 0 ? Math.max(0, Math.min(1, now.position / now.length)) : 0)
     readonly property string style: v("style")
     readonly property bool ring: style === "ring"
     readonly property bool linear: ["bar", "line", "glow", "wave"].indexOf(style) >= 0
     readonly property real th: ring ? Math.min(v("thickness"), Math.min(width, height) / 2) : Math.min(v("thickness"), height)
     readonly property bool hasKnob: v("knob") && (linear || ring)
-    readonly property real knobSize: hasKnob ? Math.max(th * 2.2, 10) : 0
+    readonly property real knobSize: hasKnob ? Math.max(th * 2.2, 10) * v("knobSize") : 0
     readonly property real trackX: linear ? knobSize / 2 : 0
     readonly property real trackW: Math.max(1, width - trackX * 2)
     readonly property real lineH: style === "line" ? Math.max(1, th / 3) : th
@@ -185,7 +186,9 @@ ElementBase {
             return Math.max(0, Math.min(1, (x - root.trackX) / root.trackW));
         }
         function commit(f) {
-            if (root.isVolume)
+            if (root.isAppVolume)
+                Media.setAppVolume(f);
+            else if (root.isVolume)
                 Media.setSystemVolume(f);
             else
                 root.now.seek(f * root.now.length);
@@ -194,6 +197,11 @@ ElementBase {
         onPositionChanged: (m) => { if (pressed) { root.dragValue = at(m.x, m.y); if (root.isVolume) commit(root.dragValue); } }
         onReleased: (m) => { commit(at(m.x, m.y)); root.smoothed = at(m.x, m.y); root.dragging = false; root.smoothed = Qt.binding(() => root.frac); }
         onCanceled: { root.dragging = false; }
-        onWheel: (w) => { if (root.isVolume) Media.changeSystemVolume(w.angleDelta.y > 0 ? 0.05 : -0.05); }
+        onWheel: (w) => {
+            if (root.isAppVolume)
+                Media.changeAppVolume(w.angleDelta.y > 0 ? 0.05 : -0.05);
+            else if (root.isVolume)
+                Media.changeSystemVolume(w.angleDelta.y > 0 ? 0.05 : -0.05);
+        }
     }
 }
