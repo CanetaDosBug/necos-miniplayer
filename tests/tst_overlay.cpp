@@ -1,0 +1,195 @@
+#include "overlaycontroller.h"
+
+#include <QFile>
+#include <QImage>
+#include <QPainter>
+#include <QCursor>
+#include <QScreen>
+#include <QSignalSpy>
+#include <QStandardPaths>
+#include <QWindow>
+#include <QtTest>
+
+class TstOverlay : public QObject
+{
+    Q_OBJECT
+private slots:
+    void initTestCase()
+    {
+        QStandardPaths::setTestModeEnabled(true);
+        QCoreApplication::setOrganizationName(QStringLiteral("necos-test"));
+        QCoreApplication::setApplicationName(QStringLiteral("necos-test"));
+    }
+
+    void settingsClampAndPersist()
+    {
+        {
+            OverlayController o(nullptr);
+            o.setScale(10);
+            QCOMPARE(o.scale(), 3.0);
+            o.setScale(0.01);
+            QCOMPARE(o.scale(), 0.4);
+            o.setScale(1.25);
+            o.setPlayerOpacity(0);
+            QCOMPARE(o.playerOpacity(), 0.15);
+            o.setPlayerOpacity(0.8);
+            o.setLocked(true);
+            o.setHideWhenIdle(true);
+        }
+        OverlayController again(nullptr);
+        QCOMPARE(again.scale(), 1.25);
+        QCOMPARE(again.playerOpacity(), 0.8);
+        QVERIFY(again.locked());
+        QVERIFY(again.hideWhenIdle());
+        again.setLocked(false);
+        again.setHideWhenIdle(false);
+        again.setScale(1);
+        again.setPlayerOpacity(1);
+    }
+
+    void autostartFile()
+    {
+        OverlayController o(nullptr);
+        QVERIFY(OverlayController::autostartPath().contains("qttest")); // tests never touch the real autostart
+        o.setAutostart(true);
+        QVERIFY(o.autostart());
+        QFile f(OverlayController::autostartPath());
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QByteArray content = f.readAll();
+        QVERIFY(content.contains("Exec="));
+        QVERIFY(content.contains("Neco's Miniplayer"));
+        o.setAutostart(false);
+        QVERIFY(!o.autostart());
+    }
+
+    void blurRegionFollowsShape()
+    {
+        QImage mask(100, 50, QImage::Format_ARGB32_Premultiplied);
+        mask.fill(Qt::transparent);
+        QPainter p(&mask);
+        p.setBrush(Qt::white);
+        p.setPen(Qt::NoPen);
+        p.drawEllipse(QRect(0, 0, 100, 50));
+        p.end();
+        const QRegion r = OverlayController::regionFromMask(mask, QPoint(10, 20), 2.0);
+        QVERIFY(!r.isEmpty());
+        const QRect b = r.boundingRect();
+        QVERIFY(qAbs(b.left() - 10) <= 2);
+        QVERIFY(qAbs(b.top() - 20) <= 2);
+        QVERIFY(qAbs(b.width() - 200) <= 3);
+        QVERIFY(qAbs(b.height() - 100) <= 3);
+        QVERIFY(!r.contains(QPoint(12, 22)));   // corner, outside the ellipse
+        QVERIFY(r.contains(QPoint(110, 70)));   // center
+        QVERIFY(OverlayController::regionFromMask(QImage(), {}, 1).isEmpty());
+    }
+
+    void snapsToScreenEdges()
+    {
+        const QRect screen(1164, 0, 1920, 1080); // a second monitor, right of the first one
+        const QSize size(380, 150);
+        // Close to the left edge: sticks to it, keeping the margin.
+        QCOMPARE(OverlayController::snapToEdges(QRect(QPoint(1164 + 20, 300), size), screen, 18, 12), QPoint(1164 + 12, 300));
+        // Close to the bottom-right corner: sticks to both edges.
+        const QPoint corner(1164 + 1920 - 12 - 380, 1080 - 12 - 150);
+        QCOMPARE(OverlayController::snapToEdges(QRect(corner + QPoint(-9, 7), size), screen, 18, 12), corner);
+        // In the middle: left alone.
+        QCOMPARE(OverlayController::snapToEdges(QRect(QPoint(1800, 400), size), screen, 18, 12), QPoint(1800, 400));
+    }
+
+    void staysInsideItsScreen()
+    {
+        const QRect screen(0, 149, 1164, 931); // the scaled left monitor
+        const QSize size(380, 150);
+        QCOMPARE(OverlayController::clampInto(QRect(QPoint(-50, 100), size), screen), QPoint(0, 149));
+        QCOMPARE(OverlayController::clampInto(QRect(QPoint(1000, 1000), size), screen), QPoint(1164 - 380, 149 + 931 - 150));
+        QCOMPARE(OverlayController::clampInto(QRect(QPoint(300, 400), size), screen), QPoint(300, 400));
+        // Bigger than the screen: pinned to the top-left instead of going negative.
+        QCOMPARE(OverlayController::clampInto(QRect(QPoint(50, 200), QSize(2000, 2000)), screen), QPoint(0, 149));
+    }
+
+    void hidingOptionsPersist()
+    {
+        {
+            OverlayController o(nullptr);
+            QVERIFY(o.hoverButtons()); // on by default: the easy way to shrink or hide the player
+            QVERIFY(!o.aboveFullscreen()); // fullscreen games cover the player by default
+            o.setHoverButtons(false);
+            o.setAboveFullscreen(true);
+            o.setFreezeWhenPaused(false);
+        }
+        OverlayController again(nullptr);
+        QVERIFY(!again.hoverButtons());
+        QVERIFY(again.aboveFullscreen());
+        QVERIFY(!again.freezeWhenPaused());
+        again.setHoverButtons(true);
+        again.setAboveFullscreen(false);
+        again.setFreezeWhenPaused(true);
+    }
+
+    // Runs with a virtual two-monitor layout (the "overlay-two-monitors" test): left monitor
+    // 1164×931 at (0,149), right monitor 1920×1080 at (1164,0), like a real mixed setup.
+    void dragAcrossMonitors()
+    {
+        if (QGuiApplication::screens().size() < 2)
+            QSKIP("needs the two-monitor offscreen layout");
+        OverlayController o(nullptr);
+        QWindow w;
+        w.resize(380, 150);
+        o.attach(&w);
+        o.setScreenName(QStringLiteral("HDMI-A-1"));
+        w.show();
+        QCOMPARE(w.screen()->name(), QStringLiteral("HDMI-A-1"));
+
+        // Grab the player in the middle and drag it with the mouse onto the right monitor.
+        const QPoint grab(190, 75);
+        QCursor::setPos(w.position() + grab);
+        o.beginDrag(grab.x(), grab.y());
+        QVERIFY(o.dragging());
+        for (int x = w.position().x() + grab.x(); x < 1164 + 700; x += 40) {
+            QCursor::setPos(QPoint(x, 420));
+            o.updateDrag(0, 0);
+        }
+        QCursor::setPos(QPoint(1164 + 700, 420));
+        o.endDrag(0, 0);
+        QVERIFY(!o.dragging());
+        QCOMPARE(o.screenName(), QStringLiteral("DP-1"));
+        QCOMPARE(w.screen()->name(), QStringLiteral("DP-1"));
+        QCOMPARE(o.position(), QPoint(700 - grab.x(), 420 - grab.y())); // relative to DP-1
+
+        // Dropped near the right monitor's top-right corner: snaps to it (12 px margin).
+        QCursor::setPos(w.position() + grab);
+        o.beginDrag(grab.x(), grab.y());
+        QCursor::setPos(QPoint(1164 + 1920 - 380 + grab.x() - 20, 20 + grab.y()));
+        o.endDrag(0, 0);
+        QCOMPARE(o.position(), QPoint(1920 - 12 - 380, 12));
+
+        // And back to the left monitor, dropped half outside of it: pulled fully inside.
+        QCursor::setPos(w.position() + grab);
+        o.beginDrag(grab.x(), grab.y());
+        QCursor::setPos(QPoint(-100 + grab.x(), 1000 + grab.y()));
+        o.endDrag(0, 0);
+        QCOMPARE(o.screenName(), QStringLiteral("HDMI-A-1"));
+        QCOMPARE(o.position(), QPoint(0, 931 - 150));
+
+        // Locked: no dragging at all.
+        o.setLocked(true);
+        o.beginDrag(grab.x(), grab.y());
+        QVERIFY(!o.dragging());
+        o.setLocked(false);
+    }
+
+    void toggleShowsAndHides()
+    {
+        OverlayController o(nullptr);
+        QSignalSpy spy(&o, &OverlayController::shownChanged);
+        const bool before = o.shown();
+        o.toggleShown();
+        QCOMPARE(o.shown(), !before);
+        o.toggleShown();
+        QCOMPARE(o.shown(), before);
+        QCOMPARE(spy.count(), 2);
+    }
+};
+
+QTEST_MAIN(TstOverlay)
+#include "tst_overlay.moc"

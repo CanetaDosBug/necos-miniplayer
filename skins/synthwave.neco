@@ -1,0 +1,364 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Synthwave",
+  "author": "Neco's Miniplayer",
+  "description": "An 80s sunset: magenta skies, a striped sun and a glowing horizon.",
+  "tags": [
+   "retro",
+   "futuristic"
+  ]
+ },
+ "canvas": {
+  "width": 388,
+  "height": 156
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Sky",
+   "x": 10,
+   "y": 10,
+   "w": 368,
+   "h": 136,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 20,
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#ff170a2e",
+    "fill2": "#ff4a1259",
+    "fill3": "#ffa8295f",
+    "stroke": "#55ff4fd8",
+    "strokeWidth": 1.5
+   },
+   "fx": {
+    "glow": 0.4,
+    "glowColor": "#99ff4fd8"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Sun",
+   "x": 274,
+   "y": 26,
+   "w": 92,
+   "h": 92,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#ffffe066",
+    "fill2": "#ffff4f8b",
+    "strokeType": "none"
+   },
+   "fx": {
+    "glow": 0.5,
+    "glowColor": "#aaff7a59"
+   },
+   "react": {
+    "source": "bass",
+    "scale": 0.04
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Stripe 1",
+   "x": 278,
+   "y": 84,
+   "w": 84,
+   "h": 4,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "fillType": "solid",
+    "fill": "#ff55155a",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Stripe 2",
+   "x": 285,
+   "y": 95,
+   "w": 70,
+   "h": 5,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "fillType": "solid",
+    "fill": "#ff64185b",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Stripe 3",
+   "x": 296,
+   "y": 106,
+   "w": 48,
+   "h": 6,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "fillType": "solid",
+    "fill": "#ff761d5c",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Horizon",
+   "x": 10,
+   "y": 118,
+   "w": 368,
+   "h": 2,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "fillType": "solid",
+    "fill": "#ffff4fd8",
+    "strokeType": "none"
+   },
+   "fx": {
+    "glow": 0.6,
+    "glowColor": "#ffff4fd8"
+   },
+   "react": {
+    "source": "bass",
+    "glow": 0.4
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Grid",
+   "x": 14,
+   "y": 120,
+   "w": 360,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "custom",
+    "path": "M0 3 H368 M0 8 H368 M0 15 H368 M0 25 H368 M58 0 L-302 26 M72 0 L-248 26 M86 0 L-194 26 M100 0 L-140 26 M114 0 L-86 26 M128 0 L-32 26 M142 0 L22 26 M156 0 L76 26 M170 0 L130 26 M184 0 L184 26 M198 0 L238 26 M212 0 L292 26 M226 0 L346 26 M240 0 L400 26 M254 0 L454 26 M268 0 L508 26 M282 0 L562 26 M296 0 L616 26 M310 0 L670 26",
+    "viewBox": "0 0 368 26",
+    "fillType": "none",
+    "stroke": "#66ff4fd8",
+    "strokeWidth": 1
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 26,
+   "y": 28,
+   "w": 80,
+   "h": 80,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "square",
+    "borderWidth": 2,
+    "borderColor": "#ffff4fd8",
+    "placeholder": "#ff3d1659"
+   },
+   "fx": {
+    "glow": 0.45,
+    "glowColor": "#ccff4fd8"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 120,
+   "y": 28,
+   "w": 150,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 18,
+    "weight": "900",
+    "italic": true,
+    "uppercase": true,
+    "color": "#fffff0fa",
+    "text": "{title}"
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#ccff4fd8"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 120,
+   "y": 52,
+   "w": 150,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 12,
+    "uppercase": true,
+    "spacing": 1.5,
+    "color": "#ff5ff2ff",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 120,
+   "y": 76,
+   "w": 150,
+   "h": 10,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "glow",
+    "thickness": 3,
+    "color": "#ff5ff2ff",
+    "color2": "#ffff4fd8",
+    "track": "#2a5ff2ff",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 132,
+   "y": 90,
+   "w": 24,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffd6f5",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 162,
+   "y": 88,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "color": "#ffffffff",
+    "bg": "#ffff4fd8",
+    "action": "playpause"
+   },
+   "fx": {
+    "glow": 0.4,
+    "glowColor": "#ccff4fd8"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 196,
+   "y": 90,
+   "w": 24,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffd6f5",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

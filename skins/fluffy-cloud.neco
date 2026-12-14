@@ -1,0 +1,284 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Fluffy Cloud",
+  "author": "Neco's Miniplayer",
+  "description": "A pink cloud with a kitty wagging its tail on top. Click the kitty to pause.",
+  "tags": [
+   "cute"
+  ]
+ },
+ "canvas": {
+  "width": 380,
+  "height": 176
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Cloud",
+   "x": 10,
+   "y": 38,
+   "w": 360,
+   "h": 128,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "cloud",
+    "bump": 16,
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#fffff8fc",
+    "fill2": "#ffffe4f1",
+    "stroke": "#ffffb3d1",
+    "strokeWidth": 3
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#66ff9ec7",
+    "shadowY": 4
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "particles",
+   "name": "Hearts",
+   "x": 24,
+   "y": 4,
+   "w": 330,
+   "h": 128,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "kind": "hearts",
+    "color": "#ffff9ec7",
+    "direction": "up",
+    "rate": 1,
+    "size": 11,
+    "speed": 22,
+    "beatBurst": true,
+    "burstCount": 2
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 42,
+   "y": 72,
+   "w": 66,
+   "h": 66,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "spin": true,
+    "spinSeconds": 9,
+    "hole": true,
+    "placeholder": "#ffffa8cc",
+    "borderWidth": 3,
+    "borderColor": "#ffffffff"
+   },
+   "fx": {},
+   "react": {
+    "source": "bass",
+    "scale": 0.05
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 120,
+   "y": 68,
+   "w": 200,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 16,
+    "weight": "700",
+    "color": "#ff5b4167",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 120,
+   "y": 89,
+   "w": 200,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 12,
+    "color": "#ffae7f9c",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 120,
+   "y": 110,
+   "w": 204,
+   "h": 12,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "bar",
+    "thickness": 6,
+    "color": "#ffff8fc7",
+    "color2": "#ffc49bff",
+    "track": "#30ff8fc7",
+    "knob": true,
+    "knobColor": "#ffffffff"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 150,
+   "y": 130,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffc58fb0",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 184,
+   "y": 126,
+   "w": 36,
+   "h": 36,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "color": "#ffffffff",
+    "bg": "#ffff8fc7",
+    "action": "playpause"
+   },
+   "fx": {
+    "glow": 0.3,
+    "glowColor": "#88ff8fc7"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 226,
+   "y": 130,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffc58fb0",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "visualizer",
+   "name": "Little bars",
+   "x": 270,
+   "y": 130,
+   "w": 54,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "bars",
+    "bands": 7,
+    "color": "#ffffb3d1",
+    "color2": "#ffc49bff",
+    "gap": 0.35,
+    "roundness": 1
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Kitty",
+   "x": 268,
+   "y": 2,
+   "w": 62,
+   "h": 60,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#ffffd8b0",
+    "color2": "#ffff8fab",
+    "beatSync": true,
+    "src": "builtin:cat"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "playpause"
+  }
+ ]
+}

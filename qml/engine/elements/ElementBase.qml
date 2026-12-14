@@ -1,0 +1,47 @@
+import QtQuick
+import "Schema.js" as Schema
+
+Item {
+    id: base
+    property var el
+    property var now
+    property var assets
+    property bool editMode
+    property bool live: true
+    property real pixelScale: 1
+    // Not moved/rotated/scaled by anything: text may use hinted, pixel-exact glyphs.
+    property bool steady: true
+    // Gallery thumbnail: visualizers show a sample spectrum when there is no sound.
+    property bool preview: false
+
+    readonly property var p: el && el.props ? el.props : ({})
+    // Pixels per logical pixel for offscreen textures: exactly what ends up on screen (zoom ×
+    // screen scale). Bigger would alias when shrunk (gallery cards), smaller would blur.
+    readonly property real texScale: Math.max(0.25, pixelScale) * Screen.devicePixelRatio
+
+    // Raw property value, or the catalog default.
+    function raw(key) {
+        const x = p[key];
+        return x === undefined || x === null ? Schema.def(el ? el.type : "", key) : x;
+    }
+
+    // Like raw(), but resolves automatic colors ("auto:main" = album-art color).
+    function v(key) {
+        const x = raw(key);
+        if (typeof x === "string" && x.startsWith("auto:") && now)
+            return now.color(x);
+        return x;
+    }
+
+    function assetUrl(ref) {
+        if (!ref || !String(ref).startsWith("asset:") || !assets)
+            return "";
+        const data = assets[String(ref).slice(6)];
+        return data ? Skins.assetUrl(data) : "";
+    }
+
+    function act(action) {
+        if (now && !editMode)
+            now.act(action);
+    }
+}

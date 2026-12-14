@@ -1,0 +1,712 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import QtQuick.Dialogs
+import "Schema.js" as Schema
+
+// Editor: layers on the left, stage in the middle, properties on the right.
+Item {
+    id: page
+    property var host
+    property var toast
+    property var confirm
+    property bool active: true
+
+    // ------------------------------------------------------------------ state
+    property var skin: null
+    property int rev: 0
+    property int sel: -1
+    property bool dirty: false
+    property real zoom: 2
+    property bool autoZoom: true // keeps fitting the window until the zoom is changed by hand
+    property string stageBg: "wallpaper"
+    property bool livePreview: false
+    property var clipboard: null
+
+    property var undoStack: []
+    property var redoStack: []
+    property int historyRev: 0
+    property string lastTag: ""
+    property real lastTime: 0
+    readonly property bool canUndo: { historyRev; return undoStack.length > 0; }
+    readonly property bool canRedo: { historyRev; return redoStack.length > 0; }
+
+    readonly property var selEl: {
+        rev;
+        return skin && sel >= 0 && sel < skin.elements.length ? skin.elements[sel] : null;
+    }
+
+    // Live preview on the floating player.
+    Binding { target: page.host || null; property: "previewSkin"; value: page.skin; when: !!page.host && page.livePreview }
+    Binding { target: page.host || null; property: "previewRev"; value: page.rev; when: !!page.host && page.livePreview }
+
+    // ------------------------------------------------------------- history
+    function snapshot() {
+        return JSON.stringify({ meta: skin.meta, canvas: skin.canvas, elements: skin.elements });
+    }
+    // Groups consecutive changes to the same field (e.g. dragging a slider) into a single undo step.
+    function remember(tag) {
+        const now = Date.now();
+        if (tag !== lastTag || now - lastTime > 900) {
+            undoStack.push(snapshot());
+            if (undoStack.length > 100) undoStack.shift();
+            redoStack = [];
+            historyRev++;
+        }
+        lastTag = tag;
+        lastTime = now;
+    }
+    function restore(json) {
+        const s = JSON.parse(json);
+        skin.meta = s.meta;
+        skin.canvas = s.canvas;
+        skin.elements = s.elements;
+        if (sel >= skin.elements.length) sel = skin.elements.length - 1;
+        lastTag = "";
+        touch();
+    }
+    function undo() { if (undoStack.length) { redoStack.push(snapshot()); restore(undoStack.pop()); historyRev++; } }
+    function redo() { if (redoStack.length) { undoStack.push(snapshot()); restore(redoStack.pop()); historyRev++; } }
+    function touch() { rev++; dirty = true; }
+    function resetHistory() { undoStack = []; redoStack = []; lastTag = ""; historyRev++; }
+
+    // --------------------------------------------------------------- editing
+    function mutate(fn, tag, index) {
+        const i = index === undefined ? sel : index;
+        if (!skin || i < 0 || i >= skin.elements.length) return;
+        remember(tag + "@" + i);
+        const copy = JSON.parse(JSON.stringify(skin.elements[i]));
+        copy.props = copy.props || {};
+        fn(copy);
+        skin.elements[i] = copy;
+        touch();
+    }
+    function setMeta(key, value) {
+        remember("meta." + key);
+        skin.meta = Object.assign({}, skin.meta, { [key]: value });
+        touch();
+    }
+    function setCanvas(w, h) {
+        remember("canvas");
+        skin.canvas = { width: Math.max(40, Math.min(2000, w)), height: Math.max(40, Math.min(2000, h)) };
+        touch();
+    }
+    function addElement(type, init) {
+        if (!skin) return -1;
+        remember("add");
+        const el = Schema.create(type, skin.canvas, qsTranslate("Schema", Schema.types[type].label));
+        if (init) init(el);
+        skin.elements.push(el);
+        sel = skin.elements.length - 1;
+        touch();
+        if (Schema.types[type].heavy)
+            toast.show(qsTr("The HTML/CSS element uses the Chromium engine: it needs more memory than the others."));
+        return sel;
+    }
+    function removeSelected() {
+        if (sel < 0 || !skin) return;
+        remember("remove");
+        skin.elements.splice(sel, 1);
+        sel = Math.min(sel, skin.elements.length - 1);
+        touch();
+    }
+    function duplicateSelected() {
+        if (sel < 0) return;
+        remember("dup");
+        const copy = JSON.parse(JSON.stringify(skin.elements[sel]));
+        copy.x += 10; copy.y += 10;
+        copy.locked = false;
+        copy.name = qsTr("%1 copy").arg(copy.name || "");
+        skin.elements.splice(sel + 1, 0, copy);
+        sel++;
+        touch();
+    }
+    function moveLayer(dir) { // +1 = forward
+        const to = sel + dir;
+        if (sel < 0 || to < 0 || to >= skin.elements.length) return;
+        remember("order");
+        const e = skin.elements.splice(sel, 1)[0];
+        skin.elements.splice(to, 0, e);
+        sel = to;
+        touch();
+    }
+    function moveLayerTo(from, to) {
+        if (from === to || from < 0 || to < 0 || from >= skin.elements.length || to >= skin.elements.length) return;
+        remember("order");
+        const e = skin.elements.splice(from, 1)[0];
+        skin.elements.splice(to, 0, e);
+        sel = to;
+        touch();
+    }
+    function nudge(dx, dy) { if (selEl && !selEl.locked) mutate(e => { e.x += dx; e.y += dy; }, "nudge"); }
+    function toggleLock() { mutate(e => e.locked = !e.locked, "lock"); }
+    function toggleVisible() { mutate(e => e.visible = e.visible === false, "visible"); }
+    function moveLayerToEnd(front) { if (sel >= 0) moveLayerTo(sel, front ? skin.elements.length - 1 : 0); }
+    function cutSelected() { if (!selEl) return; copySelected(); removeSelected(); }
+    function selectNext(step) {
+        if (!skin || !skin.elements.length) return;
+        const n = skin.elements.length;
+        sel = sel < 0 ? (step > 0 ? 0 : n - 1) : (sel + step + n) % n;
+    }
+    // Clicking the stage or the layer list takes the keyboard back from text fields,
+    // so Del, arrows and the other shortcuts act on the selected element.
+    function takeFocus() { keyCatcher.forceActiveFocus(); }
+    Item { id: keyCatcher; focus: true }
+    readonly property bool keyFocus: keyCatcher.activeFocus
+    readonly property bool popupOpen: addPopup.opened || stageMenu.opened
+    function align(where) {
+        if (!selEl) return;
+        const cw = skin.canvas.width, ch = skin.canvas.height;
+        mutate(e => {
+            if (where === "left") e.x = 0;
+            else if (where === "hcenter") e.x = Math.round((cw - e.w) / 2);
+            else if (where === "right") e.x = cw - e.w;
+            else if (where === "top") e.y = 0;
+            else if (where === "vcenter") e.y = Math.round((ch - e.h) / 2);
+            else if (where === "bottom") e.y = ch - e.h;
+        }, "align");
+    }
+    function copySelected() {
+        if (!selEl) return;
+        const assets = {};
+        for (const k in selEl.props)
+            if (typeof selEl.props[k] === "string" && selEl.props[k].startsWith("asset:") && skin.assets[selEl.props[k].slice(6)])
+                assets[selEl.props[k].slice(6)] = skin.assets[selEl.props[k].slice(6)];
+        clipboard = { el: JSON.parse(JSON.stringify(selEl)), assets: assets };
+        toast.show(qsTr("Copied"));
+    }
+    function paste() {
+        if (!clipboard || !skin) return;
+        remember("paste");
+        for (const k in clipboard.assets)
+            skin.assets[k] = clipboard.assets[k];
+        const el = JSON.parse(JSON.stringify(clipboard.el));
+        el.x += 12; el.y += 12;
+        el.locked = false;
+        skin.elements.push(el);
+        sel = skin.elements.length - 1;
+        touch();
+    }
+    function hitTest(px, py) {
+        for (let i = skin.elements.length - 1; i >= 0; --i) {
+            const e = skin.elements[i];
+            if (e.visible !== false && !e.locked && px >= e.x && py >= e.y && px <= e.x + e.w && py <= e.y + e.h)
+                return i;
+        }
+        return -1;
+    }
+
+    // ----------------------------------------------------------- files
+    function openSkin(id) {
+        const txt = Skins.loadSkin(id);
+        if (!txt) {
+            toast.show(qsTr("Could not open this player"), true);
+            return;
+        }
+        skin = JSON.parse(txt);
+        sel = -1;
+        resetHistory();
+        dirty = false;
+        rev++;
+        Qt.callLater(fitZoom);
+    }
+    function startFrom(id) {
+        if (id === "") {
+            skin = Schema.blankSkin(qsTr("My player"), qsTr("Background"));
+        } else {
+            const txt = Skins.loadSkin(id);
+            if (!txt) return;
+            skin = JSON.parse(txt);
+            skin.id = "";
+            skin.meta = Object.assign({}, skin.meta, { name: qsTr("%1 (mine)").arg(qsTranslate("Templates", skin.meta.name)), author: "" });
+        }
+        sel = -1;
+        resetHistory();
+        dirty = true;
+        rev++;
+        Qt.callLater(fitZoom);
+    }
+    function pruneAssets() {
+        const used = {};
+        for (const e of skin.elements)
+            for (const k in (e.props || {}))
+                if (typeof e.props[k] === "string" && e.props[k].startsWith("asset:"))
+                    used[e.props[k].slice(6)] = true;
+        for (const name in skin.assets)
+            if (!used[name]) delete skin.assets[name];
+    }
+    function save() {
+        if (!skin) return "";
+        pruneAssets();
+        if (Skins.isBuiltin(skin.id || "")) skin.id = "";
+        const id = Skins.saveSkin(JSON.stringify(skin));
+        if (!id) {
+            toast.show(qsTr("Could not save 😿"), true);
+            return "";
+        }
+        skin.id = id;
+        dirty = false;
+        toast.show(qsTr("Saved!"));
+        return id;
+    }
+    function apply() {
+        const id = save();
+        if (id) {
+            Skins.activeSkinId = id;
+            Floating.shown = true;
+            toast.show(qsTr("Applied to the floating player ✨"));
+        }
+    }
+    // With unsaved changes, asks before switching players.
+    function guard(action) {
+        if (!dirty) {
+            action();
+            return;
+        }
+        confirm.ask(qsTr("You have unsaved changes in \"%1\". What now?").arg(skin.meta.name),
+                    { yes: qsTr("Save and continue"), no: qsTr("Discard") },
+                    () => { if (save()) action(); },
+                    () => { dirty = false; action(); });
+    }
+    function fitZoom() {
+        if (!skin) return;
+        if (stageArea.width < 200 || stageArea.height < 200) { // no layout yet: try again shortly
+            fitRetry.restart();
+            return;
+        }
+        zoom = Math.max(0.25, Math.min(4, (stageArea.width - 120) / skin.canvas.width, (stageArea.height - 140) / skin.canvas.height));
+        autoZoom = true;
+    }
+    function setZoom(z) {
+        zoom = Math.max(0.25, Math.min(6, z));
+        autoZoom = false;
+    }
+    Timer { id: fitRetry; interval: 60; onTriggered: page.fitZoom() }
+    onActiveChanged: if (active) Qt.callLater(fitZoom)
+
+    // Stores a file (image/GIF/font) inside the player and returns "asset:name".
+    function addAsset(url) {
+        const r = Skins.fileToAsset(url);
+        if (!r.ok) {
+            toast.show(r.error, true);
+            return null;
+        }
+        let name = r.name, n = 2;
+        while (skin.assets[name] && skin.assets[name] !== r.data) name = (n++) + "-" + r.name;
+        skin.assets[name] = r.data;
+        return { ref: "asset:" + name, info: r };
+    }
+    function addImageElement(url, x, y) {
+        const a = addAsset(url);
+        if (!a) return;
+        if (a.info.kind === "font") {
+            if (selEl && selEl.type === "text") {
+                mutate(e => e.props.font = a.ref, "font");
+                toast.show(qsTr("Font applied to the selected text"));
+            } else {
+                toast.show(qsTr("Font stored in the player: pick it in the Font field of a text"));
+            }
+            return;
+        }
+        // Natural image size, fitted to the canvas.
+        let w = a.info.width || 96, h = a.info.height || 96;
+        const k = Math.min(1, skin.canvas.width * 0.6 / w, skin.canvas.height * 0.9 / h);
+        w = Math.max(8, Math.round(w * k));
+        h = Math.max(8, Math.round(h * k));
+        addElement("sticker", (el) => {
+            el.name = a.info.name;
+            el.props.src = a.ref;
+            el.w = w; el.h = h;
+            el.x = x === undefined ? Math.round((skin.canvas.width - w) / 2) : Math.round(x - w / 2);
+            el.y = y === undefined ? Math.round((skin.canvas.height - h) / 2) : Math.round(y - h / 2);
+            el.props.pixelated = Math.max(a.info.width, a.info.height) <= 128; // small GIFs are usually pixel art
+        });
+    }
+
+    property var pendingField: null // {key, group}: where the picked file goes
+    function pickFile(field) {
+        pendingField = field;
+        if (field.t === "font") fontDialog.open();
+        else if (field.t === "path") svgDialog.open();
+        else imageDialog.open();
+    }
+    function applyPicked(url) {
+        const f = pendingField;
+        if (!f) {
+            addImageElement(url);
+            return;
+        }
+        if (f.t === "path") {
+            const r = Skins.importSvgShape(url);
+            if (!r.ok) { toast.show(r.error, true); return; }
+            mutate(e => { e.props.shape = "custom"; e.props.path = r.path; e.props.viewBox = r.viewBox; }, "svg");
+            toast.show(r.warning ? r.warning : qsTr("Shape imported from the SVG ✨"), !!r.warning);
+            return;
+        }
+        const a = addAsset(url);
+        if (a)
+            mutate(e => e.props[f.k] = a.ref, "p." + f.k);
+    }
+
+    FileDialog {
+        id: imageDialog
+        title: qsTr("Choose an image or GIF")
+        nameFilters: [qsTr("Images and GIFs (*.png *.gif *.webp *.jpg *.jpeg *.svg *.bmp)"), qsTr("All files (*)")]
+        onAccepted: page.applyPicked(selectedFile)
+    }
+    FileDialog {
+        id: svgDialog
+        title: qsTr("Import a shape from an SVG")
+        nameFilters: ["SVG (*.svg)"]
+        onAccepted: page.applyPicked(selectedFile)
+    }
+    FileDialog {
+        id: fontDialog
+        title: qsTr("Import a font")
+        nameFilters: [qsTr("Fonts (*.ttf *.otf)")]
+        onAccepted: page.applyPicked(selectedFile)
+    }
+    FileDialog {
+        id: exportDialog
+        title: qsTr("Export player")
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "neco"
+        nameFilters: [qsTr("Neco players (*.neco)")]
+        onAccepted: {
+            page.pruneAssets();
+            const err = Skins.exportSkin(JSON.stringify(page.skin), selectedFile);
+            page.toast.show(err ? err : qsTr("Exported! Now just send the file to whoever you like 💌"), !!err);
+        }
+    }
+    function exportCurrent() {
+        exportDialog.selectedFile = Skins.suggestedFileName(JSON.stringify(skin));
+        exportDialog.open();
+    }
+
+    // ---------------------------------------------------------------- layout
+    RowLayout {
+        anchors.fill: parent
+        spacing: 0
+
+        LayerList {
+            Layout.preferredWidth: 260
+            Layout.fillHeight: true
+            editor: page
+        }
+
+        // ---- stage ----
+        Rectangle {
+            id: stageArea
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            color: page.stageBg === "light" ? "#ebe7f2" : page.stageBg === "dark" ? "#0c0b10" : "#1e1b27"
+            clip: true
+            onWidthChanged: if (page.autoZoom) Qt.callLater(page.fitZoom)
+            onHeightChanged: if (page.autoZoom) Qt.callLater(page.fitZoom)
+
+            Canvas { // checkerboard
+                anchors.fill: parent
+                visible: page.stageBg === "checker"
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.fillStyle = "#272333";
+                    for (let y = 0; y < height; y += 16)
+                        for (let x = (y / 16) % 2 * 16; x < width; x += 32)
+                            ctx.fillRect(x, y, 16, 16);
+                }
+            }
+            Rectangle { // a "wallpaper" to test against a colorful background
+                anchors.fill: parent
+                visible: page.stageBg === "wallpaper"
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "#2d3a5e" }
+                    GradientStop { position: 0.5; color: "#4a3768" }
+                    GradientStop { position: 1; color: "#7a3d63" }
+                }
+            }
+
+            Item {
+                id: stage
+                width: page.skin ? page.skin.canvas.width * page.zoom : 0
+                height: page.skin ? page.skin.canvas.height * page.zoom : 0
+                anchors.centerIn: parent
+                anchors.verticalCenterOffset: -12
+
+                Rectangle { // bounds of the player window
+                    anchors.fill: parent
+                    anchors.margins: -1
+                    color: "transparent"
+                    border.color: "#66ffffff"
+                    border.width: 1
+                }
+                Label {
+                    anchors.bottom: parent.top
+                    anchors.bottomMargin: 6
+                    text: page.skin ? page.skin.canvas.width + " × " + page.skin.canvas.height : ""
+                    color: page.stageBg === "light" ? "#77708a" : "#a8a2bc"
+                    font.pixelSize: 11
+                }
+
+                Item {
+                    scale: page.zoom
+                    transformOrigin: Item.TopLeft
+                    SkinRenderer {
+                        skin: page.skin
+                        rev: page.rev
+                        demo: true
+                        editMode: true
+                        running: page.active
+                        pixelScale: page.zoom
+                    }
+                }
+
+                // Snap guides
+                Rectangle { id: guideV; visible: false; width: 1; height: stage.height + 40; y: -20; color: "#ff4fd8" }
+                Rectangle { id: guideH; visible: false; height: 1; width: stage.width + 40; x: -20; color: "#ff4fd8" }
+
+                MouseArea {
+                    id: stageMouse
+                    anchors.fill: parent
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    property point start
+                    property point origin
+                    property bool dragging: false
+
+                    // Magnetic snapping: edges/center of the canvas and of the other elements.
+                    function snap(v, size, axis) {
+                        const th = 6 / page.zoom;
+                        const cands = [0, axis === "x" ? page.skin.canvas.width : page.skin.canvas.height,
+                                       (axis === "x" ? page.skin.canvas.width : page.skin.canvas.height) / 2];
+                        for (let i = 0; i < page.skin.elements.length; ++i) {
+                            if (i === page.sel) continue;
+                            const e = page.skin.elements[i];
+                            if (e.visible === false) continue;
+                            const a = axis === "x" ? e.x : e.y, s = axis === "x" ? e.w : e.h;
+                            cands.push(a, a + s, a + s / 2);
+                        }
+                        let best = null;
+                        for (const c of cands) {
+                            for (const [off, kind] of [[0, 0], [size, 1], [size / 2, 2]]) {
+                                const d = Math.abs(v + off - c);
+                                if (d < th && (!best || d < best.d))
+                                    best = { d: d, v: c - off, line: c };
+                            }
+                        }
+                        return best;
+                    }
+
+                    onPressed: (m) => {
+                        page.takeFocus();
+                        const i = page.hitTest(m.x / page.zoom, m.y / page.zoom);
+                        page.sel = i;
+                        if (m.button === Qt.RightButton) {
+                            stageMenu.popup();
+                            return;
+                        }
+                        dragging = i >= 0;
+                        if (dragging) {
+                            start = Qt.point(m.x, m.y);
+                            origin = Qt.point(page.skin.elements[i].x, page.skin.elements[i].y);
+                        }
+                    }
+                    onPositionChanged: (m) => {
+                        if (!dragging || !page.selEl) return;
+                        let nx = origin.x + (m.x - start.x) / page.zoom;
+                        let ny = origin.y + (m.y - start.y) / page.zoom;
+                        guideV.visible = guideH.visible = false;
+                        if (!(m.modifiers & Qt.AltModifier)) {
+                            const sx = snap(nx, page.selEl.w, "x"), sy = snap(ny, page.selEl.h, "y");
+                            if (sx) { nx = sx.v; guideV.x = sx.line * page.zoom; guideV.visible = true; }
+                            if (sy) { ny = sy.v; guideH.y = sy.line * page.zoom; guideH.visible = true; }
+                        }
+                        nx = Math.round(nx);
+                        ny = Math.round(ny);
+                        if (nx !== page.selEl.x || ny !== page.selEl.y)
+                            page.mutate(e => { e.x = nx; e.y = ny; }, "drag");
+                    }
+                    onReleased: {
+                        dragging = false;
+                        guideV.visible = guideH.visible = false;
+                        page.lastTag = "";
+                    }
+                    onWheel: (w) => {
+                        if (w.modifiers & Qt.ControlModifier)
+                            page.setZoom(page.zoom * (w.angleDelta.y > 0 ? 1.12 : 1 / 1.12));
+                        else
+                            w.accepted = false;
+                    }
+                }
+
+                // Selection + handles on the four corners
+                Rectangle {
+                    id: selBox
+                    visible: !!page.selEl
+                    x: page.selEl ? page.selEl.x * page.zoom - 1 : 0
+                    y: page.selEl ? page.selEl.y * page.zoom - 1 : 0
+                    width: page.selEl ? page.selEl.w * page.zoom + 2 : 0
+                    height: page.selEl ? page.selEl.h * page.zoom + 2 : 0
+                    color: "transparent"
+                    border.color: Theme.selection
+                    border.width: 1.5
+
+                    Repeater {
+                        model: [[0, 0], [1, 0], [0, 1], [1, 1]]
+                        Rectangle {
+                            required property var modelData
+                            readonly property int hx: modelData[0]
+                            readonly property int hy: modelData[1]
+                            width: 11; height: 11; radius: 3
+                            x: hx * selBox.width - 6
+                            y: hy * selBox.height - 6
+                            color: "white"
+                            border.color: "#8b5cf6"
+                            border.width: 2
+                            visible: !(page.selEl && page.selEl.locked)
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -5
+                                cursorShape: (parent.hx === parent.hy) ? Qt.SizeFDiagCursor : Qt.SizeBDiagCursor
+                                property point start
+                                property rect orig
+                                onPressed: (m) => {
+                                    page.takeFocus();
+                                    start = mapToItem(stage, m.x, m.y);
+                                    orig = Qt.rect(page.selEl.x, page.selEl.y, page.selEl.w, page.selEl.h);
+                                }
+                                onPositionChanged: (m) => {
+                                    const p = mapToItem(stage, m.x, m.y);
+                                    let dx = (p.x - start.x) / page.zoom, dy = (p.y - start.y) / page.zoom;
+                                    const hx = parent.hx, hy = parent.hy;
+                                    if (m.modifiers & Qt.ShiftModifier) { // Shift keeps proportions
+                                        const k = Math.max((hx ? dx : -dx) / orig.width, (hy ? dy : -dy) / orig.height);
+                                        dx = (hx ? 1 : -1) * k * orig.width;
+                                        dy = (hy ? 1 : -1) * k * orig.height;
+                                    }
+                                    let x = orig.x, y = orig.y, w = orig.width, h = orig.height;
+                                    if (hx) w = orig.width + dx; else { w = orig.width - dx; x = orig.x + dx; }
+                                    if (hy) h = orig.height + dy; else { h = orig.height - dy; y = orig.y + dy; }
+                                    if (w < 4) { if (!hx) x -= 4 - w; w = 4; }
+                                    if (h < 4) { if (!hy) y -= 4 - h; h = 4; }
+                                    page.mutate(e => { e.x = Math.round(x); e.y = Math.round(y); e.w = Math.round(w); e.h = Math.round(h); }, "resize");
+                                }
+                                onReleased: page.lastTag = ""
+                            }
+                        }
+                    }
+                    Label {
+                        y: parent.height + 6
+                        text: page.selEl ? page.selEl.w + " × " + page.selEl.h + (page.selEl.locked ? "  🔒" : "") : ""
+                        font.pixelSize: 10
+                        color: Theme.selection
+                    }
+                }
+            }
+
+            Menu {
+                id: stageMenu
+                MenuItem { text: qsTr("Add element…"); onTriggered: addPopup.open() }
+                MenuItem { text: qsTr("Add image/GIF…"); onTriggered: { page.pendingField = null; imageDialog.open(); } }
+                MenuSeparator {}
+                MenuItem { text: qsTr("Cut"); enabled: !!page.selEl; onTriggered: page.cutSelected() }
+                MenuItem { text: qsTr("Copy"); enabled: !!page.selEl; onTriggered: page.copySelected() }
+                MenuItem { text: qsTr("Paste"); enabled: !!page.clipboard; onTriggered: page.paste() }
+                MenuItem { text: qsTr("Duplicate"); enabled: !!page.selEl; onTriggered: page.duplicateSelected() }
+                MenuSeparator {}
+                MenuItem { text: qsTr("Bring forward"); enabled: !!page.selEl; onTriggered: page.moveLayer(1) }
+                MenuItem { text: qsTr("Send backward"); enabled: !!page.selEl; onTriggered: page.moveLayer(-1) }
+                MenuItem { text: page.selEl && page.selEl.locked ? qsTr("Unlock") : qsTr("Lock in place"); enabled: !!page.selEl; onTriggered: page.toggleLock() }
+                MenuItem { text: page.selEl && page.selEl.visible === false ? qsTr("Show") : qsTr("Hide"); enabled: !!page.selEl; onTriggered: page.toggleVisible() }
+                MenuSeparator {}
+                MenuItem { text: qsTr("Delete"); enabled: !!page.selEl; onTriggered: page.removeSelected() }
+            }
+
+            DropArea { // drop files from the file manager straight onto the stage
+                anchors.fill: parent
+                keys: ["text/uri-list"]
+                onDropped: (drop) => {
+                    for (const url of drop.urls) {
+                        const s = String(url).toLowerCase();
+                        if (s.endsWith(".neco")) {
+                            const r = Skins.importSkin(url);
+                            page.toast.show(r.ok ? qsTr("Imported: %1 (it is in the gallery)").arg(r.name) : r.error, !r.ok);
+                        } else if (s.endsWith(".svg") && page.selEl && page.selEl.type === "frame") {
+                            page.pendingField = { t: "path", k: "path" };
+                            page.applyPicked(url);
+                        } else {
+                            const p = stage.mapFromItem(stageArea, drop.x, drop.y);
+                            page.addImageElement(url, p.x / page.zoom, p.y / page.zoom);
+                        }
+                    }
+                    drop.accept();
+                }
+            }
+
+            Label {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: parent.top
+                anchors.topMargin: 12
+                width: parent.width - 40
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
+                elide: Text.ElideRight
+                text: qsTr("Drag to move (snaps by itself, hold Alt to stop it) · corners resize (Shift keeps proportions) · drop images, GIFs, SVGs and fonts here · F1 shows every shortcut")
+                font.pixelSize: 11
+                color: page.stageBg === "light" ? "#77708a" : "#a8a2bc"
+            }
+
+            // bottom bar
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 14
+                height: 44
+                width: bottomRow.implicitWidth + 24
+                radius: 22
+                color: "#e61a1722"
+                border.color: Theme.border
+                RowLayout {
+                    id: bottomRow
+                    anchors.centerIn: parent
+                    spacing: 6
+                    Label { text: qsTr("Background"); color: Theme.dim; font.pixelSize: 12; Layout.leftMargin: 4 }
+                    ComboBox {
+                        Layout.preferredWidth: 150
+                        model: [{ v: "wallpaper", t: qsTr("Wallpaper") }, { v: "checker", t: qsTr("Checkerboard") }, { v: "dark", t: qsTr("Dark") }, { v: "light", t: qsTr("Light") }]
+                        focusPolicy: Qt.NoFocus
+                        textRole: "t"
+                        valueRole: "v"
+                        currentIndex: model.findIndex(o => o.v === page.stageBg)
+                        onActivated: page.stageBg = currentValue
+                    }
+                    Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 22; color: Theme.border }
+                    Label { text: qsTr("Zoom"); color: Theme.dim; font.pixelSize: 12 }
+                    Slider {
+                        focusPolicy: Qt.NoFocus
+                        from: 0.25; to: 6
+                        value: page.zoom
+                        onMoved: page.setZoom(value)
+                        Layout.preferredWidth: Math.max(60, Math.min(130, stageArea.width - 420))
+                    }
+                    Label { text: Math.round(page.zoom * 100) + "%"; color: Theme.text; font.pixelSize: 12; Layout.preferredWidth: 42 }
+                    PillButton { compact: true; text: qsTr("Fit"); onClicked: page.fitZoom() }
+                }
+            }
+        }
+
+        Inspector {
+            Layout.preferredWidth: 350
+            Layout.fillHeight: true
+            editor: page
+        }
+    }
+
+    AddElementPopup {
+        id: addPopup
+        editor: page
+    }
+    function openAddPopup() { addPopup.open(); }
+    function closeAddPopup() { addPopup.close(); }
+    function openImagePicker() { pendingField = null; imageDialog.open(); }
+}

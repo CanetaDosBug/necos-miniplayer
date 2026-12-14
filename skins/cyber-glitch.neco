@@ -1,0 +1,301 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Cyber Glitch",
+  "author": "Neco's Miniplayer",
+  "description": "Targeting brackets, an oscilloscope, and a title that flickers with the highs.",
+  "tags": [
+   "futuristic"
+  ]
+ },
+ "canvas": {
+  "width": 388,
+  "height": 150
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Backdrop",
+   "x": 10,
+   "y": 10,
+   "w": 368,
+   "h": 130,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "fillType": "solid",
+    "fill": "#eb05080a",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Brackets",
+   "x": 10,
+   "y": 10,
+   "w": 368,
+   "h": 130,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "brackets",
+    "radius": 20,
+    "stroke": "#ff00ff9c",
+    "strokeWidth": 3
+   },
+   "fx": {
+    "glow": 0.4,
+    "glowColor": "#9900ff9c"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "visualizer",
+   "name": "Scope",
+   "x": 120,
+   "y": 90,
+   "w": 246,
+   "h": 40,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "scope",
+    "color": "#4400ff9c",
+    "color2": "#44ff2a6d",
+    "lineWidth": 1.5,
+    "gain": 0.7
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 26,
+   "y": 34,
+   "w": 80,
+   "h": 80,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "square",
+    "borderWidth": 2,
+    "borderColor": "#ffff2a6d",
+    "placeholder": "#ff2a0d1a"
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#ccff2a6d"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 120,
+   "y": 28,
+   "w": 246,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 15,
+    "weight": "700",
+    "uppercase": true,
+    "spacing": 1,
+    "color": "#ff00ff9c",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {
+    "source": "treble",
+    "opacity": 0.35
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 120,
+   "y": 50,
+   "w": 246,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 12,
+    "color": "#ffff2a6d",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 120,
+   "y": 76,
+   "w": 176,
+   "h": 10,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "segments",
+    "thickness": 8,
+    "color": "#ff00ff9c",
+    "track": "#2200ff9c"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Clock",
+   "x": 300,
+   "y": 73,
+   "w": 66,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 10,
+    "align": "right",
+    "color": "#8800ff9c",
+    "overflow": "elide",
+    "text": "{time}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 120,
+   "y": 98,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "outline",
+    "color": "#ff00ff9c",
+    "activeColor": "#ffff2a6d",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 152,
+   "y": 96,
+   "w": 30,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "outline",
+    "color": "#ffff2a6d",
+    "activeColor": "#ffff2a6d",
+    "action": "playpause"
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#ccff2a6d"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 188,
+   "y": 98,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "outline",
+    "color": "#ff00ff9c",
+    "activeColor": "#ffff2a6d",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Shuffle",
+   "x": 224,
+   "y": 98,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#8800ff9c",
+    "activeColor": "#ffff2a6d",
+    "action": "shuffle"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

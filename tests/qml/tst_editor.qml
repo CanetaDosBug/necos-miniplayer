@@ -1,0 +1,266 @@
+import QtQuick
+import QtTest
+import Necos
+
+// The real editor: opens, edits, undoes, redoes, saves, applies, and answers the keyboard.
+TestCase {
+    id: tc
+    name: "Editor"
+    width: 1200
+    height: 800
+    when: windowShown
+
+    QtObject {
+        id: toastStub
+        property string last
+        property bool lastError
+        function show(msg, err) { last = msg; lastError = !!err; }
+    }
+    QtObject {
+        id: confirmStub
+        property string last
+        function ask(msg, opts, yes, no) { last = msg; if (yes) yes(); }
+    }
+    Component {
+        id: editorComp
+        EditorPage {
+            width: 1200
+            height: 800
+            toast: toastStub
+            confirm: confirmStub
+        }
+    }
+
+    function makeEditor() {
+        const ed = createTemporaryObject(editorComp, tc);
+        verify(ed);
+        ed.openSkin("builtin:fluffy-cloud");
+        verify(ed.skin);
+        compare(ed.dirty, false);
+        return ed;
+    }
+
+    function test_addMutateUndoRedo() {
+        const ed = makeEditor();
+        const n = ed.skin.elements.length;
+        ed.addElement("text");
+        compare(ed.skin.elements.length, n + 1);
+        compare(ed.sel, n);
+        verify(ed.dirty);
+        compare(ed.selEl.type, "text");
+
+        ed.lastTag = "";
+        ed.mutate(e => e.props.text = "Hello {artist}", "p.text");
+        compare(ed.selEl.props.text, "Hello {artist}");
+        verify(ed.canUndo);
+        ed.undo();
+        compare(ed.selEl.props.text, "{title}");
+        verify(ed.canRedo);
+        ed.redo();
+        compare(ed.selEl.props.text, "Hello {artist}");
+        ed.undo(); ed.undo();
+        compare(ed.skin.elements.length, n);
+    }
+
+    function test_editsAreGroupedWhileDragging() {
+        const ed = makeEditor();
+        ed.sel = 0;
+        const x0 = ed.selEl.x;
+        for (let i = 1; i <= 10; ++i)
+            ed.mutate(e => e.x = x0 + i, "drag");
+        compare(ed.selEl.x, x0 + 10);
+        ed.undo(); // a single step undoes the whole drag
+        compare(ed.selEl.x, x0);
+    }
+
+    function test_layersOrderDuplicateRemove() {
+        const ed = makeEditor();
+        const n = ed.skin.elements.length;
+        ed.sel = 0;
+        const name0 = ed.skin.elements[0].name;
+        ed.moveLayer(1);
+        compare(ed.sel, 1);
+        compare(ed.skin.elements[1].name, name0);
+        ed.moveLayer(-1);
+        compare(ed.skin.elements[0].name, name0);
+        ed.moveLayer(-1); // already at the back: nothing happens
+        compare(ed.sel, 0);
+
+        ed.duplicateSelected();
+        compare(ed.skin.elements.length, n + 1);
+        compare(ed.skin.elements[1].x, ed.skin.elements[0].x + 10);
+        ed.removeSelected();
+        compare(ed.skin.elements.length, n);
+    }
+
+    function test_alignCopyPasteNudge() {
+        const ed = makeEditor();
+        ed.addElement("button");
+        ed.align("hcenter");
+        compare(ed.selEl.x, Math.round((ed.skin.canvas.width - ed.selEl.w) / 2));
+        ed.align("bottom");
+        compare(ed.selEl.y, ed.skin.canvas.height - ed.selEl.h);
+        ed.align("left");
+        compare(ed.selEl.x, 0);
+        ed.nudge(5, -3);
+        compare(ed.selEl.x, 5);
+        const n = ed.skin.elements.length;
+        ed.copySelected();
+        ed.paste();
+        compare(ed.skin.elements.length, n + 1);
+        compare(ed.selEl.x, 17);
+    }
+
+    function test_hitTestRespectsLockAndVisibility() {
+        const ed = makeEditor();
+        ed.startFrom("");
+        ed.addElement("button");
+        const b = ed.selEl;
+        const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+        compare(ed.hitTest(cx, cy), 1);
+        ed.mutate(e => e.locked = true, "lock");
+        compare(ed.hitTest(cx, cy), 0); // locked: the click falls through to the background
+        ed.mutate(e => e.locked = false, "lock");
+        ed.mutate(e => e.visible = false, "visible");
+        compare(ed.hitTest(cx, cy), 0);
+        compare(ed.hitTest(-50, -50), -1);
+    }
+
+    function test_canvasClamp() {
+        const ed = makeEditor();
+        ed.setCanvas(5, 99999);
+        compare(ed.skin.canvas.width, 40);
+        compare(ed.skin.canvas.height, 2000);
+    }
+
+    function test_saveBuiltinMakesCopyAndApply() {
+        const ed = makeEditor();
+        ed.setMeta("name", "My Test Cloud");
+        const id = ed.save();
+        verify(id.length > 0);
+        verify(!Skins.isBuiltin(id));
+        verify(Skins.exists(id));
+        compare(ed.dirty, false);
+        verify(Skins.exists("builtin:fluffy-cloud"));
+        ed.mutate(e => e.x += 1, "x", 0);
+        ed.apply();
+        compare(Skins.activeSkinId, id);
+        compare(Skins.loadSkin(id).indexOf("My Test Cloud") >= 0, true);
+        verify(Skins.deleteSkin(id));
+    }
+
+    function test_guardAsksBeforeDiscarding() {
+        const ed = makeEditor();
+        ed.mutate(e => e.x += 1, "x", 0);
+        verify(ed.dirty);
+        confirmStub.last = "";
+        let ran = false;
+        ed.guard(() => ran = true);
+        verify(confirmStub.last.length > 0);
+        verify(ran);
+        verify(Skins.deleteSkin(ed.skin.id));
+    }
+
+    function test_blankAndPrune() {
+        const ed = makeEditor();
+        ed.startFrom("");
+        compare(ed.skin.elements.length, 1);
+        ed.skin.assets["leftover.png"] = "data:image/png;base64,AAAA";
+        ed.skin.assets["used.png"] = "data:image/png;base64,BBBB";
+        ed.addElement("sticker");
+        ed.mutate(e => e.props.src = "asset:used.png", "src");
+        ed.pruneAssets();
+        verify(ed.skin.assets["used.png"] !== undefined);
+        verify(ed.skin.assets["leftover.png"] === undefined);
+    }
+
+    function test_htmlElementWarnsAboutMemory() {
+        const ed = makeEditor();
+        toastStub.last = "";
+        ed.addElement("html");
+        verify(toastStub.last.indexOf("Chromium") >= 0);
+    }
+
+    function test_cutHideLockAndCycle() {
+        const ed = makeEditor();
+        const n = ed.skin.elements.length;
+        ed.sel = 2;
+        ed.toggleVisible();
+        compare(ed.selEl.visible, false);
+        ed.toggleVisible();
+        compare(ed.selEl.visible, true);
+        ed.toggleLock();
+        verify(ed.selEl.locked);
+        const x = ed.selEl.x;
+        ed.nudge(5, 0);
+        compare(ed.selEl.x, x); // locked elements don't move
+        ed.toggleLock();
+        ed.cutSelected();
+        compare(ed.skin.elements.length, n - 1);
+        ed.paste();
+        compare(ed.skin.elements.length, n);
+        ed.sel = n - 1;
+        ed.selectNext(1);
+        compare(ed.sel, 0);
+        ed.selectNext(-1);
+        compare(ed.sel, n - 1);
+        ed.moveLayerToEnd(false);
+        compare(ed.sel, 0);
+    }
+
+    // The real window, real key presses: Del deletes, arrows move, typing in a field is left alone.
+    Component {
+        id: windowComp
+        AppWindow {}
+    }
+    function test_keyboardShortcuts() {
+        const win = createTemporaryObject(windowComp, tc, { initialPage: "editor" });
+        verify(win);
+        win.show();
+        win.requestActivate();
+        tryVerify(() => win.active, 3000);
+        const ed = win.editorPage;
+        tryVerify(() => !!ed.skin, 2000);
+        const n = ed.skin.elements.length;
+
+        ed.sel = 1;
+        ed.takeFocus();
+        tryVerify(() => ed.keyFocus, 2000); // window activation settles asynchronously
+        keyClick(Qt.Key_Delete);
+        compare(ed.skin.elements.length, n - 1, "Del deletes the selected element");
+        keyClick(Qt.Key_Z, Qt.ControlModifier);
+        compare(ed.skin.elements.length, n, "Ctrl+Z brings it back");
+
+        ed.sel = 1;
+        ed.takeFocus();
+        const x = ed.selEl.x, y = ed.selEl.y;
+        keyClick(Qt.Key_Right);
+        keyClick(Qt.Key_Down, Qt.ShiftModifier);
+        compare(ed.selEl.x, x + 1);
+        compare(ed.selEl.y, y + 10);
+
+        keyClick(Qt.Key_Escape);
+        compare(ed.sel, -1);
+        keyClick(Qt.Key_Tab);
+        compare(ed.sel, 0, "Tab selects the first element");
+
+        // While typing in a text field, Del and Backspace edit the text, not the player.
+        ed.sel = 1;
+        const field = findChild(win.contentItem, "layerNameField");
+        verify(field);
+        field.forceActiveFocus();
+        tryVerify(() => win.typing, 1000);
+        keyClick(Qt.Key_Backspace);
+        keyClick(Qt.Key_Delete);
+        compare(ed.skin.elements.length, n);
+
+        ed.takeFocus();
+        tryVerify(() => ed.keyFocus, 1000);
+        keyClick(Qt.Key_F1);
+        tryVerify(() => win.shortcutsOpen, 1000);
+        keyClick(Qt.Key_Escape);
+        tryVerify(() => !win.shortcutsOpen, 1000);
+        ed.dirty = false;
+        win.close();
+    }
+}

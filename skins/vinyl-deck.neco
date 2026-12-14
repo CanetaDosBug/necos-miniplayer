@@ -1,0 +1,346 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Vinyl Deck",
+  "author": "Neco's Miniplayer",
+  "description": "A record player in warm wood: the album art spins as the label, at 33 rpm.",
+  "tags": [
+   "retro",
+   "chill"
+  ]
+ },
+ "canvas": {
+  "width": 388,
+  "height": 160
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Plinth",
+   "x": 10,
+   "y": 10,
+   "w": 368,
+   "h": 140,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 18,
+    "fillType": "linear",
+    "angle": 160,
+    "fill": "#ff3a271b",
+    "fill2": "#ff1f150e",
+    "stroke": "#ff5a4030",
+    "strokeWidth": 1.5
+   },
+   "fx": {
+    "glow": 0.4,
+    "glowColor": "#99000000",
+    "shadowY": 5
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Platter",
+   "x": 22,
+   "y": 20,
+   "w": 120,
+   "h": 120,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ff2c2c31",
+    "fill2": "#ff0c0c0e",
+    "stroke": "#ff47474f",
+    "strokeWidth": 1.5
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Grooves",
+   "x": 34,
+   "y": 32,
+   "w": 96,
+   "h": 96,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "none",
+    "stroke": "#1effffff",
+    "strokeWidth": 1
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Grooves 2",
+   "x": 44,
+   "y": 42,
+   "w": 76,
+   "h": 76,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "none",
+    "stroke": "#16ffffff",
+    "strokeWidth": 1
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Label",
+   "x": 57,
+   "y": 55,
+   "w": 50,
+   "h": 50,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "spin": true,
+    "spinSeconds": 1.8,
+    "hole": true,
+    "placeholder": "#ffd9a46b"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Tonearm",
+   "x": 132,
+   "y": 22,
+   "w": 5,
+   "h": 84,
+   "rotation": 22,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "pill",
+    "fillType": "linear",
+    "angle": 90,
+    "fill": "#ffd8d8de",
+    "fill2": "#ff8d8d96",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Pivot",
+   "x": 140,
+   "y": 16,
+   "w": 16,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ffeeeeef",
+    "fill2": "#ff7a7a84",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 166,
+   "y": 28,
+   "w": 196,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Noto Serif",
+    "size": 18,
+    "weight": "700",
+    "color": "#fff6e8d6",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 166,
+   "y": 54,
+   "w": 196,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Noto Serif",
+    "size": 13,
+    "italic": true,
+    "color": "#ffcfae8c",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 166,
+   "y": 82,
+   "w": 196,
+   "h": 10,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "bar",
+    "thickness": 4,
+    "color": "#ffd9a46b",
+    "color2": "#fff0c48a",
+    "track": "#26f6e8d6",
+    "knob": true,
+    "knobColor": "#fff6e8d6"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Time",
+   "x": 166,
+   "y": 96,
+   "w": 196,
+   "h": 14,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Noto Serif",
+    "size": 10,
+    "color": "#99f6e8d6",
+    "overflow": "elide",
+    "text": "{position} · {duration}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 196,
+   "y": 116,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffe6cfb3",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 230,
+   "y": 112,
+   "w": 36,
+   "h": 36,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "color": "#ff2a1b11",
+    "bg": "#ffd9a46b",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 272,
+   "y": 116,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffe6cfb3",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

@@ -1,0 +1,136 @@
+#pragma once
+
+#include <QObject>
+#include <QTimer>
+#include <QVariantMap>
+#include <QtQml/qqmlregistration.h>
+#include <atomic>
+#include <complex>
+#include <thread>
+#include <vector>
+
+class QJSEngine;
+class QQmlEngine;
+
+// Visualizer math, kept apart from capture so it can be unit-tested.
+namespace AudioDsp {
+constexpr int kSampleRate = 44100;
+constexpr int kFftSize = 2048;
+constexpr int kBands = 64;
+constexpr int kWave = 128;
+
+struct Frame {
+    std::vector<float> bands, wave;
+    float bass = 0, mid = 0, treble = 0, level = 0, bassEnergy = 0;
+};
+
+void fft(std::vector<std::complex<float>> &a);
+float bandFreq(int i); // lower edge of band i (log scale)
+// `ring` is a circular buffer of kFftSize samples; `head` points at the oldest sample.
+Frame analyze(const std::vector<float> &ring, size_t head, double sensitivity, int sampleRate = kSampleRate);
+} // namespace AudioDsp
+
+// Beat detection: bass energy well above the average of the last second.
+class BeatDetector
+{
+public:
+    void reset(int fps);
+    bool feed(float bassEnergy, double *strength = nullptr);
+
+private:
+    std::vector<float> m_hist;
+    size_t m_idx = 0;
+    size_t m_filled = 0;
+    int m_fps = 60;
+    int m_sinceBeat = 1000;
+};
+
+// Captures what is coming out of the speakers, runs an FFT and publishes frequency bands,
+// bass/mid/treble, level and beats. Only runs while `active` is true (the player turns it off
+// when hidden or paused). When it stops, the bars glide down to rest instead of freezing.
+class AudioAnalyzer : public QObject
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(Audio)
+    QML_SINGLETON
+    Q_PROPERTY(bool active READ active WRITE setActive NOTIFY activeChanged)
+    Q_PROPERTY(bool simulate READ simulate WRITE setSimulate NOTIFY simulateChanged)
+    Q_PROPERTY(bool captureAvailable READ captureAvailable NOTIFY captureAvailableChanged)
+    Q_PROPERTY(int fps READ fps WRITE setFps NOTIFY fpsChanged)
+    Q_PROPERTY(double sensitivity READ sensitivity WRITE setSensitivity NOTIFY sensitivityChanged)
+    Q_PROPERTY(double bass READ bass NOTIFY frame)
+    Q_PROPERTY(double mid READ mid NOTIFY frame)
+    Q_PROPERTY(double treble READ treble NOTIFY frame)
+    Q_PROPERTY(double level READ level NOTIFY frame)
+    Q_PROPERTY(double beat READ beat NOTIFY frame)
+
+public:
+    static constexpr int kBands = AudioDsp::kBands;
+    static constexpr int kWave = AudioDsp::kWave;
+
+    // No default argument on purpose: a default-constructible singleton would make QML create a
+    // second instance instead of calling create() and using the app's one.
+    explicit AudioAnalyzer(QObject *parent);
+    ~AudioAnalyzer() override;
+    static AudioAnalyzer *instance() { return s_instance; }
+    static AudioAnalyzer *create(QQmlEngine *, QJSEngine *);
+
+    bool active() const { return m_active; }
+    void setActive(bool on);
+    bool simulate() const { return m_simulate; }
+    void setSimulate(bool on);
+    bool captureAvailable() const { return m_captureAvailable; }
+    int fps() const { return m_fps; }
+    void setFps(int fps);
+    double sensitivity() const { return m_sensitivity; }
+    void setSensitivity(double s);
+
+    double bass() const { return m_bass; }
+    double mid() const { return m_mid; }
+    double treble() const { return m_treble; }
+    double level() const { return m_level; }
+    double beat() const { return m_beat; }
+
+    const std::vector<float> &bands() const { return m_bands; }
+    const std::vector<float> &wave() const { return m_wave; }
+
+    // Diagnostics: opens the capture for `ms` milliseconds and returns {ok, error, peak, rms, source}.
+    static QVariantMap probe(int ms);
+
+signals:
+    void activeChanged();
+    void simulateChanged();
+    void captureAvailableChanged();
+    void fpsChanged();
+    void sensitivityChanged();
+    void frame();
+    void beatDetected(double strength);
+
+private:
+    void updateRunning();
+    void startCapture();
+    void stopCapture();
+    void captureLoop();
+    void publish(AudioDsp::Frame f);
+    void simulateStep();
+    void decayStep();
+
+    static AudioAnalyzer *s_instance;
+
+    bool m_active = false;
+    bool m_simulate = false;
+    bool m_captureAvailable = true;
+    int m_fps = 60;
+    std::atomic<double> m_sensitivity{1.0};
+
+    std::thread m_thread;
+    std::atomic<bool> m_stop{false};
+    QTimer m_simTimer;
+    QTimer m_decayTimer;
+    double m_simT = 0;
+
+    std::vector<float> m_bands = std::vector<float>(kBands, 0.f);
+    std::vector<float> m_wave = std::vector<float>(kWave, 0.f);
+    double m_bass = 0, m_mid = 0, m_treble = 0, m_level = 0, m_beat = 0;
+    BeatDetector m_beats;
+};

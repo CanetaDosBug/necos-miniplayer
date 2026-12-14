@@ -1,0 +1,621 @@
+#include "skinmanager.h"
+
+#include <QBuffer>
+#include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QDesktopServices>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QImageReader>
+#include <QJSEngine>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QMimeDatabase>
+#include <QRegularExpression>
+#include <QSettings>
+#include <QStandardPaths>
+#include <QXmlStreamReader>
+#include <algorithm>
+#include <cmath>
+
+namespace {
+const QString kBuiltinPrefix = QStringLiteral("builtin:");
+constexpr qint64 kMaxSkinBytes = 40 * 1024 * 1024;
+constexpr qint64 kMaxAssetBytes = 12 * 1024 * 1024;
+
+const QStringList kElementTypes = {
+    QStringLiteral("frame"), QStringLiteral("cover"), QStringLiteral("text"), QStringLiteral("progress"),
+    QStringLiteral("button"), QStringLiteral("visualizer"), QStringLiteral("orb"), QStringLiteral("sticker"),
+    QStringLiteral("particles"), QStringLiteral("html"),
+};
+
+// Order in which the built-in templates appear in the gallery.
+const QStringList kBuiltinOrder = {
+    QStringLiteral("fluffy-cloud"), QStringLiteral("neon-hud"), QStringLiteral("living-cover"), QStringLiteral("bass-orb"),
+    QStringLiteral("prism"), QStringLiteral("frosted-glass"), QStringLiteral("vinyl-deck"), QStringLiteral("cassette"),
+    QStringLiteral("synthwave"), QStringLiteral("sakura"), QStringLiteral("midnight"), QStringLiteral("strawberry-milk"),
+    QStringLiteral("rgb-gamer"), QStringLiteral("lofi-cafe"), QStringLiteral("terminal"), QStringLiteral("ocean"),
+    QStringLiteral("aurora"), QStringLiteral("cyber-glitch"), QStringLiteral("neon-sign"), QStringLiteral("bubblegum"),
+    QStringLiteral("matcha"), QStringLiteral("spooky"), QStringLiteral("pixel-retro"), QStringLiteral("clean-card"),
+    QStringLiteral("tiny-pill"), QStringLiteral("mini-bubble"), QStringLiteral("bare-text"),
+};
+
+// Names and descriptions of the built-in templates, marked for translation (lupdate reads these;
+// listSkins() translates them at run time through the "Templates" context).
+[[maybe_unused]] const char *const kTemplateStrings[] = {
+    QT_TRANSLATE_NOOP("Templates", "Fluffy Cloud"),
+    QT_TRANSLATE_NOOP("Templates", "A pink cloud with a kitty wagging its tail on top. Click the kitty to pause."),
+    QT_TRANSLATE_NOOP("Templates", "Neon HUD"),
+    QT_TRANSLATE_NOOP("Templates", "A sci-fi panel with a spinning neon border that glows with the bass."),
+    QT_TRANSLATE_NOOP("Templates", "Living Cover"),
+    QT_TRANSLATE_NOOP("Templates", "The background is the blurred album art, and every color follows the song."),
+    QT_TRANSLATE_NOOP("Templates", "Bass Orb"),
+    QT_TRANSLATE_NOOP("Templates", "A ball that pulses with the bass and sends out a wave on every beat, ringed by light rays."),
+    QT_TRANSLATE_NOOP("Templates", "Prism"),
+    QT_TRANSLATE_NOOP("Templates", "A rainbow border that keeps turning, with a rainbow spectrum to match."),
+    QT_TRANSLATE_NOOP("Templates", "Frosted Glass"),
+    QT_TRANSLATE_NOOP("Templates", "Real frosted glass on KDE Plasma. It doesn't listen to the audio, so it barely uses any CPU."),
+    QT_TRANSLATE_NOOP("Templates", "Vinyl Deck"),
+    QT_TRANSLATE_NOOP("Templates", "A record player in warm wood: the album art spins as the label, at 33 rpm."),
+    QT_TRANSLATE_NOOP("Templates", "Cassette"),
+    QT_TRANSLATE_NOOP("Templates", "A mixtape with a handwritten label. The reels turn while the music plays."),
+    QT_TRANSLATE_NOOP("Templates", "Synthwave"),
+    QT_TRANSLATE_NOOP("Templates", "An 80s sunset: magenta skies, a striped sun and a glowing horizon."),
+    QT_TRANSLATE_NOOP("Templates", "Sakura"),
+    QT_TRANSLATE_NOOP("Templates", "Soft blossom pink, with petals drifting down."),
+    QT_TRANSLATE_NOOP("Templates", "Midnight"),
+    QT_TRANSLATE_NOOP("Templates", "A quiet navy night: a floating moon, drifting stars and a serif title."),
+    QT_TRANSLATE_NOOP("Templates", "Strawberry Milk"),
+    QT_TRANSLATE_NOOP("Templates", "Creamy pink with a scalloped edge and a bow on top."),
+    QT_TRANSLATE_NOOP("Templates", "RGB Gamer"),
+    QT_TRANSLATE_NOOP("Templates", "Chamfered corners and an RGB border that cycles fast, like your keyboard."),
+    QT_TRANSLATE_NOOP("Templates", "Lo-fi Café"),
+    QT_TRANSLATE_NOOP("Templates", "A paper ticket in coffee tones, with a café cat keeping you company."),
+    QT_TRANSLATE_NOOP("Templates", "Terminal"),
+    QT_TRANSLATE_NOOP("Templates", "A tiny shell window: monospaced, green and blinking."),
+    QT_TRANSLATE_NOOP("Templates", "Ocean"),
+    QT_TRANSLATE_NOOP("Templates", "Deep blue waves with bubbles rising to the surface."),
+    QT_TRANSLATE_NOOP("Templates", "Aurora"),
+    QT_TRANSLATE_NOOP("Templates", "Northern lights in a living blob that breathes with the bass."),
+    QT_TRANSLATE_NOOP("Templates", "Cyber Glitch"),
+    QT_TRANSLATE_NOOP("Templates", "Targeting brackets, an oscilloscope, and a title that flickers with the highs."),
+    QT_TRANSLATE_NOOP("Templates", "Neon Sign"),
+    QT_TRANSLATE_NOOP("Templates", "A glowing neon tube sign that flickers ever so slightly. Controls show up on hover."),
+    QT_TRANSLATE_NOOP("Templates", "Bubblegum"),
+    QT_TRANSLATE_NOOP("Templates", "Y2K bubble pop: a pink-to-lilac blob with twinkling stars."),
+    QT_TRANSLATE_NOOP("Templates", "Matcha Latte"),
+    QT_TRANSLATE_NOOP("Templates", "Soft green and cream, calm as a cup of matcha."),
+    QT_TRANSLATE_NOOP("Templates", "Spooky"),
+    QT_TRANSLATE_NOOP("Templates", "A friendly little ghost, pumpkin orange and fireflies."),
+    QT_TRANSLATE_NOOP("Templates", "Pixel Retro"),
+    QT_TRANSLATE_NOOP("Templates", "Stair-stepped corners, a monospaced font and LEDs: an old handheld console."),
+    QT_TRANSLATE_NOOP("Templates", "Clean Card"),
+    QT_TRANSLATE_NOOP("Templates", "A crisp light widget, at home on bright wallpapers."),
+    QT_TRANSLATE_NOOP("Templates", "Tiny Pill"),
+    QT_TRANSLATE_NOOP("Templates", "Teeny tiny: the controls only show up when the mouse comes by."),
+    QT_TRANSLATE_NOOP("Templates", "Mini Bubble"),
+    QT_TRANSLATE_NOOP("Templates", "A round mini player: album art and a progress ring. Hover it for the controls."),
+    QT_TRANSLATE_NOOP("Templates", "Just Text"),
+    QT_TRANSLATE_NOOP("Templates", "No box at all: just the song over your wallpaper. Controls appear on hover."),
+};
+
+
+const QStringList kFontMimes = {
+    QStringLiteral("application/x-font-ttf"), QStringLiteral("application/x-font-otf"),
+    QStringLiteral("application/vnd.ms-opentype"), QStringLiteral("application/font-sfnt"),
+    QStringLiteral("application/font-woff"),
+};
+
+bool isAllowedAssetMime(const QString &mime)
+{
+    return mime.startsWith(QStringLiteral("image/")) || mime.startsWith(QStringLiteral("font/")) || kFontMimes.contains(mime);
+}
+
+QString slug(const QString &s)
+{
+    QString out = s.normalized(QString::NormalizationForm_KD).toLower();
+    out.remove(QRegularExpression(QStringLiteral("[^a-z0-9\\s-]")));
+    out = out.simplified().replace(QLatin1Char(' '), QLatin1Char('-'));
+    out.replace(QRegularExpression(QStringLiteral("-{2,}")), QStringLiteral("-"));
+    out = out.left(40);
+    while (out.startsWith(QLatin1Char('-')))
+        out.remove(0, 1);
+    while (out.endsWith(QLatin1Char('-')))
+        out.chop(1);
+    return out.isEmpty() ? QStringLiteral("player") : out;
+}
+
+QString extensionForMime(const QString &mime)
+{
+    if (mime == QLatin1String("image/jpeg"))
+        return QStringLiteral("jpg");
+    if (mime == QLatin1String("image/svg+xml"))
+        return QStringLiteral("svg");
+    if (mime == QLatin1String("application/vnd.ms-opentype") || mime == QLatin1String("application/x-font-otf") || mime == QLatin1String("font/otf"))
+        return QStringLiteral("otf");
+    if (mime == QLatin1String("application/font-sfnt") || mime == QLatin1String("application/x-font-ttf") || mime == QLatin1String("font/sfnt"))
+        return QStringLiteral("ttf");
+    if (mime == QLatin1String("application/font-woff"))
+        return QStringLiteral("woff");
+    QString ext = mime.section(QLatin1Char('/'), 1).section(QLatin1Char('+'), 0, 0);
+    ext.remove(QRegularExpression(QStringLiteral("[^a-z0-9]")));
+    return ext.isEmpty() ? QStringLiteral("bin") : ext;
+}
+
+double num(QStringView s)
+{
+    QString t = s.toString().trimmed();
+    t.remove(QRegularExpression(QStringLiteral("[a-z%]+$")));
+    return t.toDouble();
+}
+
+QString n2(double v) { return QString::number(std::round(v * 100) / 100, 'g', 10); }
+} // namespace
+
+SkinManager *SkinManager::s_instance = nullptr;
+
+SkinManager *SkinManager::create(QQmlEngine *, QJSEngine *)
+{
+    if (!s_instance)
+        new SkinManager(nullptr);
+    QJSEngine::setObjectOwnership(s_instance, QJSEngine::CppOwnership);
+    return s_instance;
+}
+
+SkinManager::SkinManager(QObject *parent)
+    : QObject(parent)
+{
+    s_instance = this;
+    m_dir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/necos-miniplayer/skins");
+    m_cacheDir = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/necos-miniplayer/assets");
+    QDir().mkpath(m_dir);
+    QDir().mkpath(m_cacheDir);
+    m_active = QSettings().value(QStringLiteral("skin/active"), kDefaultSkin).toString();
+    if (!exists(m_active))
+        m_active = kDefaultSkin;
+
+    // .neco files dropped straight into the folder show up in the gallery too.
+    m_watcher.addPath(m_dir);
+    m_watchDebounce.setSingleShot(true);
+    m_watchDebounce.setInterval(300);
+    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, &m_watchDebounce, qOverload<>(&QTimer::start));
+    connect(&m_watchDebounce, &QTimer::timeout, this, &SkinManager::notifyChanged);
+    normalizeFolder();
+}
+
+void SkinManager::normalizeFolder()
+{
+    // Files with "odd" names (spaces, accents) get a safe id so they can be loaded.
+    static const QRegularExpression safe(QStringLiteral("^[a-z0-9][a-z0-9-]{0,60}$"));
+    for (const auto &fi : QDir(m_dir).entryInfoList({QStringLiteral("*.neco")}, QDir::Files)) {
+        if (!safe.match(fi.completeBaseName()).hasMatch())
+            QFile::rename(fi.filePath(), m_dir + QLatin1Char('/') + uniqueId(fi.completeBaseName()) + kExtension);
+    }
+}
+
+void SkinManager::notifyChanged()
+{
+    normalizeFolder();
+    ++m_revision;
+    emit skinsChanged();
+}
+
+void SkinManager::setActiveSkinId(const QString &id)
+{
+    if (id == m_active || !exists(id))
+        return;
+    m_active = id;
+    QSettings().setValue(QStringLiteral("skin/active"), id);
+    emit activeSkinIdChanged();
+}
+
+bool SkinManager::isBuiltin(const QString &id) const { return id.startsWith(kBuiltinPrefix); }
+
+bool SkinManager::exists(const QString &id) const
+{
+    const QString p = pathFor(id);
+    return !p.isEmpty() && QFile::exists(p);
+}
+
+QString SkinManager::pathFor(const QString &id) const
+{
+    static const QRegularExpression safe(QStringLiteral("^[a-z0-9][a-z0-9-]{0,60}$"));
+    if (isBuiltin(id)) {
+        const QString name = id.mid(kBuiltinPrefix.size());
+        return safe.match(name).hasMatch() ? QStringLiteral(":/skins/%1.neco").arg(name) : QString();
+    }
+    if (!safe.match(id).hasMatch())
+        return {};
+    return m_dir + QLatin1Char('/') + id + kExtension;
+}
+
+QString SkinManager::uniqueId(const QString &name) const
+{
+    const QString base = slug(name);
+    QString id = base;
+    for (int i = 2; QFile::exists(pathFor(id)); ++i)
+        id = base + QLatin1Char('-') + QString::number(i);
+    return id;
+}
+
+QVariantList SkinManager::listSkins() const
+{
+    QVariantList builtins, user;
+    auto read = [&](const QString &id, const QString &path, bool builtin) {
+        QFile f(path);
+        if (!f.open(QIODevice::ReadOnly) || f.size() > kMaxSkinBytes)
+            return;
+        auto obj = QJsonDocument::fromJson(f.readAll()).object();
+        if (!validate(obj).isEmpty())
+            return;
+        const auto meta = obj.value(QStringLiteral("meta")).toObject();
+        const QString name = meta.value(QStringLiteral("name")).toString(id);
+        const QString description = meta.value(QStringLiteral("description")).toString();
+        (builtin ? builtins : user) << QVariantMap{
+            {QStringLiteral("id"), id},
+            {QStringLiteral("name"), name},
+            // Built-in templates are translated; your own players keep the name you gave them.
+            {QStringLiteral("displayName"), builtin ? QCoreApplication::translate("Templates", name.toUtf8().constData()) : name},
+            {QStringLiteral("displayDescription"), builtin ? QCoreApplication::translate("Templates", description.toUtf8().constData()) : description},
+            {QStringLiteral("author"), meta.value(QStringLiteral("author")).toString()},
+            {QStringLiteral("description"), description},
+            {QStringLiteral("tags"), meta.value(QStringLiteral("tags")).toVariant().toStringList()},
+            {QStringLiteral("builtin"), builtin},
+            {QStringLiteral("active"), id == m_active},
+        };
+    };
+    for (const auto &fi : QDir(QStringLiteral(":/skins")).entryInfoList({QStringLiteral("*.neco")}, QDir::Files))
+        read(kBuiltinPrefix + fi.completeBaseName(), fi.filePath(), true);
+    for (const auto &fi : QDir(m_dir).entryInfoList({QStringLiteral("*.neco")}, QDir::Files, QDir::Time))
+        read(fi.completeBaseName(), fi.filePath(), false);
+
+    auto rank = [](const QVariant &v) {
+        const int i = kBuiltinOrder.indexOf(v.toMap().value(QStringLiteral("id")).toString().mid(kBuiltinPrefix.size()));
+        return i < 0 ? 999 : i;
+    };
+    std::stable_sort(builtins.begin(), builtins.end(), [&](const QVariant &a, const QVariant &b) { return rank(a) < rank(b); });
+    return user + builtins; // yours first, the templates after
+}
+
+QString SkinManager::loadSkin(const QString &id) const
+{
+    QFile f(pathFor(id));
+    if (pathFor(id).isEmpty() || !f.open(QIODevice::ReadOnly) || f.size() > kMaxSkinBytes)
+        return {};
+    auto obj = QJsonDocument::fromJson(f.readAll()).object();
+    if (!validate(obj).isEmpty())
+        return {};
+    obj.insert(QStringLiteral("id"), id);
+    return QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact));
+}
+
+QString SkinManager::saveSkin(const QString &json)
+{
+    auto obj = QJsonDocument::fromJson(json.toUtf8()).object();
+    if (!validate(obj).isEmpty())
+        return {};
+    QString id = obj.value(QStringLiteral("id")).toString();
+    if (id.isEmpty() || isBuiltin(id) || pathFor(id).isEmpty())
+        id = uniqueId(obj.value(QStringLiteral("meta")).toObject().value(QStringLiteral("name")).toString());
+    obj.remove(QStringLiteral("id"));
+
+    QFile f(pathFor(id));
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return {};
+    f.write(QJsonDocument(obj).toJson(QJsonDocument::Indented));
+    f.close();
+    notifyChanged();
+    emit skinSaved(id);
+    return id;
+}
+
+QString SkinManager::duplicateSkin(const QString &id)
+{
+    const QString txt = loadSkin(id);
+    if (txt.isEmpty())
+        return {};
+    auto obj = QJsonDocument::fromJson(txt.toUtf8()).object();
+    obj.remove(QStringLiteral("id"));
+    auto meta = obj.value(QStringLiteral("meta")).toObject();
+    meta[QStringLiteral("name")] = meta.value(QStringLiteral("name")).toString() + tr(" (copy)");
+    if (isBuiltin(id))
+        meta[QStringLiteral("author")] = QString();
+    obj[QStringLiteral("meta")] = meta;
+    return saveSkin(QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact)));
+}
+
+bool SkinManager::deleteSkin(const QString &id)
+{
+    if (isBuiltin(id) || pathFor(id).isEmpty() || !QFile::remove(pathFor(id)))
+        return false;
+    if (id == m_active)
+        setActiveSkinId(kDefaultSkin);
+    notifyChanged();
+    return true;
+}
+
+QString SkinManager::suggestedFileName(const QString &json) const
+{
+    const auto obj = QJsonDocument::fromJson(json.toUtf8()).object();
+    return slug(obj.value(QStringLiteral("meta")).toObject().value(QStringLiteral("name")).toString()) + kExtension;
+}
+
+QString SkinManager::exportSkin(const QString &json, const QUrl &file) const
+{
+    auto obj = QJsonDocument::fromJson(json.toUtf8()).object();
+    const QString err = validate(obj);
+    if (!err.isEmpty())
+        return err;
+    obj.remove(QStringLiteral("id"));
+    QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
+    if (!path.endsWith(kExtension))
+        path += kExtension;
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return tr("Could not write to %1").arg(path);
+    f.write(QJsonDocument(obj).toJson(QJsonDocument::Indented));
+    return {};
+}
+
+QVariantMap SkinManager::importSkin(const QUrl &file)
+{
+    auto fail = [](const QString &e) { return QVariantMap{{QStringLiteral("ok"), false}, {QStringLiteral("error"), e}}; };
+    QFile f(file.isLocalFile() ? file.toLocalFile() : file.toString());
+    if (!f.open(QIODevice::ReadOnly))
+        return fail(tr("Could not open the file"));
+    if (f.size() > kMaxSkinBytes)
+        return fail(tr("File too large (max. 40 MB)"));
+    QJsonParseError pe;
+    auto obj = QJsonDocument::fromJson(f.readAll(), &pe).object();
+    if (pe.error != QJsonParseError::NoError)
+        return fail(tr("This file is not a valid .neco player"));
+    const QString err = validate(obj);
+    if (!err.isEmpty())
+        return fail(err);
+    obj.remove(QStringLiteral("id")); // never trust the sender's id: avoids overwriting local players
+    const QString id = saveSkin(QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact)));
+    if (id.isEmpty())
+        return fail(tr("Could not save the imported player"));
+    return {{QStringLiteral("ok"), true}, {QStringLiteral("id"), id},
+            {QStringLiteral("name"), obj.value(QStringLiteral("meta")).toObject().value(QStringLiteral("name")).toString()}};
+}
+
+QString SkinManager::validate(QJsonObject &skin)
+{
+    const QString fmt = skin.value(QStringLiteral("format")).toString();
+    if (fmt != kFormat && fmt != QLatin1String("miniplayer-skin"))
+        return tr("This is not a Neco's Miniplayer player file");
+    if (skin.value(QStringLiteral("version")).toInt(1) > 1)
+        return tr("This player was made with a newer version of the app");
+    skin[QStringLiteral("format")] = kFormat;
+    skin[QStringLiteral("version")] = 1;
+
+    auto meta = skin.value(QStringLiteral("meta")).toObject();
+    QString name = meta.value(QStringLiteral("name")).toString().simplified().left(80);
+    meta[QStringLiteral("name")] = name.isEmpty() ? tr("Untitled player") : name;
+    meta[QStringLiteral("author")] = meta.value(QStringLiteral("author")).toString().simplified().left(80);
+    meta[QStringLiteral("description")] = meta.value(QStringLiteral("description")).toString().left(500);
+    skin[QStringLiteral("meta")] = meta;
+
+    auto canvas = skin.value(QStringLiteral("canvas")).toObject();
+    canvas[QStringLiteral("width")] = qBound(40, canvas.value(QStringLiteral("width")).toInt(360), 2000);
+    canvas[QStringLiteral("height")] = qBound(40, canvas.value(QStringLiteral("height")).toInt(140), 2000);
+    skin[QStringLiteral("canvas")] = canvas;
+
+    // Only known types get through and every number is checked: a skin is data, never code.
+    QJsonArray clean;
+    for (const auto &v : skin.value(QStringLiteral("elements")).toArray()) {
+        QJsonObject el = v.toObject();
+        if (!kElementTypes.contains(el.value(QStringLiteral("type")).toString()))
+            continue;
+        auto number = [&el](const QString &k, double def, double lo, double hi) {
+            double d = el.value(k).isDouble() ? el.value(k).toDouble() : def;
+            if (!std::isfinite(d))
+                d = def;
+            el[k] = std::clamp(d, lo, hi);
+        };
+        number(QStringLiteral("x"), 0, -4000, 4000);
+        number(QStringLiteral("y"), 0, -4000, 4000);
+        number(QStringLiteral("w"), 50, 1, 4000);
+        number(QStringLiteral("h"), 50, 1, 4000);
+        number(QStringLiteral("rotation"), 0, -3600, 3600);
+        number(QStringLiteral("opacity"), 1, 0, 1);
+        el[QStringLiteral("visible")] = el.value(QStringLiteral("visible")).toBool(true);
+        for (const auto &k : {QStringLiteral("props"), QStringLiteral("fx"), QStringLiteral("react"), QStringLiteral("anim")}) {
+            if (!el.value(k).isObject())
+                el[k] = QJsonObject();
+        }
+        for (const auto &k : {QStringLiteral("name"), QStringLiteral("show"), QStringLiteral("click")}) {
+            if (el.contains(k) && !el.value(k).isString())
+                el.remove(k);
+        }
+        clean.append(el);
+    }
+    if (clean.size() > 300)
+        return tr("Too many elements (max. 300)");
+    skin[QStringLiteral("elements")] = clean;
+
+    QJsonObject assets;
+    const auto rawAssets = skin.value(QStringLiteral("assets")).toObject();
+    for (auto it = rawAssets.begin(); it != rawAssets.end(); ++it) {
+        const QString data = it.value().toString();
+        const QString mime = data.mid(5, data.indexOf(QLatin1Char(';')) - 5);
+        if (data.startsWith(QStringLiteral("data:")) && data.contains(QStringLiteral(";base64,")) && isAllowedAssetMime(mime)
+            && data.size() < kMaxAssetBytes * 4 / 3 + 200 && !it.key().contains(QLatin1Char('/')))
+            assets.insert(it.key().left(120), data);
+    }
+    skin[QStringLiteral("assets")] = assets;
+    return {};
+}
+
+QVariantMap SkinManager::fileToAsset(const QUrl &file) const
+{
+    auto fail = [](const QString &e) { return QVariantMap{{QStringLiteral("ok"), false}, {QStringLiteral("error"), e}}; };
+    QFile f(file.isLocalFile() ? file.toLocalFile() : file.toString());
+    if (!f.open(QIODevice::ReadOnly))
+        return fail(tr("Could not open the file"));
+    if (f.size() > kMaxAssetBytes)
+        return fail(tr("File too large (max. 12 MB)"));
+    const QByteArray bytes = f.readAll();
+    const QString mime = QMimeDatabase().mimeTypeForFileNameAndData(f.fileName(), bytes).name();
+    if (!isAllowedAssetMime(mime))
+        return fail(tr("This doesn't look like an image, GIF or font"));
+    const bool font = !mime.startsWith(QStringLiteral("image/"));
+    QVariantMap out{
+        {QStringLiteral("ok"), true},
+        {QStringLiteral("kind"), font ? QStringLiteral("font") : QStringLiteral("image")},
+        {QStringLiteral("name"), QFileInfo(f.fileName()).fileName()},
+        {QStringLiteral("data"), QStringLiteral("data:%1;base64,%2").arg(mime, QString::fromLatin1(bytes.toBase64()))},
+    };
+    if (!font) {
+        QBuffer buf;
+        buf.setData(bytes);
+        QImageReader reader(&buf);
+        const QSize size = reader.size();
+        out.insert(QStringLiteral("width"), size.width());
+        out.insert(QStringLiteral("height"), size.height());
+    }
+    return out;
+}
+
+QVariantMap SkinManager::importSvgShape(const QUrl &file) const
+{
+    QFile f(file.isLocalFile() ? file.toLocalFile() : file.toString());
+    if (!f.open(QIODevice::ReadOnly) || f.size() > 4 * 1024 * 1024)
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Could not open the SVG")}};
+    return svgToPath(f.readAll());
+}
+
+QVariantMap SkinManager::svgToPath(const QByteArray &svg)
+{
+    QXmlStreamReader xml(svg);
+    QStringList parts;
+    QString viewBox, warning;
+    QList<QPointF> offsets{QPointF()};
+    int hiddenDepth = 0; // inside <defs>, <clipPath>… nothing is visible
+    static const QStringList hiddenTags = {QStringLiteral("defs"), QStringLiteral("clipPath"), QStringLiteral("mask"),
+                                           QStringLiteral("symbol"), QStringLiteral("pattern"), QStringLiteral("marker")};
+    static const QRegularExpression translateRe(QStringLiteral("^\\s*translate\\(\\s*([-0-9.eE]+)[\\s,]*([-0-9.eE]+)?\\s*\\)\\s*$"));
+
+    while (!xml.atEnd()) {
+        const auto token = xml.readNext();
+        if (token == QXmlStreamReader::EndElement) {
+            if (hiddenTags.contains(xml.name().toString()))
+                --hiddenDepth;
+            offsets.removeLast();
+            continue;
+        }
+        if (token != QXmlStreamReader::StartElement)
+            continue;
+        const QString tag = xml.name().toString();
+        const auto a = xml.attributes();
+        QPointF off = offsets.last();
+        bool transformOk = true;
+        if (a.hasAttribute(QStringLiteral("transform"))) {
+            const auto m = translateRe.match(a.value(QStringLiteral("transform")).toString());
+            if (m.hasMatch())
+                off += QPointF(m.captured(1).toDouble(), m.captured(2).toDouble());
+            else
+                transformOk = false;
+        }
+        offsets.append(off);
+        if (hiddenTags.contains(tag))
+            ++hiddenDepth;
+        if (hiddenDepth > 0)
+            continue;
+
+        if (tag == QLatin1String("svg")) {
+            if (viewBox.isEmpty()) {
+                viewBox = a.value(QStringLiteral("viewBox")).toString().simplified().replace(QLatin1Char(','), QLatin1Char(' '));
+                if (viewBox.isEmpty() && a.hasAttribute(QStringLiteral("width")))
+                    viewBox = QStringLiteral("0 0 %1 %2").arg(n2(num(a.value(QStringLiteral("width")))), n2(num(a.value(QStringLiteral("height")))));
+            }
+            continue;
+        }
+
+        QString d;
+        const double ox = off.x(), oy = off.y();
+        if (tag == QLatin1String("path")) {
+            d = a.value(QStringLiteral("d")).toString().simplified();
+            if (!off.isNull())
+                transformOk = false; // an offset path would need every coordinate rewritten
+        } else if (tag == QLatin1String("rect")) {
+            const double x = num(a.value(QStringLiteral("x"))) + ox, y = num(a.value(QStringLiteral("y"))) + oy;
+            const double w = num(a.value(QStringLiteral("width"))), h = num(a.value(QStringLiteral("height")));
+            double rx = num(a.value(QStringLiteral("rx"))), ry = a.hasAttribute(QStringLiteral("ry")) ? num(a.value(QStringLiteral("ry"))) : rx;
+            if (!a.hasAttribute(QStringLiteral("rx")))
+                rx = ry;
+            rx = std::min(rx, w / 2);
+            ry = std::min(ry, h / 2);
+            if (rx <= 0 || ry <= 0) {
+                d = QStringLiteral("M%1 %2 H%3 V%4 H%1 Z").arg(n2(x), n2(y), n2(x + w), n2(y + h));
+            } else {
+                const QString arc = QStringLiteral(" A%1 %2 0 0 1 ").arg(n2(rx), n2(ry));
+                d = QStringLiteral("M%1 %2 H%3").arg(n2(x + rx), n2(y), n2(x + w - rx)) + arc + QStringLiteral("%1 %2").arg(n2(x + w), n2(y + ry))
+                    + QStringLiteral(" V%1").arg(n2(y + h - ry)) + arc + QStringLiteral("%1 %2").arg(n2(x + w - rx), n2(y + h))
+                    + QStringLiteral(" H%1").arg(n2(x + rx)) + arc + QStringLiteral("%1 %2").arg(n2(x), n2(y + h - ry))
+                    + QStringLiteral(" V%1").arg(n2(y + ry)) + arc + QStringLiteral("%1 %2 Z").arg(n2(x + rx), n2(y));
+            }
+        } else if (tag == QLatin1String("circle") || tag == QLatin1String("ellipse")) {
+            const double cx = num(a.value(QStringLiteral("cx"))) + ox, cy = num(a.value(QStringLiteral("cy"))) + oy;
+            const double rx = tag == QLatin1String("circle") ? num(a.value(QStringLiteral("r"))) : num(a.value(QStringLiteral("rx")));
+            const double ry = tag == QLatin1String("circle") ? rx : num(a.value(QStringLiteral("ry")));
+            d = QStringLiteral("M%1 %2 A%3 %4 0 1 1 %5 %2 A%3 %4 0 1 1 %1 %2 Z")
+                    .arg(n2(cx - rx), n2(cy), n2(rx), n2(ry), n2(cx + rx));
+        } else if (tag == QLatin1String("polygon") || tag == QLatin1String("polyline") || tag == QLatin1String("line")) {
+            QList<double> pts;
+            if (tag == QLatin1String("line")) {
+                pts = {num(a.value(QStringLiteral("x1"))), num(a.value(QStringLiteral("y1"))), num(a.value(QStringLiteral("x2"))), num(a.value(QStringLiteral("y2")))};
+            } else {
+                const auto tokens = a.value(QStringLiteral("points")).toString().split(QRegularExpression(QStringLiteral("[\\s,]+")), Qt::SkipEmptyParts);
+                for (const auto &t : tokens)
+                    pts << t.toDouble();
+            }
+            for (int i = 0; i + 1 < pts.size(); i += 2)
+                d += (i == 0 ? QStringLiteral("M") : QStringLiteral(" L")) + n2(pts[i] + ox) + QLatin1Char(' ') + n2(pts[i + 1] + oy);
+            if (tag == QLatin1String("polygon") && !d.isEmpty())
+                d += QStringLiteral(" Z");
+        } else {
+            continue;
+        }
+        if (!transformOk)
+            warning = tr("Some SVG transforms were ignored — the shape may look slightly different.");
+        if (!d.isEmpty())
+            parts << d;
+    }
+    if (xml.hasError())
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("Invalid SVG: %1").arg(xml.errorString())}};
+    if (parts.isEmpty())
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("No shape found in this SVG")}};
+    return {{QStringLiteral("ok"), true}, {QStringLiteral("path"), parts.join(QLatin1Char(' '))},
+            {QStringLiteral("viewBox"), viewBox}, {QStringLiteral("warning"), warning}};
+}
+
+QUrl SkinManager::assetUrl(const QString &dataUri)
+{
+    const int comma = dataUri.indexOf(QLatin1Char(','));
+    const int semi = dataUri.indexOf(QLatin1Char(';'));
+    if (!dataUri.startsWith(QStringLiteral("data:")) || comma < 0 || semi < 0 || semi > comma)
+        return {};
+    const QString mime = dataUri.mid(5, semi - 5);
+    if (!isAllowedAssetMime(mime))
+        return {};
+    const QString key = QString::fromLatin1(QCryptographicHash::hash(dataUri.toUtf8(), QCryptographicHash::Sha1).toHex());
+    if (auto it = m_assetCache.constFind(key); it != m_assetCache.constEnd() && QFile::exists(it->toLocalFile()))
+        return it.value();
+
+    const QString path = m_cacheDir + QLatin1Char('/') + key + QLatin1Char('.') + extensionForMime(mime);
+    if (!QFile::exists(path)) {
+        QDir().mkpath(m_cacheDir);
+        QFile f(path);
+        if (!f.open(QIODevice::WriteOnly))
+            return {};
+        f.write(QByteArray::fromBase64(dataUri.mid(comma + 1).toLatin1()));
+    }
+    const QUrl url = QUrl::fromLocalFile(path);
+    m_assetCache.insert(key, url);
+    return url;
+}
+
+void SkinManager::openSkinsFolder() const { QDesktopServices::openUrl(QUrl::fromLocalFile(m_dir)); }

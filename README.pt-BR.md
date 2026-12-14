@@ -1,0 +1,115 @@
+# Neco's Miniplayer 🐱🎵
+
+**Um mini player de música flutuante que fica com a cara que você quiser** — fofo, futurista,
+minimalista, pixel art, com os seus GIFs, com CSS do [uiverse.io](https://uiverse.io)… — e que
+você compartilha com qualquer pessoa num único arquivo `.neco`.
+
+[English](README.md)
+
+![Quatro dos players prontos, mexendo com a música](docs/demo.gif)
+
+## Destaques
+
+- **Funciona com o que você já escuta.** Spotify, YouTube, YouTube Music, Spotify Web e
+  SoundCloud no navegador, VLC, Rhythmbox, Elisa, Windows Media Player… No Linux ele fala MPRIS;
+  no Windows lê os mesmos controles de mídia do painel de volume. Ele acha sozinho o que está
+  tocando.
+- **Flutuante de verdade, sem atrapalhar.** Fica por cima das janelas, mas jogos e vídeos em
+  tela cheia ficam por cima dele. Arraste pra qualquer lugar, **até pra outro monitor**; ele
+  encaixa nas bordas da tela. Clique atravessando, trava, tamanho e opacidade a um clique.
+- **Some num segundo, volta num segundo.** Encolha numa **bolhinha**, esconda pelo botão que
+  aparece com o mouse em cima, com um clique no ícone da bandeja ou com o atalho global
+  **Ctrl+Alt+M**. Ele também pode sumir sozinho quando nada está tocando.
+- **Reage ao som de verdade.** Escuta o que sai das caixas de som (PipeWire/PulseAudio, WASAPI
+  loopback) e separa graves, médios, agudos e batidas. Visualizadores de espectro, uma orbe que
+  solta ondas a cada batida, e *qualquer* elemento pode dançar.
+- **27 modelos caprichados** e um **editor visual** completo pra criar o seu: camadas, encaixe
+  magnético, desfazer/refazer, copiar/colar, prévia ao vivo na tela, arrastar e soltar imagens,
+  GIFs, SVGs e fontes, e atalhos de teclado pra tudo (aperte **F1**).
+- **Leve.** As animações pausam quando a música pausa, o áudio só é capturado quando o player
+  precisa, e o motor de HTML só carrega se um player usar.
+- **Nítido em qualquer lugar.** Textos e formas ficam nítidos em qualquer tamanho, zoom e escala
+  de tela (inclusive escalas fracionadas, tipo 110%).
+- Em inglês e português do Brasil (troque em Configurações → Idioma).
+
+## Players prontos
+
+![Os 27 modelos prontos](docs/templates.png)
+
+## Instalar
+
+### Windows 10 / 11
+
+Baixe o **`NecosMiniplayer-<versão>-Setup.exe`** na página de
+[Releases](https://github.com/CanetaDosBug/necos-miniplayer/releases) e execute (não precisa de
+administrador). Também tem uma versão portátil em `.zip`.
+
+### Arch Linux, CachyOS, Manjaro, EndeavourOS
+
+```bash
+git clone https://github.com/CanetaDosBug/necos-miniplayer.git
+cd necos-miniplayer/packaging/arch
+makepkg -si
+```
+
+### Qualquer Linux, pelo código-fonte
+
+Precisa de CMake ≥ 3.21, um compilador C++17 e Qt ≥ 6.8 (Base, Declarative, SVG, ShaderTools,
+Tools, Wayland). Opcionais, mas recomendados: `libpulse` (visuais que reagem ao som),
+`layer-shell-qt` (sempre por cima no Wayland), `kglobalaccel` (atalho global no KDE),
+`kwindowsystem` (vidro fosco no KDE) e `qt6-webengine` (o elemento HTML/CSS).
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+sudo cmake --install build
+```
+
+## Como usar
+
+| No player flutuante | |
+|---|---|
+| Arrastar | Move (pra qualquer monitor). Encaixa nas bordas da tela. |
+| Mouse em cima | Botões pra **encolher numa bolha**, **esconder** e abrir o **menu** |
+| Clique direito | Menu: trocar de player, monitor, fonte da música, travar, clique atravessando… |
+| Clique do meio | Tocar / pausar |
+| Rodinha do mouse | Volume do sistema |
+| Clique duplo | Abre o app de música |
+
+**Pra trazer de volta** depois de esconder: clique no ícone da bandeja, aperte **Ctrl+Alt+M**
+(dá pra trocar nas Configurações) ou rode `necos-miniplayer --toggle`. Um clique na bolha abre o
+player de novo.
+
+## Crie o seu player
+
+Abra **Meus players**, escolha um modelo e clique em **Personalizar**, ou em **Criar do zero**.
+Todo player é feito de camadas, com 10 tipos de elemento: forma/moldura (17 formatos prontos,
+qualquer SVG ou recorte por imagem), capa do álbum, texto, barra de progresso, botão,
+visualizador de som, orbe do grave, imagem/GIF/adesivo, partículas e **HTML/CSS** (cole
+componentes do uiverse.io). Em **qualquer** elemento: animações, reação ao som, quando aparece
+(inclusive **só com o mouse em cima**), o que o clique faz e brilho/sombra. As cores podem
+acompanhar a música (`auto:main`, `auto:dark`…).
+
+Um player é um único arquivo `.neco` (JSON com as imagens, GIFs e fontes dentro). Exporte pela
+galeria ou pelo editor e mande pra quem quiser; a pessoa importa com **Importar .neco**, com um
+clique duplo no arquivo ou soltando ele na pasta dos players:
+
+- Linux: `~/.local/share/necos-miniplayer/skins/`
+- Windows: `%LOCALAPPDATA%\necos-miniplayer\skins\`
+
+Por segurança, o elemento HTML/CSS roda **sem JavaScript** e sem acesso à internet ou a arquivos.
+
+## Compatibilidade
+
+| | Sempre por cima | Entre monitores | Atalho global | Bandeja | Vidro fosco |
+|---|---|---|---|---|---|
+| **KDE Plasma** (Wayland/X11) | ✅ layer-shell | ✅ | ✅ Ctrl+Alt+M | ✅ | ✅ |
+| **Hyprland, Sway** | ✅ layer-shell | ✅ | configure `necos-miniplayer --toggle` | ✅ (com uma barra com bandeja) | — |
+| **GNOME** | ✅ (via XWayland) | ✅ | crie um atalho que rode `necos-miniplayer --toggle` | precisa da extensão AppIndicator | — |
+| **Windows 10/11** | ✅ (some em jogos/vídeos em tela cheia) | ✅ | ✅ Ctrl+Alt+M | ✅ | — |
+
+## Licença
+
+[MIT](LICENSE). Feito com [Qt](https://www.qt.io) (LGPLv3). Fontes incluídas: Adwaita Sans e
+Adwaita Mono (SIL OFL 1.1), Fantasque Sans Mono (SIL OFL 1.1), Noto Serif (Apache 2.0). Veja
+[THIRD-PARTY.md](THIRD-PARTY.md).

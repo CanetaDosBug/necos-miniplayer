@@ -1,0 +1,274 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Pixel Retro",
+  "author": "Neco's Miniplayer",
+  "description": "Stair-stepped corners, a monospaced font and LEDs: an old handheld console.",
+  "tags": [
+   "retro",
+   "cute"
+  ]
+ },
+ "canvas": {
+  "width": 372,
+  "height": 136
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Pixel frame",
+   "x": 8,
+   "y": 8,
+   "w": 356,
+   "h": 120,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "pixel",
+    "bump": 6,
+    "fillType": "solid",
+    "fill": "#ff17162a",
+    "stroke": "#ff7cf3c9",
+    "strokeWidth": 4
+   },
+   "fx": {
+    "glow": 0.25,
+    "glowColor": "#887cf3c9"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 24,
+   "y": 24,
+   "w": 72,
+   "h": 72,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "square",
+    "borderWidth": 3,
+    "borderColor": "#ff7cf3c9",
+    "placeholder": "#ff3b2f63"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Heart",
+   "x": 106,
+   "y": 26,
+   "w": 16,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#ffff6fae",
+    "src": "builtin:heart"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {
+    "type": "heartbeat",
+    "speed": 0.8,
+    "amount": 1.5
+   },
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 128,
+   "y": 22,
+   "w": 220,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 15,
+    "weight": "700",
+    "uppercase": true,
+    "color": "#ff7cf3c9",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 106,
+   "y": 46,
+   "w": 242,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 12,
+    "color": "#ffff9ecb",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 106,
+   "y": 72,
+   "w": 242,
+   "h": 10,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "segments",
+    "thickness": 8,
+    "color": "#ff7cf3c9",
+    "track": "#2e7cf3c9"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Time",
+   "x": 106,
+   "y": 92,
+   "w": 100,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 12,
+    "color": "#997cf3c9",
+    "overflow": "elide",
+    "text": "{position}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 24,
+   "y": 102,
+   "w": 22,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ff7cf3c9",
+    "iconScale": 0.9,
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 52,
+   "y": 100,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffff9ecb",
+    "iconScale": 0.95,
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 82,
+   "y": 102,
+   "w": 22,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ff7cf3c9",
+    "iconScale": 0.9,
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "visualizer",
+   "name": "LEDs",
+   "x": 230,
+   "y": 90,
+   "w": 118,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "dots",
+    "bands": 16,
+    "color": "#ff7cf3c9",
+    "color2": "#ffff6fae",
+    "gap": 0.3,
+    "roundness": 0
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

@@ -1,0 +1,289 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import "Schema.js" as Schema
+
+// Right panel: properties of the selected element (or of the player, when nothing is selected).
+Rectangle {
+    id: insp
+    property var editor
+    color: Theme.panel
+    Rectangle { width: 1; height: parent.height; color: Theme.border }
+
+    readonly property var el: editor.selEl
+    readonly property var type: el ? Schema.types[el.type] : null
+    // Values with defaults filled in, to decide which fields to show.
+    readonly property var propsFull: { editor.rev; return el && type ? Schema.withDefaults(type.fields, el.props || {}) : ({}); }
+    readonly property var animFull: { editor.rev; return el ? Schema.withDefaults(Schema.animFields, el.anim || {}) : ({}); }
+    readonly property var fxFull: { editor.rev; return el ? Schema.withDefaults(Schema.fxFields, el.fx || {}) : ({}); }
+    readonly property var reactFull: { editor.rev; return el ? Schema.withDefaults(Schema.reactFields, el.react || {}) : ({}); }
+    readonly property var assets: { editor.rev; return editor.skin ? editor.skin.assets : ({}); }
+
+    ScrollView {
+        anchors.fill: parent
+        anchors.leftMargin: 1
+        contentWidth: availableWidth
+        clip: true
+
+        ColumnLayout {
+            width: insp.width - 30
+            x: 14
+            spacing: 6
+
+            Item { Layout.preferredHeight: 6 }
+
+            // ---------------- nothing selected: the player itself ----------------
+            ColumnLayout {
+                visible: !insp.el && !!insp.editor.skin
+                Layout.fillWidth: true
+                spacing: 10
+
+                Label { text: qsTr("Your player"); color: Theme.text; font.pixelSize: 18; font.weight: Font.Bold }
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                    color: Theme.dim
+                    font.pixelSize: 12
+                    text: qsTr("Click an element on the stage (or in the layer list) to edit it. The player's name and size are below.")
+                }
+                Label { text: qsTr("Name"); color: Theme.dim; font.pixelSize: 11 }
+                TextField {
+                    Layout.fillWidth: true
+                    text: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.meta.name : ""; }
+                    onTextEdited: insp.editor.setMeta("name", text)
+                }
+                Label { text: qsTr("Author"); color: Theme.dim; font.pixelSize: 11 }
+                TextField {
+                    Layout.fillWidth: true
+                    placeholderText: qsTr("your @, for whoever gets this player")
+                    text: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.meta.author || "" : ""; }
+                    onTextEdited: insp.editor.setMeta("author", text)
+                }
+                Label { text: qsTr("Description"); color: Theme.dim; font.pixelSize: 11 }
+                TextArea {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 64
+                    wrapMode: TextEdit.Wrap
+                    text: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.meta.description || "" : ""; }
+                    onTextChanged: if (activeFocus) insp.editor.setMeta("description", text)
+                }
+                Label { text: qsTr("Canvas size (width × height)"); color: Theme.dim; font.pixelSize: 11 }
+                RowLayout {
+                    SpinBox {
+                        from: 40; to: 2000; editable: true
+                        value: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.canvas.width : 0; }
+                        onValueModified: insp.editor.setCanvas(value, insp.editor.skin.canvas.height)
+                    }
+                    Label { text: "×"; color: Theme.dim }
+                    SpinBox {
+                        from: 40; to: 2000; editable: true
+                        value: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.canvas.height : 0; }
+                        onValueModified: insp.editor.setCanvas(insp.editor.skin.canvas.width, value)
+                    }
+                }
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                    color: Theme.faint
+                    font.pixelSize: 11
+                    text: qsTr("The whole canvas becomes the floating window. Leave some room at the edges for glows, waves and stickers that stick out.")
+                }
+                Label {
+                    readonly property int count: Object.keys(insp.assets).length
+                    visible: count > 0
+                    text: qsTr("%n image(s)/font(s) stored inside the player", "", count)
+                    color: Theme.dim
+                    font.pixelSize: 11
+                }
+            }
+
+            // ---------------- selected element ----------------
+            ColumnLayout {
+                visible: !!insp.el
+                Layout.fillWidth: true
+                spacing: 4
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 10
+                    Rectangle {
+                        Layout.preferredWidth: 38; Layout.preferredHeight: 38
+                        radius: 11
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: "#33ff8fc7" }
+                            GradientStop { position: 1; color: "#33b07cff" }
+                        }
+                        Icon { anchors.centerIn: parent; width: 20; height: 20; name: insp.type ? insp.type.icon : "frame"; color: Theme.accent }
+                    }
+                    ColumnLayout {
+                        spacing: 0
+                        Layout.fillWidth: true
+                        Label { text: insp.type ? qsTranslate("Schema", insp.type.label) : ""; color: Theme.text; font.pixelSize: 15; font.weight: Font.Bold }
+                        Label { text: insp.type ? qsTranslate("Schema", insp.type.description) : ""; color: Theme.faint; font.pixelSize: 11; Layout.fillWidth: true; elide: Text.ElideRight }
+                    }
+                }
+                TextField {
+                    objectName: "layerNameField"
+                    Layout.fillWidth: true
+                    Layout.topMargin: 6
+                    placeholderText: qsTr("Layer name")
+                    text: insp.el ? insp.el.name || "" : ""
+                    onTextEdited: insp.editor.mutate(e => e.name = text, "name")
+                }
+                Item { Layout.preferredHeight: 4 }
+
+                InspectorSection {
+                    title: qsTr("Position and size")
+                    iconName: "frame"
+                    GridLayout {
+                        columns: 2
+                        columnSpacing: 8
+                        rowSpacing: 6
+                        Layout.fillWidth: true
+                        Repeater {
+                            model: [["x", "X"], ["y", "Y"], ["w", qsTr("Width")], ["h", qsTr("Height")]]
+                            delegate: ColumnLayout {
+                                required property var modelData
+                                spacing: 2
+                                Layout.fillWidth: true
+                                Label { text: modelData[1]; color: Theme.dim; font.pixelSize: 11 }
+                                SpinBox {
+                                    Layout.fillWidth: true
+                                    from: modelData[0] === "w" || modelData[0] === "h" ? 1 : -4000
+                                    to: 4000
+                                    editable: true
+                                    value: insp.el ? insp.el[modelData[0]] : 0
+                                    onValueModified: { const k = modelData[0], v = value; insp.editor.mutate(e => e[k] = v, k); }
+                                }
+                            }
+                        }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 2
+                        Label { text: qsTr("Align on the canvas"); color: Theme.dim; font.pixelSize: 11; Layout.fillWidth: true }
+                        IconButton { size: 28; iconName: "alignLeft"; tip: qsTr("Align left"); onClicked: insp.editor.align("left") }
+                        IconButton { size: 28; iconName: "alignHCenter"; tip: qsTr("Center horizontally"); onClicked: insp.editor.align("hcenter") }
+                        IconButton { size: 28; iconName: "alignRight"; tip: qsTr("Align right"); onClicked: insp.editor.align("right") }
+                        IconButton { size: 28; iconName: "alignTop"; tip: qsTr("Align top"); onClicked: insp.editor.align("top") }
+                        IconButton { size: 28; iconName: "alignVCenter"; tip: qsTr("Center vertically"); onClicked: insp.editor.align("vcenter") }
+                        IconButton { size: 28; iconName: "alignBottom"; tip: qsTr("Align bottom"); onClicked: insp.editor.align("bottom") }
+                    }
+                    FieldRow {
+                        Layout.fillWidth: true
+                        field: ({ k: "rotation", l: QT_TR_NOOP("Rotation (degrees)"), t: "num", min: -360, max: 360, ctx: "Inspector" })
+                        value: insp.el ? insp.el.rotation || 0 : 0
+                        onEdited: (v) => insp.editor.mutate(e => e.rotation = v, "rotation")
+                    }
+                    FieldRow {
+                        Layout.fillWidth: true
+                        field: ({ k: "opacity", l: QT_TR_NOOP("Opacity"), t: "slider", min: 0, max: 1, step: 0.05, ctx: "Inspector" })
+                        value: insp.el ? (insp.el.opacity === undefined ? 1 : insp.el.opacity) : 1
+                        onEdited: (v) => insp.editor.mutate(e => e.opacity = v, "opacity")
+                    }
+                }
+
+                InspectorSection {
+                    title: qsTr("Appearance")
+                    iconName: "brush"
+                    Repeater {
+                        model: insp.type ? insp.type.fields : []
+                        delegate: FieldRow {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            visible: !modelData.when || !!modelData.when(insp.propsFull)
+                            field: modelData
+                            assets: insp.assets
+                            value: insp.propsFull[modelData.k]
+                            onEdited: (v) => { const k = modelData.k; insp.editor.mutate(e => e.props[k] = v, "p." + k); }
+                            onPickFile: (f) => insp.editor.pickFile(f)
+                        }
+                    }
+                }
+
+                InspectorSection {
+                    title: qsTr("Animation")
+                    iconName: "sparkle"
+                    open: false
+                    badge: insp.animFull.type && insp.animFull.type !== "none" ? qsTr("on") : ""
+                    Repeater {
+                        model: Schema.animFields
+                        delegate: FieldRow {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            visible: !modelData.when || !!modelData.when(insp.animFull)
+                            field: modelData
+                            value: insp.animFull[modelData.k]
+                            onEdited: (v) => { const k = modelData.k; insp.editor.mutate(e => { e.anim = e.anim || {}; e.anim[k] = v; }, "anim." + k); }
+                        }
+                    }
+                }
+
+                InspectorSection {
+                    title: qsTr("React to sound")
+                    iconName: "bars"
+                    open: false
+                    badge: insp.reactFull.source && insp.reactFull.source !== "none" ? qsTr("on") : ""
+                    Label {
+                        Layout.fillWidth: true
+                        wrapMode: Text.Wrap
+                        color: Theme.faint
+                        font.pixelSize: 11
+                        text: qsTr("Makes any element dance to the music: grow on the bass, flash on the treble, jump on the beats…")
+                    }
+                    Repeater {
+                        model: Schema.reactFields
+                        delegate: FieldRow {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            visible: !modelData.when || !!modelData.when(insp.reactFull)
+                            field: modelData
+                            value: insp.reactFull[modelData.k]
+                            onEdited: (v) => { const k = modelData.k; insp.editor.mutate(e => { e.react = e.react || {}; e.react[k] = v; }, "react." + k); }
+                        }
+                    }
+                }
+
+                InspectorSection {
+                    title: qsTr("Visibility and clicks")
+                    iconName: "eye"
+                    open: false
+                    badge: insp.el && ((insp.el.show && insp.el.show !== "always") || (insp.el.click && insp.el.click !== "none")) ? qsTr("on") : ""
+                    FieldRow {
+                        Layout.fillWidth: true
+                        field: ({ k: "show", l: QT_TR_NOOP("Shows up"), t: "enum", opts: Schema.showOptions, ctx: "Inspector" })
+                        value: insp.el ? insp.el.show || "always" : "always"
+                        onEdited: (v) => insp.editor.mutate(e => e.show = v, "show")
+                    }
+                    FieldRow {
+                        Layout.fillWidth: true
+                        visible: insp.el && insp.el.type !== "button"
+                        field: ({ k: "click", l: QT_TR_NOOP("On click"), t: "enum", opts: Schema.clickOptions, ctx: "Inspector",
+                                  hint: QT_TR_NOOP("E.g. clicking the kitty pauses the music") })
+                        value: insp.el ? insp.el.click || "none" : "none"
+                        onEdited: (v) => insp.editor.mutate(e => e.click = v, "click")
+                    }
+                }
+
+                InspectorSection {
+                    title: qsTr("Glow and shadow")
+                    iconName: "moon"
+                    open: false
+                    badge: insp.fxFull.glow > 0 || insp.fxFull.shadowY > 0 ? qsTr("on") : ""
+                    Repeater {
+                        model: Schema.fxFields
+                        delegate: FieldRow {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            visible: !modelData.when || !!modelData.when(insp.fxFull)
+                            field: modelData
+                            value: insp.fxFull[modelData.k]
+                            onEdited: (v) => { const k = modelData.k; insp.editor.mutate(e => { e.fx = e.fx || {}; e.fx[k] = v; }, "fx." + k); }
+                        }
+                    }
+                }
+                Item { Layout.preferredHeight: 30 }
+            }
+        }
+    }
+}

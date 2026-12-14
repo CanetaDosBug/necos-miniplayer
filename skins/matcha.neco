@@ -1,0 +1,226 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Matcha Latte",
+  "author": "Neco's Miniplayer",
+  "description": "Soft green and cream, calm as a cup of matcha.",
+  "tags": [
+   "chill",
+   "cute"
+  ]
+ },
+ "canvas": {
+  "width": 380,
+  "height": 150
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Card",
+   "x": 10,
+   "y": 10,
+   "w": 360,
+   "h": 130,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 28,
+    "fillType": "linear",
+    "angle": 160,
+    "fill": "#fff2f7ea",
+    "fill2": "#ffdfeccd",
+    "stroke": "#ffbdd5a6",
+    "strokeWidth": 1.5
+   },
+   "fx": {
+    "glow": 0.25,
+    "glowColor": "#557fa65a",
+    "shadowY": 3
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 26,
+   "y": 33,
+   "w": 84,
+   "h": 84,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 22,
+    "placeholder": "#ffb6cf98"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 124,
+   "y": 32,
+   "w": 230,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Noto Serif",
+    "size": 17,
+    "weight": "700",
+    "color": "#ff3f5a2d",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 124,
+   "y": 56,
+   "w": 230,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 12,
+    "color": "#ff7a9466",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 124,
+   "y": 80,
+   "w": 230,
+   "h": 12,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "wave",
+    "thickness": 5,
+    "color": "#ff7fa65a",
+    "track": "#2a7fa65a",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 150,
+   "y": 99,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ff5f7f45",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 182,
+   "y": 96,
+   "w": 32,
+   "h": 32,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "color": "#fff2f7ea",
+    "bg": "#ff7fa65a",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 220,
+   "y": 99,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ff5f7f45",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Leaf heart",
+   "x": 318,
+   "y": 102,
+   "w": 20,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#ff9cc27a",
+    "src": "builtin:heart"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {
+    "type": "float",
+    "speed": 0.5,
+    "amount": 0.4
+   },
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

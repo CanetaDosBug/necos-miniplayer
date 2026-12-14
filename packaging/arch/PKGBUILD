@@ -1,0 +1,23 @@
+# Maintainer: CanetaDosBug
+pkgname=necos-miniplayer
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="A floating, fully customizable music mini player (Spotify, YouTube, VLC…)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/CanetaDosBug/necos-miniplayer"
+license=('MIT')
+depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'qt6-wayland' 'libpulse' 'layer-shell-qt' 'kglobalaccel' 'kwindowsystem' 'hicolor-icon-theme')
+makedepends=('cmake' 'ninja' 'qt6-tools' 'qt6-shadertools')
+optdepends=('qt6-webengine: the HTML/CSS element')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    cmake -S "$pkgname-$pkgver" -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DNECO_BUILD_TESTS=OFF
+    cmake --build build
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+    install -Dm644 "$pkgname-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

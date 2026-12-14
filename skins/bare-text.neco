@@ -1,0 +1,165 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Just Text",
+  "author": "Neco's Miniplayer",
+  "description": "No box at all: just the song over your wallpaper. Controls appear on hover.",
+  "tags": [
+   "minimal"
+  ]
+ },
+ "canvas": {
+  "width": 360,
+  "height": 96
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 12,
+   "y": 12,
+   "w": 336,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 22,
+    "weight": "700",
+    "color": "#ffffffff",
+    "text": "{title}"
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#cc000000",
+    "shadowY": 1
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 12,
+   "y": 42,
+   "w": 336,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 14,
+    "color": "#ebffffff",
+    "text": "{artist}"
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#cc000000",
+    "shadowY": 1
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 12,
+   "y": 70,
+   "w": 220,
+   "h": 8,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "line",
+    "thickness": 3,
+    "color": "#ffffffff",
+    "color2": "#ffffffff",
+    "track": "#40ffffff",
+    "knob": false
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#cc000000",
+    "shadowY": 1
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 256,
+   "y": 60,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 288,
+   "y": 58,
+   "w": 30,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "action": "playpause"
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#cc000000",
+    "shadowY": 1
+   },
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 324,
+   "y": 60,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  }
+ ]
+}

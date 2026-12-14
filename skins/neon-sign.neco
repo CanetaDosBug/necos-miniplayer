@@ -1,0 +1,218 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Neon Sign",
+  "author": "Neco's Miniplayer",
+  "description": "A glowing neon tube sign that flickers ever so slightly. Controls show up on hover.",
+  "tags": [
+   "retro",
+   "futuristic"
+  ]
+ },
+ "canvas": {
+  "width": 380,
+  "height": 132
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Wall",
+   "x": 10,
+   "y": 10,
+   "w": 360,
+   "h": 112,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 20,
+    "fillType": "solid",
+    "fill": "#c70a0912",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Tube",
+   "x": 24,
+   "y": 22,
+   "w": 332,
+   "h": 88,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 16,
+    "fillType": "none",
+    "stroke": "#ffff4fd8",
+    "strokeWidth": 3
+   },
+   "fx": {
+    "glow": 0.75,
+    "glowColor": "#ddff4fd8"
+   },
+   "react": {},
+   "anim": {
+    "type": "breathe",
+    "speed": 0.35,
+    "amount": 0.12
+   },
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 40,
+   "y": 34,
+   "w": 300,
+   "h": 32,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 22,
+    "weight": "300",
+    "align": "center",
+    "color": "#fffff2fc",
+    "text": "{title}"
+   },
+   "fx": {
+    "glow": 0.6,
+    "glowColor": "#ddff4fd8"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 40,
+   "y": 66,
+   "w": 300,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 13,
+    "weight": "500",
+    "align": "center",
+    "uppercase": true,
+    "spacing": 3,
+    "color": "#ff7af7ff",
+    "text": "{artist}"
+   },
+   "fx": {
+    "glow": 0.5,
+    "glowColor": "#cc00e5ff"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 90,
+   "y": 92,
+   "w": 200,
+   "h": 6,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "line",
+    "thickness": 3,
+    "color": "#ff7af7ff",
+    "color2": "#ff7af7ff",
+    "track": "#227af7ff",
+    "knob": false
+   },
+   "fx": {
+    "glow": 0.5,
+    "glowColor": "#cc00e5ff"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 146,
+   "y": 52,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 178,
+   "y": 48,
+   "w": 34,
+   "h": 34,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "color": "#ffffffff",
+    "bg": "#e6ff4fd8",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 218,
+   "y": 52,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  }
+ ]
+}

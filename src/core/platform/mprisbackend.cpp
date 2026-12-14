@@ -1,0 +1,247 @@
+// Linux: MPRIS over D-Bus. Spotify, Firefox/Chrome/Brave (YouTube, YT Music, Spotify Web,
+// SoundCloud…), VLC, Rhythmbox, Elisa and every other MPRIS player.
+#include "mediabackend.h"
+
+#include <QDBusArgument>
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusMessage>
+#include <QDBusObjectPath>
+#include <QDBusPendingCallWatcher>
+#include <QDBusVariant>
+#include <QHash>
+#include <QStringList>
+
+namespace {
+const QString kPrefix = QStringLiteral("org.mpris.MediaPlayer2.");
+const QString kPath = QStringLiteral("/org/mpris/MediaPlayer2");
+const QString kRootIface = QStringLiteral("org.mpris.MediaPlayer2");
+const QString kPlayerIface = QStringLiteral("org.mpris.MediaPlayer2.Player");
+const QString kPropsIface = QStringLiteral("org.freedesktop.DBus.Properties");
+
+// D-Bus hands nested dictionaries over as QDBusArgument; unwrap them recursively.
+QVariant unwrap(const QVariant &v)
+{
+    if (v.canConvert<QDBusVariant>())
+        return unwrap(v.value<QDBusVariant>().variant());
+    if (v.userType() == qMetaTypeId<QDBusArgument>()) {
+        const auto arg = v.value<QDBusArgument>();
+        switch (arg.currentType()) {
+        case QDBusArgument::MapType: {
+            QVariantMap out;
+            const auto m = qdbus_cast<QVariantMap>(arg);
+            for (auto it = m.begin(); it != m.end(); ++it)
+                out.insert(it.key(), unwrap(it.value()));
+            return out;
+        }
+        case QDBusArgument::ArrayType:
+            return qdbus_cast<QStringList>(arg);
+        default:
+            return v;
+        }
+    }
+    if (v.userType() == qMetaTypeId<QDBusObjectPath>())
+        return v.value<QDBusObjectPath>().path();
+    return v;
+}
+
+class MprisBackend : public MediaBackend
+{
+    Q_OBJECT
+public:
+    explicit MprisBackend(QObject *parent)
+        : MediaBackend(parent)
+    {
+        auto bus = QDBusConnection::sessionBus();
+        bus.connect(QStringLiteral("org.freedesktop.DBus"), QStringLiteral("/org/freedesktop/DBus"),
+                    QStringLiteral("org.freedesktop.DBus"), QStringLiteral("NameOwnerChanged"),
+                    this, SLOT(onNameOwnerChanged(QString, QString, QString)));
+        bus.connect(QString(), kPath, kPropsIface, QStringLiteral("PropertiesChanged"), this, SLOT(onPropertiesChanged(QDBusMessage)));
+        bus.connect(QString(), kPath, kPlayerIface, QStringLiteral("Seeked"), this, SLOT(onSeeked(QDBusMessage)));
+        // Existing players are announced after the constructor returns, so the controller is connected.
+        QMetaObject::invokeMethod(this, [this] {
+            auto bus = QDBusConnection::sessionBus();
+            if (!bus.interface())
+                return;
+            const auto names = bus.interface()->registeredServiceNames().value();
+            for (const auto &name : names) {
+                if (name.startsWith(kPrefix))
+                    add(name, bus.interface()->serviceOwner(name).value());
+            }
+        }, Qt::QueuedConnection);
+    }
+
+    void playPause(const QString &id) override { call(id, QStringLiteral("PlayPause")); }
+    void next(const QString &id) override { call(id, QStringLiteral("Next")); }
+    void previous(const QString &id) override { call(id, QStringLiteral("Previous")); }
+    void seek(const QString &id, qint64 ms, qint64 currentMs, const QString &trackId) override
+    {
+        // SetPosition needs a real track id; without one (or with the spec's "NoTrack") seek relatively.
+        if (!trackId.isEmpty() && !trackId.endsWith(QLatin1String("/NoTrack")))
+            call(id, QStringLiteral("SetPosition"), {QVariant::fromValue(QDBusObjectPath(trackId)), qint64(ms * 1000)});
+        else
+            call(id, QStringLiteral("Seek"), {qint64((ms - currentMs) * 1000)});
+    }
+    void setShuffle(const QString &id, bool on) override { setProp(id, QStringLiteral("Shuffle"), on); }
+    void setLoop(const QString &id, const QString &mode) override { setProp(id, QStringLiteral("LoopStatus"), mode); }
+    void setVolume(const QString &id, double volume) override { setProp(id, QStringLiteral("Volume"), volume); }
+    void raise(const QString &id) override
+    {
+        QDBusConnection::sessionBus().asyncCall(QDBusMessage::createMethodCall(id, kPath, kRootIface, QStringLiteral("Raise")));
+    }
+    void refreshPosition(const QString &id) override
+    {
+        auto msg = QDBusMessage::createMethodCall(id, kPath, kPropsIface, QStringLiteral("Get"));
+        msg.setArguments({kPlayerIface, QStringLiteral("Position")});
+        auto *w = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(msg), this);
+        connect(w, &QDBusPendingCallWatcher::finished, this, [this, id](QDBusPendingCallWatcher *w) {
+            w->deleteLater();
+            const QDBusMessage reply = w->reply();
+            if (reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty() && m_owners.contains(id))
+                emit positionChanged(id, unwrap(reply.arguments().first()).toLongLong() / 1000);
+        });
+    }
+
+private slots:
+    void onNameOwnerChanged(const QString &name, const QString &oldOwner, const QString &newOwner)
+    {
+        if (!name.startsWith(kPrefix))
+            return;
+        if (!oldOwner.isEmpty() && m_owners.remove(name)) {
+            m_flags.remove(name);
+            emit playerRemoved(name);
+        }
+        if (!newOwner.isEmpty())
+            add(name, newOwner);
+    }
+
+    void onPropertiesChanged(const QDBusMessage &msg)
+    {
+        const auto args = msg.arguments();
+        if (args.size() < 2)
+            return;
+        const QString iface = args.at(0).toString();
+        if (iface != kPlayerIface && iface != kRootIface)
+            return;
+        const QString service = serviceFor(msg.service());
+        if (service.isEmpty())
+            return;
+        apply(service, unwrap(args.at(1)).toMap());
+        if (args.size() > 2 && !args.at(2).toStringList().isEmpty())
+            fetchAll(service);
+    }
+
+    void onSeeked(const QDBusMessage &msg)
+    {
+        const QString service = serviceFor(msg.service());
+        if (!service.isEmpty() && !msg.arguments().isEmpty())
+            emit positionChanged(service, msg.arguments().first().toLongLong() / 1000);
+    }
+
+private:
+    QString serviceFor(const QString &owner) const
+    {
+        for (auto it = m_owners.cbegin(); it != m_owners.cend(); ++it) {
+            if (it.value() == owner)
+                return it.key();
+        }
+        return {};
+    }
+
+    void add(const QString &service, const QString &owner)
+    {
+        m_owners.insert(service, owner);
+        emit playerAdded(service, service.mid(kPrefix.size()).section(QLatin1Char('.'), 0, 0));
+        fetchAll(service);
+    }
+
+    void fetchAll(const QString &service)
+    {
+        auto bus = QDBusConnection::sessionBus();
+        for (const auto &iface : {kPlayerIface, kRootIface}) {
+            auto msg = QDBusMessage::createMethodCall(service, kPath, kPropsIface, QStringLiteral("GetAll"));
+            msg.setArguments({iface});
+            auto *w = new QDBusPendingCallWatcher(bus.asyncCall(msg), this);
+            connect(w, &QDBusPendingCallWatcher::finished, this, [this, service](QDBusPendingCallWatcher *w) {
+                w->deleteLater();
+                const QDBusMessage reply = w->reply();
+                if (reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty() && m_owners.contains(service))
+                    apply(service, unwrap(reply.arguments().first()).toMap());
+            });
+        }
+    }
+
+    void apply(const QString &service, const QVariantMap &props)
+    {
+        PlayerFlags &flags = m_flags[service];
+        bool flagsTouched = false;
+        for (auto it = props.cbegin(); it != props.cend(); ++it) {
+            const QString &k = it.key();
+            const QVariant v = unwrap(it.value());
+            if (k == QLatin1String("Metadata")) {
+                const auto m = v.toMap();
+                TrackInfo t;
+                t.title = m.value(QStringLiteral("xesam:title")).toString();
+                const auto artist = m.value(QStringLiteral("xesam:artist"));
+                t.artist = artist.userType() == QMetaType::QStringList ? artist.toStringList().join(QStringLiteral(", ")) : artist.toString();
+                t.album = m.value(QStringLiteral("xesam:album")).toString();
+                t.artUrl = m.value(QStringLiteral("mpris:artUrl")).toString();
+                // Old Spotify clients send a domain that no longer serves images.
+                t.artUrl.replace(QStringLiteral("https://open.spotify.com/image/"), QStringLiteral("https://i.scdn.co/image/"));
+                t.trackId = m.value(QStringLiteral("mpris:trackid")).toString();
+                t.lengthMs = m.value(QStringLiteral("mpris:length")).toLongLong() / 1000;
+                emit trackChanged(service, t);
+            } else if (k == QLatin1String("PlaybackStatus")) {
+                emit statusChanged(service, v.toString());
+            } else if (k == QLatin1String("Position")) {
+                emit positionChanged(service, v.toLongLong() / 1000);
+            } else if (k == QLatin1String("Rate")) {
+                flags.rate = v.toDouble() > 0 ? v.toDouble() : 1.0;
+                flagsTouched = true;
+            } else if (k == QLatin1String("Shuffle")) {
+                flags.shuffle = v.toBool();
+                flagsTouched = true;
+            } else if (k == QLatin1String("LoopStatus")) {
+                flags.loop = v.toString();
+                flagsTouched = true;
+            } else if (k == QLatin1String("Volume")) {
+                flags.volume = v.toDouble();
+                flagsTouched = true;
+            } else if (k == QLatin1String("CanSeek")) {
+                flags.canSeek = v.toBool();
+                flagsTouched = true;
+            } else if (k == QLatin1String("Identity")) {
+                emit identityChanged(service, v.toString());
+            }
+        }
+        if (flagsTouched)
+            emit flagsChanged(service, flags);
+    }
+
+    void call(const QString &service, const QString &method, const QVariantList &args = {})
+    {
+        auto msg = QDBusMessage::createMethodCall(service, kPath, kPlayerIface, method);
+        msg.setArguments(args);
+        QDBusConnection::sessionBus().asyncCall(msg);
+    }
+
+    void setProp(const QString &service, const QString &name, const QVariant &value)
+    {
+        auto msg = QDBusMessage::createMethodCall(service, kPath, kPropsIface, QStringLiteral("Set"));
+        msg.setArguments({kPlayerIface, name, QVariant::fromValue(QDBusVariant(value))});
+        QDBusConnection::sessionBus().asyncCall(msg);
+    }
+
+    QHash<QString, QString> m_owners; // service → unique bus name (":1.42")
+    QHash<QString, PlayerFlags> m_flags;
+};
+} // namespace
+
+MediaBackend *createMediaBackend(QObject *parent)
+{
+    if (!QDBusConnection::sessionBus().isConnected())
+        return nullptr;
+    return new MprisBackend(parent);
+}
+
+#include "mprisbackend.moc"

@@ -1,0 +1,252 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Strawberry Milk",
+  "author": "Neco's Miniplayer",
+  "description": "Creamy pink with a scalloped edge and a bow on top.",
+  "tags": [
+   "cute"
+  ]
+ },
+ "canvas": {
+  "width": 380,
+  "height": 160
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Milk",
+   "x": 10,
+   "y": 18,
+   "w": 360,
+   "h": 132,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "scallop",
+    "bump": 14,
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#fffff7f9",
+    "fill2": "#ffffe6ee",
+    "stroke": "#ffffa0b8",
+    "strokeWidth": 2.5
+   },
+   "fx": {
+    "glow": 0.25,
+    "glowColor": "#66ff7f9f",
+    "shadowY": 3
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Bow",
+   "x": 166,
+   "y": 0,
+   "w": 48,
+   "h": 34,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#ffff6f91",
+    "src": "builtin:bow"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {
+    "type": "wiggle",
+    "speed": 0.35,
+    "amount": 0.5
+   },
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 32,
+   "y": 46,
+   "w": 78,
+   "h": 78,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 16,
+    "borderWidth": 3,
+    "borderColor": "#ffffa0b8",
+    "placeholder": "#ffffc2d1"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 124,
+   "y": 46,
+   "w": 222,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 16,
+    "weight": "700",
+    "color": "#ffb03a5b",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 124,
+   "y": 68,
+   "w": 222,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 12,
+    "color": "#ffd77f98",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 124,
+   "y": 92,
+   "w": 222,
+   "h": 12,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "bar",
+    "thickness": 7,
+    "color": "#ffff6f91",
+    "color2": "#ffffa0b8",
+    "track": "#26ff6f91",
+    "knob": true,
+    "knobColor": "#ffffffff"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 158,
+   "y": 111,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffe28aa2",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 190,
+   "y": 108,
+   "w": 32,
+   "h": 32,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "color": "#ffffffff",
+    "bg": "#ffff6f91",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 228,
+   "y": 111,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffe28aa2",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Heart",
+   "x": 318,
+   "y": 112,
+   "w": 18,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#ffff6f91",
+    "src": "builtin:heart"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {
+    "type": "heartbeat",
+    "speed": 0.8,
+    "amount": 1.4
+   },
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

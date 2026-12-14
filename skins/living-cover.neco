@@ -1,0 +1,253 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Living Cover",
+  "author": "Neco's Miniplayer",
+  "description": "The background is the blurred album art, and every color follows the song.",
+  "tags": [
+   "minimal",
+   "chill"
+  ]
+ },
+ "canvas": {
+  "width": 388,
+  "height": 152
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Album-art background",
+   "x": 8,
+   "y": 8,
+   "w": 372,
+   "h": 136,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 30,
+    "fillType": "cover",
+    "fillBlur": 0.85,
+    "fillDim": 0.38,
+    "stroke": "auto:light/30",
+    "strokeWidth": 1
+   },
+   "fx": {
+    "glow": 0.45,
+    "glowColor": "#aa000000",
+    "shadowY": 6
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress ring",
+   "x": 20,
+   "y": 20,
+   "w": 112,
+   "h": 112,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "ring",
+    "thickness": 4,
+    "color": "auto:main",
+    "track": "auto:light/18",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 30,
+   "y": 30,
+   "w": 92,
+   "h": 92,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "spin": true,
+    "spinSeconds": 12,
+    "placeholder": "auto:main"
+   },
+   "fx": {
+    "glow": 0.4,
+    "glowColor": "auto:dark/90"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 146,
+   "y": 26,
+   "w": 218,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 18,
+    "weight": "700",
+    "color": "#ffffffff",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 146,
+   "y": 52,
+   "w": 218,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 13,
+    "color": "auto:light/85",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "visualizer",
+   "name": "Wave",
+   "x": 146,
+   "y": 74,
+   "w": 218,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "wave",
+    "bands": 40,
+    "color": "auto:main",
+    "color2": "auto:second",
+    "lineWidth": 2,
+    "fill": true
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Time",
+   "x": 146,
+   "y": 110,
+   "w": 96,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 11,
+    "color": "auto:light/70",
+    "overflow": "elide",
+    "text": "{position} / {duration}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 256,
+   "y": 104,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "auto:light",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 290,
+   "y": 100,
+   "w": 36,
+   "h": 36,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "color": "auto:text",
+    "bg": "auto:main",
+    "action": "playpause"
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "auto:main/80"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 332,
+   "y": 104,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "auto:light",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

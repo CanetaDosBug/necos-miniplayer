@@ -1,0 +1,86 @@
+#pragma once
+
+#include <QFileSystemWatcher>
+#include <QHash>
+#include <QJsonObject>
+#include <QObject>
+#include <QTimer>
+#include <QUrl>
+#include <QVariantList>
+#include <QtQml/qqmlregistration.h>
+
+class QJSEngine;
+class QQmlEngine;
+
+// Players ("skins") are .neco files: plain JSON (never executable code) with images and fonts
+// embedded as base64 — a single file you can send to anyone.
+class SkinManager : public QObject
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(Skins)
+    QML_SINGLETON
+    Q_PROPERTY(QString activeSkinId READ activeSkinId WRITE setActiveSkinId NOTIFY activeSkinIdChanged)
+    Q_PROPERTY(QString skinsFolder READ skinsFolder CONSTANT)
+    Q_PROPERTY(int revision READ revision NOTIFY skinsChanged)
+    // The HTML/CSS element uses Chromium; NECO_NO_WEB=1 turns it off (tests, machines without a GPU).
+    Q_PROPERTY(bool webEnabled READ webEnabled CONSTANT)
+
+public:
+    static inline const QString kFormat = QStringLiteral("necos-miniplayer-skin");
+    static inline const QString kExtension = QStringLiteral(".neco");
+    static inline const QString kDefaultSkin = QStringLiteral("builtin:fluffy-cloud");
+
+    // No default argument on purpose: a default-constructible singleton would make QML create a
+    // second instance instead of calling create() and using the app's one.
+    explicit SkinManager(QObject *parent);
+    static SkinManager *instance() { return s_instance; }
+    static SkinManager *create(QQmlEngine *, QJSEngine *);
+
+    QString activeSkinId() const { return m_active; }
+    void setActiveSkinId(const QString &id);
+    QString skinsFolder() const { return m_dir; }
+    int revision() const { return m_revision; }
+    bool webEnabled() const { return !qEnvironmentVariableIsSet("NECO_NO_WEB"); }
+
+    Q_INVOKABLE QVariantList listSkins() const;
+    Q_INVOKABLE QString loadSkin(const QString &id) const;   // JSON text ("" if missing)
+    Q_INVOKABLE QString saveSkin(const QString &json);      // returns the saved id ("" = error)
+    Q_INVOKABLE QString duplicateSkin(const QString &id);
+    Q_INVOKABLE bool deleteSkin(const QString &id);
+    Q_INVOKABLE bool isBuiltin(const QString &id) const;
+    Q_INVOKABLE bool exists(const QString &id) const;
+
+    Q_INVOKABLE QString exportSkin(const QString &json, const QUrl &file) const; // "" = ok, else an error
+    Q_INVOKABLE QVariantMap importSkin(const QUrl &file);                         // {ok, id, name, error}
+    Q_INVOKABLE QString suggestedFileName(const QString &json) const;
+
+    Q_INVOKABLE QVariantMap fileToAsset(const QUrl &file) const;    // {ok, kind, name, data, width, height, error}
+    Q_INVOKABLE QVariantMap importSvgShape(const QUrl &file) const; // {ok, path, viewBox, warning, error}
+    Q_INVOKABLE QUrl assetUrl(const QString &dataUri);              // data: → cached file
+    Q_INVOKABLE void openSkinsFolder() const;
+
+    // Sanitizes a player that came from outside. "" = ok, else an error message.
+    static QString validate(QJsonObject &skin);
+    static QVariantMap svgToPath(const QByteArray &svg);
+
+signals:
+    void activeSkinIdChanged();
+    void skinSaved(const QString &id);
+    void skinsChanged();
+
+private:
+    QString pathFor(const QString &id) const;
+    QString uniqueId(const QString &name) const;
+    void notifyChanged();
+    void normalizeFolder();
+
+    static SkinManager *s_instance;
+
+    QString m_dir;
+    QString m_cacheDir;
+    QString m_active;
+    int m_revision = 0;
+    QHash<QString, QUrl> m_assetCache;
+    QFileSystemWatcher m_watcher;
+    QTimer m_watchDebounce;
+};

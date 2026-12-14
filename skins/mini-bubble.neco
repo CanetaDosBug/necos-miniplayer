@@ -1,0 +1,177 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Mini Bubble",
+  "author": "Neco's Miniplayer",
+  "description": "A round mini player: album art and a progress ring. Hover it for the controls.",
+  "tags": [
+   "minimal",
+   "cute"
+  ]
+ },
+ "canvas": {
+  "width": 150,
+  "height": 150
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Bubble",
+   "x": 8,
+   "y": 8,
+   "w": 134,
+   "h": 134,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "cover",
+    "fillBlur": 0.9,
+    "fillDim": 0.35,
+    "stroke": "#40ffffff",
+    "strokeWidth": 1
+   },
+   "fx": {
+    "glow": 0.4,
+    "glowColor": "#88000000",
+    "shadowY": 4
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Ring",
+   "x": 14,
+   "y": 14,
+   "w": 122,
+   "h": 122,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "ring",
+    "thickness": 4,
+    "color": "auto:light",
+    "track": "#26ffffff",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 34,
+   "y": 34,
+   "w": 82,
+   "h": 82,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "placeholder": "auto:main"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Hover veil",
+   "x": 34,
+   "y": 34,
+   "w": 82,
+   "h": 82,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "solid",
+    "fill": "#80000000",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 36,
+   "y": 62,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 61,
+   "y": 61,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "iconScale": 0.75,
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 88,
+   "y": 62,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+#pragma once
+
+#include <QObject>
+#include <QString>
+
+// What a platform media integration reports about one player (MPRIS on Linux, SMTC on Windows).
+struct TrackInfo {
+    QString title;
+    QString artist;
+    QString album;
+    QString artUrl;  // file:// or https:// image
+    QString trackId; // opaque id used for seeking (MPRIS)
+    qint64 lengthMs = 0;
+};
+
+struct PlayerFlags {
+    bool shuffle = false;
+    QString loop = QStringLiteral("None"); // None / Playlist / Track
+    double volume = 1.0;
+    bool canSeek = false;
+    double rate = 1.0;
+};
+
+// Platform backend. All signals are emitted on the GUI thread.
+class MediaBackend : public QObject
+{
+    Q_OBJECT
+public:
+    explicit MediaBackend(QObject *parent) : QObject(parent) {}
+
+    virtual void playPause(const QString &id) = 0;
+    virtual void next(const QString &id) = 0;
+    virtual void previous(const QString &id) = 0;
+    // `currentMs` lets backends without absolute seeking fall back to a relative seek.
+    virtual void seek(const QString &id, qint64 ms, qint64 currentMs, const QString &trackId) = 0;
+    virtual void setShuffle(const QString &id, bool on) = 0;
+    virtual void setLoop(const QString &id, const QString &mode) = 0;
+    virtual void setVolume(const QString &id, double volume) = 0;
+    virtual void raise(const QString &id) = 0;
+    virtual void refreshPosition(const QString &id) = 0;
+
+signals:
+    void playerAdded(const QString &id, const QString &identity);
+    void playerRemoved(const QString &id);
+    void identityChanged(const QString &id, const QString &identity);
+    void trackChanged(const QString &id, const TrackInfo &track);
+    void statusChanged(const QString &id, const QString &status); // Playing / Paused / Stopped
+    void positionChanged(const QString &id, qint64 ms);
+    void flagsChanged(const QString &id, const PlayerFlags &flags);
+};
+
+// Platform factory (nullptr when the platform has no media integration).
+MediaBackend *createMediaBackend(QObject *parent);

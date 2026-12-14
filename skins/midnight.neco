@@ -1,0 +1,282 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Midnight",
+  "author": "Neco's Miniplayer",
+  "description": "A quiet navy night: a floating moon, drifting stars and a serif title.",
+  "tags": [
+   "chill"
+  ]
+ },
+ "canvas": {
+  "width": 380,
+  "height": 150
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Night",
+   "x": 10,
+   "y": 10,
+   "w": 360,
+   "h": 130,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 24,
+    "fillType": "linear",
+    "angle": 150,
+    "fill": "#ff0c1230",
+    "fill2": "#ff1d1f4d",
+    "stroke": "#ff2f3870",
+    "strokeWidth": 1.5
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#882f3870",
+    "shadowY": 4
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "particles",
+   "name": "Stars",
+   "x": 14,
+   "y": 14,
+   "w": 352,
+   "h": 122,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "kind": "sparkle",
+    "color": "#ffd7deff",
+    "direction": "up",
+    "rate": 2,
+    "size": 7,
+    "speed": 6,
+    "beatBurst": true,
+    "burstCount": 2
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Moon",
+   "x": 322,
+   "y": 16,
+   "w": 34,
+   "h": 34,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#fff8e7b0",
+    "src": "builtin:moon"
+   },
+   "fx": {
+    "glow": 0.45,
+    "glowColor": "#aaf8e7b0"
+   },
+   "react": {},
+   "anim": {
+    "type": "float",
+    "speed": 0.4,
+    "amount": 0.6
+   },
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 26,
+   "y": 33,
+   "w": 84,
+   "h": 84,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "borderWidth": 2,
+    "borderColor": "#ff3a447a",
+    "placeholder": "#ff2f3870"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 124,
+   "y": 32,
+   "w": 190,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Noto Serif",
+    "size": 18,
+    "weight": "700",
+    "color": "#fff4efde",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 124,
+   "y": 58,
+   "w": 190,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Noto Serif",
+    "size": 13,
+    "italic": true,
+    "color": "#ff9aa3d1",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 124,
+   "y": 84,
+   "w": 190,
+   "h": 10,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "line",
+    "thickness": 4,
+    "color": "#fff8e7b0",
+    "color2": "#ffffd98a",
+    "track": "#22f8e7b0",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Remaining",
+   "x": 318,
+   "y": 81,
+   "w": 40,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Noto Serif",
+    "size": 10,
+    "align": "right",
+    "color": "#889aa3d1",
+    "overflow": "elide",
+    "text": "{remaining}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 150,
+   "y": 103,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffc9cff0",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 182,
+   "y": 100,
+   "w": 32,
+   "h": 32,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "color": "#ff10163a",
+    "bg": "#fff8e7b0",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 220,
+   "y": 103,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffc9cff0",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

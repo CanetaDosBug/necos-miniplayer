@@ -1,0 +1,400 @@
+#include "audioanalyzer.h"
+#include "localization.h"
+#include "mediacontroller.h"
+#include "overlaycontroller.h"
+#include "skinmanager.h"
+
+#include <QApplication>
+#include <QCommandLineParser>
+#include <QDir>
+#include <QDirIterator>
+#include <QEventLoop>
+#include <QFile>
+#include <QFileInfo>
+#include <QFontDatabase>
+#include <QIcon>
+#include <QLocalServer>
+#include <QLocalSocket>
+#include <QPalette>
+#include <QQmlApplicationEngine>
+#include <QQuickStyle>
+#include <QQuickWindow>
+#include <QSettings>
+#include <QTimer>
+#include <QUrl>
+#include <QtQml/QQmlExtensionPlugin>
+#include <cstdio>
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
+
+Q_IMPORT_QML_PLUGIN(NecosPlugin)
+
+namespace {
+void applyDarkPalette()
+{
+    QPalette p;
+    const QColor window(0x17, 0x15, 0x1f), base(0x12, 0x0f, 0x19), button(0x26, 0x22, 0x31);
+    const QColor text(0xf3, 0xef, 0xf9), dim(0x8f, 0x89, 0xa3), accent(0xff, 0x8f, 0xc7);
+    p.setColor(QPalette::Window, window);
+    p.setColor(QPalette::WindowText, text);
+    p.setColor(QPalette::Base, base);
+    p.setColor(QPalette::AlternateBase, button);
+    p.setColor(QPalette::Button, button);
+    p.setColor(QPalette::ButtonText, text);
+    p.setColor(QPalette::Text, text);
+    p.setColor(QPalette::BrightText, Qt::white);
+    p.setColor(QPalette::PlaceholderText, dim);
+    p.setColor(QPalette::ToolTipBase, button);
+    p.setColor(QPalette::ToolTipText, text);
+    p.setColor(QPalette::Highlight, accent);
+    p.setColor(QPalette::Accent, accent);
+    p.setColor(QPalette::HighlightedText, QColor(0x2a, 0x0f, 0x1f));
+    p.setColor(QPalette::Link, accent);
+    p.setColor(QPalette::Mid, QColor(0x3a, 0x34, 0x4a));
+    p.setColor(QPalette::Midlight, QColor(0x2e, 0x29, 0x3b));
+    p.setColor(QPalette::Dark, QColor(0x0e, 0x0c, 0x14));
+    p.setColor(QPalette::Light, QColor(0x45, 0x3f, 0x57));
+    p.setColor(QPalette::Shadow, QColor(0, 0, 0));
+    for (auto role : {QPalette::Text, QPalette::ButtonText, QPalette::WindowText})
+        p.setColor(QPalette::Disabled, role, dim.darker(130));
+    QApplication::setPalette(p);
+}
+
+// Bundled fonts (OFL): templates look the same on every system.
+void loadBundledFonts()
+{
+    QDirIterator it(QStringLiteral(":/fonts"), {QStringLiteral("*.ttf"), QStringLiteral("*.otf")}, QDir::Files);
+    while (it.hasNext())
+        QFontDatabase::addApplicationFont(it.next());
+}
+
+// A Wayland window can only stay above the others through the layer-shell protocol. Where it is
+// missing (GNOME, or a build without LayerShellQt) the player runs through XWayland instead,
+// where "always on top" works. NECO_NATIVE_WAYLAND=1 turns this off.
+void pickPlatform()
+{
+#ifdef Q_OS_LINUX
+    if (qEnvironmentVariableIsSet("QT_QPA_PLATFORM") || qEnvironmentVariableIsSet("NECO_NATIVE_WAYLAND"))
+        return;
+    if (qEnvironmentVariable("XDG_SESSION_TYPE") != QLatin1String("wayland") || !qEnvironmentVariableIsSet("DISPLAY"))
+        return;
+#ifdef HAVE_LAYERSHELL
+    const QString desktop = qEnvironmentVariable("XDG_CURRENT_DESKTOP");
+    if (!desktop.contains(QLatin1String("GNOME"), Qt::CaseInsensitive))
+        return;
+#endif
+    qputenv("QT_QPA_PLATFORM", "xcb");
+#endif
+}
+
+void print(const QString &s) { std::fputs(qPrintable(s + QLatin1Char('\n')), stdout); }
+
+int diagnose(MediaController &media, SkinManager &skins, OverlayController &overlay)
+{
+    print(QStringLiteral("Neco's Miniplayer %1 (Qt %2)").arg(QCoreApplication::applicationVersion(), QString::fromLatin1(qVersion())));
+    print(QStringLiteral("Platform: %1").arg(QGuiApplication::platformName()));
+#ifdef HAVE_LAYERSHELL
+    print(QStringLiteral("Always-on-top overlay (layer-shell): available"));
+#else
+    print(QStringLiteral("Always-on-top overlay (layer-shell): not built in"));
+#endif
+    for (const auto *s : QGuiApplication::screens())
+        print(QStringLiteral("Monitor %1: %2,%3 %4x%5 @%6x").arg(s->name()).arg(s->geometry().x()).arg(s->geometry().y())
+                  .arg(s->geometry().width()).arg(s->geometry().height()).arg(s->devicePixelRatio()));
+    print(QStringLiteral("Players folder: %1").arg(skins.skinsFolder()));
+    print(QStringLiteral("Players: %1 (active: %2)").arg(skins.listSkins().size()).arg(skins.activeSkinId()));
+    print(QStringLiteral("Global shortcut: %1").arg(overlay.shortcutSupported() ? overlay.toggleShortcut() : QStringLiteral("not supported here")));
+
+    media.refreshSystemVolume();
+    QEventLoop loop; // give asynchronous answers (D-Bus, volume) time to arrive
+    QTimer::singleShot(900, &loop, &QEventLoop::quit);
+    loop.exec();
+    const auto ids = media.players(), names = media.playerNames();
+    print(QStringLiteral("Music apps found: %1").arg(ids.size()));
+    for (int i = 0; i < ids.size(); ++i)
+        print(QStringLiteral("  • %1  (%2)%3").arg(names.value(i), ids[i], ids[i] == media.activePlayer() ? QStringLiteral("  ← active") : QString()));
+    if (media.available())
+        print(QStringLiteral("Now playing: \"%1\" — %2  [%3]").arg(media.title(), media.artist(), media.playing() ? QStringLiteral("playing") : QStringLiteral("paused")));
+
+    const auto probe = AudioAnalyzer::probe(700);
+    if (probe.value(QStringLiteral("ok")).toBool())
+        print(QStringLiteral("Audio capture (%1): ok — peak %2, rms %3")
+                  .arg(probe.value(QStringLiteral("source")).toString())
+                  .arg(probe.value(QStringLiteral("peak")).toDouble(), 0, 'f', 3)
+                  .arg(probe.value(QStringLiteral("rms")).toDouble(), 0, 'f', 4));
+    else
+        print(QStringLiteral("Audio capture: FAILED — %1").arg(probe.value(QStringLiteral("error")).toString()));
+    print(QStringLiteral("System volume: %1%").arg(qRound(media.systemVolume() * 100)));
+    return 0;
+}
+} // namespace
+
+int main(int argc, char *argv[])
+{
+#ifdef Q_OS_WIN
+    // A GUI app has no console: print --help, --diagnose and --render output to the terminal that
+    // started it, if any.
+    if (argc > 1 && AttachConsole(ATTACH_PARENT_PROCESS)) {
+        std::freopen("CONOUT$", "w", stdout);
+        std::freopen("CONOUT$", "w", stderr);
+    }
+#endif
+    pickPlatform();
+    // The HTML/CSS element uses Qt WebEngine (loaded only if a player uses it); it needs shared contexts.
+    QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
+    QQuickWindow::setDefaultAlphaBuffer(true);
+    QApplication app(argc, argv);
+    app.setOrganizationName(QStringLiteral("necos-miniplayer"));
+    app.setApplicationName(QStringLiteral("necos-miniplayer"));
+    app.setApplicationDisplayName(QStringLiteral("Neco's Miniplayer"));
+    app.setApplicationVersion(QStringLiteral(PROJECT_VERSION));
+    app.setDesktopFileName(QStringLiteral("necos-miniplayer"));
+    app.setWindowIcon(QIcon(QStringLiteral(":/icons/necos-miniplayer.svg")));
+    app.setQuitOnLastWindowClosed(false);
+    QQuickStyle::setStyle(QStringLiteral("Fusion"));
+    loadBundledFonts();
+    {
+        QFont ui(QStringLiteral("Adwaita Sans"));
+        ui.setPointSizeF(QApplication::font().pointSizeF());
+        QApplication::setFont(ui);
+    }
+    applyDarkPalette();
+    Localization lang(nullptr);
+
+    QCommandLineParser cli;
+    cli.setApplicationDescription(QStringLiteral("Neco's Miniplayer — a floating, fully customizable music mini player"));
+    cli.addHelpOption();
+    cli.addVersionOption();
+    QCommandLineOption editorOpt(QStringLiteral("editor"), QStringLiteral("Open the editor for the active player."));
+    QCommandLineOption galleryOpt(QStringLiteral("gallery"), QStringLiteral("Open the \"My players\" gallery."));
+    QCommandLineOption useOpt(QStringLiteral("use"), QStringLiteral("Switch the active player (id or name, e.g. neon-hud, \"Fluffy Cloud\")."), QStringLiteral("player"));
+    QCommandLineOption screenOpt(QStringLiteral("screen"), QStringLiteral("Move the player to a monitor (e.g. DP-1)."), QStringLiteral("name"));
+    QCommandLineOption toggleOpt(QStringLiteral("toggle"), QStringLiteral("Show or hide the player."));
+    QCommandLineOption diagnoseOpt(QStringLiteral("diagnose"), QStringLiteral("Print diagnostics and exit."));
+    QCommandLineOption demoDataOpt(QStringLiteral("demo-data"), QStringLiteral("Show sample data instead of the music that is playing (for screenshots)."));
+    QCommandLineOption renderOpt(QStringLiteral("render"), QStringLiteral("Render player <file> to a PNG and exit."), QStringLiteral("file"));
+    QCommandLineOption outOpt(QStringLiteral("out"), QStringLiteral("Output PNG for --render."), QStringLiteral("png"), QStringLiteral("player.png"));
+    QCommandLineOption bgOpt(QStringLiteral("background"), QStringLiteral("Background color for --render."), QStringLiteral("color"), QStringLiteral("transparent"));
+    QCommandLineOption scaleOpt(QStringLiteral("scale"), QStringLiteral("Scale for --render."), QStringLiteral("factor"), QStringLiteral("2"));
+    QCommandLineOption framesOpt(QStringLiteral("frames"), QStringLiteral("How many frames --render saves (animation)."), QStringLiteral("n"), QStringLiteral("1"));
+    QCommandLineOption fpsOpt(QStringLiteral("fps"), QStringLiteral("Frames per second for an animated --render."), QStringLiteral("fps"), QStringLiteral("20"));
+    QCommandLineOption snapshotOpt(QStringLiteral("snapshot"), QStringLiteral("Save pictures of the app windows into <folder> and exit."), QStringLiteral("folder"));
+    cli.addOptions({editorOpt, galleryOpt, useOpt, screenOpt, toggleOpt, diagnoseOpt, demoDataOpt, renderOpt, outOpt, bgOpt,
+                    scaleOpt, framesOpt, fpsOpt, snapshotOpt});
+    cli.addPositionalArgument(QStringLiteral("players"), QStringLiteral(".neco files to import."), QStringLiteral("[file.neco...]"));
+    cli.process(app);
+
+    MediaController media(nullptr);
+    AudioAnalyzer audio(nullptr);
+    SkinManager skins(nullptr);
+    OverlayController overlay(nullptr);
+
+    if (cli.isSet(diagnoseOpt)) {
+        overlay.initGlobalShortcut();
+        return diagnose(media, skins, overlay);
+    }
+    media.setDemoMode(cli.isSet(demoDataOpt));
+
+    QQmlApplicationEngine engine;
+    lang.setEngine(&engine);
+
+    // ---- Thumbnail mode: render a player with sample data and save it ----
+    if (cli.isSet(renderOpt)) {
+        QFile f(cli.value(renderOpt));
+        if (!f.open(QIODevice::ReadOnly)) {
+            qCritical("Could not open %s", qPrintable(cli.value(renderOpt)));
+            return 1;
+        }
+        const QString skinText = QString::fromUtf8(f.readAll());
+        const bool hasHtml = skinText.contains(QLatin1String("\"type\": \"html\"")) || skinText.contains(QLatin1String("\"type\":\"html\""));
+        int frames = qMax(1, cli.value(framesOpt).toInt());
+        if (hasHtml && frames > 1) {
+            // Grabbing a window with Chromium inside many times in a row crashes Chromium.
+            std::fprintf(stderr, "Players with HTML/CSS can only be saved as a still image: saving 1 frame.\n");
+            frames = 1;
+        }
+        const bool needsWindow = frames > 1 || hasHtml;
+        engine.setInitialProperties({
+            {QStringLiteral("skinJson"), skinText},
+            {QStringLiteral("background"), QColor::fromString(cli.value(bgOpt))},
+            {QStringLiteral("renderScale"), cli.value(scaleOpt).toDouble()},
+        });
+        audio.setSimulate(true);
+        audio.setActive(true);
+        engine.loadFromModule("Necos", "RenderHost");
+        if (engine.rootObjects().isEmpty())
+            return 1;
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        if (needsWindow)
+            overlay.showBehindEverything(window);
+        const QString out = cli.value(outOpt);
+        const int interval = 1000 / qBound(1, cli.value(fpsOpt).toInt(), 60);
+        auto *grabber = new QTimer(&app);
+        int done = 0;
+        QObject::connect(grabber, &QTimer::timeout, &app, [&, window, out, frames, grabber] {
+            QString name = out;
+            if (frames > 1) {
+                const QFileInfo fi(out);
+                name = QStringLiteral("%1/%2-%3.%4").arg(fi.path(), fi.completeBaseName()).arg(done, 3, 10, QLatin1Char('0')).arg(fi.suffix());
+            }
+            if (!window->grabWindow().save(name)) {
+                qCritical("Could not save %s", qPrintable(name));
+                QCoreApplication::exit(1);
+                return;
+            }
+            if (++done >= frames) {
+                grabber->stop();
+                std::printf("Saved: %s%s\n", qPrintable(out), frames > 1 ? " (sequence)" : "");
+                QCoreApplication::exit(0);
+            }
+        });
+        QTimer::singleShot(1400, grabber, [grabber, interval] { grabber->start(interval); });
+        return app.exec();
+    }
+
+    // ---- Single instance: if already running, hand the request over and quit ----
+    QStringList messages;
+    for (const auto &file : cli.positionalArguments())
+        messages << QStringLiteral("import:") + QFileInfo(file).absoluteFilePath();
+    if (cli.isSet(useOpt))
+        messages << QStringLiteral("use:") + cli.value(useOpt);
+    if (cli.isSet(screenOpt))
+        messages << QStringLiteral("screen:") + cli.value(screenOpt);
+    if (cli.isSet(toggleOpt))
+        messages << QStringLiteral("toggle");
+    if (cli.isSet(editorOpt))
+        messages << QStringLiteral("editor");
+    if (cli.isSet(galleryOpt) || (messages.isEmpty() && !cli.isSet(snapshotOpt)))
+        messages << QStringLiteral("gallery");
+
+    const QString socketName = QStringLiteral("necos-miniplayer-") + qEnvironmentVariable(
+#ifdef Q_OS_WIN
+        "USERNAME"
+#else
+        "USER"
+#endif
+    );
+    if (!cli.isSet(snapshotOpt)) {
+        QLocalSocket probe;
+        probe.connectToServer(socketName);
+        if (probe.waitForConnected(300)) {
+            probe.write(messages.join(QLatin1Char('\n')).toUtf8() + '\n');
+            probe.waitForBytesWritten(500);
+            probe.disconnectFromServer();
+            return 0;
+        }
+    }
+    QLocalServer::removeServer(socketName);
+    QLocalServer instanceServer;
+    instanceServer.setSocketOptions(QLocalServer::UserAccessOption);
+    if (!cli.isSet(snapshotOpt))
+        instanceServer.listen(socketName);
+
+    // ---- Normal mode: floating player + tray (+ main window on demand) ----
+    engine.loadFromModule("Necos", "Main");
+    if (engine.rootObjects().isEmpty())
+        return 1;
+    QObject *root = engine.rootObjects().first();
+    if (auto *window = root->property("overlay").value<QWindow *>())
+        overlay.attach(window);
+    if (!cli.isSet(snapshotOpt))
+        overlay.initTray();
+    overlay.initGlobalShortcut();
+    root->setProperty("ready", true);
+
+    auto handle = [root, &skins, &overlay](const QString &msg) {
+        if (msg.startsWith(QStringLiteral("use:"))) {
+            // Accepts the id ("neon-hud", "builtin:neon-hud", "my-player") or the name ("Neon HUD").
+            const QString want = msg.mid(4).trimmed();
+            for (const auto &v : skins.listSkins()) {
+                const auto m = v.toMap();
+                const QString id = m.value(QStringLiteral("id")).toString();
+                if (id == want || id == QStringLiteral("builtin:") + want
+                    || m.value(QStringLiteral("name")).toString().compare(want, Qt::CaseInsensitive) == 0
+                    || m.value(QStringLiteral("displayName")).toString().compare(want, Qt::CaseInsensitive) == 0) {
+                    skins.setActiveSkinId(id);
+                    overlay.setShown(true);
+                    break;
+                }
+            }
+        } else if (msg.startsWith(QStringLiteral("screen:"))) {
+            overlay.setScreenName(msg.mid(7).trimmed());
+        } else if (msg == QLatin1String("toggle")) {
+            overlay.toggleShown();
+        } else if (msg.startsWith(QStringLiteral("import:"))) {
+            QMetaObject::invokeMethod(root, "importFile", Q_ARG(QVariant, QUrl::fromLocalFile(msg.mid(7))));
+        } else if (msg == QLatin1String("editor")) {
+            QMetaObject::invokeMethod(root, "openEditor");
+        } else if (msg == QLatin1String("gallery")) {
+            QMetaObject::invokeMethod(root, "openGallery");
+        }
+    };
+    QObject::connect(&instanceServer, &QLocalServer::newConnection, root, [&instanceServer, handle] {
+        while (auto *c = instanceServer.nextPendingConnection()) {
+            QObject::connect(c, &QLocalSocket::readyRead, c, [c, handle] {
+                while (c->canReadLine())
+                    handle(QString::fromUtf8(c->readLine()).trimmed());
+            });
+            QObject::connect(c, &QLocalSocket::disconnected, c, &QObject::deleteLater);
+        }
+    });
+
+    // First launch: show the gallery so people pick a look.
+    QSettings settings;
+    const bool firstRun = !settings.value(QStringLiteral("app/welcomed")).toBool();
+    if (!cli.isSet(snapshotOpt))
+        settings.setValue(QStringLiteral("app/welcomed"), true);
+    const bool explicitRequest = cli.isSet(editorOpt) || cli.isSet(galleryOpt) || cli.isSet(useOpt) || cli.isSet(screenOpt)
+                                 || cli.isSet(toggleOpt) || !cli.positionalArguments().isEmpty();
+    if ((firstRun && !cli.isSet(snapshotOpt)) || explicitRequest) {
+        for (const auto &m : std::as_const(messages))
+            handle(m);
+    }
+
+    // ---- --snapshot: the app photographs its own windows, behind everything (never steals focus) ----
+    if (cli.isSet(snapshotOpt)) {
+        const QString dir = cli.value(snapshotOpt);
+        QDir().mkpath(dir);
+        root->setProperty("snapshotMode", true);
+        auto appWindow = [root]() -> QQuickWindow * {
+            return qobject_cast<QQuickWindow *>(root->property("mainWindow").value<QObject *>());
+        };
+        // One fresh window per picture, shown behind every other window.
+        struct Shot {
+            const char *page, *step, *file;
+        };
+        static const Shot shots[] = {
+            {"gallery", "gallery", "gallery.png"},
+            {"editor", "editor", "editor.png"},
+            {"editor", "add", "add-element.png"},
+            {"editor", "shortcuts", "shortcuts.png"},
+            {"gallery", "settings", "settings.png"},
+        };
+        int at = 600;
+        for (const auto &shot : shots) {
+            QTimer::singleShot(at, &app, [root, appWindow, &overlay, shot] {
+                QMetaObject::invokeMethod(root, "openWindow", Q_ARG(QVariant, QString::fromLatin1(shot.page)));
+                overlay.showBehindEverything(appWindow());
+            });
+            QTimer::singleShot(at + 1600, &app, [appWindow, shot] {
+                if (auto *w = appWindow())
+                    QMetaObject::invokeMethod(w, "prepareSnapshot", Q_ARG(QVariant, QString::fromLatin1(shot.step)));
+            });
+            QTimer::singleShot(at + 2600, &app, [root, appWindow, dir, shot] {
+                if (auto *w = appWindow())
+                    w->grabWindow().save(dir + QLatin1Char('/') + QLatin1String(shot.file));
+                QMetaObject::invokeMethod(root, "closeWindow");
+            });
+            at += 3000;
+        }
+        auto *overlayWindow = qobject_cast<QQuickWindow *>(root->property("overlay").value<QWindow *>());
+        QTimer::singleShot(at, &app, [overlayWindow, dir] {
+            if (overlayWindow && overlayWindow->isVisible())
+                overlayWindow->grabWindow().save(dir + QStringLiteral("/player.png"));
+            std::printf("Pictures saved in %s\n", qPrintable(dir));
+            QCoreApplication::quit();
+        });
+    }
+    return app.exec();
+}

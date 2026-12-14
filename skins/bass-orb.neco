@@ -1,0 +1,235 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Bass Orb",
+  "author": "Neco's Miniplayer",
+  "description": "A ball that pulses with the bass and sends out a wave on every beat, ringed by light rays.",
+  "tags": [
+   "futuristic"
+  ]
+ },
+ "canvas": {
+  "width": 384,
+  "height": 192
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Panel",
+   "x": 10,
+   "y": 10,
+   "w": 364,
+   "h": 172,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 34,
+    "fillType": "radial",
+    "fill": "#f2241640",
+    "fill2": "#f20b0716",
+    "stroke": "#338b5cf6",
+    "strokeWidth": 1.5
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#998b5cf6"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "visualizer",
+   "name": "Rays",
+   "x": 14,
+   "y": 14,
+   "w": 164,
+   "h": 164,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "radial",
+    "bands": 36,
+    "innerRadius": 0.56,
+    "color": "#ff8b5cf6",
+    "color2": "#ff22d3ee",
+    "gap": 0.45,
+    "roundness": 1,
+    "gain": 1.1
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "orb",
+   "name": "Orb",
+   "x": 38,
+   "y": 38,
+   "w": 116,
+   "h": 116,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#ffffd1f7",
+    "color2": "#ff7c3aed",
+    "pulse": 0.12,
+    "rippleSize": 1.45,
+    "rippleColor": "#ccffffff",
+    "rippleWidth": 2,
+    "showCover": true,
+    "spinCover": true
+   },
+   "fx": {
+    "glow": 0.4,
+    "glowColor": "#cc8b5cf6"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 188,
+   "y": 48,
+   "w": 172,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 17,
+    "weight": "700",
+    "color": "#ffffffff",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 188,
+   "y": 72,
+   "w": 172,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 12,
+    "color": "#ffc8b6ff",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 188,
+   "y": 98,
+   "w": 172,
+   "h": 12,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "wave",
+    "thickness": 5,
+    "color": "#ff22d3ee",
+    "track": "#2622d3ee",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 212,
+   "y": 124,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffd9ccff",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 246,
+   "y": 120,
+   "w": 36,
+   "h": 36,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "color": "#ffffffff",
+    "bg": "#ff7c3aed",
+    "action": "playpause"
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#cc8b5cf6"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 288,
+   "y": 124,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffd9ccff",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

@@ -1,0 +1,281 @@
+import QtQuick
+import QtQuick.Shapes
+import QtQuick.Effects
+import "Paths.js" as Paths
+import "SvgPath.js" as SvgPath
+
+// Shape / frame: any outline (built-in, your own SVG path, or cut out by an image) with a solid,
+// gradient (linear/radial/rotating conic), image or blurred-album-art fill, and a solid,
+// gradient or spinning-neon border — dashed, dotted or "marching".
+ElementBase {
+    id: root
+    readonly property string shape: v("shape")
+    readonly property bool maskShape: shape === "mask"
+    readonly property string fillType: shape === "brackets" ? "none" : v("fillType")
+    readonly property string strokeType: maskShape ? "none" : v("strokeType")
+    readonly property real sw: strokeType === "none" ? 0 : v("strokeWidth")
+    readonly property bool liquid: shape === "blob" && v("liquid")
+    readonly property bool vectorFill: !maskShape && ["solid", "linear", "radial", "conic"].indexOf(fillType) >= 0
+    readonly property bool layeredFill: maskShape || fillType === "image" || fillType === "cover"
+    readonly property string dash: v("dash")
+    readonly property bool wantsBlur: v("blurBehind")
+    readonly property size texSize: Qt.size(Math.max(1, Math.ceil(width * texScale)), Math.max(1, Math.ceil(height * texScale)))
+
+    readonly property color c1: v("fill")
+    readonly property color c2: v("fill2")
+    readonly property bool has3: raw("fill3") !== ""
+    readonly property color c3: has3 ? v("fill3") : c2
+    readonly property color s1: v("stroke")
+    readonly property color s2: v("stroke2")
+    readonly property bool hasS3: raw("stroke3") !== ""
+    readonly property color s3: hasS3 ? v("stroke3") : s2
+
+    // Animations pause (keeping their pose) instead of stopping: nothing jumps when they resume.
+    property real phase: 0
+    NumberAnimation on phase {
+        running: root.liquid
+        paused: running && !root.live
+        from: 0; to: Math.PI * 2
+        duration: 7000
+        loops: Animation.Infinite
+    }
+    property real fillSpin: 0
+    NumberAnimation on fillSpin {
+        running: root.fillType === "conic" && root.v("spin") > 0
+        paused: running && !root.live
+        from: 0; to: 360
+        duration: Math.max(200, root.v("spin") * 1000)
+        loops: Animation.Infinite
+    }
+    property real strokeSpin: 0
+    NumberAnimation on strokeSpin {
+        running: root.sw > 0 && root.strokeType === "conic"
+        paused: running && !root.live
+        from: 0; to: 360
+        duration: Math.max(200, root.v("strokeSpin") * 1000)
+        loops: Animation.Infinite
+    }
+    property real dashOffset: 0
+    NumberAnimation on dashOffset {
+        running: root.sw > 0 && root.dash !== "none" && root.v("dashSpeed") > 0
+        paused: running && !root.live
+        from: 0; to: root.dash === "dotted" ? -2 : -5.5
+        duration: 1000 / Math.max(0.05, root.v("dashSpeed"))
+        loops: Animation.Infinite
+    }
+
+    readonly property string pathData: {
+        if (shape === "custom")
+            return SvgPath.fit(raw("path"), raw("viewBox"), width, height, v("keepAspect"), sw / 2);
+        if (maskShape)
+            return Paths.rounded(0, 0, width, height, 0);
+        return Paths.frame(shape, width, height, {
+            radius: v("radius"), bump: v("bump"), sides: v("sides"), inner: v("inner"),
+            strokeWidth: sw, t: phase, energy: liquid ? Audio.bass : 0
+        });
+    }
+    readonly property var lin: Paths.linearPoints(v("angle"), width, height)
+
+    // ---------------- fill gradients ----------------
+    LinearGradient {
+        id: fillLinear
+        x1: root.lin.x1; y1: root.lin.y1; x2: root.lin.x2; y2: root.lin.y2
+        GradientStop { position: 0; color: root.c1 }
+        GradientStop { position: root.has3 ? 0.5 : 1; color: root.c2 }
+        GradientStop { position: 1; color: root.c3 }
+    }
+    RadialGradient {
+        id: fillRadial
+        centerX: root.width / 2; centerY: root.height / 2
+        focalX: centerX; focalY: centerY
+        centerRadius: Math.max(root.width, root.height) / 2
+        GradientStop { position: 0; color: root.c1 }
+        GradientStop { position: root.has3 ? 0.5 : 1; color: root.c2 }
+        GradientStop { position: 1; color: root.c3 }
+    }
+    ConicalGradient {
+        id: fillConic
+        centerX: root.width / 2; centerY: root.height / 2
+        angle: root.v("angle") + root.fillSpin
+        GradientStop { position: 0; color: root.c1 }
+        GradientStop { position: root.has3 ? 0.33 : 0.5; color: root.c2 }
+        GradientStop { position: root.has3 ? 0.66 : 0.5; color: root.c3 }
+        GradientStop { position: 1; color: root.c1 }
+    }
+    readonly property var activeFillGradient: fillType === "linear" ? fillLinear
+        : fillType === "radial" ? fillRadial : fillType === "conic" ? fillConic : null
+
+    // ---------------- vector fill ----------------
+    Shape {
+        anchors.fill: parent
+        visible: root.vectorFill
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            strokeWidth: -1
+            strokeColor: "transparent"
+            fillColor: root.fillType === "solid" ? root.c1 : "transparent"
+            fillGradient: root.activeFillGradient
+            PathSvg { path: root.vectorFill ? root.pathData : "" }
+        }
+    }
+
+    // ---------------- picture fill (image / album art), or a shape cut out by an image ----------------
+    Loader {
+        anchors.fill: parent
+        active: root.layeredFill && root.fillType !== "none"
+        sourceComponent: Item {
+            Item {
+                id: content
+                anchors.fill: parent
+                visible: false
+                layer.enabled: true
+                layer.smooth: true
+                layer.textureSize: root.texSize
+
+                Shape { // color/gradient (when the shape is cut out by an image)
+                    anchors.fill: parent
+                    visible: root.maskShape && root.fillType !== "image" && root.fillType !== "cover"
+                    ShapePath {
+                        strokeWidth: -1
+                        strokeColor: "transparent"
+                        fillColor: root.fillType === "solid" ? root.c1 : "transparent"
+                        fillGradient: root.activeFillGradient
+                        PathSvg { path: "M0 0 H" + root.width + " V" + root.height + " H0 Z" }
+                    }
+                }
+                Item {
+                    anchors.fill: parent
+                    visible: root.fillType === "image" || root.fillType === "cover"
+                    Image {
+                        id: fillImg
+                        anchors.fill: parent
+                        source: root.fillType === "cover" ? (root.now ? root.now.artUrl : "") : root.assetUrl(root.raw("fillImage"))
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        sourceSize: Qt.size(Math.min(512, root.texSize.width), Math.min(512, root.texSize.height))
+                        visible: false
+                    }
+                    Rectangle { // no album art: a gradient in the palette colors
+                        anchors.fill: parent
+                        visible: fillImg.status !== Image.Ready
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: root.now ? root.now.color("auto:main") : "#ff8fc7" }
+                            GradientStop { position: 1; color: root.now ? root.now.color("auto:dark") : "#1d1a2b" }
+                        }
+                    }
+                    MultiEffect {
+                        anchors.fill: parent
+                        source: fillImg
+                        visible: fillImg.status === Image.Ready
+                        blurEnabled: root.v("fillBlur") > 0
+                        blur: root.v("fillBlur")
+                        blurMax: 64
+                        autoPaddingEnabled: false
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        color: "black"
+                        opacity: root.v("fillDim")
+                    }
+                }
+            }
+
+            // Regular shapes: the outline itself clips the picture, with smooth vector edges.
+            Shape {
+                anchors.fill: parent
+                visible: !root.maskShape
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeWidth: -1
+                    strokeColor: "transparent"
+                    fillItem: content
+                    PathSvg { path: root.maskShape ? "" : root.pathData }
+                }
+            }
+
+            // "Cut out by an image": the picture's alpha decides the shape.
+            Loader {
+                anchors.fill: parent
+                active: root.maskShape
+                sourceComponent: Item {
+                    Image {
+                        id: maskImg
+                        anchors.fill: parent
+                        visible: false
+                        source: root.assetUrl(root.raw("maskImage"))
+                        sourceSize: root.texSize
+                        fillMode: Image.Stretch
+                        smooth: true
+                    }
+                    MultiEffect {
+                        anchors.fill: parent
+                        source: content
+                        maskEnabled: true
+                        maskSource: maskImg
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1.0
+                    }
+                }
+            }
+        }
+    }
+
+    // ---------------- solid border ----------------
+    Shape {
+        anchors.fill: parent
+        visible: root.sw > 0 && root.strokeType === "solid"
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            fillColor: "transparent"
+            strokeColor: root.s1
+            strokeWidth: root.sw
+            strokeStyle: root.dash === "none" ? ShapePath.SolidLine : ShapePath.DashLine
+            dashPattern: root.dash === "dotted" ? [0.01, 2] : [3, 2.5]
+            dashOffset: root.dashOffset
+            capStyle: root.dash === "dotted" || root.shape === "brackets" ? ShapePath.RoundCap : ShapePath.FlatCap
+            joinStyle: root.shape === "pixel" ? ShapePath.MiterJoin : ShapePath.RoundJoin
+            PathSvg { path: root.sw > 0 && root.strokeType === "solid" ? root.pathData : "" }
+        }
+    }
+
+    // ---------------- gradient / spinning neon border ----------------
+    // The stroke is drawn once in white; a tiny shader paints the gradient through its alpha.
+    Loader {
+        anchors.fill: parent
+        active: root.sw > 0 && (root.strokeType === "gradient" || root.strokeType === "conic")
+        sourceComponent: Item {
+            Shape {
+                id: strokeShape
+                anchors.fill: parent
+                visible: false
+                layer.enabled: true
+                layer.smooth: true
+                layer.textureSize: root.texSize
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    fillColor: "transparent"
+                    strokeColor: "white"
+                    strokeWidth: root.sw
+                    strokeStyle: root.dash === "none" ? ShapePath.SolidLine : ShapePath.DashLine
+                    dashPattern: root.dash === "dotted" ? [0.01, 2] : [3, 2.5]
+                    dashOffset: root.dashOffset
+                    capStyle: root.dash === "dotted" || root.shape === "brackets" ? ShapePath.RoundCap : ShapePath.FlatCap
+                    joinStyle: root.shape === "pixel" ? ShapePath.MiterJoin : ShapePath.RoundJoin
+                    PathSvg { path: root.pathData }
+                }
+            }
+            ShaderEffect {
+                anchors.fill: parent
+                readonly property var source: strokeShape
+                readonly property vector4d c1: Qt.vector4d(root.s1.r, root.s1.g, root.s1.b, root.s1.a)
+                readonly property vector4d c2: Qt.vector4d(root.s2.r, root.s2.g, root.s2.b, root.s2.a)
+                readonly property vector4d c3: Qt.vector4d(root.s3.r, root.s3.g, root.s3.b, root.s3.a)
+                readonly property real conic: root.strokeType === "conic" ? 1 : 0
+                readonly property real three: root.hasS3 ? 1 : 0
+                readonly property real angle: root.strokeSpin * Math.PI / 180
+                readonly property real aspect: root.width / Math.max(1, root.height)
+                fragmentShader: "qrc:/shaders/gradient.frag.qsb"
+            }
+        }
+    }
+}

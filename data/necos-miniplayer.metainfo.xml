@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.necos_miniplayer</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Neco's Miniplayer</name>
+  <summary>A floating, fully customizable music mini player</summary>
+  <summary xml:lang="pt_BR">Mini player de música flutuante e totalmente customizável</summary>
+  <description>
+    <p>
+      A small player that floats over your desktop and shows what is playing in Spotify, your
+      browser (YouTube, YouTube Music, SoundCloud…), VLC and any other app that publishes its media
+      controls. Pick one of the built-in looks or design your own in the visual editor: clouds,
+      neon HUDs, cassettes, vinyl decks, sound-reactive visualizers, animated stickers and GIFs.
+    </p>
+    <ul>
+      <li>Visual editor with layers, undo/redo and keyboard shortcuts</li>
+      <li>Sound-reactive elements: spectrum visualizers, a bass orb, anything can dance</li>
+      <li>Share your players as .neco files</li>
+      <li>Shrink to a bubble or hide it with a global shortcut or the tray icon</li>
+      <li>Light: animations pause when the music pauses</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">necos-miniplayer.desktop</launchable>
+  <url type="homepage">https://github.com/CanetaDosBug/necos-miniplayer</url>
+  <provides>
+    <binary>necos-miniplayer</binary>
+  </provides>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Audio</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.1.0" date="2026-12-13"/>
+  </releases>
+</component>

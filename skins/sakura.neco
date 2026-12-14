@@ -1,0 +1,274 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Sakura",
+  "author": "Neco's Miniplayer",
+  "description": "Soft blossom pink, with petals drifting down.",
+  "tags": [
+   "cute"
+  ]
+ },
+ "canvas": {
+  "width": 380,
+  "height": 152
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Card",
+   "x": 10,
+   "y": 12,
+   "w": 360,
+   "h": 128,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 26,
+    "fillType": "linear",
+    "angle": 160,
+    "fill": "#fffff3f7",
+    "fill2": "#ffffe0eb",
+    "stroke": "#ffffc4d8",
+    "strokeWidth": 2
+   },
+   "fx": {
+    "glow": 0.3,
+    "glowColor": "#55ff8fb3",
+    "shadowY": 3
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "particles",
+   "name": "Petals",
+   "x": 14,
+   "y": 14,
+   "w": 352,
+   "h": 124,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "kind": "snow",
+    "color": "#ffff9cbf",
+    "direction": "down",
+    "rate": 2.5,
+    "size": 8,
+    "speed": 16,
+    "beatBurst": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Blossom",
+   "x": 324,
+   "y": 0,
+   "w": 46,
+   "h": 46,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#ffff8fb3",
+    "src": "builtin:flower"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {
+    "type": "sway",
+    "speed": 0.5,
+    "amount": 0.8
+   },
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Little blossom",
+   "x": 300,
+   "y": 22,
+   "w": 22,
+   "h": 22,
+   "rotation": 20,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#ffffbfd4",
+    "src": "builtin:flower"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 28,
+   "y": 34,
+   "w": 84,
+   "h": 84,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 20,
+    "borderWidth": 3,
+    "borderColor": "#ffffffff",
+    "placeholder": "#ffffb3cc"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 126,
+   "y": 34,
+   "w": 196,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 16,
+    "weight": "700",
+    "color": "#ff8a3d5c",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 126,
+   "y": 56,
+   "w": 196,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 12,
+    "color": "#ffc27a96",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 126,
+   "y": 80,
+   "w": 226,
+   "h": 12,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "wave",
+    "thickness": 5,
+    "color": "#ffff7aa8",
+    "track": "#33ff7aa8",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 156,
+   "y": 99,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffd889a6",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 188,
+   "y": 96,
+   "w": 32,
+   "h": 32,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "color": "#ffffffff",
+    "bg": "#ffff8fb3",
+    "action": "playpause"
+   },
+   "fx": {
+    "glow": 0.25,
+    "glowColor": "#88ff8fb3"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 226,
+   "y": 99,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffd889a6",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

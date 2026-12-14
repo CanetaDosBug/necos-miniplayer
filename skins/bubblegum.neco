@@ -1,0 +1,281 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Bubblegum",
+  "author": "Neco's Miniplayer",
+  "description": "Y2K bubble pop: a pink-to-lilac blob with twinkling stars.",
+  "tags": [
+   "cute",
+   "retro"
+  ]
+ },
+ "canvas": {
+  "width": 380,
+  "height": 164
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Bubble",
+   "x": 10,
+   "y": 14,
+   "w": 360,
+   "h": 136,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "blob",
+    "fillType": "linear",
+    "angle": 120,
+    "fill": "#ffff9ad5",
+    "fill2": "#ffa5b4fc",
+    "stroke": "#ffffffff",
+    "strokeWidth": 3
+   },
+   "fx": {
+    "glow": 0.4,
+    "glowColor": "#88ff9ad5",
+    "shadowY": 4
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Star",
+   "x": 26,
+   "y": 6,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#ffffffff",
+    "src": "builtin:sparkle"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {
+    "type": "pulse",
+    "speed": 0.7,
+    "amount": 2
+   },
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Star 2",
+   "x": 336,
+   "y": 120,
+   "w": 20,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#ffffffff",
+    "src": "builtin:sparkle"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {
+    "type": "pulse",
+    "speed": 0.9,
+    "amount": 2
+   },
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Star 3",
+   "x": 320,
+   "y": 16,
+   "w": 14,
+   "h": 14,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#fffff4b3",
+    "src": "builtin:sparkle"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {
+    "type": "pulse",
+    "speed": 1.1,
+    "amount": 2
+   },
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 54,
+   "y": 46,
+   "w": 74,
+   "h": 74,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "borderWidth": 3,
+    "borderColor": "#ffffffff",
+    "placeholder": "#ffffb3e0"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 140,
+   "y": 46,
+   "w": 180,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 17,
+    "weight": "900",
+    "color": "#ffffffff",
+    "text": "{title}"
+   },
+   "fx": {
+    "glow": 0.3,
+    "glowColor": "#88b03a7a"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 140,
+   "y": 70,
+   "w": 180,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 12,
+    "weight": "600",
+    "color": "#f2ffffff",
+    "text": "{artist}"
+   },
+   "fx": {
+    "glow": 0.25,
+    "glowColor": "#77b03a7a"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 140,
+   "y": 94,
+   "w": 176,
+   "h": 12,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "bar",
+    "thickness": 6,
+    "color": "#ffffffff",
+    "color2": "#ffffffff",
+    "track": "#40ffffff",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 164,
+   "y": 111,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 196,
+   "y": 108,
+   "w": 32,
+   "h": 32,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "color": "#ffff6fb5",
+    "bg": "#ffffffff",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 234,
+   "y": 111,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

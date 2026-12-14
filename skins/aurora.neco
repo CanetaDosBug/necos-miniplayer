@@ -1,0 +1,226 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Aurora",
+  "author": "Neco's Miniplayer",
+  "description": "Northern lights in a living blob that breathes with the bass.",
+  "tags": [
+   "chill",
+   "futuristic"
+  ]
+ },
+ "canvas": {
+  "width": 388,
+  "height": 176
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Aurora",
+   "x": 8,
+   "y": 8,
+   "w": 372,
+   "h": 160,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "blob",
+    "liquid": true,
+    "fillType": "conic",
+    "fill": "#e61de9b6",
+    "fill2": "#e67c4dff",
+    "fill3": "#e600b0ff",
+    "spin": 14,
+    "strokeType": "none"
+   },
+   "fx": {
+    "glow": 0.45,
+    "glowColor": "#881de9b6"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Panel",
+   "x": 34,
+   "y": 30,
+   "w": 320,
+   "h": 116,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 24,
+    "fillType": "solid",
+    "fill": "#d90a0f1e",
+    "stroke": "#33ffffff",
+    "strokeWidth": 1
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 50,
+   "y": 50,
+   "w": 76,
+   "h": 76,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "placeholder": "#ff1d6f8f",
+    "borderWidth": 2,
+    "borderColor": "#661de9b6"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 140,
+   "y": 48,
+   "w": 200,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 16,
+    "weight": "700",
+    "color": "#ffffffff",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 140,
+   "y": 70,
+   "w": 200,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 12,
+    "color": "#ffa8fff0",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 140,
+   "y": 92,
+   "w": 200,
+   "h": 10,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "glow",
+    "thickness": 3,
+    "color": "#ff1de9b6",
+    "color2": "#ff7c4dff",
+    "track": "#221de9b6",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 166,
+   "y": 107,
+   "w": 24,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffd6fff7",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 196,
+   "y": 104,
+   "w": 30,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "color": "#ff06231e",
+    "bg": "#ff1de9b6",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 232,
+   "y": 107,
+   "w": 24,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffd6fff7",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=Neco's Miniplayer
+GenericName=Music Mini Player
+GenericName[pt_BR]=Mini player de música
+Comment=A floating, fully customizable music mini player
+Comment[pt_BR]=Mini player de música flutuante e totalmente customizável
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/necos-miniplayer --gallery %F
+Icon=necos-miniplayer
+Terminal=false
+Categories=AudioVideo;Audio;Player;Qt;
+MimeType=application/x-necos-miniplayer-skin;
+Keywords=music;player;spotify;overlay;widget;skin;visualizer;now playing;
+Keywords[pt_BR]=música;tocador;player;spotify;overlay;widget;skin;visualizador;
+StartupWMClass=necos-miniplayer
+Actions=toggle;editor;
+
+[Desktop Action toggle]
+Name=Show or hide the player
+Name[pt_BR]=Mostrar ou esconder o player
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/necos-miniplayer --toggle
+
+[Desktop Action editor]
+Name=Open the editor
+Name[pt_BR]=Abrir o editor
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/necos-miniplayer --editor

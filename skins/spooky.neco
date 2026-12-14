@@ -1,0 +1,256 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Spooky",
+  "author": "Neco's Miniplayer",
+  "description": "A friendly little ghost, pumpkin orange and fireflies.",
+  "tags": [
+   "cute"
+  ]
+ },
+ "canvas": {
+  "width": 380,
+  "height": 158
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Night",
+   "x": 10,
+   "y": 16,
+   "w": 360,
+   "h": 132,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 24,
+    "fillType": "linear",
+    "angle": 160,
+    "fill": "#ff1d1030",
+    "fill2": "#ff2d1444",
+    "stroke": "#ffff8a3d",
+    "strokeWidth": 2
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#99ff8a3d"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "particles",
+   "name": "Fireflies",
+   "x": 14,
+   "y": 20,
+   "w": 352,
+   "h": 124,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "kind": "stars",
+    "color": "#88ffcf7a",
+    "direction": "up",
+    "rate": 1.2,
+    "size": 8,
+    "speed": 10,
+    "beatBurst": true,
+    "burstCount": 2
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Ghost",
+   "x": 318,
+   "y": 0,
+   "w": 44,
+   "h": 48,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#fff2ecff",
+    "src": "builtin:ghost"
+   },
+   "fx": {},
+   "react": {
+    "source": "bass",
+    "scale": 0.12
+   },
+   "anim": {
+    "type": "float",
+    "speed": 0.6,
+    "amount": 1
+   },
+   "show": "always",
+   "click": "playpause"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 28,
+   "y": 40,
+   "w": 80,
+   "h": 80,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 14,
+    "borderWidth": 2,
+    "borderColor": "#ffff8a3d",
+    "placeholder": "#ff4a2763"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 122,
+   "y": 40,
+   "w": 190,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 16,
+    "weight": "700",
+    "color": "#ffffffff",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 122,
+   "y": 62,
+   "w": 190,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 12,
+    "color": "#ffb69bd6",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 122,
+   "y": 86,
+   "w": 230,
+   "h": 10,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "dots",
+    "thickness": 7,
+    "color": "#ffff8a3d",
+    "track": "#33ff8a3d"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 150,
+   "y": 105,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffb27a",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 182,
+   "y": 102,
+   "w": 32,
+   "h": 32,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "color": "#ff2d1444",
+    "bg": "#ffff8a3d",
+    "action": "playpause"
+   },
+   "fx": {
+    "glow": 0.3,
+    "glowColor": "#99ff8a3d"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 220,
+   "y": 105,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffb27a",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

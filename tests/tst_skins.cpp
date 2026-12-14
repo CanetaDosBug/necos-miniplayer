@@ -1,0 +1,339 @@
+#include "localization.h"
+#include "skinmanager.h"
+
+#include <QDir>
+#include <QFile>
+#include <QImage>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QSignalSpy>
+#include <QStandardPaths>
+#include <QTemporaryDir>
+#include <QtTest>
+
+class TstSkins : public QObject
+{
+    Q_OBJECT
+
+    static QJsonObject minimalSkin(const QString &name = QStringLiteral("My Player"))
+    {
+        QJsonObject frame{{"type", "frame"}, {"x", 10}, {"y", 10}, {"w", 100}, {"h", 50}, {"props", QJsonObject{{"shape", "cloud"}}}};
+        return QJsonObject{
+            {"format", "necos-miniplayer-skin"}, {"version", 1},
+            {"meta", QJsonObject{{"name", name}, {"author", "tester"}}},
+            {"canvas", QJsonObject{{"width", 300}, {"height", 120}}},
+            {"assets", QJsonObject()},
+            {"elements", QJsonArray{frame}},
+        };
+    }
+    static QString json(const QJsonObject &o) { return QString::fromUtf8(QJsonDocument(o).toJson(QJsonDocument::Compact)); }
+
+private slots:
+    void initTestCase()
+    {
+        QStandardPaths::setTestModeEnabled(true);
+        QCoreApplication::setOrganizationName(QStringLiteral("necos-test"));
+        QCoreApplication::setApplicationName(QStringLiteral("necos-test"));
+        QDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/necos-miniplayer").removeRecursively();
+        QDir(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/necos-miniplayer").removeRecursively();
+    }
+
+    void builtinsLoad()
+    {
+        SkinManager m(nullptr);
+        const auto list = m.listSkins();
+        QStringList ids;
+        for (const auto &v : list)
+            ids << v.toMap().value("id").toString();
+        for (const auto &expected : {"builtin:fluffy-cloud", "builtin:neon-hud", "builtin:living-cover", "builtin:bass-orb",
+                                     "builtin:frosted-glass", "builtin:pixel-retro", "builtin:tiny-pill", "builtin:synthwave"})
+            QVERIFY2(ids.contains(QString::fromLatin1(expected)), expected);
+        QCOMPARE(ids.first(), SkinManager::kDefaultSkin); // gallery order: the default comes first
+        QVERIFY(ids.size() >= 25);
+        for (const auto &v : list) {
+            const auto map = v.toMap();
+            const QString id = map.value("id").toString();
+            const auto txt = m.loadSkin(id);
+            QVERIFY2(!txt.isEmpty(), qPrintable(id));
+            const auto obj = QJsonDocument::fromJson(txt.toUtf8()).object();
+            QCOMPARE(obj.value("id").toString(), id);
+            QVERIFY(obj.value("elements").toArray().size() > 0);
+            // Built-in templates: English name, a description, tags, and they fit a gallery card at 1:1.
+            QVERIFY2(!map.value("displayName").toString().isEmpty(), qPrintable(id));
+            QVERIFY2(!map.value("description").toString().isEmpty(), qPrintable(id));
+            QVERIFY2(!map.value("tags").toStringList().isEmpty(), qPrintable(id));
+            const auto canvas = obj.value("canvas").toObject();
+            QVERIFY2(canvas.value("width").toInt() <= 390 && canvas.value("height").toInt() <= 198, qPrintable(id));
+            // No built-in template may need Chromium: the gallery has to stay light.
+            for (const auto &e : obj.value("elements").toArray())
+                QVERIFY2(e.toObject().value("type").toString() != "html", qPrintable(id));
+        }
+    }
+
+    void templatesFollowTheLanguage()
+    {
+        Localization lang(nullptr);
+        SkinManager m(nullptr);
+        auto nameOf = [&m](const QString &id) {
+            for (const auto &v : m.listSkins())
+                if (v.toMap().value("id").toString() == id)
+                    return v.toMap().value("displayName").toString();
+            return QString();
+        };
+        lang.setLanguage(QStringLiteral("en"));
+        QCOMPARE(nameOf("builtin:fluffy-cloud"), QStringLiteral("Fluffy Cloud"));
+        // English stays English even if something else installed translators for the system language.
+        QCOMPARE(QCoreApplication::translate("Templates", "Fluffy Cloud"), QStringLiteral("Fluffy Cloud"));
+        lang.setLanguage(QStringLiteral("pt_BR"));
+        QCOMPARE(nameOf("builtin:fluffy-cloud"), QStringLiteral("Nuvem Fofa"));
+        QCOMPARE(QCoreApplication::translate("Schema", "Album art"), QStringLiteral("Capa do álbum"));
+        QCOMPARE(QCoreApplication::translate("EditorPage", "Light"), QStringLiteral("Claro"));
+        QCOMPARE(QCoreApplication::translate("Schema", "Light"), QStringLiteral("Fino"));
+        lang.setLanguage(QStringLiteral("en"));
+        QCOMPARE(nameOf("builtin:fluffy-cloud"), QStringLiteral("Fluffy Cloud"));
+        // Your own players keep their names in every language.
+        const QString id = m.saveSkin(json(minimalSkin(QStringLiteral("Fluffy Cloud"))));
+        lang.setLanguage(QStringLiteral("pt_BR"));
+        QCOMPARE(nameOf(id), QStringLiteral("Fluffy Cloud"));
+        lang.setLanguage(QStringLiteral("en"));
+        QVERIFY(m.deleteSkin(id));
+    }
+
+    void validateRejectsForeign()
+    {
+        QJsonObject o{{"format", "something-else"}};
+        QVERIFY(!SkinManager::validate(o).isEmpty());
+        QJsonObject future = minimalSkin();
+        future["version"] = 99;
+        QVERIFY(!SkinManager::validate(future).isEmpty());
+    }
+
+    void validateSanitizes()
+    {
+        QJsonObject s = minimalSkin(QString(300, QChar('x')));
+        auto els = s["elements"].toArray();
+        els.append(QJsonObject{{"type", "script"}, {"code", "rm -rf /"}});      // unknown type
+        els.append(QJsonObject{{"type", "text"}, {"x", "abc"}, {"w", 1e9}, {"props", "oops"}, {"show", 3}});
+        s["elements"] = els;
+        s["canvas"] = QJsonObject{{"width", 999999}, {"height", -5}};
+        s["assets"] = QJsonObject{
+            {"ok.png", "data:image/png;base64,iVBORw0KGgo="},
+            {"evil.html", "data:text/html;base64,PHNjcmlwdD4="},
+            {"../escape.png", "data:image/png;base64,AAAA"},
+            {"font.ttf", "data:font/ttf;base64,AAEAAA=="},
+        };
+        QVERIFY(SkinManager::validate(s).isEmpty());
+        const auto out = s["elements"].toArray();
+        QCOMPARE(out.size(), 2);
+        const auto text = out.at(1).toObject();
+        QCOMPARE(text["x"].toDouble(), 0.0);
+        QCOMPARE(text["w"].toDouble(), 4000.0);
+        QVERIFY(text["props"].isObject());
+        QVERIFY(!text.contains("show"));
+        QCOMPARE(s["canvas"].toObject()["width"].toInt(), 2000);
+        QCOMPARE(s["canvas"].toObject()["height"].toInt(), 40);
+        const auto assets = s["assets"].toObject();
+        QVERIFY(assets.contains("ok.png"));
+        QVERIFY(assets.contains("font.ttf"));
+        QVERIFY(!assets.contains("evil.html"));
+        QVERIFY(!assets.contains("../escape.png"));
+        QCOMPARE(s["meta"].toObject()["name"].toString().size(), 80);
+    }
+
+    void saveLoadRoundTrip()
+    {
+        SkinManager m(nullptr);
+        QSignalSpy saved(&m, &SkinManager::skinSaved);
+        const QString id = m.saveSkin(json(minimalSkin(QStringLiteral("Café com Música!"))));
+        QCOMPARE(id, QStringLiteral("cafe-com-musica")); // accents folded into a safe file name
+        QCOMPARE(saved.count(), 1);
+        const auto obj = QJsonDocument::fromJson(m.loadSkin(id).toUtf8()).object();
+        QCOMPARE(obj["meta"].toObject()["name"].toString(), QStringLiteral("Café com Música!"));
+        QCOMPARE(obj["elements"].toArray().size(), 1);
+
+        const QString id2 = m.saveSkin(json(minimalSkin(QStringLiteral("Café com Música!"))));
+        QCOMPARE(id2, QStringLiteral("cafe-com-musica-2"));
+
+        // Saving again with the id keeps the same file.
+        QJsonObject again = minimalSkin(QStringLiteral("Another name"));
+        again["id"] = id;
+        QCOMPARE(m.saveSkin(json(again)), id);
+    }
+
+    void saveBuiltinCreatesCopy()
+    {
+        SkinManager m(nullptr);
+        const QString txt = m.loadSkin("builtin:neon-hud");
+        const QString id = m.saveSkin(txt);
+        QVERIFY(!id.isEmpty());
+        QVERIFY(!m.isBuiltin(id));
+        QVERIFY(m.exists(id));
+        QVERIFY(m.exists("builtin:neon-hud"));
+    }
+
+    void pathTraversalRejected()
+    {
+        SkinManager m(nullptr);
+        QVERIFY(m.loadSkin("../../etc/passwd").isEmpty());
+        QVERIFY(m.loadSkin("builtin:../fluffy-cloud").isEmpty());
+        QVERIFY(m.loadSkin("").isEmpty());
+        QVERIFY(!m.deleteSkin("../x"));
+        QVERIFY(!m.deleteSkin("builtin:fluffy-cloud"));
+        QJsonObject evil = minimalSkin();
+        evil["id"] = "../../../tmp/pwned";
+        const QString id = m.saveSkin(json(evil));
+        QVERIFY(!id.contains('/'));
+        QVERIFY(!QFile::exists("/tmp/pwned.neco"));
+    }
+
+    void importExport()
+    {
+        SkinManager m(nullptr);
+        QTemporaryDir tmp;
+        QJsonObject s = minimalSkin(QStringLiteral("To Share"));
+        s["id"] = "do-not-trust-me";
+        const QString file = tmp.filePath("share"); // no extension: the app adds .neco
+        QCOMPARE(m.exportSkin(json(s), QUrl::fromLocalFile(file)), QString());
+        QVERIFY(QFile::exists(file + ".neco"));
+        QFile exportedFile(file + ".neco");
+        QVERIFY(exportedFile.open(QIODevice::ReadOnly));
+        const auto exported = QJsonDocument::fromJson(exportedFile.readAll()).object();
+        QVERIFY(!exported.contains("id"));
+
+        const auto r = m.importSkin(QUrl::fromLocalFile(file + ".neco"));
+        QVERIFY(r["ok"].toBool());
+        QCOMPARE(r["name"].toString(), QStringLiteral("To Share"));
+        QVERIFY(r["id"].toString() != "do-not-trust-me");
+
+        QFile junk(tmp.filePath("junk.neco"));
+        QVERIFY(junk.open(QIODevice::WriteOnly));
+        junk.write("this is not json");
+        junk.close();
+        QVERIFY(!m.importSkin(QUrl::fromLocalFile(junk.fileName()))["ok"].toBool());
+        QVERIFY(!m.importSkin(QUrl::fromLocalFile(tmp.filePath("missing.neco")))["ok"].toBool());
+        QCOMPARE(m.suggestedFileName(json(s)), QStringLiteral("to-share.neco"));
+    }
+
+    void duplicateAndDelete()
+    {
+        SkinManager m(nullptr);
+        const QString id = m.duplicateSkin("builtin:pixel-retro");
+        QVERIFY(!id.isEmpty());
+        const auto obj = QJsonDocument::fromJson(m.loadSkin(id).toUtf8()).object();
+        QVERIFY(obj["meta"].toObject()["name"].toString().endsWith("(copy)"));
+        m.setActiveSkinId(id);
+        QCOMPARE(m.activeSkinId(), id);
+        QVERIFY(m.deleteSkin(id));
+        QVERIFY(!m.exists(id));
+        QCOMPARE(m.activeSkinId(), SkinManager::kDefaultSkin); // deleting the active one falls back to the default
+    }
+
+    void activeSkinPersists()
+    {
+        {
+            SkinManager m(nullptr);
+            m.setActiveSkinId("does-not-exist");
+            QVERIFY(m.activeSkinId() != "does-not-exist");
+            m.setActiveSkinId("builtin:bass-orb");
+        }
+        SkinManager again(nullptr);
+        QCOMPARE(again.activeSkinId(), QStringLiteral("builtin:bass-orb"));
+        again.setActiveSkinId(SkinManager::kDefaultSkin);
+    }
+
+    void assets()
+    {
+        SkinManager m(nullptr);
+        QTemporaryDir tmp;
+        QImage img(64, 32, QImage::Format_ARGB32);
+        img.fill(Qt::red);
+        QVERIFY(img.save(tmp.filePath("kitty.png")));
+        const auto a = m.fileToAsset(QUrl::fromLocalFile(tmp.filePath("kitty.png")));
+        QVERIFY(a["ok"].toBool());
+        QCOMPARE(a["kind"].toString(), QStringLiteral("image"));
+        QCOMPARE(a["width"].toInt(), 64);
+        QCOMPARE(a["height"].toInt(), 32);
+        QVERIFY(a["data"].toString().startsWith("data:image/png;base64,"));
+
+        const QUrl url = m.assetUrl(a["data"].toString());
+        QVERIFY(url.isLocalFile());
+        QVERIFY(QFile::exists(url.toLocalFile()));
+        QCOMPARE(QImage(url.toLocalFile()).size(), QSize(64, 32));
+        QCOMPARE(m.assetUrl(a["data"].toString()), url); // cache
+        QVERIFY(m.assetUrl("data:text/html;base64,PHA+").isEmpty());
+        QVERIFY(m.assetUrl("javascript:alert(1)").isEmpty());
+
+        QFile txt(tmp.filePath("note.txt"));
+        QVERIFY(txt.open(QIODevice::WriteOnly));
+        txt.write("hi");
+        txt.close();
+        QVERIFY(!m.fileToAsset(QUrl::fromLocalFile(txt.fileName()))["ok"].toBool());
+    }
+
+    void animatedGifsBecomeAssets()
+    {
+        // Small animated GIFs shipped with the tests (tests/data).
+        const QString dir = qEnvironmentVariable("NECO_TEST_DATA");
+        if (dir.isEmpty())
+            QSKIP("NECO_TEST_DATA is not set");
+        QVERIFY(!QDir(dir).entryList({"*.gif"}).isEmpty());
+        SkinManager m(nullptr);
+        for (const auto &name : QDir(dir).entryList({"*.gif"})) {
+            const auto a = m.fileToAsset(QUrl::fromLocalFile(dir + '/' + name));
+            QVERIFY2(a["ok"].toBool(), qPrintable(name));
+            QCOMPARE(a["kind"].toString(), QStringLiteral("image"));
+            QVERIFY(a["data"].toString().startsWith("data:image/gif;base64,"));
+            QVERIFY(a["width"].toInt() > 0);
+        }
+    }
+
+    void svgImport()
+    {
+        const QByteArray svg =
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 50\">"
+            "<defs><clipPath id=\"c\"><rect width=\"1\" height=\"1\"/></clipPath></defs>"
+            "<path d=\"M0 0 L10 0 L10 10 Z\"/>"
+            "<g transform=\"translate(20, 5)\"><rect x=\"0\" y=\"0\" width=\"10\" height=\"10\" rx=\"2\"/></g>"
+            "<circle cx=\"50\" cy=\"25\" r=\"5\"/>"
+            "<polygon points=\"60,0 70,10 60,10\"/>"
+            "</svg>";
+        const auto r = SkinManager::svgToPath(svg);
+        QVERIFY(r["ok"].toBool());
+        QCOMPARE(r["viewBox"].toString(), QStringLiteral("0 0 100 50"));
+        const QString d = r["path"].toString();
+        QVERIFY(d.startsWith("M0 0 L10 0"));
+        QVERIFY(d.contains("M22 5"));          // rect moved by the <g> translate
+        QVERIFY(d.contains("A5 5 0 1 1 55 25"));  // circle
+        QVERIFY(d.contains("M60 0 L70 10 L60 10 Z"));
+        QVERIFY(!d.contains("H1 V1"));         // the clipPath rect is ignored
+
+        QVERIFY(!SkinManager::svgToPath("<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>")["ok"].toBool());
+        QVERIFY(!SkinManager::svgToPath("<svg><path d=")["ok"].toBool());
+        const auto warn = SkinManager::svgToPath("<svg viewBox=\"0 0 10 10\"><path transform=\"rotate(45)\" d=\"M0 0 H5 V5 Z\"/></svg>");
+        QVERIFY(warn["ok"].toBool());
+        QVERIFY(!warn["warning"].toString().isEmpty());
+    }
+
+    void oddFilenamesNormalized()
+    {
+        const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/necos-miniplayer/skins";
+        QDir().mkpath(dir);
+        QFile f(dir + "/My New Skin.neco");
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(QJsonDocument(minimalSkin(QStringLiteral("Dropped in the folder"))).toJson());
+        f.close();
+        SkinManager m(nullptr);
+        bool found = false;
+        for (const auto &v : m.listSkins()) {
+            const auto map = v.toMap();
+            if (map["name"].toString() == "Dropped in the folder") {
+                found = true;
+                QVERIFY(!m.loadSkin(map["id"].toString()).isEmpty());
+            }
+        }
+        QVERIFY(found);
+    }
+};
+
+QTEST_GUILESS_MAIN(TstSkins)
+#include "tst_skins.moc"

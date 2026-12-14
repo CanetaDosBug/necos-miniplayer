@@ -1,0 +1,189 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+// Settings: language, the floating player, hiding/showing it, music source, visualizer, system.
+Dialog {
+    id: dlg
+    property var host // the app root (Main.qml)
+    modal: true
+    parent: Overlay.overlay
+    x: Math.round(((parent ? parent.width : 0) - width) / 2)
+    y: Math.round(((parent ? parent.height : 0) - height) / 2)
+    width: 560
+    height: Math.min(parent ? parent.height - 60 : 760, 780)
+    padding: 0
+    header: null
+    background: Rectangle { radius: Theme.radius + 4; color: Theme.panel; border.color: Theme.borderStrong }
+    Overlay.modal: Rectangle { color: "#a60a0810" }
+
+    component Heading: Label {
+        color: Theme.accent
+        font.pixelSize: 12
+        font.weight: Font.Bold
+        font.capitalization: Font.AllUppercase
+        font.letterSpacing: 1
+        Layout.topMargin: 14
+    }
+    component Hint: Label {
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        color: Theme.faint
+        font.pixelSize: 12
+    }
+    component Toggle: ToggleSwitch {
+        Layout.fillWidth: true
+    }
+
+    contentItem: ColumnLayout {
+        spacing: 0
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.margins: 18
+            Icon { Layout.preferredWidth: 22; Layout.preferredHeight: 22; name: "settings"; color: Theme.accent }
+            Label { text: qsTr("Settings"); color: Theme.text; font.pixelSize: 18; font.weight: Font.Bold; Layout.fillWidth: true; Layout.leftMargin: 6 }
+            IconButton { iconName: "close"; tip: qsTr("Close (Esc)"); onClicked: dlg.close() }
+        }
+        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
+
+        ScrollView {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            contentWidth: availableWidth
+            clip: true
+
+            ColumnLayout {
+                width: dlg.width - 44
+                x: 22
+                spacing: 8
+
+                // ---------------------------------------------------------------- language
+                Heading { text: qsTr("Language") }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Icon { Layout.preferredWidth: 18; Layout.preferredHeight: 18; name: "language"; color: Theme.dim }
+                    ComboBox {
+                        Layout.fillWidth: true
+                        model: Lang.languages
+                        textRole: "name"
+                        valueRole: "code"
+                        currentIndex: Math.max(0, Lang.languages.findIndex(l => l.code === Lang.language))
+                        onActivated: Lang.language = currentValue
+                    }
+                }
+
+                // ---------------------------------------------------------------- player
+                Heading { text: qsTr("Floating player") }
+                Label { text: qsTr("Size: %1%").arg(Math.round(Floating.scale * 100)); color: Theme.text }
+                Slider {
+                    Layout.fillWidth: true
+                    from: 0.5; to: 2.5; stepSize: 0.05
+                    value: Floating.scale
+                    onMoved: Floating.scale = value
+                }
+                Label { text: qsTr("Opacity: %1%").arg(Math.round(Floating.playerOpacity * 100)); color: Theme.text }
+                Slider {
+                    Layout.fillWidth: true
+                    from: 0.2; to: 1; stepSize: 0.05
+                    value: Floating.playerOpacity
+                    onMoved: Floating.playerOpacity = value
+                }
+                Label { text: qsTr("Monitor"); color: Theme.text }
+                ComboBox {
+                    Layout.fillWidth: true
+                    model: Floating.screens
+                    currentIndex: Math.max(0, Floating.screens.indexOf(Floating.screenName))
+                    onActivated: (i) => Floating.screenName = Floating.screens[i]
+                }
+                Hint { text: qsTr("Tip: you can also just drag the player to another monitor.") }
+                Toggle { text: qsTr("Show buttons on hover (shrink, hide, menu)"); checked: Floating.hoverButtons; onToggled: Floating.hoverButtons = checked }
+                Toggle { text: qsTr("Lock position"); checked: Floating.locked; onToggled: Floating.locked = checked }
+                Toggle { text: qsTr("Pause animations while the music is paused (saves CPU)"); checked: Floating.freezeWhenPaused; onToggled: Floating.freezeWhenPaused = checked }
+                Toggle { text: qsTr("Ignore the mouse (clicks go through the player)"); checked: Floating.clickThrough; onToggled: Floating.clickThrough = checked }
+                Hint { visible: Floating.clickThrough; text: qsTr("While clicks go through, turn this off from the tray icon menu.") }
+                Toggle { text: qsTr("Stay above fullscreen apps (games, videos)"); checked: Floating.aboveFullscreen; onToggled: Floating.aboveFullscreen = checked }
+                Hint { text: qsTr("Off: fullscreen games and videos cover the player, so it never gets in the way.") }
+                PillButton { text: qsTr("Move the player back to the corner"); compact: true; onClicked: Floating.resetPosition() }
+
+                // ---------------------------------------------------------------- hide & show
+                Heading { text: qsTr("Hide and bring back") }
+                Toggle { text: qsTr("Show the player"); checked: Floating.shown; onToggled: Floating.shown = checked }
+                Toggle {
+                    text: qsTr("Shrink to a bubble")
+                    checked: Floating.collapsed
+                    onToggled: if (dlg.host) dlg.host.setCollapsed(checked)
+                }
+                Toggle { text: qsTr("Hide when nothing is playing"); checked: Floating.hideWhenIdle; onToggled: Floating.hideWhenIdle = checked }
+                RowLayout {
+                    Layout.fillWidth: true
+                    visible: Floating.shortcutSupported
+                    spacing: 10
+                    Label { text: qsTr("Show/hide from anywhere"); color: Theme.text; Layout.fillWidth: true }
+                    KeyRecorder {
+                        sequence: Floating.toggleShortcut
+                        onRecorded: (seq) => Floating.toggleShortcut = seq
+                    }
+                }
+                Hint {
+                    text: Floating.shortcutSupported
+                        ? qsTr("Click the box and press a new combination. Esc cancels, Backspace removes it.")
+                        : qsTr("This desktop has no system-wide shortcuts for apps. Use the tray icon: a click shows or hides the player.")
+                }
+                Hint { text: qsTr("The tray icon also hides and shows it: left click toggles, middle click plays/pauses.") }
+
+                // ---------------------------------------------------------------- music
+                Heading { text: qsTr("Music") }
+                Label { text: qsTr("Where the music comes from"); color: Theme.text }
+                ComboBox {
+                    Layout.fillWidth: true
+                    readonly property var ids: [""].concat(Media.players)
+                    model: [qsTr("Automatic (whatever is playing)")].concat(Media.playerNames)
+                    currentIndex: Math.max(0, ids.indexOf(Media.preferredPlayer))
+                    onActivated: (i) => Media.preferredPlayer = ids[i]
+                }
+                Hint {
+                    text: Media.available
+                        ? qsTr("Found: %1. Playing now in: %2").arg(Media.playerNames.join(", ")).arg(Media.playerName || "—")
+                        : qsTr("No music app found. Open Spotify, YouTube, YouTube Music, SoundCloud, VLC… (browsers count too).")
+                }
+
+                // ---------------------------------------------------------------- visualizer
+                Heading { text: qsTr("Visualizer") }
+                RowLayout {
+                    Label { text: qsTr("Frames per second"); color: Theme.text }
+                    Item { Layout.fillWidth: true }
+                    ComboBox {
+                        model: [30, 60]
+                        currentIndex: Audio.fps >= 60 ? 1 : 0
+                        onActivated: Audio.fps = currentValue
+                    }
+                }
+                Hint { text: qsTr("30 frames per second uses less CPU; 60 is smoother.") }
+                Label { text: qsTr("Sound sensitivity: %1×").arg(Audio.sensitivity.toFixed(1)); color: Theme.text }
+                Slider {
+                    Layout.fillWidth: true
+                    from: 0.3; to: 3; stepSize: 0.1
+                    value: Audio.sensitivity
+                    onMoved: Audio.sensitivity = value
+                }
+                Label {
+                    visible: !Audio.captureAvailable
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                    color: Theme.danger
+                    text: qsTr("Could not capture the system audio: visualizers are in demo mode.")
+                }
+
+                // ---------------------------------------------------------------- system
+                Heading { text: qsTr("System") }
+                Toggle { text: qsTr("Start with the computer"); checked: Floating.autostart; onToggled: Floating.autostart = checked }
+                Hint {
+                    text: qsTr("Version %1 · platform: %2").arg(Qt.application.version).arg(Floating.platform)
+                        + (Floating.layerShell ? " · " + qsTr("always-on-top overlay (layer-shell)") : "")
+                        + (Floating.blurSupported ? " · " + qsTr("KDE glass available") : "")
+                }
+                Item { Layout.preferredHeight: 16 }
+            }
+        }
+    }
+}

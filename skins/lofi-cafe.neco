@@ -1,0 +1,252 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Lo-fi Café",
+  "author": "Neco's Miniplayer",
+  "description": "A paper ticket in coffee tones, with a café cat keeping you company.",
+  "tags": [
+   "chill",
+   "cute"
+  ]
+ },
+ "canvas": {
+  "width": 388,
+  "height": 160
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Ticket",
+   "x": 10,
+   "y": 12,
+   "w": 368,
+   "h": 136,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "ticket",
+    "radius": 16,
+    "bump": 10,
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#fff7ecdc",
+    "fill2": "#ffeedcc4",
+    "stroke": "#ffcfb08a",
+    "strokeWidth": 1.5
+   },
+   "fx": {
+    "glow": 0.3,
+    "glowColor": "#55000000",
+    "shadowY": 4
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Perforation",
+   "x": 118,
+   "y": 26,
+   "w": 4,
+   "h": 108,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "custom",
+    "path": "M2 0 V100",
+    "viewBox": "0 0 4 100",
+    "fillType": "none",
+    "stroke": "#ffcfb08a",
+    "strokeWidth": 1.5,
+    "dash": "dashed"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 24,
+   "y": 38,
+   "w": 84,
+   "h": 84,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 14,
+    "placeholder": "#ffc9a27e"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 134,
+   "y": 32,
+   "w": 220,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Noto Serif",
+    "size": 17,
+    "weight": "700",
+    "color": "#ff5b3a24",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 134,
+   "y": 56,
+   "w": 220,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Noto Serif",
+    "size": 13,
+    "italic": true,
+    "color": "#ff9a7556",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 134,
+   "y": 82,
+   "w": 160,
+   "h": 10,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "dots",
+    "thickness": 6,
+    "color": "#ffa0673c",
+    "track": "#33a0673c"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 146,
+   "y": 103,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ff8a5a36",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 178,
+   "y": 100,
+   "w": 32,
+   "h": 32,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "rounded",
+    "color": "#fff7ecdc",
+    "bg": "#ff8a5a36",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 216,
+   "y": 103,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ff8a5a36",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Café cat",
+   "x": 300,
+   "y": 92,
+   "w": 58,
+   "h": 54,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#ffc9a27e",
+    "color2": "#fff2b8a0",
+    "speed": 0.6,
+    "beatSync": true,
+    "src": "builtin:cat"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "playpause"
+  }
+ ]
+}

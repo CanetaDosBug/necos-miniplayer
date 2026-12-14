@@ -1,0 +1,426 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Cassette",
+  "author": "Neco's Miniplayer",
+  "description": "A mixtape with a handwritten label. The reels turn while the music plays.",
+  "tags": [
+   "retro",
+   "cute"
+  ]
+ },
+ "canvas": {
+  "width": 380,
+  "height": 180
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Cassette",
+   "x": 10,
+   "y": 10,
+   "w": 360,
+   "h": 160,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 18,
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#ff3d3654",
+    "fill2": "#ff2a2540",
+    "stroke": "#ff58507a",
+    "strokeWidth": 2
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#88000000",
+    "shadowY": 5
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Screws",
+   "x": 18,
+   "y": 18,
+   "w": 344,
+   "h": 144,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 12,
+    "fillType": "none",
+    "stroke": "#1affffff",
+    "strokeWidth": 1,
+    "dash": "dotted"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Label",
+   "x": 30,
+   "y": 24,
+   "w": 320,
+   "h": 62,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 10,
+    "fillType": "solid",
+    "fill": "#fffff3dc",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Label stripe",
+   "x": 30,
+   "y": 74,
+   "w": 320,
+   "h": 6,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "fillType": "linear",
+    "angle": 90,
+    "fill": "#ffff8fab",
+    "fill2": "#ffb07cff",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 44,
+   "y": 30,
+   "w": 292,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Fantasque Sans Mono",
+    "size": 18,
+    "color": "#ff3b2f4f",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 44,
+   "y": 52,
+   "w": 292,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Fantasque Sans Mono",
+    "size": 13,
+    "color": "#ff8a7397",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Tape window",
+   "x": 92,
+   "y": 94,
+   "w": 196,
+   "h": 48,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 24,
+    "fillType": "solid",
+    "fill": "#ff19162a",
+    "stroke": "#ff5d5680",
+    "strokeWidth": 2
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Left tape",
+   "x": 100,
+   "y": 98,
+   "w": 40,
+   "h": 40,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ff5a3d33",
+    "fill2": "#ff2e1f1a",
+    "stroke": "#ff7a5a4a",
+    "strokeWidth": 1
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Left hub",
+   "x": 110,
+   "y": 108,
+   "w": 20,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "solid",
+    "fill": "#fff3eef8",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Left teeth",
+   "x": 113,
+   "y": 111,
+   "w": 14,
+   "h": 14,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "star",
+    "sides": 6,
+    "inner": 0.45,
+    "fillType": "solid",
+    "fill": "#ff3d3654",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {
+    "type": "spin",
+    "speed": 0.45
+   },
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Right tape",
+   "x": 240,
+   "y": 98,
+   "w": 40,
+   "h": 40,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ff5a3d33",
+    "fill2": "#ff2e1f1a",
+    "stroke": "#ff7a5a4a",
+    "strokeWidth": 1
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Right hub",
+   "x": 250,
+   "y": 108,
+   "w": 20,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "solid",
+    "fill": "#fff3eef8",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Right teeth",
+   "x": 253,
+   "y": 111,
+   "w": 14,
+   "h": 14,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "star",
+    "sides": 6,
+    "inner": 0.45,
+    "fillType": "solid",
+    "fill": "#ff3d3654",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {
+    "type": "spin",
+    "speed": 0.45
+   },
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 171,
+   "y": 99,
+   "w": 38,
+   "h": 38,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "bg": "#ffff8fab",
+    "color": "#ffffffff",
+    "action": "playpause"
+   },
+   "fx": {
+    "glow": 0.3,
+    "glowColor": "#88ff8fab"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 46,
+   "y": 104,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffd8cfee",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 306,
+   "y": 104,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffd8cfee",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 40,
+   "y": 152,
+   "w": 300,
+   "h": 8,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "line",
+    "thickness": 4,
+    "color": "#ffff8fab",
+    "color2": "#ffb07cff",
+    "track": "#22ffffff",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

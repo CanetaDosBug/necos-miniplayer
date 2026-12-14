@@ -1,0 +1,227 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Prism",
+  "author": "Neco's Miniplayer",
+  "description": "A rainbow border that keeps turning, with a rainbow spectrum to match.",
+  "tags": [
+   "futuristic"
+  ]
+ },
+ "canvas": {
+  "width": 388,
+  "height": 152
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Panel",
+   "x": 10,
+   "y": 10,
+   "w": 368,
+   "h": 132,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 26,
+    "fillType": "linear",
+    "angle": 160,
+    "fill": "#f5121019",
+    "fill2": "#f51b1726",
+    "strokeType": "conic",
+    "stroke": "#ffff5e7e",
+    "stroke2": "#ff5effc0",
+    "stroke3": "#ff6e7bff",
+    "strokeWidth": 3,
+    "strokeSpin": 3.5
+   },
+   "fx": {
+    "glow": 0.5,
+    "glowColor": "#77c08bff"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 28,
+   "y": 30,
+   "w": 92,
+   "h": 92,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 18,
+    "placeholder": "#ff3a2f5a"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 134,
+   "y": 28,
+   "w": 228,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 17,
+    "weight": "700",
+    "color": "#ffffffff",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 134,
+   "y": 52,
+   "w": 228,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 12,
+    "color": "#ffbab4d6",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 134,
+   "y": 78,
+   "w": 228,
+   "h": 12,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "bar",
+    "thickness": 5,
+    "color": "#ffff5e7e",
+    "color2": "#ff6e7bff",
+    "track": "#22ffffff",
+    "knob": true
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 134,
+   "y": 102,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffe8e4f5",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 168,
+   "y": 98,
+   "w": 36,
+   "h": 36,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "color": "#ff1b1726",
+    "bg": "#ffffffff",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 210,
+   "y": 102,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffe8e4f5",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "visualizer",
+   "name": "Rainbow spectrum",
+   "x": 262,
+   "y": 100,
+   "w": 100,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "bars",
+    "bands": 12,
+    "rainbow": true,
+    "gap": 0.35,
+    "roundness": 1
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

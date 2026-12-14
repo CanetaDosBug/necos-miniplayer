@@ -1,0 +1,254 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Ocean",
+  "author": "Neco's Miniplayer",
+  "description": "Deep blue waves with bubbles rising to the surface.",
+  "tags": [
+   "chill"
+  ]
+ },
+ "canvas": {
+  "width": 380,
+  "height": 160
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Sea",
+   "x": 10,
+   "y": 10,
+   "w": 360,
+   "h": 140,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "wave",
+    "bump": 14,
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#ff0d4466",
+    "fill2": "#ff06213a",
+    "stroke": "#ff2f8bb5",
+    "strokeWidth": 2
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#882f8bb5",
+    "shadowY": 3
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "visualizer",
+   "name": "Swell",
+   "x": 22,
+   "y": 108,
+   "w": 336,
+   "h": 34,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "wave",
+    "bands": 36,
+    "color": "#3360d0ff",
+    "color2": "#2260a0ff",
+    "lineWidth": 1.5,
+    "fill": true
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "particles",
+   "name": "Bubbles",
+   "x": 22,
+   "y": 20,
+   "w": 336,
+   "h": 122,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "kind": "bubbles",
+    "color": "#aa9fe8ff",
+    "direction": "up",
+    "rate": 2,
+    "size": 9,
+    "speed": 20,
+    "beatBurst": true,
+    "burstCount": 3
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 28,
+   "y": 36,
+   "w": 84,
+   "h": 84,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "borderWidth": 2,
+    "borderColor": "#ff7fdcff",
+    "placeholder": "#ff1f6f99"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 126,
+   "y": 36,
+   "w": 226,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 16,
+    "weight": "700",
+    "color": "#ffffffff",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 126,
+   "y": 58,
+   "w": 226,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 12,
+    "color": "#ff9fdcf0",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 126,
+   "y": 82,
+   "w": 226,
+   "h": 12,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "wave",
+    "thickness": 5,
+    "color": "#ff7fdcff",
+    "track": "#267fdcff",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 156,
+   "y": 101,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffbfeeff",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 188,
+   "y": 98,
+   "w": 32,
+   "h": 32,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "color": "#ffffffff",
+    "bg": "#ff1f9fd0",
+    "action": "playpause"
+   },
+   "fx": {
+    "glow": 0.3,
+    "glowColor": "#887fdcff"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 226,
+   "y": 101,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffbfeeff",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+import QtQuick
+
+// Soft glow or drop shadow *behind* an item: a blurred, tinted silhouette of `source`.
+// The item itself keeps rendering normally on top, so text and edges stay sharp.
+Item {
+    id: fx
+    property Item source
+    property color color: "#aaff8fc7"
+    property real radius: 16    // blur radius, logical pixels
+    property real offsetY: 0
+    property real strength: 1
+    property real pixelScale: 1 // outside zoom, keeps the mip choice right
+
+    readonly property real pad: Math.ceil(radius + Math.abs(offsetY) + 2)
+    readonly property real res: 0.5 // the glow is blurry anyway: half resolution is plenty
+    x: -pad
+    y: -pad + offsetY
+    width: (source ? source.width : 0) + pad * 2
+    height: (source ? source.height : 0) + pad * 2
+
+    ShaderEffectSource {
+        id: silhouette
+        visible: false
+        sourceItem: fx.source
+        sourceRect: Qt.rect(-fx.pad, -fx.pad, fx.width, fx.height)
+        textureSize: Qt.size(Math.max(8, Math.ceil(fx.width * fx.res)), Math.max(8, Math.ceil(fx.height * fx.res)))
+        mipmap: true
+        smooth: true
+        hideSource: false
+    }
+
+    ShaderEffect {
+        anchors.fill: parent
+        readonly property var source: silhouette
+        readonly property vector4d tint: Qt.vector4d(fx.color.r, fx.color.g, fx.color.b, fx.color.a)
+        readonly property point spread: Qt.point(fx.radius / Math.max(1, fx.width), fx.radius / Math.max(1, fx.height))
+        // Mip level whose texels span about a third of the radius, minus the level the GPU
+        // already picks for drawing this texture at its on-screen size.
+        readonly property real lodBias: Math.max(0, Math.log2(Math.max(1, fx.radius / 3 * fx.res)))
+                                        - Math.log2(fx.res / Math.max(0.25, Screen.devicePixelRatio * fx.pixelScale))
+        readonly property real strength: fx.strength
+        fragmentShader: "qrc:/shaders/glow.frag.qsb"
+    }
+}

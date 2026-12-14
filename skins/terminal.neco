@@ -1,0 +1,389 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Terminal",
+  "author": "Neco's Miniplayer",
+  "description": "A tiny shell window: monospaced, green and blinking.",
+  "tags": [
+   "retro",
+   "minimal"
+  ]
+ },
+ "canvas": {
+  "width": 380,
+  "height": 150
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Window",
+   "x": 10,
+   "y": 10,
+   "w": 360,
+   "h": 130,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 10,
+    "fillType": "solid",
+    "fill": "#f50c0f0c",
+    "stroke": "#ff2b3a2b",
+    "strokeWidth": 1.5
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#88000000",
+    "shadowY": 4
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Title bar",
+   "x": 11,
+   "y": 11,
+   "w": 358,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "fillType": "solid",
+    "fill": "#ff161b16",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Close",
+   "x": 22,
+   "y": 18,
+   "w": 9,
+   "h": 9,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "solid",
+    "fill": "#ffff5f57",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Minimize",
+   "x": 35,
+   "y": 18,
+   "w": 9,
+   "h": 9,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "solid",
+    "fill": "#fffebc2e",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Zoom",
+   "x": 48,
+   "y": 18,
+   "w": 9,
+   "h": 9,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "solid",
+    "fill": "#ff28c840",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Path",
+   "x": 120,
+   "y": 14,
+   "w": 140,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 10,
+    "align": "center",
+    "color": "#ff6b7d6b",
+    "text": "~/music"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Prompt",
+   "x": 24,
+   "y": 40,
+   "w": 150,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 12,
+    "color": "#ff5fd35f",
+    "overflow": "elide",
+    "text": "$ now-playing"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Cursor",
+   "x": 128,
+   "y": 40,
+   "w": 12,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 12,
+    "color": "#ff5fd35f",
+    "text": "▋"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {
+    "type": "blink",
+    "speed": 0.5,
+    "amount": 1
+   },
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 24,
+   "y": 60,
+   "w": 336,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 14,
+    "weight": "700",
+    "color": "#ffd2ffd2",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 24,
+   "y": 80,
+   "w": 336,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 12,
+    "color": "#ff7fbf7f",
+    "text": "by {artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 24,
+   "y": 104,
+   "w": 240,
+   "h": 10,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "segments",
+    "thickness": 8,
+    "color": "#ff5fd35f",
+    "track": "#1f5fd35f"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Time",
+   "x": 270,
+   "y": 101,
+   "w": 88,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 10,
+    "align": "right",
+    "color": "#aa5fd35f",
+    "overflow": "elide",
+    "text": "{position}/{duration}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 22,
+   "y": 118,
+   "w": 20,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#bb5fd35f",
+    "iconScale": 0.8,
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 44,
+   "y": 116,
+   "w": 24,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ff5fd35f",
+    "iconScale": 0.85,
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 70,
+   "y": 118,
+   "w": 20,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#bb5fd35f",
+    "iconScale": 0.8,
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "visualizer",
+   "name": "Meter",
+   "x": 290,
+   "y": 118,
+   "w": 68,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "dots",
+    "bands": 10,
+    "color": "#ff5fd35f",
+    "color2": "#ffd2ffd2",
+    "gap": 0.3,
+    "roundness": 0
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

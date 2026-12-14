@@ -1,0 +1,242 @@
+cmake_minimum_required(VERSION 3.21)
+project(necos-miniplayer VERSION 1.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
+option(NECO_BUILD_TESTS "Build the automated tests" ON)
+
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 Svg Network ShaderTools LinguistTools)
+qt_standard_project_setup(REQUIRES 6.8 I18N_SOURCE_LANGUAGE en I18N_TRANSLATED_LANGUAGES pt_BR)
+
+# ------------------------------------------------------------------------------------------------
+# Core (C++ + the "Necos" QML module): shared by the app and the tests
+# ------------------------------------------------------------------------------------------------
+qt_add_library(necos_core STATIC
+    src/core/mediabackend.h
+    src/core/mediacontroller.h src/core/mediacontroller.cpp
+    src/core/systemvolume.h
+    src/core/audiocapture.h
+    src/core/audioanalyzer.h src/core/audioanalyzer.cpp
+    src/core/visualizeritem.h src/core/visualizeritem.cpp
+    src/core/skinmanager.h src/core/skinmanager.cpp
+    src/core/overlaycontroller.h src/core/overlaycontroller.cpp
+    src/core/dragghost.h src/core/dragghost.cpp
+    src/core/globalshortcut.h src/core/globalshortcut.cpp
+    src/core/localization.h src/core/localization.cpp
+)
+target_include_directories(necos_core PUBLIC src/core)
+target_compile_definitions(necos_core PUBLIC PROJECT_VERSION="${PROJECT_VERSION}")
+target_link_libraries(necos_core PUBLIC
+    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Svg Qt6::Network)
+
+set(QML_SOURCES
+    qml/Main.qml
+    qml/RenderHost.qml
+    qml/Bubble.qml
+    qml/engine/Schema.js
+    qml/engine/Paths.js
+    qml/engine/SvgPath.js
+    qml/engine/SkinRenderer.qml
+    qml/engine/ElementHost.qml
+    qml/engine/NowPlaying.qml
+    qml/engine/Icon.qml
+    qml/engine/ImageFx.qml
+    qml/engine/GlowFx.qml
+    qml/engine/elements/ElementBase.qml
+    qml/engine/elements/FrameElement.qml
+    qml/engine/elements/CoverElement.qml
+    qml/engine/elements/TextElement.qml
+    qml/engine/elements/ProgressElement.qml
+    qml/engine/elements/ButtonElement.qml
+    qml/engine/elements/VisualizerElement.qml
+    qml/engine/elements/OrbElement.qml
+    qml/engine/elements/StickerElement.qml
+    qml/engine/elements/CatSticker.qml
+    qml/engine/elements/ParticlesElement.qml
+    qml/engine/elements/HtmlElement.qml
+    qml/ui/Theme.qml
+    qml/ui/AppWindow.qml
+    qml/ui/Gallery.qml
+    qml/ui/SkinCard.qml
+    qml/ui/EditorPage.qml
+    qml/ui/LayerList.qml
+    qml/ui/AddElementPopup.qml
+    qml/ui/Inspector.qml
+    qml/ui/InspectorSection.qml
+    qml/ui/FieldRow.qml
+    qml/ui/ColorField.qml
+    qml/ui/PillButton.qml
+    qml/ui/IconButton.qml
+    qml/ui/SettingsDialog.qml
+    qml/ui/ShortcutsDialog.qml
+    qml/ui/KeyRecorder.qml
+    qml/ui/ToggleSwitch.qml
+    qml/ui/ConfirmDialog.qml
+    qml/ui/Toast.qml
+)
+# All QML/JS files live at the module root, so types see each other without relative imports.
+foreach(_f IN LISTS QML_SOURCES)
+    get_filename_component(_name ${_f} NAME)
+    set_source_files_properties(${_f} PROPERTIES QT_RESOURCE_ALIAS ${_name})
+endforeach()
+set_source_files_properties(qml/ui/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
+qt_add_qml_module(necos_core
+    URI Necos
+    VERSION 1.0
+    OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/Necos
+    QML_FILES ${QML_SOURCES}
+)
+
+qt_add_shaders(necos_core "necos_shaders"
+    PREFIX /
+    FILES shaders/imagefx.frag shaders/glow.frag shaders/gradient.frag
+)
+
+file(GLOB BUILTIN_SKINS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS skins/*.neco)
+qt_add_resources(necos_core "necos_assets"
+    PREFIX /
+    FILES ${BUILTIN_SKINS}
+)
+qt_add_resources(necos_core "necos_icons"
+    PREFIX /icons
+    BASE data
+    FILES data/necos-miniplayer.svg
+)
+# Bundled OFL fonts, so every template looks the same on every computer.
+file(GLOB BUNDLED_FONTS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS fonts/*.ttf)
+qt_add_resources(necos_core "necos_fonts"
+    PREFIX /
+    FILES ${BUNDLED_FONTS}
+)
+
+# ---- Platform integration ----
+if(WIN32)
+    # Windows: SMTC (what is playing, via C++/WinRT), WASAPI loopback (audio), endpoint volume,
+    # RegisterHotKey (global shortcut). All of it ships with the Windows SDK.
+    target_sources(necos_core PRIVATE
+        src/core/platform/smtcbackend.cpp
+        src/core/platform/systemvolume_win.cpp
+        src/core/platform/audiocapture_wasapi.cpp)
+    target_link_libraries(necos_core PUBLIC windowsapp ole32 oleaut32 shell32 user32 uuid)
+    target_compile_definitions(necos_core PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
+    if(MSVC)
+        target_compile_options(necos_core PRIVATE /EHsc /bigobj /utf-8 /permissive-)
+    endif()
+elseif(UNIX AND NOT APPLE)
+    # Linux: MPRIS (D-Bus), PulseAudio/PipeWire monitor (audio), layer-shell (overlay),
+    # KWin glass, KGlobalAccel (global shortcut on Plasma).
+    find_package(Qt6 REQUIRED COMPONENTS DBus)
+    target_link_libraries(necos_core PUBLIC Qt6::DBus)
+    target_sources(necos_core PRIVATE
+        src/core/platform/mprisbackend.cpp
+        src/core/platform/systemvolume_linux.cpp)
+    target_compile_definitions(necos_core PUBLIC HAVE_MPRIS)
+
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(PULSE IMPORTED_TARGET libpulse-simple)
+    if(PULSE_FOUND)
+        target_sources(necos_core PRIVATE src/core/platform/audiocapture_pulse.cpp)
+        target_link_libraries(necos_core PUBLIC PkgConfig::PULSE)
+        target_compile_definitions(necos_core PUBLIC HAVE_PULSE)
+    else()
+        target_sources(necos_core PRIVATE src/core/platform/nocapture.cpp)
+        message(WARNING "libpulse-simple not found: visualizers will only react in simulated mode")
+    endif()
+
+    find_package(LayerShellQt QUIET)
+    if(LayerShellQt_FOUND)
+        target_link_libraries(necos_core PUBLIC LayerShellQt::Interface)
+        target_compile_definitions(necos_core PUBLIC HAVE_LAYERSHELL)
+    else()
+        message(STATUS "LayerShellQt not found: on Wayland the player will be a normal window")
+    endif()
+
+    find_package(KF6WindowSystem QUIET)
+    if(KF6WindowSystem_FOUND)
+        target_link_libraries(necos_core PUBLIC KF6::WindowSystem)
+        target_compile_definitions(necos_core PUBLIC HAVE_KWINDOWSYSTEM)
+    else()
+        message(STATUS "KF6WindowSystem not found: no glass effect (blur behind the player)")
+    endif()
+
+    find_package(KF6GlobalAccel QUIET)
+    if(KF6GlobalAccel_FOUND)
+        target_link_libraries(necos_core PUBLIC KF6::GlobalAccel)
+        target_compile_definitions(necos_core PUBLIC HAVE_KGLOBALACCEL)
+    else()
+        message(STATUS "KF6GlobalAccel not found: no system-wide show/hide shortcut")
+    endif()
+else()
+    target_sources(necos_core PRIVATE src/core/platform/nomedia.cpp src/core/platform/nocapture.cpp)
+endif()
+
+# ---- Translations (English is the source language) ----
+qt_add_translations(TARGETS necos_core
+    SOURCE_TARGETS necos_core
+    TS_FILES i18n/necos_pt_BR.ts
+    RESOURCE_PREFIX /i18n
+    LUPDATE_OPTIONS -no-obsolete -locations none)
+
+# ------------------------------------------------------------------------------------------------
+# App
+# ------------------------------------------------------------------------------------------------
+qt_add_executable(necos-miniplayer src/app/main.cpp)
+target_link_libraries(necos-miniplayer PRIVATE necos_core necos_coreplugin)
+if(WIN32)
+    configure_file(data/necos-miniplayer.rc.in ${CMAKE_CURRENT_BINARY_DIR}/necos-miniplayer.rc @ONLY)
+    target_sources(necos-miniplayer PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/necos-miniplayer.rc)
+    set_target_properties(necos-miniplayer PROPERTIES WIN32_EXECUTABLE TRUE)
+endif()
+
+include(GNUInstallDirs)
+if(WIN32)
+    install(TARGETS necos-miniplayer RUNTIME DESTINATION .)
+else()
+    install(TARGETS necos-miniplayer RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    configure_file(data/necos-miniplayer.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/necos-miniplayer.desktop @ONLY)
+    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/necos-miniplayer.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    install(FILES data/necos-miniplayer.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+    install(FILES data/necos-miniplayer-mime.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/mime/packages RENAME necos-miniplayer.xml)
+    install(FILES data/necos-miniplayer.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo RENAME io.github.necos_miniplayer.metainfo.xml OPTIONAL)
+endif()
+
+# ------------------------------------------------------------------------------------------------
+# Tests:  cmake --build build && ctest --test-dir build --output-on-failure
+# ------------------------------------------------------------------------------------------------
+if(NECO_BUILD_TESTS)
+    enable_testing()
+    find_package(Qt6 REQUIRED COMPONENTS Test QuickTest)
+
+    find_program(DBUS_RUN_SESSION dbus-run-session)
+    set(NECO_TESTS skins audio overlay)
+    if(UNIX AND NOT APPLE)
+        list(APPEND NECO_TESTS media) # fake MPRIS players on D-Bus
+    endif()
+    foreach(_t IN LISTS NECO_TESTS)
+        qt_add_executable(tst_${_t} tests/tst_${_t}.cpp)
+        target_link_libraries(tst_${_t} PRIVATE necos_core necos_coreplugin Qt6::Test)
+        if(_t STREQUAL "media" AND DBUS_RUN_SESSION)
+            # A private D-Bus: music players open on the machine don't disturb the test.
+            add_test(NAME ${_t} COMMAND ${DBUS_RUN_SESSION} -- $<TARGET_FILE:tst_${_t}>)
+        else()
+            add_test(NAME ${_t} COMMAND tst_${_t})
+        endif()
+        set_tests_properties(${_t} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1;NECO_TEST_DATA=${CMAKE_CURRENT_SOURCE_DIR}/tests/data")
+    endforeach()
+
+    # The same overlay tests on a virtual two-monitor layout (dragging between monitors).
+    add_test(NAME overlay-two-monitors COMMAND tst_overlay dragAcrossMonitors)
+    set_tests_properties(overlay-two-monitors PROPERTIES ENVIRONMENT
+        "QT_QPA_PLATFORM=offscreen:configfile=${CMAKE_CURRENT_SOURCE_DIR}/tests/data/two-monitors.json;QT_FORCE_STDERR_LOGGING=1")
+
+    qt_add_executable(tst_qml tests/tst_qml.cpp)
+    target_link_libraries(tst_qml PRIVATE necos_core necos_coreplugin Qt6::QuickTest)
+    target_compile_definitions(tst_qml PRIVATE QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/qml")
+    add_test(NAME qml COMMAND tst_qml)
+    set_tests_properties(qml PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1;NECO_NO_WEB=1")
+endif()

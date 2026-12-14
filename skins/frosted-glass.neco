@@ -1,0 +1,204 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Frosted Glass",
+  "author": "Neco's Miniplayer",
+  "description": "Real frosted glass on KDE Plasma. It doesn't listen to the audio, so it barely uses any CPU.",
+  "tags": [
+   "minimal"
+  ]
+ },
+ "canvas": {
+  "width": 352,
+  "height": 104
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Glass",
+   "x": 8,
+   "y": 8,
+   "w": 336,
+   "h": 86,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 22,
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#5c2a2a36",
+    "fill2": "#5c16161e",
+    "stroke": "#40ffffff",
+    "strokeWidth": 1,
+    "blurBehind": true
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#88000000",
+    "shadowY": 5
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 21,
+   "y": 21,
+   "w": 60,
+   "h": 60,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 14,
+    "placeholder": "#ff4b4b5a"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 94,
+   "y": 22,
+   "w": 150,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 14,
+    "weight": "700",
+    "color": "#ffffffff",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 94,
+   "y": 42,
+   "w": 150,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 12,
+    "color": "#b8ffffff",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 94,
+   "y": 64,
+   "w": 234,
+   "h": 10,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "line",
+    "thickness": 6,
+    "color": "#ffffffff",
+    "color2": "#ffffffff",
+    "track": "#30ffffff",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 250,
+   "y": 22,
+   "w": 24,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ccffffff",
+    "iconScale": 0.8,
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 276,
+   "y": 18,
+   "w": 30,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "iconScale": 0.85,
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 308,
+   "y": 22,
+   "w": 24,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ccffffff",
+    "iconScale": 0.8,
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}

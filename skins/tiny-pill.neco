@@ -1,0 +1,226 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 1,
+ "meta": {
+  "name": "Tiny Pill",
+  "author": "Neco's Miniplayer",
+  "description": "Teeny tiny: the controls only show up when the mouse comes by.",
+  "tags": [
+   "minimal"
+  ]
+ },
+ "canvas": {
+  "width": 300,
+  "height": 64
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Pill",
+   "x": 4,
+   "y": 4,
+   "w": 292,
+   "h": 56,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "pill",
+    "fillType": "solid",
+    "fill": "#eb131219",
+    "stroke": "#26ffffff",
+    "strokeWidth": 1
+   },
+   "fx": {
+    "glow": 0.3,
+    "glowColor": "#99000000",
+    "shadowY": 3
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 12,
+   "y": 12,
+   "w": 40,
+   "h": 40,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "spin": true,
+    "spinSeconds": 8,
+    "placeholder": "#ff8b5cf6"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 62,
+   "y": 13,
+   "w": 156,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 13,
+    "weight": "700",
+    "color": "#ffffffff",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 62,
+   "y": 32,
+   "w": 156,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 11,
+    "color": "#99ffffff",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "visualizer",
+   "name": "Little bars",
+   "x": 230,
+   "y": 18,
+   "w": 52,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "bars",
+    "bands": 6,
+    "color": "#ffff8fc7",
+    "color2": "#ffb07cff",
+    "gap": 0.4,
+    "roundness": 1
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "nothover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 222,
+   "y": 20,
+   "w": 24,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ccffffff",
+    "iconScale": 0.75,
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 246,
+   "y": 17,
+   "w": 30,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "bg": "#ffff8fc7",
+    "color": "#ff2a0f1f",
+    "iconScale": 0.6,
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 274,
+   "y": 20,
+   "w": 24,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ccffffff",
+    "iconScale": 0.75,
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 62,
+   "y": 50,
+   "w": 156,
+   "h": 4,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "line",
+    "thickness": 4,
+    "color": "#ffff8fc7",
+    "color2": "#ffb07cff",
+    "track": "#1fffffff",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ]
+}
