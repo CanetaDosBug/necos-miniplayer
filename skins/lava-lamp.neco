@@ -61,10 +61,11 @@
     "color2": "#ffff3d7f",
     "blobs": 5,
     "size": 0.95,
-    "speed": 0.7
+    "speed": 0.7,
+    "react": 0.55
    },
    "fx": {},
-   "react": 0.55,
+   "react": {},
    "anim": {},
    "show": "always",
    "click": "none"

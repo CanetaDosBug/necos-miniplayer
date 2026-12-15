@@ -230,6 +230,12 @@ def lint(path):
     W, H = canvas["width"], canvas["height"]
     if W > MAX_W or H > MAX_H:
         problems.append(f"canvas {W}×{H} is larger than {MAX_W}×{MAX_H} (won't preview at 1:1)")
+    # props/fx/react/anim are objects: anything else is dropped when the app loads the template
+    # (a liquid's "react" swell is a prop, not the element-level reaction).
+    for e in skin["elements"]:
+        for group in ("props", "fx", "react", "anim"):
+            if not isinstance(e.get(group, {}), dict):
+                problems.append(f"'{e['name']}' has a {group} that is not an object ({e[group]!r}), the app drops it")
     exempt = EXEMPT.get(sid, set())
     solid = [i for i, e in enumerate(skin["elements"]) if e["type"] in RESIZE_SOLID and e["name"] not in exempt]
     # Decorations standing on their own (a sun, a sticker) count too: nothing should slide onto them.

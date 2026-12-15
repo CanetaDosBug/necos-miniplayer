@@ -41,7 +41,8 @@ def E(t, name, x, y, w, h, p, o):
 
 def make(t):
     def f(name, x, y, w, h, *rest, **p):
-        o = {k: p.pop(k) for k in list(p) if k in META}
+        # A number for "react" is the liquid's own swell prop; the element-level reaction is a dict.
+        o = {k: p.pop(k) for k in list(p) if k in META and not (k == "react" and not isinstance(p[k], dict))}
         if t == "text":
             p["text"] = rest[0]
         if t == "sticker":
