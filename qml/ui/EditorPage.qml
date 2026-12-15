@@ -64,7 +64,8 @@ Item {
 
     // ------------------------------------------------------------- history
     function snapshot() {
-        return JSON.stringify({ meta: skin.meta, canvas: skin.canvas, elements: skin.elements });
+        // (assets stay out: they can be megabytes, and unused ones are dropped on save anyway)
+        return JSON.stringify({ meta: skin.meta, canvas: skin.canvas, window: skin.window || {}, elements: skin.elements });
     }
     // Groups consecutive changes to the same field (e.g. dragging a slider) into a single undo step.
     function remember(tag) {
@@ -82,6 +83,7 @@ Item {
         const s = JSON.parse(json);
         skin.meta = s.meta;
         skin.canvas = s.canvas;
+        skin.window = s.window || {};
         skin.elements = s.elements;
         if (sel >= skin.elements.length) sel = skin.elements.length - 1;
         lastTag = "";
@@ -128,8 +130,8 @@ Item {
     // Try a size (free resizing): the stage shows the player laid out at that size.
     property real previewW: 0
     property real previewH: 0
-    readonly property bool previewing: resizeMode === "free" && previewW > 0
-                                       && (previewW !== skin.canvas.width || previewH !== skin.canvas.height)
+    readonly property bool previewing: { rev; return resizeMode === "free" && previewW > 0
+                                                     && (previewW !== skin.canvas.width || previewH !== skin.canvas.height); }
     onResizeModeChanged: { previewW = 0; previewH = 0; }
     function addElement(type, init) {
         if (!skin) return -1;
@@ -543,8 +545,9 @@ Item {
 
             Item {
                 id: stage
-                readonly property real viewW: page.previewing ? page.previewW : (page.skin ? page.skin.canvas.width : 0)
-                readonly property real viewH: page.previewing ? page.previewH : (page.skin ? page.skin.canvas.height : 0)
+                // The canvas size changes in place: page.rev makes the stage follow it right away.
+                readonly property real viewW: { page.rev; return page.previewing ? page.previewW : (page.skin ? page.skin.canvas.width : 0); }
+                readonly property real viewH: { page.rev; return page.previewing ? page.previewH : (page.skin ? page.skin.canvas.height : 0); }
                 width: viewW * page.zoom
                 height: viewH * page.zoom
                 x: Math.round((stageArea.width - width) / 2 + page.panX)
@@ -627,7 +630,7 @@ Item {
                         visible: canvasGrips.active
                         x: parent.width + 18
                         y: parent.height + 14
-                        text: page.skin ? page.skin.canvas.width + " × " + page.skin.canvas.height : ""
+                        text: { page.rev; return page.skin ? page.skin.canvas.width + " × " + page.skin.canvas.height : ""; }
                         color: Theme.accent
                         font.pixelSize: 11
                         font.weight: Font.DemiBold
@@ -636,8 +639,8 @@ Item {
                 Label {
                     anchors.bottom: parent.top
                     anchors.bottomMargin: 6
-                    text: !page.skin ? "" : page.previewing ? qsTr("Previewing %1 × %2 (designed at %3 × %4)").arg(Math.round(stage.viewW)).arg(Math.round(stage.viewH)).arg(page.skin.canvas.width).arg(page.skin.canvas.height)
-                                                             : page.skin.canvas.width + " × " + page.skin.canvas.height
+                    text: { page.rev; return !page.skin ? "" : page.previewing ? qsTr("Previewing %1 × %2 (designed at %3 × %4)").arg(Math.round(stage.viewW)).arg(Math.round(stage.viewH)).arg(page.skin.canvas.width).arg(page.skin.canvas.height)
+                                                             : page.skin.canvas.width + " × " + page.skin.canvas.height; }
                     color: page.stageBg === "light" ? "#77708a" : "#a8a2bc"
                     font.pixelSize: 11
                 }
@@ -647,6 +650,7 @@ Item {
                     transformOrigin: Item.TopLeft
                     SkinRenderer {
                         id: stageRenderer
+                        objectName: "stageRenderer"
                         skin: page.skin
                         rev: page.rev
                         demo: true

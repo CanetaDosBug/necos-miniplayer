@@ -17,11 +17,14 @@ QtObject {
     property var previewSkin: null
     property int previewRev: 0
     readonly property var shownSkin: previewSkin || skin
-    readonly property bool needsAudio: Schema.usesAudio(shownSkin)
+    // The editor's live preview changes `previewSkin` in place and bumps `previewRev`: everything
+    // read from the player follows that nudge, or it would stay as it was (size, buttons…).
+    readonly property int shownRev: previewSkin ? previewRev : 0
+    readonly property bool needsAudio: { shownRev; return Schema.usesAudio(shownSkin); }
     readonly property real bubbleSize: Math.round(64 * Floating.scale)
 
     // ---- size: fixed players keep their designed size; resizable ones remember yours ----
-    readonly property var resize: Sizing.resizeInfo(shownSkin)
+    readonly property var resize: { shownRev; return Sizing.resizeInfo(shownSkin); }
     readonly property string skinKey: shownSkin && shownSkin.id ? shownSkin.id : Skins.activeSkinId
     property size chosenSize: Qt.size(0, 0)
     readonly property var viewSize: {
@@ -123,9 +126,12 @@ QtObject {
 
     // Window buttons: the player decides (double click unless it says otherwise), unless you
     // picked a mode in Settings.
-    readonly property string chromeMode: Floating.chromeMode !== "auto" ? Floating.chromeMode
-        : (shownSkin && shownSkin.window && ["doubleclick", "hover", "never"].indexOf(shownSkin.window.chrome) >= 0
-           ? shownSkin.window.chrome : "doubleclick")
+    readonly property string chromeMode: {
+        shownRev;
+        return Floating.chromeMode !== "auto" ? Floating.chromeMode
+            : (shownSkin && shownSkin.window && ["doubleclick", "hover", "never"].indexOf(shownSkin.window.chrome) >= 0
+               ? shownSkin.window.chrome : "doubleclick");
+    }
     property bool chromeOpen: false // double-click mode
     onChromeModeChanged: chromeOpen = false
 
@@ -248,7 +254,7 @@ QtObject {
     property Binding volumeOn: Binding {
         target: Media
         property: "watchSystemVolume"
-        value: (overlay.visible && !Floating.collapsed && Schema.usesVolume(app.shownSkin)) || app.windowOpen
+        value: (overlay.visible && !Floating.collapsed && (app.shownRev, Schema.usesVolume(app.shownSkin))) || app.windowOpen
     }
 
     property Window overlay: Window {

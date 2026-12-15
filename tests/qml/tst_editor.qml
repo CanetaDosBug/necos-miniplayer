@@ -133,6 +133,25 @@ TestCase {
         compare(ed.skin.canvas.height, 2000);
     }
 
+    // What the panels change shows on the stage at once (no need to reopen the player).
+    function test_stageFollowsCanvasAndWindowEdits() {
+        const ed = makeEditor();
+        const r = findChild(ed, "stageRenderer");
+        verify(r);
+        ed.setCanvas(300, 120);
+        compare(r.width, 300);
+        compare(r.height, 120);
+        ed.setWindow("songChange", "glitch");
+        compare(r.songEffect, "glitch");
+        ed.setWindow("clickEffect", "hearts");
+        compare(r.clickEffect, "hearts");
+        ed.undo();
+        compare(r.clickEffect === "hearts", false);
+        ed.undo();
+        ed.undo();
+        compare(r.width, 380);
+    }
+
     function test_saveBuiltinMakesCopyAndApply() {
         const ed = makeEditor();
         ed.setMeta("name", "My Test Cloud");

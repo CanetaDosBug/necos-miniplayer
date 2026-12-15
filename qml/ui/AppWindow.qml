@@ -40,9 +40,9 @@ ApplicationWindow {
     palette.mid: "#3a344a"
     palette.dark: "#0e0c14"
     palette.shadow: "black"
-    title: page === "editor" && editor.skin
+    title: { editor.rev; return page === "editor" && editor.skin
         ? editor.skin.meta.name + (editor.dirty ? " •" : "") + " — Neco's Miniplayer"
-        : "Neco's Miniplayer"
+        : "Neco's Miniplayer"; }
 
     function showPage(p) {
         if (p === "settings") {
