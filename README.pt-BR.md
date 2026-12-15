@@ -233,14 +233,14 @@ algum nome de arquivo apontar pra fora dele, se um player estiver quebrado, ou s
 ## Apoio e atualizações
 
 O app pode mostrar um botão **Apoie o Neco ♥** (galeria, menu, Configurações → Sobre), procurar
-uma vez por dia uma **versão nova** no GitHub e ter links pro site e pra página de problemas.
-Tudo isso é definido na compilação, e simplesmente não aparece nas versões que não definem:
+uma vez por dia uma **versão nova** no GitHub e ter links pro site e pra página de problemas. Os
+links do site e dos problemas apontam pra este repositório se não forem definidos de outro jeito
+(vazio = sem link); o botão de apoio e a busca por atualizações só existem nas versões que definem:
 
 ```bash
 cmake -S . -B build -DNECO_SUPPORT_URL=https://ko-fi.com/… \
-      -DNECO_WEBSITE_URL=https://github.com/CanetaDosBug/necos-miniplayer \
-      -DNECO_ISSUES_URL=https://github.com/CanetaDosBug/necos-miniplayer/issues \
-      -DNECO_UPDATE_REPO=CanetaDosBug/necos-miniplayer
+      -DNECO_UPDATE_REPO=CanetaDosBug/necos-miniplayer \
+      -DNECO_WEBSITE_URL=https://example.com -DNECO_ISSUES_URL=https://example.com/issues  # opcional
 ```
 
 `-DNECO_DISABLE_UPDATE_CHECK=ON` deixa a busca por atualizações de fora (versões de loja e

@@ -72,15 +72,18 @@
   <!-- No violence, no in-app purchases, no chat: every OARS attribute is "none". -->
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="1.3.0" type="development" date="2026-12-15">
+    <release version="1.3.0" type="stable" date="2026-12-15">
       <description>
-        <p>Not released yet:</p>
+        <p>Sing along, stream and switch looks by themselves:</p>
         <ul>
-          <li>Lyrics element with synced lyrics from lrclib.net (off until turned on)</li>
+          <li>A Lyrics element and the Lyrics Card template, with synced lyrics from lrclib.net (off until you turn it on)</li>
           <li>Players can take their colors from the album art</li>
           <li>Switch players automatically per music app or at night</li>
-          <li>Now-playing files for OBS; .necopack template packs</li>
-          <li>Settings in sections, an About page, a welcome guide and better contrast</li>
+          <li>Now-playing files for OBS and other streaming apps</li>
+          <li>Template packs (.necopack) with several players at once</li>
+          <li>Settings in sections with explanations, an About page, a welcome guide in the gallery and more readable text</li>
+          <li>An optional check for new versions</li>
+          <li>Sturdier: players are saved safely, a broken player no longer leaves you without one, and launching twice keeps a single player</li>
         </ul>
       </description>
     </release>

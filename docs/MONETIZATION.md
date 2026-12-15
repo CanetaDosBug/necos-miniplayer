@@ -27,9 +27,9 @@ you still have to do.
     shows again, whatever they click.
 - **What you do**
   1. Create the account(s).
-  2. Build releases with `-DNECO_SUPPORT_URL=https://ko-fi.com/<you>` (or your Sponsors page),
-     plus `-DNECO_WEBSITE_URL` and `-DNECO_ISSUES_URL` for the About page. The CI already passes
-     the repository's own website, issues and update-check settings.
+  2. Build releases with `-DNECO_SUPPORT_URL=https://ko-fi.com/<you>` (or your Sponsors page).
+     The About page's website and issue links default to this repository (`NECO_WEBSITE_URL`,
+     `NECO_ISSUES_URL`); the CI also passes the repository's own update-check setting.
   3. Uncomment and fill in `.github/FUNDING.yml` (it only has commented examples).
   4. Add `<url type="donation">` to `data/necos-miniplayer.metainfo.xml` (there is a TODO).
 

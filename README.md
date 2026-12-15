@@ -258,14 +258,14 @@ unpack to more than 160 MB. To make one: `zip -r my-pack.necopack *.neco LICENSE
 ## Support and updates
 
 The app can show a **Support Neco ♥** button (gallery, menu, Settings → About), check once a day
-for a **new version** on GitHub, and link to the website and the issue tracker. All of it is set
-when building, and is simply left out of builds that don't set it:
+for a **new version** on GitHub, and link to the website and the issue tracker. The website and
+issue links point to this repository unless set otherwise (empty = no link); the support button
+and the update check are only in builds that set them:
 
 ```bash
 cmake -S . -B build -DNECO_SUPPORT_URL=https://ko-fi.com/… \
-      -DNECO_WEBSITE_URL=https://github.com/CanetaDosBug/necos-miniplayer \
-      -DNECO_ISSUES_URL=https://github.com/CanetaDosBug/necos-miniplayer/issues \
-      -DNECO_UPDATE_REPO=CanetaDosBug/necos-miniplayer
+      -DNECO_UPDATE_REPO=CanetaDosBug/necos-miniplayer \
+      -DNECO_WEBSITE_URL=https://example.com -DNECO_ISSUES_URL=https://example.com/issues  # optional
 ```
 
 `-DNECO_DISABLE_UPDATE_CHECK=ON` leaves the update check out (store and Flatpak builds are updated

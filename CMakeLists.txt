@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(necos-miniplayer VERSION 1.2.0 LANGUAGES CXX)
+project(necos-miniplayer VERSION 1.3.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -11,8 +11,8 @@ option(NECO_BUILD_TESTS "Build the automated tests" ON)
 
 # Links the app was built with. Left empty, the matching buttons simply aren't there.
 set(NECO_SUPPORT_URL "" CACHE STRING "Where the in-app \"Support Neco\" buttons lead (e.g. a Ko-fi or GitHub Sponsors page); empty = no support buttons")
-set(NECO_WEBSITE_URL "" CACHE STRING "The app's website or source code page (Settings → About)")
-set(NECO_ISSUES_URL "" CACHE STRING "Where people report problems (Settings → About)")
+set(NECO_WEBSITE_URL "https://github.com/CanetaDosBug/necos-miniplayer" CACHE STRING "The app's website or source code page (Settings → About); empty = no link")
+set(NECO_ISSUES_URL "https://github.com/CanetaDosBug/necos-miniplayer/issues" CACHE STRING "Where people report problems (Settings → About); empty = no link")
 # Update check: GitHub "owner/repo" whose latest release the app compares itself with, once a day.
 set(NECO_UPDATE_REPO "" CACHE STRING "GitHub owner/repo for the update check; empty = no update check")
 option(NECO_DISABLE_UPDATE_CHECK "Leave the update check out (store and Flatpak builds are updated by the store)" OFF)
