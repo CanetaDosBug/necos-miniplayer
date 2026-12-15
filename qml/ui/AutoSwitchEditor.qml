@@ -102,7 +102,7 @@ ColumnLayout {
                 Accessible.name: qsTr("Night starts at")
                 onEditingFinished: editor.saveNight()
             }
-            Label { text: qsTr("to"); color: Theme.text; opacity: nightOn.checked ? 1 : 0.5 }
+            Label { text: qsTr("to"); color: Theme.text; font.pixelSize: 13; opacity: nightOn.checked ? 1 : 0.5 }
             ThemeTextField {
                 id: toField
                 Layout.preferredWidth: 64

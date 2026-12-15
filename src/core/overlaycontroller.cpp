@@ -951,10 +951,12 @@ void OverlayController::buildMenu()
         skinsMenu->clear();
         if (auto *skins = SkinManager::instance()) {
             // Only your starred players (and the one in use): the list stays short however many
-            // players you have.
+            // players you have. Until you star any, a few suggestions to try.
+            const QStringList suggested = skins->favorites().isEmpty() ? SkinManager::suggestedPlayers() : QStringList();
             for (const auto &v : skins->listSkins()) {
                 const auto m = v.toMap();
-                if (!m.value(QStringLiteral("favorite")).toBool() && !m.value(QStringLiteral("active")).toBool())
+                if (!m.value(QStringLiteral("favorite")).toBool() && !m.value(QStringLiteral("active")).toBool()
+                    && !suggested.contains(m.value(QStringLiteral("id")).toString()))
                     continue;
                 auto *a = skinsMenu->addAction(m.value(QStringLiteral("displayName")).toString());
                 a->setCheckable(true);

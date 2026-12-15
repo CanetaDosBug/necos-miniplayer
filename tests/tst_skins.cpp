@@ -417,6 +417,25 @@ private slots:
         again.setActiveSkinId(SkinManager::kDefaultSkin);
     }
 
+    // A fresh start stars nothing for you ("Yours" holds just the player in use); the player's menu
+    // offers a few built-in suggestions until you star your own.
+    void nothingStarredAtFirst()
+    {
+        const QVariant before = QSettings().value(QStringLiteral("skin/favorites"));
+        QSettings().remove(QStringLiteral("skin/favorites"));
+        {
+            SkinManager m(nullptr);
+            QVERIFY(m.favorites().isEmpty());
+            for (const auto &v : m.listSkins())
+                QVERIFY(!v.toMap().value(QStringLiteral("favorite")).toBool());
+            QVERIFY(!SkinManager::suggestedPlayers().isEmpty());
+            for (const auto &id : SkinManager::suggestedPlayers())
+                QVERIFY2(m.exists(id), qPrintable(id));
+        }
+        if (before.isValid())
+            QSettings().setValue(QStringLiteral("skin/favorites"), before);
+    }
+
     // A player whose file got broken (or replaced by junk) is no longer "there": it can't become
     // the active one, and if it already was, the app starts with the default instead of nothing.
     void brokenActiveSkinFallsBack()

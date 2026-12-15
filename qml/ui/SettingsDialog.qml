@@ -48,6 +48,11 @@ Dialog {
         font.letterSpacing: 1
         Layout.topMargin: 14
     }
+    // A plain label above a control: the same size as the switches' text.
+    component FieldLabel: Label {
+        color: Theme.text
+        font.pixelSize: 13
+    }
     component Hint: Label {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
@@ -198,14 +203,14 @@ Dialog {
                 Page {
                     id: playerPage
                     Heading { text: qsTr("Size and place") }
-                    Label { text: qsTr("Size: %1%").arg(Math.round(Floating.scale * 100)); color: Theme.text }
+                    FieldLabel { text: qsTr("Size: %1%").arg(Math.round(Floating.scale * 100)) }
                     ThemeSlider {
                         Layout.fillWidth: true
                         from: 0.5; to: 2.5; stepSize: 0.05
                         value: Floating.scale
                         onMoved: Floating.scale = value
                     }
-                    Label { text: qsTr("Opacity: %1%").arg(Math.round(Floating.playerOpacity * 100)); color: Theme.text }
+                    FieldLabel { text: qsTr("Opacity: %1%").arg(Math.round(Floating.playerOpacity * 100)) }
                     ThemeSlider {
                         Layout.fillWidth: true
                         from: 0.2; to: 1; stepSize: 0.05
@@ -214,7 +219,7 @@ Dialog {
                     }
                     RowLayout {
                         Layout.fillWidth: true
-                        Label { text: qsTr("Monitor"); color: Theme.text }
+                        FieldLabel { text: qsTr("Monitor"); Layout.fillWidth: true }
                         HelpTip { tip: qsTr("You can also just drag the player to another monitor.") }
                     }
                     ThemeComboBox {
@@ -225,7 +230,7 @@ Dialog {
                     }
                     RowLayout {
                         Layout.fillWidth: true
-                        Label { text: qsTr("Window buttons (shrink, hide, menu, resize)"); color: Theme.text; Layout.fillWidth: true; wrapMode: Text.Wrap }
+                        FieldLabel { text: qsTr("Window buttons (shrink, hide, menu, resize)"); Layout.fillWidth: true; wrapMode: Text.Wrap }
                         HelpTip { tip: qsTr("Right click always opens the menu. Ctrl + mouse wheel resizes the player.") }
                     }
                     ThemeComboBox {
@@ -264,7 +269,7 @@ Dialog {
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 10
-                        Label { text: qsTr("Show/hide from anywhere"); color: Theme.text; Layout.fillWidth: true }
+                        FieldLabel { text: qsTr("Show/hide from anywhere"); Layout.fillWidth: true }
                         KeyRecorder {
                             visible: Floating.shortcutSupported
                             sequence: Floating.toggleShortcut
@@ -286,7 +291,7 @@ Dialog {
                 // ================================================================ music
                 Page {
                     Heading { text: qsTr("Music sources") }
-                    Label { text: qsTr("Where the music comes from"); color: Theme.text }
+                    FieldLabel { text: qsTr("Where the music comes from") }
                     ThemeComboBox {
                         Layout.fillWidth: true
                         readonly property var ids: [""].concat(Media.players)
@@ -403,7 +408,7 @@ Dialog {
                     Heading { text: qsTr("Visualizer") }
                     RowLayout {
                         Layout.fillWidth: true
-                        Label { text: qsTr("Frames per second"); color: Theme.text }
+                        FieldLabel { text: qsTr("Frames per second") }
                         HelpTip { tip: qsTr("30 frames per second uses less CPU; 60 is smoother.") }
                         Item { Layout.fillWidth: true }
                         ThemeComboBox {
@@ -412,7 +417,7 @@ Dialog {
                             onActivated: Audio.fps = currentValue
                         }
                     }
-                    Label { text: qsTr("Sound sensitivity: %1×").arg(Audio.sensitivity.toFixed(1)); color: Theme.text }
+                    FieldLabel { text: qsTr("Sound sensitivity: %1×").arg(Audio.sensitivity.toFixed(1)) }
                     ThemeSlider {
                         Layout.fillWidth: true
                         from: 0.3; to: 3; stepSize: 0.1
@@ -493,7 +498,7 @@ Dialog {
                     Hint {
                         Layout.topMargin: 12
                         visible: !(dlg.host && dlg.host.snapshotMode) // the docs pictures are taken offscreen
-                        text: qsTr("Version %1 · platform: %2").arg(Qt.application.version).arg(Floating.platform)
+                        text: qsTr("Platform: %1").arg(Floating.platform)
                             + (Floating.layerShell ? " · " + qsTr("always-on-top overlay (layer-shell)") : "")
                             + (Floating.blurSupported ? " · " + qsTr("KDE glass available") : "")
                     }

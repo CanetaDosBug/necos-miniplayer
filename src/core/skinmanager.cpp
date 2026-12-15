@@ -552,12 +552,8 @@ SkinManager::SkinManager(QObject *parent)
     QDir().mkpath(m_dir);
     QDir().mkpath(m_cacheDir);
     m_active = QSettings().value(QStringLiteral("skin/active"), kDefaultSkin).toString();
-    // A few favorites to start with; star more in the gallery.
-    m_favorites = QSettings().value(QStringLiteral("skin/favorites"),
-                                    QStringList{QStringLiteral("builtin:fluffy-cloud"), QStringLiteral("builtin:neon-hud"),
-                                                QStringLiteral("builtin:living-cover"), QStringLiteral("builtin:frosted-glass"),
-                                                QStringLiteral("builtin:synthwave"), QStringLiteral("builtin:lofi-cafe")})
-                      .toStringList();
+    // Only what you star (or make): nothing is starred for you.
+    m_favorites = QSettings().value(QStringLiteral("skin/favorites")).toStringList();
     if (!exists(m_active))
         m_active = kDefaultSkin;
 
@@ -620,6 +616,12 @@ bool SkinManager::exists(const QString &id) const
         return false;
     auto obj = QJsonDocument::fromJson(f.readAll()).object();
     return validate(obj).isEmpty();
+}
+
+QStringList SkinManager::suggestedPlayers()
+{
+    return {QStringLiteral("builtin:fluffy-cloud"), QStringLiteral("builtin:neon-hud"), QStringLiteral("builtin:living-cover"),
+            QStringLiteral("builtin:frosted-glass"), QStringLiteral("builtin:synthwave"), QStringLiteral("builtin:lofi-cafe")};
 }
 
 bool SkinManager::hasFile(const QString &id) const

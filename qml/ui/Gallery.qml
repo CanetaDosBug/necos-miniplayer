@@ -231,6 +231,7 @@ Item {
 
             // ---- first run: how it works, in three steps ----
             Rectangle {
+                id: welcomeStrip
                 visible: AppInfo.welcomeStrip || gallery.forceWelcome
                 Layout.fillWidth: true
                 Layout.preferredHeight: welcomeRow.implicitHeight + 28
@@ -346,9 +347,10 @@ Item {
                         color: Theme.dim
                         font.pixelSize: 12
                     }
-                    // Nothing found: two ways forward, right here.
+                    // Nothing found: two ways forward, right here (the welcome strip already
+                    // offers the sample song while it is there).
                     PillButton {
-                        visible: !Media.available
+                        visible: !Media.available && !welcomeStrip.visible
                         compact: true
                         checkable: true
                         checked: Audio.simulate
