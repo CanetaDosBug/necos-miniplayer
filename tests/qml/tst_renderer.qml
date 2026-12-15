@@ -45,6 +45,56 @@ TestCase {
         compare(r.now.format("{title} · {position}/{duration}").indexOf("{"), -1);
     }
 
+    // The Lyrics Card shows sample lines with the sample songs, and they follow the position.
+    function test_lyricsFollowTheSampleSong() {
+        const r = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(Skins.loadSkin("builtin:lyrics-card")), forceDemo: true });
+        const n = r.now;
+        verify(n.lyricsAvailable);
+        n.demoPos = 1000;
+        compare(n.lyricCurrent, ""); // the intro
+        verify(!n.lyricStarted);
+        n.demoPos = 2600 + n.demoLyricMs * 1.5;
+        compare(n.lyricCurrent, n.demoLines[1]);
+        compare(n.lyricPrevious, n.demoLines[0]);
+        compare(n.lyricNext, n.demoLines[2]);
+        compare(n.lyricStart, 2600 + n.demoLyricMs);
+        compare(n.lyricEnd, 2600 + n.demoLyricMs * 2);
+        // The element: the line being sung, with the ones around it.
+        let lyr = null;
+        for (let i = 0; i < r.skin.elements.length; ++i)
+            if (r.skin.elements[i].type === "lyrics")
+                lyr = r.hostAt(i).content;
+        verify(lyr, "the lyrics element");
+        tryCompare(lyr, "currentLine", n.demoLines[1]);
+        compare(lyr.previousLine, n.demoLines[0]);
+        compare(lyr.hint, ""); // the player itself never explains
+    }
+
+    // "Tint with album colors": colorful colors turn toward the album's hue; grays and players
+    // without the setting don't change.
+    function test_albumTintTurnsColors() {
+        const skin = JSON.parse(Skins.loadSkin("builtin:matcha"));
+        const plain = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(JSON.stringify(skin)), forceDemo: true });
+        verify(!plain.now.tint);
+        compare(plain.now.color("#ff7ee0a8"), "#ff7ee0a8");
+        skin.window = Object.assign({}, skin.window || {}, { albumTint: true });
+        const r = createTemporaryObject(rendererComp, tc, { skin: skin, forceDemo: true });
+        const n = r.now;
+        verify(n.tint);
+        verify(n.tintKeyHue >= 0);
+        const green = Qt.color("#ff7ee0a8");
+        const out = Qt.color(n.color("#ff7ee0a8"));
+        const hueGap = (a, b) => { const d = Math.abs(a - b) % 1; return Math.min(d, 1 - d); };
+        verify(hueGap(out.hslHue, green.hslHue) > 0.1, "the hue moved");
+        verify(Math.abs(out.hslLightness - green.hslLightness) < 0.02, "lightness kept");
+        verify(Math.abs(out.hslSaturation - green.hslSaturation) < 0.03, "saturation kept");
+        compare(Qt.color(n.color("#ff808080")).toString(), Qt.color("#ff808080").toString()); // gray stays gray
+        compare(Qt.color(n.color("#40ff0000")).a.toFixed(2), Qt.color("#40ff0000").a.toFixed(2)); // transparency kept
+        // The main color itself sits on the album's hue.
+        const keyColor = Qt.hsla(n.tintKeyHue, 0.6, 0.5, 1);
+        verify(hueGap(Qt.color(n.tinted(keyColor.toString())).hslHue, n.main.hslHue) < 0.02);
+    }
+
     function test_nowPlayingTokens() {
         const r = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(Skins.loadSkin("builtin:fluffy-cloud")) });
         const n = r.now;

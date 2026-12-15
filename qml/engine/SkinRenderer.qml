@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import "Layout.js" as Sizing
+import "Schema.js" as Schema
 
 // Draws a whole player from its JSON. The same component runs the floating player, the editor and the gallery.
 Item {
@@ -44,8 +45,37 @@ Item {
         return c ? nowPlaying.color(c) : fallback;
     }
 
+    // "Tint with album colors": the player's main hue, so the whole palette turns together.
+    readonly property real keyHue: {
+        rev;
+        if (!skin || !skin.elements || !setting("albumTint", false))
+            return -1;
+        let x = 0, y = 0;
+        for (const e of skin.elements) {
+            const p = e.props || {};
+            for (const k in p) {
+                if (typeof p[k] !== "string" || p[k].charAt(0) !== "#" || !Schema.isColorKey(e.type, k))
+                    continue;
+                const c = Qt.color(p[k]);
+                if (c.hslHue < 0 || c.hslSaturation < 0.25 || c.a < 0.25)
+                    continue;
+                // The more colorful and the bigger, the more it counts.
+                const weight = c.hslSaturation * c.a * Math.sqrt(Math.max(1, (e.w || 1) * (e.h || 1)));
+                x += Math.cos(c.hslHue * 2 * Math.PI) * weight;
+                y += Math.sin(c.hslHue * 2 * Math.PI) * weight;
+            }
+        }
+        if (Math.abs(x) + Math.abs(y) < 1e-6)
+            return -1;
+        const h = Math.atan2(y, x) / (2 * Math.PI);
+        return h - Math.floor(h);
+    }
+
     NowPlaying {
         id: nowPlaying
+        tint: !!renderer.setting("albumTint", false)
+        tintAmount: renderer.setting("albumTintAmount", 1)
+        tintKeyHue: renderer.keyHue
         demo: renderer.demo
         forceDemo: renderer.forceDemo
         running: renderer.active

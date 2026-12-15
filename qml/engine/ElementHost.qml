@@ -133,6 +133,7 @@ Item {
             case "particles": return cParticles;
             case "liquid": return cLiquid;
             case "volume": return cVolume;
+            case "lyrics": return cLyrics;
             default: return null;
             }
         }
@@ -181,5 +182,6 @@ Item {
     Component { id: cSticker; StickerElement { el: host.el; now: host.now; assets: host.assets; editMode: host.editMode; live: host.live; pixelScale: host.pixelScale; steady: host.steady; preview: host.preview } }
     Component { id: cLiquid; LiquidElement { el: host.el; now: host.now; assets: host.assets; editMode: host.editMode; live: host.live; pixelScale: host.pixelScale; steady: host.steady; preview: host.preview } }
     Component { id: cVolume; VolumeElement { el: host.el; now: host.now; assets: host.assets; editMode: host.editMode; live: host.live; pixelScale: host.pixelScale; steady: host.steady; preview: host.preview } }
+    Component { id: cLyrics; LyricsElement { el: host.el; now: host.now; assets: host.assets; editMode: host.editMode; live: host.live; pixelScale: host.pixelScale; steady: host.steady; preview: host.preview } }
     Component { id: cParticles; ParticlesElement { el: host.el; now: host.now; assets: host.assets; editMode: host.editMode; live: host.live; pixelScale: host.pixelScale; steady: host.steady; preview: host.preview } }
 }

@@ -147,6 +147,21 @@ TestCase {
         verify(!Schema.usesVolume(quiet));
     }
 
+    // Lyrics are only looked up when a player shows them; album tint recolors color fields only.
+    function test_lyricsUseAndColorKeys() {
+        const lyr = Schema.create("lyrics", { width: 300, height: 120 });
+        verify(Schema.usesLyrics({ elements: [lyr] }));
+        verify(!Schema.usesLyrics({ elements: [Object.assign(Schema.create("lyrics", { width: 300, height: 120 }), { visible: false })] }));
+        verify(!Schema.usesLyrics({ elements: [Schema.create("text", { width: 100, height: 50 })] }));
+        verify(!Schema.usesLyrics(null));
+        verify(Schema.isColorKey("lyrics", "color") && Schema.isColorKey("lyrics", "karaokeColor"));
+        verify(Schema.isColorKey("frame", "fill") && Schema.isColorKey("frame", "stroke2"));
+        verify(!Schema.isColorKey("text", "text") && !Schema.isColorKey("frame", "shape") && !Schema.isColorKey("nope", "color"));
+        // Texts and lyrics share their transitions.
+        const textT = Schema.types.text.fields.find(f => f.k === "transition").opts;
+        compare(Schema.types.lyrics.fields.find(f => f.k === "transition").opts, textT);
+    }
+
     function test_cornersScaleDownLikeCss() {
         compare(Paths.corners(10, null, 100, 50), [10, 10, 10, 10]);
         compare(Paths.corners(0, [5, 10, 15, 20], 100, 100), [5, 10, 15, 20]);

@@ -62,15 +62,62 @@ QtObject {
     Behavior on light { ColorAnimation { duration: 700 } }
     Behavior on textColor { ColorAnimation { duration: 700 } }
 
+    // ---- album tint (the player's "Tint with album colors"): every colored color of the player
+    // turns toward the album art's hue, keeping its lightness, saturation and transparency ----
+    property bool tint: false
+    property real tintAmount: 1
+    property real tintKeyHue: -1 // the player's own main hue (0..1), -1 = unknown
+    function tinted(c) {
+        const col = Qt.color(c);
+        const target = main.hslHue;
+        // Grays stay gray, and a gray album (or none) leaves the player as it is.
+        if (col.hslSaturation < 0.12 || col.hslHue < 0 || target < 0 || main.hslSaturation < 0.15)
+            return col;
+        // The whole palette turns together (a pink → purple gradient stays a two-color gradient).
+        let shift = tintKeyHue >= 0 ? target - tintKeyHue : target - col.hslHue;
+        shift -= Math.round(shift); // the short way around the color wheel
+        let h = col.hslHue + shift * Math.max(0, Math.min(1, tintAmount));
+        h -= Math.floor(h);
+        return Qt.hsla(h, col.hslSaturation, col.hslLightness, col.a);
+    }
+
     function color(token) {
         const m = /^auto:(\w+)(?:\/(\d+))?$/.exec(String(token));
         if (!m)
-            return token;
+            return tint && typeof token === "string" && token.charAt(0) === "#" ? tinted(token) : token;
         let c = m[1] === "second" ? second : m[1] === "dark" ? dark : m[1] === "light" ? light : m[1] === "text" ? textColor : main;
         if (m[2] !== undefined)
             c = Qt.rgba(c.r, c.g, c.b, c.a * Math.min(100, Number(m[2])) / 100);
         return c;
     }
+
+    // ---- lyrics: the real ones (Lyrics, when turned on) or sample lines with the sample songs ----
+    readonly property var demoLyrics: [
+        [qsTr("Coffee's gone cold but the screen is still warm"), qsTr("A little cursor blinking like a heartbeat"),
+         qsTr("One more bug and then I'll call it a night"), qsTr("Rain on the window keeps time with the keys"),
+         qsTr("Save the file, save the feeling"), qsTr("The cat's asleep on the warm laptop")],
+        [qsTr("Pink clouds melting over the city"), qsTr("Sugar on my fingers, sunshine on my face"),
+         qsTr("We could float all afternoon"), qsTr("Strawberry skies, don't come down"),
+         qsTr("Count the sprinkles, lose the time"), qsTr("Sweet tooth, sweet tune")],
+        [qsTr("Neon rain on an empty street"), qsTr("The arcade hums a song for two"),
+         qsTr("Insert a coin, hold the light"), qsTr("Midnight blue and electric pink"),
+         qsTr("High score, low lights"), qsTr("Drive until the city sleeps")]
+    ]
+    readonly property int demoLyricMs: 4200 // each sample line, after a short intro
+    readonly property var demoLines: demoLyrics[((demoTrack % demoLyrics.length) + demoLyrics.length) % demoLyrics.length]
+    readonly property int demoLyricStep: Math.floor((demoPos - 2600) / demoLyricMs) // -1 = the intro
+    function demoLine(step) { return step < 0 ? "" : demoLines[step % demoLines.length]; }
+    readonly property string demoLyricPrevious: demoLine(demoLyricStep - 1)
+    readonly property string demoLyricCurrent: demoLine(demoLyricStep)
+    readonly property string demoLyricNext: demoLine(demoLyricStep + 1)
+
+    readonly property bool lyricsAvailable: useDemo || Lyrics.synced
+    readonly property string lyricPrevious: useDemo ? demoLyricPrevious : Lyrics.previousLine
+    readonly property string lyricCurrent: useDemo ? demoLyricCurrent : Lyrics.currentLine
+    readonly property string lyricNext: useDemo ? demoLyricNext : Lyrics.nextLine
+    readonly property bool lyricStarted: useDemo ? demoLyricStep >= 0 : Lyrics.currentIndex >= 0
+    readonly property real lyricStart: useDemo ? 2600 + demoLyricStep * demoLyricMs : Lyrics.lineStart
+    readonly property real lyricEnd: useDemo ? lyricStart + demoLyricMs : Lyrics.lineEnd
 
     readonly property var locale: Qt.locale(Lang.language === "en" ? "en_US" : Lang.language)
     property date clock: new Date()

@@ -1,0 +1,237 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 2,
+ "meta": {
+  "name": "Lyrics Card",
+  "author": "Neco's Miniplayer",
+  "description": "Sing along: the lyrics of the song over its blurred album art, lighting up as they are sung. Turn lyrics on in Settings → Music.",
+  "tags": [
+   "chill",
+   "minimal"
+  ]
+ },
+ "canvas": {
+  "width": 380,
+  "height": 240
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Card",
+   "x": 10,
+   "y": 10,
+   "w": 360,
+   "h": 220,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 26,
+    "fillType": "cover",
+    "fillBlur": 0.95,
+    "fillDim": 0.58,
+    "stroke": "auto:light/22",
+    "strokeWidth": 1
+   },
+   "fx": {
+    "glow": 0.45,
+    "glowColor": "#aa000000",
+    "shadowY": 6
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "stretch"
+   }
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 26,
+   "y": 26,
+   "w": 46,
+   "h": 46,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 11,
+    "placeholder": "auto:main"
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "auto:dark/90",
+    "shadowY": 2
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 84,
+   "y": 29,
+   "w": 206,
+   "h": 21,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 15,
+    "weight": "700",
+    "font": "Manrope",
+    "color": "#ffffffff",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 84,
+   "y": 50,
+   "w": 206,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 12,
+    "font": "Manrope",
+    "color": "auto:light/75",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 318,
+   "y": 31,
+   "w": 36,
+   "h": 36,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "bg": "#ffffffff",
+    "color": "auto:dark",
+    "action": "playpause"
+   },
+   "fx": {
+    "glow": 0.3,
+    "glowColor": "#66000000"
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
+  },
+  {
+   "type": "lyrics",
+   "name": "Lyrics",
+   "x": 26,
+   "y": 84,
+   "w": 328,
+   "h": 104,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "lines": "3",
+    "font": "Manrope",
+    "size": 20,
+    "weight": "700",
+    "color": "#a6ffffff",
+    "otherColor": "#59ffffff",
+    "otherScale": 0.7,
+    "align": "center",
+    "karaoke": true,
+    "karaokeColor": "#ffffffff",
+    "transition": "slide",
+    "transitionTime": 360
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "stretch"
+   }
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 32,
+   "y": 200,
+   "w": 316,
+   "h": 14,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "line",
+    "thickness": 3,
+    "color": "auto:light",
+    "color2": "auto:light",
+    "track": "auto:light/20",
+    "knob": true,
+    "knobColor": "#ffffffff",
+    "knobSize": 1.2
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "bottom"
+   }
+  }
+ ],
+ "window": {
+  "songChange": "pulse",
+  "songChangeStrength": 0.6,
+  "resize": "free",
+  "minWidth": 323,
+  "maxWidth": 684,
+  "minHeight": 240,
+  "maxHeight": 360
+ }
+}

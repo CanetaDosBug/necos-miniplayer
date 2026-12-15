@@ -253,6 +253,12 @@ QtObject {
         property: "active"
         value: (overlay.visible && !Floating.collapsed && app.needsAudio && Media.playing) || app.windowOpen
     }
+    // Lyrics are only looked up while a player shows them (or the app window is open).
+    property Binding lyricsOn: Binding {
+        target: Lyrics
+        property: "active"
+        value: (app.shownRev, Schema.usesLyrics(app.shownSkin)) || app.windowOpen
+    }
     property Binding volumeOn: Binding {
         target: Media
         property: "watchSystemVolume"

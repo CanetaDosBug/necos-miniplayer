@@ -50,6 +50,16 @@ var bundledFonts = ["Adwaita Sans", "Adwaita Mono", "Fantasque Sans Mono", "Noto
 
 function shapeUses(p, list) { return isOneOf(p.shape, list); }
 
+// How a text changes into the next one (texts and lyrics share them).
+var textTransitions = [
+    ["none", QT_TR_NOOP("Just switch")], ["fade", QT_TR_NOOP("Fade")], ["slide", QT_TR_NOOP("Slide up")],
+    ["slidedown", QT_TR_NOOP("Slide down")], ["slideleft", QT_TR_NOOP("Slide in from the right")],
+    ["slideright", QT_TR_NOOP("Slide in from the left")], ["zoom", QT_TR_NOOP("Zoom in")], ["zoomout", QT_TR_NOOP("Zoom out")],
+    ["blur", QT_TR_NOOP("Blur in")], ["flip", QT_TR_NOOP("Flip")], ["bounce", QT_TR_NOOP("Bounce in")],
+    ["typewriter", QT_TR_NOOP("Typewriter")], ["scramble", QT_TR_NOOP("Decode (scrambled letters)")],
+    ["wave", QT_TR_NOOP("Letters wave in")]
+];
+
 // Fields are grouped like in a regular graphic editor; `g` picks the group.
 var groups = {
     shape: QT_TR_NOOP("Shape"), fill: QT_TR_NOOP("Fill"), border: QT_TR_NOOP("Border"), effects: QT_TR_NOOP("Effects"),
@@ -202,13 +212,7 @@ var types = {
             { k: "align", l: QT_TR_NOOP("Alignment"), g: "layout", t: "enum", d: "left", opts: [["left", QT_TR_NOOP("Left")], ["center", QT_TR_NOOP("Center")], ["right", QT_TR_NOOP("Right")]] },
             { k: "overflow", l: QT_TR_NOOP("When it does not fit"), g: "layout", t: "enum", d: "marquee", opts: [["marquee", QT_TR_NOOP("Scroll (marquee)")], ["elide", QT_TR_NOOP("Cut with …")], ["wrap", QT_TR_NOOP("Wrap lines")], ["shrink", QT_TR_NOOP("Shrink the font")]] },
             { k: "lineHeight", l: QT_TR_NOOP("Line height"), g: "layout", t: "slider", d: 1, min: 0.7, max: 2.5, step: 0.05, when: function (p) { return p.overflow === "wrap"; } },
-            { k: "transition", l: QT_TR_NOOP("When the song changes"), g: "behavior", t: "enum", d: "slide", opts: [
-                ["none", QT_TR_NOOP("Just switch")], ["fade", QT_TR_NOOP("Fade")], ["slide", QT_TR_NOOP("Slide up")],
-                ["slidedown", QT_TR_NOOP("Slide down")], ["slideleft", QT_TR_NOOP("Slide in from the right")],
-                ["slideright", QT_TR_NOOP("Slide in from the left")], ["zoom", QT_TR_NOOP("Zoom in")], ["zoomout", QT_TR_NOOP("Zoom out")],
-                ["blur", QT_TR_NOOP("Blur in")], ["flip", QT_TR_NOOP("Flip")], ["bounce", QT_TR_NOOP("Bounce in")],
-                ["typewriter", QT_TR_NOOP("Typewriter")], ["scramble", QT_TR_NOOP("Decode (scrambled letters)")],
-                ["wave", QT_TR_NOOP("Letters wave in")]] },
+            { k: "transition", l: QT_TR_NOOP("When the song changes"), g: "behavior", t: "enum", d: "slide", opts: textTransitions },
             { k: "transitionTime", l: QT_TR_NOOP("Transition length (ms)"), g: "behavior", t: "num", d: 450, min: 80, max: 4000,
               when: function (p) { return p.transition !== "none"; } },
             { k: "outline", l: QT_TR_NOOP("Outline"), g: "outline", t: "enum", d: "none", opts: [["none", QT_TR_NOOP("None")], ["outline", QT_TR_NOOP("Outline")], ["raised", QT_TR_NOOP("Raised")], ["sunken", QT_TR_NOOP("Sunken")]] },
@@ -408,7 +412,52 @@ types.volume = {
     ]
 };
 
-var order = ["frame", "cover", "text", "progress", "button", "volume", "visualizer", "orb", "liquid", "sticker", "particles", "html"];
+types.lyrics = {
+    label: QT_TR_NOOP("Lyrics"), icon: "lyrics", size: [300, 84],
+    description: QT_TR_NOOP("The words of the song, line by line, right on time. Turn it on in Settings → Music."),
+    fields: [
+        { k: "lines", l: QT_TR_NOOP("Shows"), t: "enum", d: "3", g: "content", opts: [
+            ["1", QT_TR_NOOP("Only the line being sung")], ["3", QT_TR_NOOP("The line before, the one being sung and the next")]] },
+        { k: "font", l: QT_TR_NOOP("Font"), g: "typography", t: "font", d: "" },
+        { k: "size", l: QT_TR_NOOP("Size"), g: "typography", t: "num", d: 18, min: 6, max: 120 },
+        { k: "weight", l: QT_TR_NOOP("Weight"), g: "typography", t: "enum", d: "600", opts: [["300", QT_TR_NOOP("Light")], ["400", QT_TR_NOOP("Regular")], ["500", QT_TR_NOOP("Medium")], ["600", QT_TR_NOOP("Semibold")], ["700", QT_TR_NOOP("Bold")], ["900", QT_TR_NOOP("Black")]] },
+        { k: "italic", l: QT_TR_NOOP("Italic"), g: "typography", t: "bool", d: false },
+        { k: "color", l: QT_TR_NOOP("Color of the line being sung"), g: "typography", t: "color", d: "#ffffffff" },
+        { k: "otherColor", l: QT_TR_NOOP("Color of the other lines"), g: "typography", t: "color", d: "#8cffffff",
+          when: function (p) { return p.lines === "3"; } },
+        { k: "otherScale", l: QT_TR_NOOP("Size of the other lines"), g: "typography", t: "slider", d: 0.78, min: 0.4, max: 1, step: 0.02,
+          when: function (p) { return p.lines === "3"; } },
+        { k: "align", l: QT_TR_NOOP("Alignment"), g: "layout", t: "enum", d: "center", opts: [["left", QT_TR_NOOP("Left")], ["center", QT_TR_NOOP("Center")], ["right", QT_TR_NOOP("Right")]] },
+        { k: "overflow", l: QT_TR_NOOP("When a line does not fit"), g: "layout", t: "enum", d: "shrink", opts: [
+            ["shrink", QT_TR_NOOP("Shrink the font")], ["elide", QT_TR_NOOP("Cut with …")]] },
+        { k: "karaoke", l: QT_TR_NOOP("Light up the words as they are sung"), g: "effects", t: "bool", d: false },
+        { k: "karaokeColor", l: QT_TR_NOOP("Color of the words already sung"), g: "effects", t: "color", d: "#ffff8fc7",
+          when: function (p) { return p.karaoke; } },
+        { k: "transition", l: QT_TR_NOOP("When the line changes"), g: "behavior", t: "enum", d: "slide", opts: textTransitions },
+        { k: "transitionTime", l: QT_TR_NOOP("Transition length (ms)"), g: "behavior", t: "num", d: 320, min: 80, max: 4000,
+          when: function (p) { return p.transition !== "none"; } },
+        { k: "outline", l: QT_TR_NOOP("Outline"), g: "outline", t: "enum", d: "none", opts: [["none", QT_TR_NOOP("None")], ["outline", QT_TR_NOOP("Outline")], ["raised", QT_TR_NOOP("Raised")], ["sunken", QT_TR_NOOP("Sunken")]] },
+        { k: "outlineColor", l: QT_TR_NOOP("Outline color"), g: "outline", t: "color", d: "#cc000000", when: function (p) { return p.outline !== "none"; } }
+    ]
+};
+
+var order = ["frame", "cover", "text", "lyrics", "progress", "button", "volume", "visualizer", "orb", "liquid", "sticker", "particles", "html"];
+
+// Which properties of a type are colors (album tint recolors exactly those).
+var _colorKeys = {};
+function isColorKey(type, key) {
+    var set = _colorKeys[type];
+    if (!set) {
+        set = {};
+        var t = types[type];
+        if (t)
+            for (var i = 0; i < t.fields.length; ++i)
+                if (t.fields[i].t === "color")
+                    set[t.fields[i].k] = true;
+        _colorKeys[type] = set;
+    }
+    return set[key] === true;
+}
 
 var animFields = [
     { k: "type", l: QT_TR_NOOP("Animation"), t: "enum", d: "none", opts: [
@@ -529,6 +578,16 @@ function usesAudio(skin) {
         if (e.type === "liquid" && p.react !== 0)
             return true;
     }
+    return false;
+}
+
+// Turns the lyrics lookup on only when a player shows them.
+function usesLyrics(skin) {
+    if (!skin || !skin.elements)
+        return false;
+    for (var i = 0; i < skin.elements.length; ++i)
+        if (skin.elements[i].type === "lyrics" && skin.elements[i].visible !== false)
+            return true;
     return false;
 }
 

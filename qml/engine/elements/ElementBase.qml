@@ -25,11 +25,16 @@ Item {
         return x === undefined || x === null ? Schema.def(el ? el.type : "", key) : x;
     }
 
-    // Like raw(), but resolves automatic colors ("auto:main" = album-art color).
+    // Like raw(), but resolves automatic colors ("auto:main" = album-art color) and, when the
+    // player is tinted with the album colors, turns its colors toward the album's.
     function v(key) {
         const x = raw(key);
-        if (typeof x === "string" && x.startsWith("auto:") && now)
-            return now.color(x);
+        if (typeof x === "string" && now) {
+            if (x.startsWith("auto:"))
+                return now.color(x);
+            if (now.tint && x.charAt(0) === "#" && Schema.isColorKey(el ? el.type : "", key))
+                return now.tinted(x);
+        }
         return x;
     }
 

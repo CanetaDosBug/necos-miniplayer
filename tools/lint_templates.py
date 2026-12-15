@@ -21,7 +21,7 @@ from pathlib import Path
 
 BUNDLED_FONTS = {"", "Adwaita Sans", "Adwaita Mono", "Fantasque Sans Mono", "Noto Serif", "Selawik", "DSEG7 Classic", "VT323", "Comic Neue",
                  "Fredoka", "Pacifico", "Quicksand", "Manrope", "Orbitron", "Press Start 2P"}
-CONTENT = {"text", "cover", "progress", "button", "volume", "visualizer", "orb", "liquid"}
+CONTENT = {"text", "lyrics", "cover", "progress", "button", "volume", "visualizer", "orb", "liquid"}
 MAX_W, MAX_H = 390, 264
 MIN_PAD = 16          # content to a straight panel edge
 CURVE_PAD = 12        # content to a curved or notched edge (valleys, arcs, cut corners)
@@ -59,7 +59,7 @@ COMPACT_PAD = {"tiny-pill": 8, "mini-bubble": 6}
 
 
 # Things that must not end up on top of each other when the player is resized.
-RESIZE_SOLID = {"button", "volume", "progress", "text", "cover", "visualizer"}
+RESIZE_SOLID = {"button", "volume", "progress", "text", "lyrics", "cover", "visualizer"}
 
 
 def rect(e):
@@ -320,11 +320,23 @@ def check(els, CW, CH, sid, skin, designed):
                 problems.append(f"text '{e['name']}' uses '{font}', which is not bundled")
             if not designed and e["w"] < e.get("designedW", e["w"]) - 0.5 and e["w"] < size * 2.5 and pr.get("overflow", "marquee") != "elide":
                 problems.append(f"text '{e['name']}' is only {e['w']:g}px wide (hide it below a width, or keep it wider)")
+        if e["type"] == "lyrics":
+            # The line being sung, and (3 lines) the smaller ones around it, as LyricsElement lays them out.
+            size = pr.get("size", 18)
+            other = max(1, size * pr.get("otherScale", 0.78))
+            need = math.ceil(size * 1.4)
+            if str(pr.get("lines", "3")) == "3":
+                need += 2 * (math.ceil(other * 1.4) + round(size * 0.25))
+            if e["h"] + 0.5 < need:
+                problems.append(f"lyrics '{e['name']}' is {e['h']:g}px tall but its lines need {need}px")
+            font = pr.get("font", "")
+            if font not in BUNDLED_FONTS and not str(font).startswith("asset:"):
+                problems.append(f"lyrics '{e['name']}' use '{font}', which is not bundled")
         if e["type"] == "progress" and pr.get("knob", True) and pr.get("style", "bar") in ("bar", "line", "glow", "wave"):
             knob = max(pr.get("thickness", 6) * 2.2, 10) * pr.get("knobSize", 1)
             if e["h"] + 0.5 < knob:
                 problems.append(f"progress '{e['name']}' is {e['h']:g}px tall but its knob is {knob:.0f}px")
-    controls = [e for e in els if e["type"] in ("button", "volume", "progress", "text") and e["name"] not in exempt]
+    controls = [e for e in els if e["type"] in ("button", "volume", "progress", "text", "lyrics") and e["name"] not in exempt]
     for i, a in enumerate(controls):
         for b in controls[i + 1:]:
             if a["type"] == "text" and b["type"] == "text":

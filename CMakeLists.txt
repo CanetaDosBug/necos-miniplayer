@@ -82,6 +82,7 @@ set(QML_SOURCES
     qml/engine/elements/HtmlElement.qml
     qml/engine/elements/LiquidElement.qml
     qml/engine/elements/VolumeElement.qml
+    qml/engine/elements/LyricsElement.qml
     qml/ui/Theme.qml
     qml/ui/AppWindow.qml
     qml/ui/Gallery.qml

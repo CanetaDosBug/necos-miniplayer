@@ -159,6 +159,20 @@ Rectangle {
                     }
                     FieldRow {
                         Layout.fillWidth: true
+                        field: ({ k: "albumTint", l: QT_TR_NOOP("Tint with album colors"), t: "bool", ctx: "Inspector",
+                                  hint: QT_TR_NOOP("Every color of the player turns toward the album art's, song after song. Grays stay gray.") })
+                        value: !!onScreen.win.albumTint
+                        onEdited: (v) => insp.editor.setWindow("albumTint", v ? true : "")
+                    }
+                    FieldRow {
+                        Layout.fillWidth: true
+                        visible: !!onScreen.win.albumTint
+                        field: ({ k: "albumTintAmount", l: QT_TR_NOOP("How much"), t: "slider", min: 0, max: 1, step: 0.05, ctx: "Inspector" })
+                        value: onScreen.win.albumTintAmount !== undefined ? onScreen.win.albumTintAmount : 1
+                        onEdited: (v) => insp.editor.setWindow("albumTintAmount", v === 1 ? "" : v)
+                    }
+                    FieldRow {
+                        Layout.fillWidth: true
                         field: ({ k: "songChange", l: QT_TR_NOOP("When the song changes"), t: "enum", ctx: "Inspector", opts: [
                             ["ripple", QT_TR_NOOP("A ripple from the middle")], ["pulse", QT_TR_NOOP("A soft pulse")],
                             ["pop", QT_TR_NOOP("A pop")], ["bounce", QT_TR_NOOP("A bounce")], ["jelly", QT_TR_NOOP("A jelly wobble")],

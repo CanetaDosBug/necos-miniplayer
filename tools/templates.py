@@ -51,7 +51,7 @@ def make(t):
     return f
 
 
-frame, text, cover, progress, viz, sticker, particles, orb, liquid = map(make, ["frame", "text", "cover", "progress", "visualizer", "sticker", "particles", "orb", "liquid"])
+frame, text, cover, progress, viz, sticker, particles, orb, liquid, lyrics = map(make, ["frame", "text", "cover", "progress", "visualizer", "sticker", "particles", "orb", "liquid", "lyrics"])
 
 
 def button(name, x, y, s, action, **p):
@@ -632,6 +632,24 @@ skin("album-card", "Album Card", "A portrait card: big album art over its own bl
     *controls(63, 208, "auto:light", play_bg="#ffffffff", play_color="auto:dark", small=26, big=30),
     volume("Volume", 166, 210, 26, style="bubble", direction="up", color="auto:light/85", bg="#33000000", fillColor="auto:light", track="auto:light/25", length=110),
 ], window={"resize": "scale", "minWidth": 170, "maxWidth": 400})
+
+# Lyrics Card (resizes freely) ─────────────────────────────────────────────────────────────
+# Sing along: three lines of synced lyrics over the blurred album art; the line being sung
+# lights up word by word. The song itself is a small header, the controls a single button.
+skin("lyrics-card", "Lyrics Card", "Sing along: the lyrics of the song over its blurred album art, lighting up as they are sung. Turn lyrics on in Settings → Music.",
+     ["chill", "minimal"], 380, 240, [
+    frame("Card", 10, 10, 360, 220, shape="rect", radius=26, fillType="cover", fillBlur=0.95, fillDim=0.58, stroke="auto:light/22",
+          strokeWidth=1, fx={"glow": 0.45, "glowColor": "#aa000000", "shadowY": 6}),
+    cover("Album art", 26, 26, 46, 46, shape="rounded", radius=11, placeholder="auto:main", fx={"glow": 0.35, "glowColor": "auto:dark/90", "shadowY": 2}),
+    text("Title", 84, 29, 206, 21, "{title}", size=15, weight="700", font=GROTESK, color="#ffffffff"),
+    text("Artist", 84, 50, 206, 18, "{artist}", size=12, font=GROTESK, color="auto:light/75"),
+    button("Play / pause", 318, 31, 36, "playpause", style="circle", bg="#ffffffff", color="auto:dark",
+           fx={"glow": 0.3, "glowColor": "#66000000"}),
+    lyrics("Lyrics", 26, 84, 328, 104, lines="3", font=GROTESK, size=20, weight="700", color="#a6ffffff", otherColor="#59ffffff",
+           otherScale=0.7, align="center", karaoke=True, karaokeColor="#ffffffff", transition="slide", transitionTime=360),
+    progress("Progress", 32, 200, 316, 14, style="line", thickness=3, color="auto:light", color2="auto:light", track="auto:light/20",
+             knob=True, knobColor="#ffffffff", knobSize=1.2),
+], window={"songChange": "pulse", "songChangeStrength": 0.6})
 
 # 29 ─ Lava Lamp (portrait) ─────────────────────────────────────────────────────────────────
 skin("lava-lamp", "Lava Lamp", "Warm lava blobs drift around the album art, melt into each other and swell with the music.",
@@ -1424,6 +1442,10 @@ make_free("glossy-blue")
 make_free("night-drive")
 make_free("neon-alley")
 make_free("swiss")
+# Taller, the lyrics get the room: the song stays at the top and the progress at the bottom.
+make_free("lyrics-card", min_w=0.85, max_w=1.8, max_h=1.5,
+          overrides={"Album art": LEFT_TOP, "Title": STRETCH_TOP, "Artist": STRETCH_TOP, "Play / pause": RIGHT_TOP,
+                     "Lyrics": STRETCH, "Progress": {"h": "stretch", "v": "bottom"}})
 # The players that were already resizable keep their own constraints; they only never get
 # shorter than designed (their rows would not fit).
 for _id in ["living-cover", "prism", "frosted-glass", "clean-card"]:
@@ -1452,7 +1474,7 @@ for _id, data in T:
 # =============================================================================================
 # Gallery order (the first one is the default player). Templates added by hand to skins/ that are
 # not listed here go at the end, in alphabetical order.
-ORDER = ["fluffy-cloud", "neon-hud", "living-cover", "album-card", "bass-orb", "jelly", "prism", "frosted-glass",
+ORDER = ["fluffy-cloud", "neon-hud", "living-cover", "album-card", "lyrics-card", "bass-orb", "jelly", "prism", "frosted-glass",
          "square-widget", "vinyl-deck", "lava-lamp", "cassette", "synthwave", "polaroid", "sakura", "midnight",
          "kitty-window", "strawberry-milk", "rgb-gamer", "pulse", "lofi-cafe", "terminal", "retro-radio", "ocean",
          "aurora", "cyber-glitch", "neon-sign", "bubblegum", "matcha", "spooky", "pixel-retro", "clean-card",
