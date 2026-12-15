@@ -707,6 +707,14 @@
         <translation>Todos os arquivos (*)</translation>
     </message>
     <message>
+        <source>&quot;%1&quot; is your player now. Its lyrics need “Fetch lyrics online”.</source>
+        <translation>&quot;%1&quot; agora é o seu player. Pra ver a letra, ligue “Buscar letras na internet”.</translation>
+    </message>
+    <message>
+        <source>Turn on…</source>
+        <translation>Ligar…</translation>
+    </message>
+    <message>
         <source>Imported: %1 🎉</source>
         <translation>Importado: %1 🎉</translation>
     </message>
@@ -2158,6 +2166,10 @@ Clique em Adicionar ✨</translation>
     <message>
         <source>The lyrics of the song that plays show up here.</source>
         <translation>A letra da música que estiver tocando aparece aqui.</translation>
+    </message>
+    <message>
+        <source>Turn on lyrics in Settings</source>
+        <translation>Ligue as letras nas Configurações</translation>
     </message>
 </context>
 <context>
@@ -4360,6 +4372,10 @@ Clique em Adicionar ✨</translation>
         <translation>Os apps aparecem aqui assim que tocam alguma coisa.</translation>
     </message>
     <message>
+        <source>Platform: %1</source>
+        <translation>Plataforma: %1</translation>
+    </message>
+    <message>
         <source>This app</source>
         <translation>Este app</translation>
     </message>
@@ -4502,10 +4518,6 @@ Clique em Adicionar ✨</translation>
     <message>
         <source>Support Neco ♥</source>
         <translation>Apoie o Neco ♥</translation>
-    </message>
-    <message>
-        <source>Version %1 · platform: %2</source>
-        <translation>Versão %1 · plataforma: %2</translation>
     </message>
     <message>
         <source>always-on-top overlay (layer-shell)</source>
