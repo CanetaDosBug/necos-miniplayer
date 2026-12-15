@@ -14,6 +14,13 @@
 </context>
 <context>
     <name>AppWindow</name>
+    <message numerus="yes">
+        <source>Pack &quot;%1&quot;: %n player(s) imported 🎉</source>
+        <translation>
+            <numerusform>Pacote &quot;%1&quot;: %n player importado 🎉</numerusform>
+            <numerusform>Pacote &quot;%1&quot;: %n players importados 🎉</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Imported: %1 🎉</source>
         <translation>Importado: %1 🎉</translation>
@@ -71,12 +78,16 @@
         <translation>Simular música</translation>
     </message>
     <message>
-        <source>Visualizers dance to a pretend beat</source>
-        <translation>Visualizadores dançando com um ritmo de mentirinha</translation>
+        <source>Visualizers dance to a pretend beat (with no music on, the player shows a sample song)</source>
+        <translation>Os visualizadores dançam numa batida de mentirinha (sem música tocando, o player mostra uma música de exemplo)</translation>
     </message>
     <message>
         <source>Visualizers react to your computer&apos;s real sound</source>
         <translation>Visualizadores reagindo ao som de verdade do computador</translation>
+    </message>
+    <message>
+        <source>Support Neco&apos;s Miniplayer ♥</source>
+        <translation>Apoie o Neco&apos;s Miniplayer ♥</translation>
     </message>
     <message>
         <source>Keyboard shortcuts (F1)</source>
@@ -230,12 +241,75 @@
         <source>Preview on screen on/off</source>
         <translation>Ver na tela (liga/desliga)</translation>
     </message>
+    <message>
+        <source>Three players of your own!</source>
+        <translation>Três players feitos por você!</translation>
+    </message>
+    <message>
+        <source>Neco&apos;s Miniplayer is free and made in spare time. If you enjoy it, a small tip helps it grow. You won&apos;t see this again.</source>
+        <translation>O Neco&apos;s Miniplayer é gratuito e feito nas horas vagas. Se você curte, uma gorjetinha ajuda ele a crescer. Esta mensagem não aparece de novo.</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Agora não</translation>
+    </message>
+    <message>
+        <source>Support Neco ♥</source>
+        <translation>Apoie o Neco ♥</translation>
+    </message>
+</context>
+<context>
+    <name>AutoSwitchEditor</name>
+    <message>
+        <source>Don&apos;t switch</source>
+        <translation>Não trocar</translation>
+    </message>
+    <message>
+        <source>Switch player automatically</source>
+        <translation>Trocar de player sozinho</translation>
+    </message>
+    <message>
+        <source>Rules act when the music app changes or the night begins and ends. A player you pick by hand stays until then; when no rule applies any more, your own pick comes back.</source>
+        <translation>As regras agem quando o app de música muda ou quando a noite começa e acaba. Um player que você escolhe na mão fica até lá; quando nenhuma regra vale mais, a sua escolha volta.</translation>
+    </message>
+    <message>
+        <source>When the music comes from…</source>
+        <translation>Quando a música vem do…</translation>
+    </message>
+    <message>
+        <source>Music apps show up here as soon as they play something.</source>
+        <translation>Os apps de música aparecem aqui assim que tocam alguma coisa.</translation>
+    </message>
+    <message>
+        <source>At night, from</source>
+        <translation>À noite, das</translation>
+    </message>
+    <message>
+        <source>Night starts at</source>
+        <translation>A noite começa às</translation>
+    </message>
+    <message>
+        <source>to</source>
+        <translation>às</translation>
+    </message>
+    <message>
+        <source>Night ends at</source>
+        <translation>A noite acaba às</translation>
+    </message>
 </context>
 <context>
     <name>ColorField</name>
     <message>
+        <source>Pick a color</source>
+        <translation>Escolher uma cor</translation>
+    </message>
+    <message>
         <source>none</source>
         <translation>nenhuma</translation>
+    </message>
+    <message>
+        <source>Color code</source>
+        <translation>Código da cor</translation>
     </message>
     <message>
         <source>Automatic colors taken from the album art</source>
@@ -456,8 +530,16 @@
         <translation>Importado: %1 (está na galeria)</translation>
     </message>
     <message>
-        <source>Drag to move (snaps by itself, hold Alt to stop it) · Ctrl + wheel zooms · middle button or Space + drag moves the canvas · drag the canvas edges to resize it · F1 shows every shortcut</source>
-        <translation>Arraste pra mover (encaixa sozinho, segure Alt pra não encaixar) · Ctrl + rodinha dá zoom · botão do meio ou Espaço + arrastar move o canvas · arraste as bordas do canvas pra mudar o tamanho · F1 mostra todos os atalhos</translation>
+        <source>Drag to move · F1: all shortcuts</source>
+        <translation>Arraste pra mover · F1: todos os atalhos</translation>
+    </message>
+    <message>
+        <source>Like</source>
+        <translation>Curtir</translation>
+    </message>
+    <message>
+        <source>Here is your ♥ button: drag it where you like, then save.</source>
+        <translation>Aqui está seu botão ♥: arraste pra onde quiser e depois salve.</translation>
     </message>
     <message>
         <source>Wallpaper</source>
@@ -593,13 +675,32 @@
         <source>&quot;%1&quot; is your player now ✨</source>
         <translation>&quot;%1&quot; agora é o seu player ✨</translation>
     </message>
+    <message numerus="yes">
+        <source>Pack &quot;%1&quot;: %n player(s) imported 🎉</source>
+        <translation>
+            <numerusform>Pacote &quot;%1&quot;: %n player importado 🎉</numerusform>
+            <numerusform>Pacote &quot;%1&quot;: %n players importados 🎉</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Import players</source>
         <translation>Importar players</translation>
     </message>
     <message>
+        <source>Neco players and packs (*.neco *.necopack)</source>
+        <translation>Players e pacotes do Neco (*.neco *.necopack)</translation>
+    </message>
+    <message>
         <source>Neco players (*.neco)</source>
         <translation>Players do Neco (*.neco)</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Importar</translation>
+    </message>
+    <message>
+        <source>.neco players and .necopack template packs</source>
+        <translation>Players .neco e pacotes de modelos .necopack</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -622,6 +723,10 @@
         <translation>Exportado! Agora é só mandar o arquivo pra quem quiser 💌</translation>
     </message>
     <message>
+        <source>Drop to import</source>
+        <translation>Solte pra importar</translation>
+    </message>
+    <message>
         <source>My players</source>
         <translation>Meus players</translation>
     </message>
@@ -630,16 +735,52 @@
         <translation>Escolha o visual do seu player flutuante, personalize um ou crie o seu do zero.</translation>
     </message>
     <message>
-        <source>Import .neco</source>
-        <translation>Importar .neco</translation>
-    </message>
-    <message>
         <source>Open folder</source>
         <translation>Abrir pasta</translation>
     </message>
     <message>
         <source>Create from scratch</source>
         <translation>Criar do zero</translation>
+    </message>
+    <message>
+        <source>Your player is floating on your screen.</source>
+        <translation>Seu player está flutuando na sua tela.</translation>
+    </message>
+    <message>
+        <source>Show me</source>
+        <translation>Me mostra</translation>
+    </message>
+    <message>
+        <source>Right-click it for everything: players, monitor, sleep timer…</source>
+        <translation>Clique com o botão direito nele pra tudo: players, monitor, timer pra dormir…</translation>
+    </message>
+    <message>
+        <source>Music found! Try another look below.</source>
+        <translation>Achei música! Experimente outro visual aqui embaixo.</translation>
+    </message>
+    <message>
+        <source>No music playing? Try it with a sample song.</source>
+        <translation>Nenhuma música tocando? Teste com uma música de exemplo.</translation>
+    </message>
+    <message>
+        <source>Simulate music</source>
+        <translation>Simular música</translation>
+    </message>
+    <message>
+        <source>Got it, hide this</source>
+        <translation>Entendi, esconder isto</translation>
+    </message>
+    <message>
+        <source>Neco&apos;s Miniplayer %1 is out (you have %2).</source>
+        <translation>Saiu o Neco&apos;s Miniplayer %1 (você tem o %2).</translation>
+    </message>
+    <message>
+        <source>What&apos;s new</source>
+        <translation>O que há de novo</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Agora não</translation>
     </message>
     <message>
         <source>Now playing: %1</source>
@@ -654,16 +795,60 @@
         <translation>Nenhuma música tocando. Abra o Spotify, YouTube, YouTube Music, VLC… que o player encontra sozinho.</translation>
     </message>
     <message>
+        <source>The floating player shows a sample song and dances to a pretend beat</source>
+        <translation>O player flutuante mostra uma música de exemplo e dança numa batida de mentirinha</translation>
+    </message>
+    <message>
+        <source>Choose source…</source>
+        <translation>Escolher a fonte…</translation>
+    </message>
+    <message>
         <source>Search players…</source>
         <translation>Buscar players…</translation>
+    </message>
+    <message>
+        <source>Search players</source>
+        <translation>Buscar players</translation>
     </message>
     <message>
         <source>Nothing here yet. Try another category, or create your own player ✨</source>
         <translation>Nada por aqui ainda. Tente outra categoria ou crie o seu próprio player ✨</translation>
     </message>
     <message>
-        <source>Tip: .neco files you drop in the players folder show up here by themselves.</source>
-        <translation>Dica: arquivos .neco que você colocar na pasta dos players aparecem aqui sozinhos.</translation>
+        <source>Tip: .neco files you drop here or in the players folder show up by themselves.</source>
+        <translation>Dica: arquivos .neco que você solta aqui ou na pasta dos players aparecem sozinhos.</translation>
+    </message>
+    <message>
+        <source>Yours</source>
+        <translation>Seus</translation>
+    </message>
+    <message>
+        <source>Templates</source>
+        <translation>Modelos</translation>
+    </message>
+    <message>
+        <source>in use, made by you and your favorites</source>
+        <translation>em uso, feitos por você e seus favoritos</translation>
+    </message>
+    <message>
+        <source>start from one and make it yours</source>
+        <translation>comece de um e deixe com a sua cara</translation>
+    </message>
+    <message>
+        <source>Move &quot;%1&quot; to the trash?</source>
+        <translation>Mover &quot;%1&quot; pra lixeira?</translation>
+    </message>
+    <message>
+        <source>Move to trash</source>
+        <translation>Mover pra lixeira</translation>
+    </message>
+    <message>
+        <source>Moved to trash</source>
+        <translation>Movido pra lixeira</translation>
+    </message>
+    <message>
+        <source>Could not delete it</source>
+        <translation>Não deu pra excluir</translation>
     </message>
     <message>
         <source>Copy created</source>
@@ -674,16 +859,15 @@
         <translation>Não consegui duplicar</translation>
     </message>
     <message>
-        <source>Delete &quot;%1&quot;? This cannot be undone.</source>
-        <translation>Excluir &quot;%1&quot;? Não dá pra desfazer.</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Excluir</translation>
-    </message>
-    <message>
         <source>Deleted</source>
         <translation>Excluído</translation>
+    </message>
+</context>
+<context>
+    <name>HelpTip</name>
+    <message>
+        <source>More about this</source>
+        <translation>Saiba mais</translation>
     </message>
 </context>
 <context>
@@ -786,6 +970,18 @@
     <message>
         <source>Max. height</source>
         <translation>Altura máx.</translation>
+    </message>
+    <message>
+        <source>Tint with album colors</source>
+        <translation>Tingir com as cores do álbum</translation>
+    </message>
+    <message>
+        <source>Every color of the player turns toward the album art&apos;s, song after song. Grays stay gray.</source>
+        <translation>Todas as cores do player puxam pra cor da capa, música após música. O cinza continua cinza.</translation>
+    </message>
+    <message>
+        <source>How much</source>
+        <translation>Quanto</translation>
     </message>
     <message>
         <source>When the song changes</source>
@@ -1487,6 +1683,10 @@ Clique em Adicionar ✨</translation>
         <translation>Estrelinha</translation>
     </message>
     <message>
+        <source>Lyrics</source>
+        <translation>Letra</translation>
+    </message>
+    <message>
         <source>Mullion</source>
         <translation>Barra vertical</translation>
     </message>
@@ -1914,10 +2114,12 @@ Clique em Adicionar ✨</translation>
         <translation>Nenhuma música curtida combina com a busca.</translation>
     </message>
     <message>
-        <source>No liked songs yet.
-Use a player with a ♥ button and tap it while a song plays.</source>
-        <translation>Nenhuma música curtida ainda.
-Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.</translation>
+        <source>Tap ♥ on your player while a song plays, and it lands here.</source>
+        <translation>Toque no ♥ do seu player enquanto uma música toca, e ela vem parar aqui.</translation>
+    </message>
+    <message>
+        <source>Add a ♥ button to my player</source>
+        <translation>Colocar um botão ♥ no meu player</translation>
     </message>
 </context>
 <context>
@@ -1925,6 +2127,87 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
     <message>
         <source>Could not write to %1</source>
         <translation>Não consegui gravar em %1</translation>
+    </message>
+</context>
+<context>
+    <name>LyricsElement</name>
+    <message>
+        <source>Lyrics are off. Turn on “Fetch lyrics online” in Settings → Music.</source>
+        <translation>As letras estão desligadas. Ligue “Buscar letras na internet” em Configurações → Música.</translation>
+    </message>
+    <message>
+        <source>Looking for the lyrics…</source>
+        <translation>Procurando a letra…</translation>
+    </message>
+    <message>
+        <source>This song only has lyrics without timing.</source>
+        <translation>Essa música só tem letra sem sincronia.</translation>
+    </message>
+    <message>
+        <source>This song is instrumental.</source>
+        <translation>Essa música é instrumental.</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t reach lrclib.net. Lyrics come back with the next song.</source>
+        <translation>Não deu pra falar com o lrclib.net. As letras voltam na próxima música.</translation>
+    </message>
+    <message>
+        <source>No synced lyrics found for this song.</source>
+        <translation>Não achei letra sincronizada pra essa música.</translation>
+    </message>
+    <message>
+        <source>The lyrics of the song that plays show up here.</source>
+        <translation>A letra da música que estiver tocando aparece aqui.</translation>
+    </message>
+</context>
+<context>
+    <name>Main</name>
+    <message>
+        <source>Shrink to a bubble</source>
+        <translation>Encolher numa bolha</translation>
+    </message>
+    <message>
+        <source>Hide the player</source>
+        <translation>Esconder o player</translation>
+    </message>
+    <message>
+        <source>Menu</source>
+        <translation>Menu</translation>
+    </message>
+</context>
+<context>
+    <name>NecoPack</name>
+    <message>
+        <source>This is not a template pack (not a ZIP file)</source>
+        <translation>Isto não é um pacote de modelos (não é um arquivo ZIP)</translation>
+    </message>
+    <message>
+        <source>This pack has too many files (max. %1)</source>
+        <translation>Esse pacote tem arquivos demais (máx. %1)</translation>
+    </message>
+    <message>
+        <source>This template pack is damaged</source>
+        <translation>Esse pacote de modelos está danificado</translation>
+    </message>
+    <message>
+        <source>This pack has files with unsafe names: it was not imported</source>
+        <translation>Esse pacote tem arquivos com nomes perigosos: ele não foi importado</translation>
+    </message>
+    <message>
+        <source>Encrypted packs are not supported</source>
+        <translation>Pacotes com senha não são suportados</translation>
+    </message>
+    <message>
+        <source>This pack uses a compression the app doesn&apos;t know</source>
+        <translation>Esse pacote usa uma compressão que o app não conhece</translation>
+    </message>
+    <message>
+        <source>A file in this pack is too large</source>
+        <translation>Um arquivo desse pacote é grande demais</translation>
+    </message>
+    <message>
+        <source>This pack is too large once unpacked</source>
+        <translation>Esse pacote fica grande demais depois de descompactado</translation>
     </message>
 </context>
 <context>
@@ -1974,6 +2257,78 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
         <translation>Exemplo</translation>
     </message>
     <message>
+        <source>Coffee&apos;s gone cold but the screen is still warm</source>
+        <translation>O café esfriou, mas a tela ainda tá quentinha</translation>
+    </message>
+    <message>
+        <source>A little cursor blinking like a heartbeat</source>
+        <translation>Um cursorzinho piscando feito coração</translation>
+    </message>
+    <message>
+        <source>One more bug and then I&apos;ll call it a night</source>
+        <translation>Só mais um bug e aí eu vou dormir</translation>
+    </message>
+    <message>
+        <source>Rain on the window keeps time with the keys</source>
+        <translation>A chuva na janela marca o tempo das teclas</translation>
+    </message>
+    <message>
+        <source>Save the file, save the feeling</source>
+        <translation>Salva o arquivo, salva o sentimento</translation>
+    </message>
+    <message>
+        <source>The cat&apos;s asleep on the warm laptop</source>
+        <translation>O gato dorme no notebook quentinho</translation>
+    </message>
+    <message>
+        <source>Pink clouds melting over the city</source>
+        <translation>Nuvens cor-de-rosa derretendo na cidade</translation>
+    </message>
+    <message>
+        <source>Sugar on my fingers, sunshine on my face</source>
+        <translation>Açúcar nos dedos, sol no rosto</translation>
+    </message>
+    <message>
+        <source>We could float all afternoon</source>
+        <translation>A gente podia flutuar a tarde inteira</translation>
+    </message>
+    <message>
+        <source>Strawberry skies, don&apos;t come down</source>
+        <translation>Céu de morango, não desce não</translation>
+    </message>
+    <message>
+        <source>Count the sprinkles, lose the time</source>
+        <translation>Conta os confeitos, perde a hora</translation>
+    </message>
+    <message>
+        <source>Sweet tooth, sweet tune</source>
+        <translation>Formiguinha, musiquinha doce</translation>
+    </message>
+    <message>
+        <source>Neon rain on an empty street</source>
+        <translation>Chuva de neon numa rua vazia</translation>
+    </message>
+    <message>
+        <source>The arcade hums a song for two</source>
+        <translation>O fliperama cantarola uma música pra dois</translation>
+    </message>
+    <message>
+        <source>Insert a coin, hold the light</source>
+        <translation>Põe uma ficha, segura a luz</translation>
+    </message>
+    <message>
+        <source>Midnight blue and electric pink</source>
+        <translation>Azul meia-noite e rosa elétrico</translation>
+    </message>
+    <message>
+        <source>High score, low lights</source>
+        <translation>Recorde alto, luz baixa</translation>
+    </message>
+    <message>
+        <source>Drive until the city sleeps</source>
+        <translation>Dirigir até a cidade dormir</translation>
+    </message>
+    <message>
         <source>Playing</source>
         <translation>Tocando</translation>
     </message>
@@ -1988,6 +2343,10 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
 </context>
 <context>
     <name>OverlayController</name>
+    <message>
+        <source>Monitor %1</source>
+        <translation>Monitor %1</translation>
+    </message>
     <message>
         <source>Show or hide the player</source>
         <translation>Mostrar ou esconder o player</translation>
@@ -2055,6 +2414,10 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
     <message>
         <source>Settings…</source>
         <translation>Configurações…</translation>
+    </message>
+    <message>
+        <source>Support Neco ♥</source>
+        <translation>Apoie o Neco ♥</translation>
     </message>
     <message>
         <source>Lock position</source>
@@ -3566,6 +3929,50 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
         <translation>Cor do nível</translation>
     </message>
     <message>
+        <source>Lyrics</source>
+        <translation>Letra</translation>
+    </message>
+    <message>
+        <source>The words of the song, line by line, right on time. Turn it on in Settings → Music.</source>
+        <translation>A letra da música, linha por linha, no tempo certo. Ligue em Configurações → Música.</translation>
+    </message>
+    <message>
+        <source>Only the line being sung</source>
+        <translation>Só a linha que está sendo cantada</translation>
+    </message>
+    <message>
+        <source>The line before, the one being sung and the next</source>
+        <translation>A linha anterior, a que está sendo cantada e a próxima</translation>
+    </message>
+    <message>
+        <source>Color of the line being sung</source>
+        <translation>Cor da linha cantada</translation>
+    </message>
+    <message>
+        <source>Color of the other lines</source>
+        <translation>Cor das outras linhas</translation>
+    </message>
+    <message>
+        <source>Size of the other lines</source>
+        <translation>Tamanho das outras linhas</translation>
+    </message>
+    <message>
+        <source>When a line does not fit</source>
+        <translation>Se uma linha não couber</translation>
+    </message>
+    <message>
+        <source>Light up the words as they are sung</source>
+        <translation>Acender as palavras conforme são cantadas</translation>
+    </message>
+    <message>
+        <source>Color of the words already sung</source>
+        <translation>Cor das palavras já cantadas</translation>
+    </message>
+    <message>
+        <source>When the line changes</source>
+        <translation>Quando a linha muda</translation>
+    </message>
+    <message>
         <source>Animation</source>
         <translation>Animação</translation>
     </message>
@@ -3777,10 +4184,6 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
         <translation>Monitor</translation>
     </message>
     <message>
-        <source>Tip: you can also just drag the player to another monitor.</source>
-        <translation>Dica: você também pode só arrastar o player pra outro monitor.</translation>
-    </message>
-    <message>
         <source>Lock position</source>
         <translation>Travar posição</translation>
     </message>
@@ -3845,6 +4248,42 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
         <translation>O clique direito sempre abre o menu. Ctrl + rodinha do mouse redimensiona o player.</translation>
     </message>
     <message>
+        <source>General</source>
+        <translation>Geral</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>Sobre</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>Procurar atualizações</translation>
+    </message>
+    <message>
+        <source>Once a day the app asks GitHub which version is the newest, and says so in My players when there is a new one. Nothing is downloaded or installed by itself.</source>
+        <translation>Uma vez por dia o app pergunta pro GitHub qual é a versão mais nova e avisa em Meus players quando tiver uma. Nada é baixado nem instalado sozinho.</translation>
+    </message>
+    <message>
+        <source>Getting started</source>
+        <translation>Primeiros passos</translation>
+    </message>
+    <message>
+        <source>Where is my player?</source>
+        <translation>Cadê meu player?</translation>
+    </message>
+    <message>
+        <source>Show the welcome tips again</source>
+        <translation>Mostrar as dicas de boas-vindas de novo</translation>
+    </message>
+    <message>
+        <source>Size and place</source>
+        <translation>Tamanho e lugar</translation>
+    </message>
+    <message>
+        <source>You can also just drag the player to another monitor.</source>
+        <translation>Você também pode só arrastar o player pra outro monitor.</translation>
+    </message>
+    <message>
         <source>Show it only while music is playing or paused</source>
         <translation>Mostrar só enquanto tiver música tocando ou pausada</translation>
     </message>
@@ -3869,8 +4308,16 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
         <translation>O ícone na bandeja também esconde e mostra: clique esquerdo alterna, clique do meio toca/pausa.</translation>
     </message>
     <message>
+        <source>Switch automatically</source>
+        <translation>Trocar sozinho</translation>
+    </message>
+    <message>
         <source>Music sources</source>
         <translation>Fontes de música</translation>
+    </message>
+    <message>
+        <source>Playing now in: %1</source>
+        <translation>Tocando agora em: %1</translation>
     </message>
     <message>
         <source>Filter what shows up on the player</source>
@@ -3913,6 +4360,14 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
         <translation>Os apps aparecem aqui assim que tocam alguma coisa.</translation>
     </message>
     <message>
+        <source>This app</source>
+        <translation>Este app</translation>
+    </message>
+    <message>
+        <source>Fonts, icons and Qt</source>
+        <translation>Fontes, ícones e Qt</translation>
+    </message>
+    <message>
         <source>Music</source>
         <translation>Música</translation>
     </message>
@@ -3925,16 +4380,76 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
         <translation>Automático (o que estiver tocando)</translation>
     </message>
     <message>
-        <source>Found: %1. Playing now in: %2</source>
-        <translation>Encontrados: %1. Tocando agora em: %2</translation>
-    </message>
-    <message>
         <source>No music app found. Open Spotify, YouTube, YouTube Music, SoundCloud, VLC… (browsers count too).</source>
         <translation>Nenhum app de música encontrado. Abra o Spotify, YouTube, YouTube Music, SoundCloud, VLC… (navegadores também contam).</translation>
     </message>
     <message>
         <source>Visualizer</source>
         <translation>Visualizador</translation>
+    </message>
+    <message>
+        <source>Lyrics</source>
+        <translation>Letras</translation>
+    </message>
+    <message>
+        <source>Fetch lyrics online (lrclib.net)</source>
+        <translation>Buscar letras na internet (lrclib.net)</translation>
+    </message>
+    <message>
+        <source>For players with a Lyrics element. The song&apos;s title, artist, album and length are sent to lrclib.net, a free and open lyrics library, and the lyrics found are kept on this computer. Nothing is sent while this is off.</source>
+        <translation>Pros players com um elemento Letra. O título, o artista, o álbum e a duração da música vão pro lrclib.net, uma biblioteca de letras livre e aberta, e as letras encontradas ficam guardadas neste computador. Nada é enviado enquanto isso estiver desligado.</translation>
+    </message>
+    <message>
+        <source>Looking for the lyrics…</source>
+        <translation>Procurando a letra…</translation>
+    </message>
+    <message>
+        <source>Lyrics found for the song that is playing.</source>
+        <translation>Achei a letra da música que está tocando.</translation>
+    </message>
+    <message>
+        <source>This song only has lyrics without timing.</source>
+        <translation>Essa música só tem letra sem sincronia.</translation>
+    </message>
+    <message>
+        <source>This song is instrumental.</source>
+        <translation>Essa música é instrumental.</translation>
+    </message>
+    <message>
+        <source>No synced lyrics found for this song.</source>
+        <translation>Não achei letra sincronizada pra essa música.</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t reach lrclib.net. Lyrics come back with the next song.</source>
+        <translation>Não deu pra falar com o lrclib.net. As letras voltam na próxima música.</translation>
+    </message>
+    <message>
+        <source>Add a Lyrics element to a player in the editor to see them.</source>
+        <translation>Coloque um elemento Letra num player pelo editor pra ver as letras.</translation>
+    </message>
+    <message>
+        <source>Streaming</source>
+        <translation>Transmissões</translation>
+    </message>
+    <message>
+        <source>Share what&apos;s playing with streaming apps</source>
+        <translation>Compartilhar o que está tocando com apps de transmissão</translation>
+    </message>
+    <message>
+        <source>Keeps two files up to date in a folder: now-playing.txt (&quot;Artist — Title&quot;) and now-playing.json (everything else). In OBS, add a Text source, tick &quot;Read from file&quot; and pick now-playing.txt.</source>
+        <translation>Mantém dois arquivos atualizados numa pasta: now-playing.txt (&quot;Artista — Título&quot;) e now-playing.json (todo o resto). No OBS, adicione uma fonte de Texto, marque &quot;Ler do arquivo&quot; e escolha o now-playing.txt.</translation>
+    </message>
+    <message>
+        <source>Open folder</source>
+        <translation>Abrir pasta</translation>
+    </message>
+    <message>
+        <source>Change…</source>
+        <translation>Trocar…</translation>
+    </message>
+    <message>
+        <source>Where to keep the now-playing files</source>
+        <translation>Onde guardar os arquivos do que está tocando</translation>
     </message>
     <message>
         <source>Frames per second</source>
@@ -3959,6 +4474,34 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
     <message>
         <source>Start with the computer</source>
         <translation>Abrir junto com o computador</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation>Versão %1</translation>
+    </message>
+    <message>
+        <source>your player, your way</source>
+        <translation>seu player, do seu jeito</translation>
+    </message>
+    <message>
+        <source>Free and open source (MIT license), made with ♥ by CanetaDosBug and contributors. Built with Qt.</source>
+        <translation>Livre e de código aberto (licença MIT), feito com ♥ por CanetaDosBug e colaboradores. Feito com Qt.</translation>
+    </message>
+    <message>
+        <source>Website / source code</source>
+        <translation>Site / código-fonte</translation>
+    </message>
+    <message>
+        <source>Report a problem</source>
+        <translation>Relatar um problema</translation>
+    </message>
+    <message>
+        <source>Licenses</source>
+        <translation>Licenças</translation>
+    </message>
+    <message>
+        <source>Support Neco ♥</source>
+        <translation>Apoie o Neco ♥</translation>
     </message>
     <message>
         <source>Version %1 · platform: %2</source>
@@ -4015,8 +4558,12 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
         <translation>✓ Em uso</translation>
     </message>
     <message>
-        <source>Template</source>
-        <translation>Modelo</translation>
+        <source>in use</source>
+        <translation>em uso</translation>
+    </message>
+    <message>
+        <source>Yours</source>
+        <translation>Seu</translation>
     </message>
     <message>
         <source>by %1</source>
@@ -4080,6 +4627,18 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
     <message>
         <source>Could not save the imported player</source>
         <translation>Não consegui salvar o player importado</translation>
+    </message>
+    <message>
+        <source>File too large (max. %1 MB)</source>
+        <translation>Arquivo grande demais (máx. %1 MB)</translation>
+    </message>
+    <message>
+        <source>This pack has too many players (max. %1)</source>
+        <translation>Esse pacote tem players demais (máx. %1)</translation>
+    </message>
+    <message>
+        <source>There are no players in this pack</source>
+        <translation>Não tem nenhum player nesse pacote</translation>
     </message>
     <message>
         <source>This is not a Neco&apos;s Miniplayer player file</source>
@@ -4195,6 +4754,14 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
     <message>
         <source>A portrait card: big album art over its own blurred colors, with like and volume. Drag the edge to scale it.</source>
         <translation>Um cartão em pé: a capa grande sobre as próprias cores desfocadas, com curtir e volume. Arraste a borda pra mudar o tamanho.</translation>
+    </message>
+    <message>
+        <source>Lyrics Card</source>
+        <translation>Cartão de Letra</translation>
+    </message>
+    <message>
+        <source>Sing along: the lyrics of the song over its blurred album art, lighting up as they are sung. Turn lyrics on in Settings → Music.</source>
+        <translation>Pra cantar junto: a letra da música sobre a capa desfocada, acendendo conforme é cantada. Ligue as letras em Configurações → Música.</translation>
     </message>
     <message>
         <source>Jelly</source>
@@ -4547,6 +5114,13 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
     <message>
         <source>Mini Bubble</source>
         <translation>Mini Bolha</translation>
+    </message>
+</context>
+<context>
+    <name>TextDialog</name>
+    <message>
+        <source>Close (Esc)</source>
+        <translation>Fechar (Esc)</translation>
     </message>
 </context>
 </TS>
