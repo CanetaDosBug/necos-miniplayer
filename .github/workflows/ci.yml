@@ -34,8 +34,14 @@ jobs:
           modules: 'qtshadertools qtimageformats'
           cache: true
 
+      # The About page links and the update check point at this repository (the support link is
+      # the owner's to add, see docs/MONETIZATION.md).
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DNECO_WEBSITE_URL=${{ github.server_url }}/${{ github.repository }}
+          -DNECO_ISSUES_URL=${{ github.server_url }}/${{ github.repository }}/issues
+          -DNECO_UPDATE_REPO=${{ github.repository }}
 
       - name: Build
         run: cmake --build build
@@ -65,7 +71,11 @@ jobs:
           cache: true
 
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DNECO_WEBSITE_URL=${{ github.server_url }}/${{ github.repository }}
+          -DNECO_ISSUES_URL=${{ github.server_url }}/${{ github.repository }}/issues
+          -DNECO_UPDATE_REPO=${{ github.repository }}
 
       - name: Build
         run: cmake --build build

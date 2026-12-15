@@ -33,6 +33,14 @@ anyone as a single `.neco` file.
   sliders, change Spotify's (or the browser's) volume, not your whole system's.
 - **Likes from any app.** A ♥ button saves the song to your **Liked songs**, wherever it plays;
   open it later on Spotify, YouTube Music or YouTube, or export a `.csv`.
+- **Sing along.** A **Lyrics** element shows the song's synced lyrics line by line, lighting up
+  the words as they are sung (from the free [LRCLIB](https://lrclib.net) library; off until you
+  turn it on, see [Lyrics](#lyrics)).
+- **Colors that follow the album.** Turn on **Tint with album colors** in a player and every
+  color in it turns toward the album art's, song after song. Players can also **switch by
+  themselves**: one for Spotify, another for the browser, a calm one at night.
+- **For streamers.** Optional `now-playing.txt` / `now-playing.json` files for an
+  [OBS text source](#streaming-obs).
 - **Reacts to real sound.** It listens to what comes out of your speakers (PipeWire/PulseAudio,
   WASAPI loopback) and splits it into bass, mids, treble and beats. Spectrum visualizers, a
   bass orb that throws waves on every beat, shapes that **change form on the beat**, lava that
@@ -42,7 +50,8 @@ anyone as a single `.neco` file.
   (typewriter, decode, letters waving in, flip, blur…), covers with 9, and buttons have their own
   click effects and press animations. Strength, length and color are yours to pick, and
   **Try a song change** in the editor shows them while you design.
-- **53 polished templates**, landscape, **square and portrait**: cute, futuristic, minimal, and
+- **54 polished templates**, landscape, **square and portrait**: cute, futuristic, minimal, a
+  **Lyrics Card** to sing along to, and
   a set straight out of the 2000s: **Frutiger Aero** glass and gloss, a late-90s window, an
   early-2000s blue title bar, a hi-fi LCD, a pocket **MP3 player** with a click pad, a portable
   **CD player**, a maximalist **Y2K chrome** player, the song on a glittery profile page and a
@@ -67,7 +76,7 @@ anyone as a single `.neco` file.
 
 ## Built-in players
 
-![All 53 built-in templates](docs/templates.png)
+![The built-in templates](docs/templates.png)
 
 | My players | Editor |
 |---|---|
@@ -141,11 +150,11 @@ Settings), or run `necos-miniplayer --toggle`. A click on the bubble expands it 
 | `--editor`, `--gallery` | Open the editor or the gallery |
 | `--diagnose` | Print what the app sees: monitors, music apps, audio capture |
 | `--render file.neco --out file.png` | Render a player to an image (thumbnails, docs) |
-| `file.neco` | Import a player |
+| `file.neco`, `pack.necopack` | Import a player, or every player in a template pack |
 
 ## Music sources
 
-Browsers play a lot more than music. Settings → **Music sources** lists every app that has played
+Browsers play a lot more than music. Settings → **Music** lists every app that has played
 something, with a rule for each:
 
 - **Always**: music apps (Spotify, VLC, Rhythmbox, Elisa…) start here.
@@ -157,6 +166,39 @@ something, with a rule for each:
 A browser has one set of media controls for all its tabs: if a video starts in the same browser
 as your paused song, the player keeps showing the song instead of vanishing.
 
+## Lyrics
+
+Add a **Lyrics** element to a player (or use the **Lyrics Card** template) and turn on
+Settings → Music → **Fetch lyrics online (lrclib.net)**. It is **off by default**: only while it
+is on, and only while a player shows lyrics, the song's title, artist, album and length are sent
+to [LRCLIB](https://lrclib.net), a free and open lyrics library. Lyrics that are found are kept
+on your computer (`~/.cache/necos-miniplayer/lyrics/` on Linux), so a song is only looked up
+once. The element shows the line being sung, or the line before, the one being sung and the
+next; it can **light up the words as they are sung**, and lines change with the same transitions
+as texts. In the editor, sample lines show how it looks.
+
+## Streaming (OBS)
+
+Settings → Music → **Share what's playing with streaming apps** keeps two files up to date in a
+folder (by default `~/.local/share/necos-miniplayer/now-playing/` on Linux,
+`%LOCALAPPDATA%\necos-miniplayer\now-playing\` on Windows; **Open folder** shows it):
+
+- `now-playing.txt`: `Artist — Title`, on one line (empty when nothing plays);
+- `now-playing.json`: `title`, `artist`, `album`, `artUrl`, `player`, `position` and `length`
+  (seconds), `playing`, and `updated` (when `position` was true).
+
+In OBS: **Sources → + → Text (GDI+)** on Windows or **Text (FreeType 2)** on Linux, tick **Read
+from file** and pick `now-playing.txt`. Both files are written all at once, so OBS never reads
+half a title.
+
+## Switch players automatically
+
+Settings → Floating player → **Switch player automatically**: pick a player for each music app
+("when the music comes from Spotify → Neon HUD") and, if you like, one for the night (from
+22:00 to 07:00 → Midnight). The rules act when another app starts playing or the night begins
+or ends; a player you pick by hand stays until then, and when no rule applies any more your own
+pick comes back.
+
 ## Liked songs
 
 Music apps don't let other programs like songs in your account, so Neco's Miniplayer keeps its
@@ -167,13 +209,14 @@ Spotify, YouTube Music or YouTube, and a `.csv` export.
 ## Make your own player
 
 Open **My players**, pick a template and hit **Customize**, or **Create from scratch**. Every
-player is made of layers, and there are 12 kinds of element:
+player is made of layers, and there are 13 kinds of element:
 
 | Element | What it does |
 |---|---|
 | **Shape / frame** | 17 ready-made shapes (rectangle with **each corner rounded on its own**, squircle, cloud, scallop, sci-fi HUD, pixel art, ticket, speech bubble, heart, star…), a **shape that morphs on the beat** (floral, geometric, bubbly…), a blob that **dances with the music**, **any SVG path**, or a shape cut out by an image. Solid, linear, radial or **spinning conic** fills, images, the **blurred album art**. Solid, gradient or **spinning neon** borders, dashed, dotted or marching, with adjustable dash lengths. **Glass and depth**: a glossy sheen, 3D edges (soft or classic, raised or sunken), inner glow. **Frosted glass** on KDE. |
 | **Album art** | Rectangle (any corner rounding) or circle, with a glassy sheen if you like; spins like vinyl, with a hole of any size and color; 9 transitions to the next cover (crossfade, slide, push, flip, spin, blur…); your own image when there is no art |
 | **Text** | `{title}` `{artist}` `{album}` `{position}` `{duration}` `{remaining}` `{player}` `{status}` `{time}` `{date}` `{volume}`, any font (14 are bundled, and you can embed your own), marquee, wrap, line height, outline; fades, slides or zooms to the next song |
+| **Lyrics** | The song's synced lyrics: just the line being sung, or with the one before and the next (smaller and dimmer); words that **light up as they are sung**; the text transitions; any font |
 | **Progress bar** | Bar, line, neon, **animated wave**, **ring**, dots, pixel blocks; song time, **the music app's volume** or the system volume; knob of any size |
 | **Button** | Play/pause, previous/next, ±10 s, shuffle, repeat, volume, mute, **like**, **sleep timer**, open the music app, shrink to bubble, hide, open the menu… with a built-in icon **or your own image/GIF**; plain, circle, rounded, outline or a **glossy glass orb**; squish, bounce, pop, spin or jelly when pressed |
 | **Volume control** | A button that grows into a slider, a button with a pop-up slider card, a slider that is always there, a **rotary knob** or a row of **rising bars**; controls only the music app (or the whole system) |
@@ -191,18 +234,43 @@ paused, **only on hover**), what a click does, glow/shadow, and how it follows t
 it is resized (stay left/right/centered, stretch or scale, hide when too small).
 
 Colors can follow the song: `auto:main`, `auto:second`, `auto:dark`, `auto:light` and
-`auto:text` are picked from the album art, with smooth transitions.
+`auto:text` are picked from the album art, with smooth transitions. Or keep your colors and turn
+on **Tint with album colors** (click an empty spot of the stage → On screen): the whole palette
+turns toward the album's color, keeping its light and dark tones, and grays stay gray.
 
 ### Sharing players
 
 A player is a single `.neco` file (JSON, with its images, GIFs and fonts inside). Export it from
-the gallery or the editor and send it to anyone; they import it with **Import .neco**, by
-double-clicking it, or by dropping it into the players folder:
+the gallery or the editor and send it to anyone; they import it with **Import**, by
+double-clicking it, by dropping it on the gallery, or by dropping it into the players folder:
 
 - Linux: `~/.local/share/necos-miniplayer/skins/`
 - Windows: `%LOCALAPPDATA%\necos-miniplayer\skins\`
 
 For safety, the HTML/CSS element runs **without JavaScript** and without network or file access.
+
+**Template packs** (`.necopack`) carry several players at once: a plain ZIP with `.neco` files
+(in folders or not) and, if you like, a `LICENSE` and a `README`. They import the same ways.
+Every player in a pack is checked like a single `.neco`, and the whole pack is refused if any
+file name points outside it, if a player is broken, or if it has more than 100 players or would
+unpack to more than 160 MB. To make one: `zip -r my-pack.necopack *.neco LICENSE README.md`.
+
+## Support and updates
+
+The app can show a **Support Neco ♥** button (gallery, menu, Settings → About), check once a day
+for a **new version** on GitHub, and link to the website and the issue tracker. All of it is set
+when building, and is simply left out of builds that don't set it:
+
+```bash
+cmake -S . -B build -DNECO_SUPPORT_URL=https://ko-fi.com/… \
+      -DNECO_WEBSITE_URL=https://github.com/CanetaDosBug/necos-miniplayer \
+      -DNECO_ISSUES_URL=https://github.com/CanetaDosBug/necos-miniplayer/issues \
+      -DNECO_UPDATE_REPO=CanetaDosBug/necos-miniplayer
+```
+
+`-DNECO_DISABLE_UPDATE_CHECK=ON` leaves the update check out (store and Flatpak builds are updated
+by the store). People can turn the check off in Settings → General; it never downloads or
+installs anything. See [docs/MONETIZATION.md](docs/MONETIZATION.md) for the plan behind it.
 
 ## Desktop support
 
@@ -226,7 +294,8 @@ detection), media control against fake MPRIS players on a private D-Bus (includi
 filter and likes), dragging between monitors on a virtual two-monitor layout, every built-in
 template rendering, album art fitting its frame at any zoom, morphing shapes staying in their
 box, resize constraints, the editor (undo/redo, layers, copy/paste) and real key presses in the
-editor window.
+editor window, LRC lyrics parsing and line timing, the streaming files, the auto-switch rules,
+version comparison for the update check, and template packs (including hostile ones).
 
 The built-in templates are generated by `tools/templates.py` and checked by
 `tools/lint_templates.py`, which measures every element against the real outline of its panel

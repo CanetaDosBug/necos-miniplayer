@@ -16,13 +16,40 @@
     <ul>
       <li>Visual editor with layers, undo/redo and keyboard shortcuts</li>
       <li>Sound-reactive elements: spectrum visualizers, a bass orb, anything can dance</li>
-      <li>Share your players as .neco files</li>
+      <li>Share your players as .neco files, or many at once as .necopack template packs</li>
+      <li>Synced lyrics, line by line (optional, from lrclib.net)</li>
+      <li>Colors that follow the album art, and players that switch by themselves per music app or at night</li>
+      <li>Now-playing files for OBS and other streaming apps</li>
       <li>Shrink to a bubble or hide it with a global shortcut or the tray icon</li>
       <li>Light: animations pause when the music pauses</li>
     </ul>
   </description>
   <launchable type="desktop-id">necos-miniplayer.desktop</launchable>
+  <developer id="io.github.canetadosbug">
+    <name>CanetaDosBug</name>
+  </developer>
   <url type="homepage">https://github.com/CanetaDosBug/necos-miniplayer</url>
+  <url type="bugtracker">https://github.com/CanetaDosBug/necos-miniplayer/issues</url>
+  <url type="vcs-browser">https://github.com/CanetaDosBug/necos-miniplayer</url>
+  <!-- TODO(owner): add <url type="donation"> once a support page exists (the same link as the
+       NECO_SUPPORT_URL build option). -->
+  <!-- TODO(owner): the screenshots point at the main branch of the repository above; pin them to
+       a release tag (…/necos-miniplayer/v1.3.0/docs/…) when tagging, so stores keep showing the
+       pictures of the version they ship. -->
+  <screenshots>
+    <screenshot type="default">
+      <caption>Pick a look for the floating player, or make your own</caption>
+      <image>https://raw.githubusercontent.com/CanetaDosBug/necos-miniplayer/main/docs/gallery.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The visual editor: layers, properties and a live stage</caption>
+      <image>https://raw.githubusercontent.com/CanetaDosBug/necos-miniplayer/main/docs/editor.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Some of the built-in templates</caption>
+      <image>https://raw.githubusercontent.com/CanetaDosBug/necos-miniplayer/main/docs/templates.png</image>
+    </screenshot>
+  </screenshots>
   <provides>
     <binary>necos-miniplayer</binary>
   </provides>
@@ -30,8 +57,38 @@
     <category>AudioVideo</category>
     <category>Audio</category>
   </categories>
+  <keywords>
+    <keyword>music</keyword>
+    <keyword>player</keyword>
+    <keyword>overlay</keyword>
+    <keyword>widget</keyword>
+    <keyword>visualizer</keyword>
+    <keyword>lyrics</keyword>
+  </keywords>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <!-- No violence, no in-app purchases, no chat: every OARS attribute is "none". -->
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.3.0" type="development" date="2026-12-15">
+      <description>
+        <p>Not released yet:</p>
+        <ul>
+          <li>Lyrics element with synced lyrics from lrclib.net (off until turned on)</li>
+          <li>Players can take their colors from the album art</li>
+          <li>Switch players automatically per music app or at night</li>
+          <li>Now-playing files for OBS; .necopack template packs</li>
+          <li>Settings in sections, an About page, a welcome guide and better contrast</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.2.0" date="2026-12-14">
+      <description>
+        <p>Resizable players, square and portrait templates, liked songs, a music source filter, themed controls and window buttons on double click.</p>
+      </description>
+    </release>
     <release version="1.1.0" date="2026-12-13"/>
   </releases>
 </component>

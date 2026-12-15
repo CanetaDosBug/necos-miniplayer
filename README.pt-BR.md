@@ -28,6 +28,14 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
   mudam o volume do Spotify (ou do navegador), não o do sistema todo.
 - **Curtidas de qualquer app.** Um botão ♥ salva a música nas suas **Músicas curtidas**, venha de
   onde vier; depois é só abrir no Spotify, YouTube Music ou YouTube, ou exportar um `.csv`.
+- **Pra cantar junto.** Um elemento **Letra** mostra a letra sincronizada da música, linha por
+  linha, acendendo as palavras conforme são cantadas (da biblioteca livre
+  [LRCLIB](https://lrclib.net); fica desligado até você ligar, veja [Letras](#letras)).
+- **Cores que acompanham o álbum.** Ligue **Tingir com as cores do álbum** num player e todas as
+  cores dele puxam pra cor da capa, música após música. E os players podem **trocar sozinhos**:
+  um pro Spotify, outro pro navegador, um mais calminho à noite.
+- **Pra quem faz live.** Arquivos `now-playing.txt` / `now-playing.json` opcionais pra uma
+  [fonte de texto do OBS](#transmissões-obs).
 - **Reage ao som de verdade.** Escuta o que sai das caixas de som (PipeWire/PulseAudio, WASAPI
   loopback) e separa graves, médios, agudos e batidas. Visualizadores de espectro, uma orbe que
   solta ondas a cada batida, formas que **mudam de formato na batida**, lava que derrete com a
@@ -37,8 +45,8 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
   trocam com 14 transições (máquina de escrever, decodificar, letras em onda, virar, desfoque…),
   as capas com 9, e os botões têm efeitos de clique e animações próprias. Intensidade, duração e
   cor são escolha sua, e o **Testar troca de música** do editor mostra tudo enquanto você cria.
-- **53 modelos caprichados**, deitados, **quadrados e em pé**: fofos, futuristas, minimalistas,
-  e uma leva direto dos anos 2000: vidro e brilho **Frutiger Aero**, uma janela do fim dos anos
+- **54 modelos caprichados**, deitados, **quadrados e em pé**: fofos, futuristas, minimalistas,
+  um **Cartão de Letra** pra cantar junto, e uma leva direto dos anos 2000: vidro e brilho **Frutiger Aero**, uma janela do fim dos anos
   90, uma barra de título azul do começo dos 2000, um som com LCD, um **MP3 de bolso** com click
   pad, um **CD portátil**, um player **cromado Y2K** maximalista, a música de um perfil cheio de
   glitter e uma página **webcore** com contador de visitas. Os modelos com foto usam fotos reais
@@ -64,7 +72,7 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
 
 ## Players prontos
 
-![Os 53 modelos prontos](docs/templates.png)
+![Os modelos prontos](docs/templates.png)
 
 | Meus players | Editor |
 |---|---|
@@ -133,7 +141,7 @@ player de novo.
 
 ## Fontes de música
 
-O navegador toca muito mais que música. Em Configurações → **Fontes de música** aparece cada app
+O navegador toca muito mais que música. Em Configurações → **Música** aparece cada app
 que já tocou alguma coisa, com uma regra pra cada um:
 
 - **Sempre**: apps de música (Spotify, VLC, Rhythmbox, Elisa…) começam aqui.
@@ -145,6 +153,40 @@ que já tocou alguma coisa, com uma regra pra cada um:
 O navegador tem um único controle de mídia pra todas as abas: se um vídeo começar no mesmo
 navegador da sua música pausada, o player continua mostrando a música em vez de sumir.
 
+## Letras
+
+Coloque um elemento **Letra** num player (ou use o modelo **Cartão de Letra**) e ligue
+Configurações → Música → **Buscar letras na internet (lrclib.net)**. Isso vem **desligado**: só
+com ele ligado, e só enquanto um player mostra a letra, o título, o artista, o álbum e a duração
+da música vão pro [LRCLIB](https://lrclib.net), uma biblioteca de letras livre e aberta. As
+letras encontradas ficam guardadas no seu computador (`~/.cache/necos-miniplayer/lyrics/` no
+Linux), então cada música só é buscada uma vez. O elemento mostra a linha que está sendo cantada,
+ou a anterior, a atual e a próxima; pode **acender as palavras conforme são cantadas**, e as
+linhas trocam com as mesmas transições dos textos. No editor, linhas de exemplo mostram como fica.
+
+## Transmissões (OBS)
+
+Configurações → Música → **Compartilhar o que está tocando com apps de transmissão** mantém dois
+arquivos atualizados numa pasta (por padrão `~/.local/share/necos-miniplayer/now-playing/` no
+Linux, `%LOCALAPPDATA%\necos-miniplayer\now-playing\` no Windows; o botão **Abrir pasta** mostra
+onde):
+
+- `now-playing.txt`: `Artista — Título`, numa linha só (vazio quando nada toca);
+- `now-playing.json`: `title`, `artist`, `album`, `artUrl`, `player`, `position` e `length`
+  (em segundos), `playing` e `updated` (o momento em que `position` valia).
+
+No OBS: **Fontes → + → Texto (GDI+)** no Windows ou **Texto (FreeType 2)** no Linux, marque
+**Ler do arquivo** e escolha o `now-playing.txt`. Os dois arquivos são gravados de uma vez, então
+o OBS nunca lê meio título.
+
+## Trocar de player sozinho
+
+Configurações → Player flutuante → **Trocar de player sozinho**: escolha um player pra cada app
+de música ("quando a música vem do Spotify → HUD Neon") e, se quiser, um pra noite (das 22:00 às
+07:00 → Meia-noite). As regras agem quando outro app começa a tocar ou quando a noite começa ou
+acaba; um player que você escolhe na mão fica até lá, e quando nenhuma regra vale mais, a sua
+escolha volta.
+
 ## Músicas curtidas
 
 Os apps de música não deixam outros programas curtirem músicas na sua conta, então o Neco's
@@ -155,26 +197,54 @@ procurar cada uma no Spotify, YouTube Music ou YouTube, e exportação em `.csv`
 ## Crie o seu player
 
 Abra **Meus players**, escolha um modelo e clique em **Personalizar**, ou em **Criar do zero**.
-Todo player é feito de camadas, com 12 tipos de elemento: forma/moldura (17 formatos prontos,
+Todo player é feito de camadas, com 13 tipos de elemento: forma/moldura (17 formatos prontos,
 como retângulo com **cada canto arredondado do seu jeito**, squircle, nuvem e ingresso, uma
 **forma que muda na batida**, uma bolha que **dança com a música**, qualquer SVG ou recorte por
-imagem), capa do álbum (com furo de vinil de qualquer tamanho e cor), texto, barra de progresso,
+imagem), capa do álbum (com furo de vinil de qualquer tamanho e cor), texto, **letra** (a linha
+cantada, ou com a anterior e a próxima, acendendo as palavras), barra de progresso,
 botão (inclusive **curtir**), **controle de volume** (botão que vira controle deslizante,
 cartão que aparece, controle sempre visível, **botão giratório** ou **barras crescentes**),
 visualizador de som, orbe do grave,
 imagem/GIF/adesivo, partículas, **líquido/lava** e **HTML/CSS** (cole componentes do
 uiverse.io). Em **qualquer** elemento: animações, reação ao som, quando aparece (inclusive **só
 com o mouse em cima**), o que o clique faz, brilho/sombra e como ele acompanha o player quando
-é redimensionado. As cores podem acompanhar a música (`auto:main`, `auto:dark`…).
+é redimensionado. As cores podem acompanhar a música (`auto:main`, `auto:dark`…), ou você
+mantém as suas e liga **Tingir com as cores do álbum** (clique num espaço vazio do palco → Na
+tela): a paleta inteira puxa pra cor da capa, mantendo os tons claros e escuros, e o cinza
+continua cinza.
 
 Um player é um único arquivo `.neco` (JSON com as imagens, GIFs e fontes dentro). Exporte pela
-galeria ou pelo editor e mande pra quem quiser; a pessoa importa com **Importar .neco**, com um
-clique duplo no arquivo ou soltando ele na pasta dos players:
+galeria ou pelo editor e mande pra quem quiser; a pessoa importa com **Importar**, com um clique
+duplo no arquivo, soltando ele na galeria ou na pasta dos players:
 
 - Linux: `~/.local/share/necos-miniplayer/skins/`
 - Windows: `%LOCALAPPDATA%\necos-miniplayer\skins\`
 
 Por segurança, o elemento HTML/CSS roda **sem JavaScript** e sem acesso à internet ou a arquivos.
+
+**Pacotes de modelos** (`.necopack`) levam vários players de uma vez: um ZIP comum com arquivos
+`.neco` (em pastas ou não) e, se quiser, um `LICENSE` e um `README`. Eles são importados do mesmo
+jeito. Cada player do pacote é conferido como um `.neco` avulso, e o pacote inteiro é recusado se
+algum nome de arquivo apontar pra fora dele, se um player estiver quebrado, ou se tiver mais de
+100 players ou passar de 160 MB descompactado. Pra criar um:
+`zip -r meu-pacote.necopack *.neco LICENSE README.md`.
+
+## Apoio e atualizações
+
+O app pode mostrar um botão **Apoie o Neco ♥** (galeria, menu, Configurações → Sobre), procurar
+uma vez por dia uma **versão nova** no GitHub e ter links pro site e pra página de problemas.
+Tudo isso é definido na compilação, e simplesmente não aparece nas versões que não definem:
+
+```bash
+cmake -S . -B build -DNECO_SUPPORT_URL=https://ko-fi.com/… \
+      -DNECO_WEBSITE_URL=https://github.com/CanetaDosBug/necos-miniplayer \
+      -DNECO_ISSUES_URL=https://github.com/CanetaDosBug/necos-miniplayer/issues \
+      -DNECO_UPDATE_REPO=CanetaDosBug/necos-miniplayer
+```
+
+`-DNECO_DISABLE_UPDATE_CHECK=ON` deixa a busca por atualizações de fora (versões de loja e
+Flatpak são atualizadas pela loja). Dá pra desligar a busca em Configurações → Geral; ela nunca
+baixa nem instala nada sozinha.
 
 ## Compatibilidade
 
