@@ -383,13 +383,22 @@ types.volume = {
     label: QT_TR_NOOP("Volume control"), icon: "volup", size: [36, 36],
     description: QT_TR_NOOP("A speaker button that opens a volume slider on hover or click. Can control only the music app."),
     fields: [
+        { k: "style", l: QT_TR_NOOP("Look"), t: "enum", d: "pill", g: "content", opts: [
+            ["pill", QT_TR_NOOP("Button that grows into a slider")], ["bubble", QT_TR_NOOP("Button with a pop-up slider")],
+            ["slider", QT_TR_NOOP("Slider always there (fills the box)")], ["knob", QT_TR_NOOP("Rotary knob")],
+            ["bars", QT_TR_NOOP("Rising bars")]] },
+        { k: "steps", l: QT_TR_NOOP("Number of bars"), t: "num", d: 6, min: 3, max: 16, g: "look", when: function (p) { return p.style === "bars"; } },
+        { k: "barRadius", l: QT_TR_NOOP("Bar roundness"), t: "num", d: 2, min: 0, max: 20, g: "look", when: function (p) { return p.style === "bars"; } },
         { k: "target", l: QT_TR_NOOP("Controls"), t: "enum", d: "app", g: "content", opts: [
             ["app", QT_TR_NOOP("Only the music app (e.g. Spotify)")], ["system", QT_TR_NOOP("The whole system")]] },
         { k: "open", l: QT_TR_NOOP("Slider opens"), t: "enum", d: "hover", g: "slider", opts: [
-            ["hover", QT_TR_NOOP("On hover")], ["click", QT_TR_NOOP("On click")], ["always", QT_TR_NOOP("Always open")]] },
+            ["hover", QT_TR_NOOP("On hover")], ["click", QT_TR_NOOP("On click")], ["always", QT_TR_NOOP("Always open")]],
+          when: function (p) { return p.style === "pill" || p.style === "bubble"; } },
         { k: "direction", l: QT_TR_NOOP("Slider direction"), t: "enum", d: "left", g: "slider", opts: [
-            ["left", QT_TR_NOOP("To the left")], ["right", QT_TR_NOOP("To the right")], ["up", QT_TR_NOOP("Up")], ["down", QT_TR_NOOP("Down")]] },
-        { k: "length", l: QT_TR_NOOP("Slider length"), t: "num", d: 110, min: 40, max: 600, g: "slider" },
+            ["left", QT_TR_NOOP("To the left")], ["right", QT_TR_NOOP("To the right")], ["up", QT_TR_NOOP("Up")], ["down", QT_TR_NOOP("Down")]],
+          when: function (p) { return p.style === "pill" || p.style === "bubble" || p.style === "slider"; } },
+        { k: "length", l: QT_TR_NOOP("Slider length"), t: "num", d: 110, min: 40, max: 600, g: "slider",
+          when: function (p) { return p.style === "pill" || p.style === "bubble"; } },
         { k: "color", l: QT_TR_NOOP("Icon color"), t: "color", d: "#ffffffff", g: "look" },
         { k: "bg", l: QT_TR_NOOP("Background color"), t: "color", d: "#40000000", g: "look" },
         { k: "fillColor", l: QT_TR_NOOP("Level color"), t: "color", d: "#ffff8fc7", g: "look" },

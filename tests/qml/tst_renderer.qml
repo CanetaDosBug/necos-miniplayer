@@ -228,4 +228,47 @@ TestCase {
         wait(60);
         verify(!t.moving);
     }
+
+    // The editor changes the player in place and bumps `rev`: the renderer must follow every
+    // edit at once (canvas size, effects…), not only after reopening it.
+    function test_followsInPlaceEdits() {
+        const skin = skinWith({ type: "text", x: 10, y: 10, w: 150, h: 30, props: { text: "hi" } });
+        const r = createTemporaryObject(rendererComp, tc, { skin: skin });
+        compare(r.designWidth, 200);
+        compare(r.songEffect, "ripple");
+        // (passing `skin` above made a copy: edit the renderer's own object, like the editor does)
+        r.skin.canvas = { width: 260, height: 90 };
+        r.skin.window = { songChange: "glitch", clickEffect: "hearts" };
+        r.rev++;
+        compare(r.designWidth, 260);
+        compare(r.designHeight, 90);
+        compare(r.width, 260);
+        compare(r.songEffect, "glitch");
+        compare(r.clickEffect, "hearts");
+    }
+
+    // Every volume look draws, in both orientations, opened and closed, without a warning.
+    function test_everyVolumeLookRuns_data() {
+        const rows = [];
+        for (const look of ["pill", "bubble", "slider", "knob", "bars"])
+            for (const dir of ["up", "right"])
+                rows.push({ tag: look + "-" + dir, look: look, dir: dir });
+        return rows;
+    }
+    function test_everyVolumeLookRuns(data) {
+        failOnWarning(/.*/);
+        const vertical = data.look === "slider" && data.dir === "up";
+        const el = { type: "volume", x: 40, y: 20, w: vertical ? 28 : (data.look === "slider" || data.look === "bars" ? 120 : 36),
+                     h: vertical ? 120 : 36, props: { style: data.look, direction: data.dir, open: "always" } };
+        const r = createTemporaryObject(rendererComp, tc, { skin: Object.assign(skinWith(el), { canvas: { width: 240, height: 180 } }) });
+        const v = r.hostAt(0).content;
+        compare(v.look, data.look);
+        wait(350); // (never sets the level: that would change the real system volume)
+        const img = grabImage(r);
+        let drawn = 0;
+        for (let y = 20; y < 20 + el.h; y += 3)
+            for (let x = 40; x < 40 + el.w; x += 3)
+                if (img.pixel(x, y).a > 0.1) drawn++;
+        verify(drawn > 5, data.tag + " drew something (" + drawn + ")");
+    }
 }

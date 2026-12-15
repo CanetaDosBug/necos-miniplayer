@@ -197,11 +197,12 @@ int main(int argc, char *argv[])
     QCommandLineOption outOpt(QStringLiteral("out"), QStringLiteral("Output PNG for --render."), QStringLiteral("png"), QStringLiteral("player.png"));
     QCommandLineOption bgOpt(QStringLiteral("background"), QStringLiteral("Background color for --render."), QStringLiteral("color"), QStringLiteral("transparent"));
     QCommandLineOption scaleOpt(QStringLiteral("scale"), QStringLiteral("Scale for --render."), QStringLiteral("factor"), QStringLiteral("2"));
+    QCommandLineOption sizeOpt(QStringLiteral("size"), QStringLiteral("For --render: show the player resized to WIDTHxHEIGHT."), QStringLiteral("WxH"));
     QCommandLineOption framesOpt(QStringLiteral("frames"), QStringLiteral("How many frames --render saves (animation)."), QStringLiteral("n"), QStringLiteral("1"));
     QCommandLineOption fpsOpt(QStringLiteral("fps"), QStringLiteral("Frames per second for an animated --render."), QStringLiteral("fps"), QStringLiteral("20"));
     QCommandLineOption snapshotOpt(QStringLiteral("snapshot"), QStringLiteral("Save pictures of the app windows into <folder> and exit."), QStringLiteral("folder"));
     cli.addOptions({editorOpt, galleryOpt, useOpt, screenOpt, toggleOpt, diagnoseOpt, demoDataOpt, renderOpt, outOpt, bgOpt,
-                    scaleOpt, framesOpt, fpsOpt, snapshotOpt});
+                    scaleOpt, sizeOpt, framesOpt, fpsOpt, snapshotOpt});
     cli.addPositionalArgument(QStringLiteral("players"), QStringLiteral(".neco files to import."), QStringLiteral("[file.neco...]"));
     cli.process(app);
 
@@ -239,6 +240,8 @@ int main(int argc, char *argv[])
             {QStringLiteral("skinJson"), skinText},
             {QStringLiteral("background"), QColor::fromString(cli.value(bgOpt))},
             {QStringLiteral("renderScale"), cli.value(scaleOpt).toDouble()},
+            {QStringLiteral("viewWidth"), cli.value(sizeOpt).section(QLatin1Char('x'), 0, 0).toDouble()},
+            {QStringLiteral("viewHeight"), cli.value(sizeOpt).section(QLatin1Char('x'), 1, 1).toDouble()},
         });
         audio.setSimulate(true);
         audio.setActive(true);

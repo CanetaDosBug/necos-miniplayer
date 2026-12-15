@@ -6,6 +6,9 @@ Window {
     property string skinJson
     property real renderScale: 2
     property color background: "transparent"
+    // `--size WxH`: shows the player resized to that size (0 = its designed size)
+    property real viewWidth: 0
+    property real viewHeight: 0
     color: background
     width: Math.ceil(renderer.width * renderScale)
     height: Math.ceil(renderer.height * renderScale)
@@ -22,6 +25,8 @@ Window {
             demo: true
             forceDemo: true
             pixelScale: host.renderScale
+            viewWidth: host.viewWidth > 0 ? host.viewWidth : designWidth
+            viewHeight: host.viewHeight > 0 ? host.viewHeight : designHeight
         }
     }
 }

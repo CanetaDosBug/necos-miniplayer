@@ -20,9 +20,10 @@ Item {
     property real viewHeight: designHeight
 
     readonly property alias now: nowPlaying
-    readonly property real designWidth: skin && skin.canvas ? skin.canvas.width : 360
-    readonly property real designHeight: skin && skin.canvas ? skin.canvas.height : 140
-    readonly property var windowSettings: skin && skin.window ? skin.window : ({})
+    // The editor changes `skin` in place and bumps `rev`: whatever is read from it follows rev.
+    readonly property real designWidth: { rev; return skin && skin.canvas ? skin.canvas.width : 360; }
+    readonly property real designHeight: { rev; return skin && skin.canvas ? skin.canvas.height : 140; }
+    readonly property var windowSettings: { rev; return skin && skin.window ? skin.window : ({}); }
     signal galleryRequested()
     signal hideRequested()
     signal collapseRequested()
@@ -162,7 +163,9 @@ Item {
             }
             delegate: ElementHost {
                 required property int index
-                z: index // layer order = list order (layers with effects never jump the queue)
+                // Layer order = list order (layers with effects never jump the queue); an open
+                // pop-up (the volume slider) goes over everything while it is open.
+                z: index + (content && content.popupOpen === true ? 10000 : 0)
                 el: {
                     renderer.rev;
                     return renderer.skin.elements[index];
