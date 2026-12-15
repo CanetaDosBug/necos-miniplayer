@@ -8,6 +8,7 @@ import QtQuick.Dialogs
 Item {
     id: page
     property var toast
+    signal addLikeButtonRequested()
     property string search: ""
     readonly property var songs: {
         const q = search.trim().toLowerCase();
@@ -196,14 +197,53 @@ Item {
                 }
             }
 
-            Label {
+            Label { // nothing matches the search
                 anchors.centerIn: parent
-                visible: list.count === 0
-                horizontalAlignment: Text.AlignHCenter
+                visible: list.count === 0 && page.search !== ""
                 color: Theme.faint
                 font.pixelSize: 13
-                text: page.search ? qsTr("No liked song matches your search.")
-                                  : qsTr("No liked songs yet.\nUse a player with a ♥ button and tap it while a song plays.")
+                text: qsTr("No liked song matches your search.")
+            }
+            // Nothing liked yet: what to do about it, with the button that does it.
+            ColumnLayout {
+                anchors.centerIn: parent
+                width: Math.min(list.width - 40, 440)
+                visible: list.count === 0 && page.search === ""
+                spacing: 14
+                Item {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: 120
+                    Layout.preferredHeight: 96
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 96
+                        height: 96
+                        radius: 48
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: "#33ff8fc7" }
+                            GradientStop { position: 1; color: "#26b07cff" }
+                        }
+                        border.color: Theme.borderStrong
+                    }
+                    Icon { anchors.centerIn: parent; width: 48; height: 48; name: "heartOutline"; color: Theme.accent }
+                    Icon { x: 6; y: 8; width: 22; height: 22; name: "note"; color: Theme.accent2; rotation: -14 }
+                    Icon { x: 92; y: 60; width: 18; height: 18; name: "sparkle"; color: "#ffd166" }
+                }
+                Label {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    color: Theme.text
+                    font.pixelSize: 15
+                    text: qsTr("Tap ♥ on your player while a song plays, and it lands here.")
+                }
+                PillButton {
+                    Layout.alignment: Qt.AlignHCenter
+                    primary: true
+                    iconName: "heart"
+                    text: qsTr("Add a ♥ button to my player")
+                    onClicked: page.addLikeButtonRequested()
+                }
             }
         }
     }

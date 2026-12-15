@@ -257,6 +257,21 @@ TestCase {
         id: windowComp
         AppWindow {}
     }
+    // Liked songs → "Add a ♥ button to my player": a selected like button, inside the canvas.
+    function test_addLikeButton() {
+        const ed = makeEditor();
+        const n = ed.skin.elements.length;
+        ed.addLikeButton();
+        compare(ed.skin.elements.length, n + 1);
+        const b = ed.selEl;
+        compare(b.type, "button");
+        compare(b.props.action, "like");
+        verify(b.x >= 0 && b.y >= 0 && b.x + b.w <= ed.skin.canvas.width && b.y + b.h <= ed.skin.canvas.height);
+        verify(ed.dirty);
+        ed.undo();
+        compare(ed.skin.elements.length, n);
+    }
+
     function test_keyboardShortcuts() {
         const win = createTemporaryObject(windowComp, tc, { initialPage: "editor" });
         verify(win);

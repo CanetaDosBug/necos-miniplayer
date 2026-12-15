@@ -61,6 +61,14 @@ ApplicationWindow {
             showPage("editor");
         });
     }
+    // From Liked songs: the player in use opens in the editor with a ♥ button added.
+    function addLikeButton() {
+        editor.guard(() => {
+            editor.openSkin(Skins.activeSkinId);
+            showPage("editor");
+            editor.addLikeButton();
+        });
+    }
     function newFrom(templateId) {
         editor.guard(() => {
             editor.startFrom(templateId);
@@ -72,6 +80,7 @@ ApplicationWindow {
         settings.close();
         shortcutsHelp.close();
         editor.closeAddPopup();
+        gallery.forceWelcome = false;
         if (step === "gallery") {
             showPage("gallery");
         } else if (step === "editor") {
@@ -86,17 +95,23 @@ ApplicationWindow {
             shortcutsHelp.open();
         } else if (step === "settings") {
             showPage("gallery");
+            settings.showSection("general");
             settings.open();
         } else if (step === "liked") {
             showPage("liked");
-        } else if (step === "sources") {
+        } else if (step === "sources" || step === "player-settings" || step === "about" || step === "autoswitch") {
             showPage("gallery");
+            settings.showSection(step === "player-settings" ? "player" : step);
             settings.open();
-            settings.showSection("sources");
+        } else if (step === "welcome") {
+            showPage("gallery");
+            gallery.forceWelcome = true;
         }
     }
     function importFinished(r) {
-        if (r.ok)
+        if (r.ok && r.count > 1)
+            toast.show(qsTr("Pack \"%1\": %n player(s) imported 🎉", "", r.count).arg(r.pack));
+        else if (r.ok)
             toast.show(qsTr("Imported: %1 🎉").arg(r.name));
         else
             toast.show(r.error || qsTr("Could not import it"), true);
@@ -222,8 +237,15 @@ ApplicationWindow {
                 onToggled: Audio.simulate = checked
                 ToolTip.visible: hovered
                 ToolTip.delay: 400
-                ToolTip.text: Audio.simulate ? qsTr("Visualizers dance to a pretend beat")
+                ToolTip.text: Audio.simulate ? qsTr("Visualizers dance to a pretend beat (with no music on, the player shows a sample song)")
                                              : qsTr("Visualizers react to your computer's real sound")
+            }
+            IconButton {
+                visible: AppInfo.supportUrl !== ""
+                iconName: "heart"
+                tint: Theme.accent
+                tip: qsTr("Support Neco's Miniplayer ♥")
+                onClicked: AppInfo.openSupport()
             }
             IconButton { iconName: "keyboard"; tip: qsTr("Keyboard shortcuts (F1)"); onClicked: shortcutsHelp.open() }
             IconButton { iconName: "settings"; tip: qsTr("Settings (Ctrl+,)"); onClicked: settings.open() }
@@ -253,6 +275,7 @@ ApplicationWindow {
             confirm: confirm
             onEditRequested: (id) => win.editSkin(id)
             onNewRequested: (id) => win.newFrom(id)
+            onSettingsRequested: (section) => { settings.showSection(section); settings.open(); }
         }
         EditorPage {
             id: editor
@@ -263,6 +286,7 @@ ApplicationWindow {
         }
         LikedPage {
             toast: toast
+            onAddLikeButtonRequested: win.addLikeButton()
         }
     }
 
@@ -362,6 +386,51 @@ ApplicationWindow {
     }
 
     SettingsDialog { id: settings; host: win.host }
+
+    // After your third own player, once ever (and only in builds with a support link).
+    Rectangle {
+        id: nudge
+        visible: AppInfo.supportNudge && AppInfo.supportUrl !== ""
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: 20
+        width: 340
+        height: nudgeColumn.implicitHeight + 32
+        radius: Theme.radius
+        color: Theme.panel2
+        border.color: Theme.accent2
+        z: 900
+        ColumnLayout {
+            id: nudgeColumn
+            anchors.fill: parent
+            anchors.margins: 16
+            spacing: 10
+            RowLayout {
+                spacing: 10
+                Icon { Layout.preferredWidth: 22; Layout.preferredHeight: 22; name: "heart"; color: Theme.accent }
+                Label { text: qsTr("Three players of your own!"); color: Theme.text; font.pixelSize: 15; font.weight: Font.Bold; Layout.fillWidth: true }
+            }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: Theme.dim
+                font.pixelSize: 13
+                text: qsTr("Neco's Miniplayer is free and made in spare time. If you enjoy it, a small tip helps it grow. You won't see this again.")
+            }
+            RowLayout {
+                Layout.alignment: Qt.AlignRight
+                spacing: 8
+                PillButton { compact: true; text: qsTr("Not now"); onClicked: AppInfo.dismissSupportNudge() }
+                PillButton {
+                    compact: true
+                    primary: true
+                    iconName: "heart"
+                    text: qsTr("Support Neco ♥")
+                    onClicked: { AppInfo.openSupport(); AppInfo.dismissSupportNudge(); }
+                }
+            }
+        }
+    }
     ShortcutsDialog { id: shortcutsHelp; groups: win.shortcutGroups }
     ConfirmDialog { id: confirm }
     Toast { id: toast }

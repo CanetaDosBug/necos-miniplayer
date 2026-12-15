@@ -115,19 +115,19 @@ Rectangle {
                 onClicked: if (!card.active) card.use()
                 onDoubleClicked: card.edit()
             }
-            Rectangle {
-                visible: card.active || card.builtin
+            Rectangle { // only what matters: the one in use, and the ones you made
+                visible: card.active || !card.builtin
                 anchors.left: parent.left
                 anchors.top: parent.top
                 anchors.margins: 8
                 height: 22
                 width: badge.implicitWidth + 16
                 radius: 11
-                color: card.active ? Theme.accent : "#80000000"
+                color: card.active ? Theme.accent : "#b3141019"
                 Label {
                     id: badge
                     anchors.centerIn: parent
-                    text: card.active ? qsTr("✓ In use") : qsTr("Template")
+                    text: card.active ? qsTr("✓ In use") : qsTr("Yours")
                     color: card.active ? Theme.accentInk : Theme.text
                     font.pixelSize: 11
                     font.weight: Font.DemiBold

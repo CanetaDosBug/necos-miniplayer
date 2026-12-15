@@ -295,11 +295,14 @@ Item {
     function save() {
         if (!skin) return "";
         if (Skins.isBuiltin(skin.id || "")) skin.id = "";
+        const isNew = !skin.id;
         const id = Skins.saveSkin(JSON.stringify(fileCopy()));
         if (!id) {
             toast.show(qsTr("Could not save 😿"), true);
             return "";
         }
+        if (isNew)
+            AppInfo.notePlayerCreated();
         skin.id = id;
         dirty = false;
         toast.show(qsTr("Saved!"));
@@ -897,18 +900,22 @@ Item {
                 }
             }
 
-            Label {
-                anchors.horizontalCenter: parent.horizontalCenter
+            // One short hint, in the corner away from the canvas size (F1 has all the rest).
+            Rectangle {
+                anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.topMargin: 12
-                width: parent.width - 40
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.Wrap
-                maximumLineCount: 2
-                elide: Text.ElideRight
-                text: qsTr("Drag to move (snaps by itself, hold Alt to stop it) · Ctrl + wheel zooms · middle button or Space + drag moves the canvas · drag the canvas edges to resize it · F1 shows every shortcut")
-                font.pixelSize: 11
-                color: page.stageBg === "light" ? "#77708a" : "#a8a2bc"
+                anchors.margins: 12
+                width: hintLabel.implicitWidth + 22
+                height: 26
+                radius: 13
+                color: page.stageBg === "light" ? "#99ffffff" : "#99141019"
+                Label {
+                    id: hintLabel
+                    anchors.centerIn: parent
+                    text: qsTr("Drag to move · F1: all shortcuts")
+                    font.pixelSize: 12
+                    color: page.stageBg === "light" ? "#5d566f" : "#bdb7cf"
+                }
             }
 
             // bottom bar
@@ -980,5 +987,20 @@ Item {
     }
     function openAddPopup() { addPopup.open(); }
     function closeAddPopup() { addPopup.close(); }
+    // Liked songs → "Add a ♥ button to my player": a like button on the player being edited,
+    // in its top-right corner, selected so it can be dragged where it looks best.
+    function addLikeButton() {
+        if (!skin) return;
+        const size = Math.max(24, Math.min(36, Math.round(Math.min(skin.canvas.width, skin.canvas.height) / 4)));
+        addElement("button", el => {
+            el.name = qsTr("Like");
+            el.w = size;
+            el.h = size;
+            el.x = Math.max(0, skin.canvas.width - size - 16);
+            el.y = 16;
+            el.props.action = "like";
+        });
+        toast.show(qsTr("Here is your ♥ button: drag it where you like, then save."));
+    }
     function openImagePicker() { pendingField = null; imageDialog.open(); }
 }

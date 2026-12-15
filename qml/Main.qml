@@ -116,7 +116,9 @@ QtObject {
         peeking = true;
         peekTimer.restart();
     }
-    readonly property bool hasMusic: Media.available || Media.demoMode || !!previewSkin || peeking
+    // "Simulate music" with nothing really playing: the player shows a sample song meanwhile.
+    readonly property bool simulating: Audio.simulate && !Media.available
+    readonly property bool hasMusic: Media.available || Media.demoMode || simulating || !!previewSkin || peeking
     readonly property bool wantVisible: ready && Floating.shown && !(Floating.hideWhenIdle && idleHidden)
                                         && !Floating.fullscreenActive && (hasMusic || !Floating.onlyWithMusic)
 
@@ -234,6 +236,10 @@ QtObject {
         function onCollapseToggleRequested() { app.setCollapsed(!Floating.collapsed); }
         function onHideWhenIdleChanged() { if (!Floating.hideWhenIdle) app.idleHidden = false; }
         function onShownChanged() { if (Floating.shown) app.peek(); }
+        function onAttentionRequested() {
+            app.peek();
+            attention.restart();
+        }
     }
 
     // "Hide when nothing is playing" waits a few seconds before disappearing.
@@ -305,7 +311,7 @@ QtObject {
             SkinRenderer {
                 id: renderer
                 skin: app.shownSkin
-                demo: Media.demoMode
+                demo: Media.demoMode || app.simulating
                 rev: app.previewSkin ? app.previewRev : 0
                 viewWidth: app.layoutWidth
                 viewHeight: app.layoutHeight
@@ -363,9 +369,9 @@ QtObject {
                         anchors.centerIn: parent
                         Repeater {
                             model: [
-                                { icon: "minimize", act: "collapse" },
-                                { icon: "eyeoff", act: "hide" },
-                                { icon: "more", act: "menu" }
+                                { icon: "minimize", act: "collapse", label: qsTr("Shrink to a bubble") },
+                                { icon: "eyeoff", act: "hide", label: qsTr("Hide the player") },
+                                { icon: "more", act: "menu", label: qsTr("Menu") }
                             ]
                             Rectangle {
                                 id: chromeButton
@@ -374,6 +380,8 @@ QtObject {
                                 height: 20
                                 radius: 10
                                 color: chromeMouse.pressed ? "#40ffffff" : chromeMouse.containsMouse ? "#26ffffff" : "transparent"
+                                Accessible.role: Accessible.Button
+                                Accessible.name: chromeButton.modelData.label
                                 Icon {
                                     anchors.centerIn: parent
                                     width: 14
@@ -468,6 +476,25 @@ QtObject {
                     onTapped: app.setCollapsed(false)
                 }
             }
+        }
+
+        // "Where is it?" (Floating.flash()): a few soft pulses around the player.
+        Rectangle {
+            id: attentionRing
+            anchors.fill: parent
+            z: 100
+            radius: Floating.collapsed ? width / 2 : Math.min(18, width / 6)
+            color: "#26ff8fc7"
+            border.color: "#ff8fc7"
+            border.width: 3
+            opacity: 0
+            visible: opacity > 0.01
+        }
+        SequentialAnimation {
+            id: attention
+            loops: 3
+            NumberAnimation { target: attentionRing; property: "opacity"; from: 0; to: 1; duration: 240; easing.type: Easing.OutCubic }
+            NumberAnimation { target: attentionRing; property: "opacity"; to: 0; duration: 420; easing.type: Easing.InCubic }
         }
 
         // Real glass (KDE): tells the compositor the shape of the frames that asked for blur.
