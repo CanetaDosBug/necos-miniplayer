@@ -1,0 +1,9 @@
+#pragma once
+
+// Set when the app is built (CMake cache variables, see CMakeLists.txt). Empty = not configured:
+// the matching buttons and checks stay out of the app.
+#define NECO_SUPPORT_URL "@NECO_SUPPORT_URL@"
+#define NECO_WEBSITE_URL "@NECO_WEBSITE_URL@"
+#define NECO_ISSUES_URL "@NECO_ISSUES_URL@"
+#define NECO_UPDATE_REPO "@NECO_UPDATE_REPO@"
+#cmakedefine01 NECO_DISABLE_UPDATE_CHECK

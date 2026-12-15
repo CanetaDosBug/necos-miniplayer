@@ -9,6 +9,14 @@ endif()
 
 option(NECO_BUILD_TESTS "Build the automated tests" ON)
 
+# Links the app was built with. Left empty, the matching buttons simply aren't there.
+set(NECO_SUPPORT_URL "" CACHE STRING "Where the in-app \"Support Neco\" buttons lead (e.g. a Ko-fi or GitHub Sponsors page); empty = no support buttons")
+set(NECO_WEBSITE_URL "" CACHE STRING "The app's website or source code page (Settings → About)")
+set(NECO_ISSUES_URL "" CACHE STRING "Where people report problems (Settings → About)")
+# Update check: GitHub "owner/repo" whose latest release the app compares itself with, once a day.
+set(NECO_UPDATE_REPO "" CACHE STRING "GitHub owner/repo for the update check; empty = no update check")
+option(NECO_DISABLE_UPDATE_CHECK "Leave the update check out (store and Flatpak builds are updated by the store)" OFF)
+
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 Svg Network ShaderTools LinguistTools)
 qt_standard_project_setup(REQUIRES 6.8 I18N_SOURCE_LANGUAGE en I18N_TRANSLATED_LANGUAGES pt_BR)
 
@@ -30,8 +38,15 @@ qt_add_library(necos_core STATIC
     src/core/sourcefilter.h src/core/sourcefilter.cpp
     src/core/likedsongs.h src/core/likedsongs.cpp
     src/core/appvolume.h
+    src/core/appinfo.h src/core/appinfo.cpp
+    src/core/lyrics.h src/core/lyrics.cpp
+    src/core/streamshare.h src/core/streamshare.cpp
+    src/core/autoswitch.h src/core/autoswitch.cpp
+    src/core/updatechecker.h src/core/updatechecker.cpp
+    src/core/necopack.h src/core/necopack.cpp
 )
-target_include_directories(necos_core PUBLIC src/core)
+configure_file(src/core/buildconfig.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/buildconfig.h @ONLY)
+target_include_directories(necos_core PUBLIC src/core ${CMAKE_CURRENT_BINARY_DIR}/generated)
 target_compile_definitions(necos_core PUBLIC PROJECT_VERSION="${PROJECT_VERSION}")
 target_link_libraries(necos_core PUBLIC
     Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Svg Qt6::Network)
@@ -122,6 +137,11 @@ qt_add_resources(necos_core "necos_icons"
     PREFIX /icons
     BASE data
     FILES data/necos-miniplayer.svg
+)
+# The license texts, shown in Settings → About → Licenses.
+qt_add_resources(necos_core "necos_docs"
+    PREFIX /docs
+    FILES LICENSE THIRD-PARTY.md
 )
 # Bundled OFL fonts, so every template looks the same on every computer.
 file(GLOB BUNDLED_FONTS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS fonts/*.ttf)
@@ -237,7 +257,7 @@ if(NECO_BUILD_TESTS)
     if(DBUS_RUN_SESSION)
         set(NECO_TEST_LAUNCHER ${DBUS_RUN_SESSION} --)
     endif()
-    set(NECO_TESTS skins audio overlay liked)
+    set(NECO_TESTS skins audio overlay liked features)
     if(UNIX AND NOT APPLE)
         list(APPEND NECO_TESTS media) # fake MPRIS players on D-Bus
     endif()

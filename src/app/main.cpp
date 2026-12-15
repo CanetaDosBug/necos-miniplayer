@@ -1,8 +1,13 @@
+#include "appinfo.h"
 #include "audioanalyzer.h"
+#include "autoswitch.h"
 #include "localization.h"
+#include "lyrics.h"
 #include "mediacontroller.h"
 #include "overlaycontroller.h"
 #include "skinmanager.h"
+#include "streamshare.h"
+#include "updatechecker.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -256,13 +261,19 @@ int main(int argc, char *argv[])
     QCommandLineOption snapshotOpt(QStringLiteral("snapshot"), QStringLiteral("Save pictures of the app windows into <folder> and exit."), QStringLiteral("folder"));
     cli.addOptions({editorOpt, galleryOpt, useOpt, screenOpt, toggleOpt, diagnoseOpt, demoDataOpt, renderOpt, outOpt, bgOpt,
                     scaleOpt, sizeOpt, framesOpt, fpsOpt, snapshotOpt});
-    cli.addPositionalArgument(QStringLiteral("players"), QStringLiteral(".neco files to import."), QStringLiteral("[file.neco...]"));
+    cli.addPositionalArgument(QStringLiteral("players"), QStringLiteral(".neco players or .necopack template packs to import."),
+                              QStringLiteral("[file.neco|file.necopack...]"));
     cli.process(app);
 
     MediaController media(nullptr);
     AudioAnalyzer audio(nullptr);
     SkinManager skins(nullptr);
     OverlayController overlay(nullptr);
+    AppInfo info(nullptr);
+    Lyrics lyrics(nullptr);
+    StreamShare streaming(nullptr);
+    AutoSwitch autoSwitch(nullptr);
+    UpdateChecker updates(nullptr);
 
     if (cli.isSet(diagnoseOpt)) {
         overlay.initGlobalShortcut();
@@ -394,8 +405,10 @@ int main(int argc, char *argv[])
     QObject *root = engine.rootObjects().first();
     if (auto *window = root->property("overlay").value<QWindow *>())
         overlay.attach(window);
-    if (!cli.isSet(snapshotOpt))
+    if (!cli.isSet(snapshotOpt)) {
         overlay.initTray();
+        updates.start();
+    }
     overlay.initGlobalShortcut();
     root->setProperty("ready", true);
 
@@ -454,8 +467,11 @@ int main(int argc, char *argv[])
     // First launch: show the gallery so people pick a look.
     QSettings settings;
     const bool firstRun = !settings.value(QStringLiteral("app/welcomed")).toBool();
-    if (!cli.isSet(snapshotOpt))
+    if (!cli.isSet(snapshotOpt)) {
         settings.setValue(QStringLiteral("app/welcomed"), true);
+        if (firstRun) // the gallery explains the basics until you close the strip
+            info.showWelcomeStrip();
+    }
     const bool explicitRequest = cli.isSet(editorOpt) || cli.isSet(galleryOpt) || cli.isSet(useOpt) || cli.isSet(screenOpt)
                                  || cli.isSet(toggleOpt) || !cli.positionalArguments().isEmpty();
     if ((firstRun && !cli.isSet(snapshotOpt)) || explicitRequest) {
@@ -484,7 +500,11 @@ int main(int argc, char *argv[])
             {"shortcuts", "shortcuts.png"},
             {"settings", "settings.png"},
             {"sources", "sources.png"},
+            {"player-settings", "settings-player.png"},
+            {"autoswitch", "settings-autoswitch.png"},
+            {"about", "about.png"},
             {"liked", "liked.png"},
+            {"welcome", "welcome.png"},
         };
         auto *overlayWindow = qobject_cast<QQuickWindow *>(root->property("overlay").value<QWindow *>());
         auto next = std::make_shared<int>(0);

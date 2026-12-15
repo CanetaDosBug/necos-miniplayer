@@ -1,0 +1,62 @@
+#pragma once
+
+#include <QObject>
+#include <QString>
+#include <QtQml/qqmlregistration.h>
+
+class QJSEngine;
+class QQmlEngine;
+
+// About the app: its version, the links it was built with (website, issues, support), the license
+// texts, and the few one-time hints the app shows (welcome strip, support nudge).
+class AppInfo : public QObject
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(AppInfo)
+    QML_SINGLETON
+    Q_PROPERTY(QString version READ version CONSTANT)
+    // Empty unless set at build time (NECO_*_URL): the matching buttons hide themselves.
+    Q_PROPERTY(QString supportUrl READ supportUrl CONSTANT)
+    Q_PROPERTY(QString websiteUrl READ websiteUrl CONSTANT)
+    Q_PROPERTY(QString issuesUrl READ issuesUrl CONSTANT)
+    // First run: the gallery greets you with a small "how it works" strip until you close it.
+    Q_PROPERTY(bool welcomeStrip READ welcomeStrip NOTIFY welcomeStripChanged)
+    // After your third own player: a one-time, gentle "you can support the app" note.
+    Q_PROPERTY(bool supportNudge READ supportNudge NOTIFY supportNudgeChanged)
+
+public:
+    explicit AppInfo(QObject *parent);
+    ~AppInfo() override;
+    static AppInfo *instance() { return s_instance; }
+    static AppInfo *create(QQmlEngine *, QJSEngine *);
+
+    QString version() const;
+    static QString supportUrl();
+    static QString websiteUrl();
+    static QString issuesUrl();
+    // "necos-miniplayer/1.2.0 (+https://…)": how the app introduces itself to web services.
+    static QByteArray userAgent();
+
+    bool welcomeStrip() const { return m_welcomeStrip; }
+    Q_INVOKABLE void showWelcomeStrip(); // first run (and `--snapshot`)
+    Q_INVOKABLE void dismissWelcomeStrip();
+
+    bool supportNudge() const { return m_supportNudge; }
+    // A player of yours was saved for the first time: the third one (if a support link was set
+    // at build time) brings up the note, once ever.
+    Q_INVOKABLE void notePlayerCreated();
+    Q_INVOKABLE void dismissSupportNudge();
+
+    Q_INVOKABLE QString licenseText() const;    // LICENSE
+    Q_INVOKABLE QString thirdPartyText() const; // THIRD-PARTY.md
+    Q_INVOKABLE void openSupport() const;
+
+signals:
+    void welcomeStripChanged();
+    void supportNudgeChanged();
+
+private:
+    static AppInfo *s_instance;
+    bool m_welcomeStrip = false;
+    bool m_supportNudge = false;
+};

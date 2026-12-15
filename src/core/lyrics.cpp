@@ -1,0 +1,378 @@
+#include "lyrics.h"
+#include "appinfo.h"
+#include "mediacontroller.h"
+
+#include <QCryptographicHash>
+#include <QDateTime>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QJSEngine>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QRegularExpression>
+#include <QSaveFile>
+#include <QSettings>
+#include <QStandardPaths>
+#include <QUrlQuery>
+#include <algorithm>
+#include <cmath>
+
+namespace {
+// Lines show up a moment before they are sung: reading takes a moment too.
+constexpr qint64 kLeadMs = 250;
+// "Not found" is remembered for a week (LRCLIB keeps growing); a broken answer is never cached.
+constexpr int kNotFoundDays = 7;
+// Lyrics nobody asked for in half a year leave the cache.
+constexpr int kForgetDays = 180;
+constexpr qint64 kMaxAnswerBytes = 2 * 1024 * 1024;
+} // namespace
+
+Lyrics *Lyrics::s_instance = nullptr;
+
+Lyrics *Lyrics::create(QQmlEngine *, QJSEngine *)
+{
+    if (!s_instance)
+        new Lyrics(nullptr);
+    QJSEngine::setObjectOwnership(s_instance, QJSEngine::CppOwnership);
+    return s_instance;
+}
+
+Lyrics::Lyrics(QObject *parent)
+    : QObject(parent)
+{
+    s_instance = this;
+    m_online = QSettings().value(QStringLiteral("lyrics/online"), false).toBool();
+    m_cacheDir = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/necos-miniplayer/lyrics");
+    const QDateTime old = QDateTime::currentDateTime().addDays(-kForgetDays);
+    for (const auto &fi : QDir(m_cacheDir).entryInfoList(QDir::Files)) {
+        if (fi.lastModified() < old)
+            QFile::remove(fi.filePath());
+    }
+    if (m_online)
+        m_status = QStringLiteral("idle");
+
+    // Song changes come in bursts (title, then album, then length): wait for them to settle.
+    m_debounce.setSingleShot(true);
+    m_debounce.setInterval(600);
+    connect(&m_debounce, &QTimer::timeout, this, [this] {
+        if (auto *media = MediaController::instance())
+            lookUp(media->available() ? media->title() : QString(), media->artist(), media->album(), media->length());
+    });
+    if (auto *media = MediaController::instance()) {
+        connect(media, &MediaController::metadataChanged, this, &Lyrics::follow);
+        connect(media, &MediaController::activePlayerChanged, this, &Lyrics::follow);
+        connect(media, &MediaController::positionChanged, this, [this, media] { updatePosition(media->position()); });
+    }
+}
+
+Lyrics::~Lyrics()
+{
+    cancel();
+    if (s_instance == this)
+        s_instance = nullptr;
+}
+
+// Drops the question in flight (its answer would be for another song).
+void Lyrics::cancel()
+{
+    if (QNetworkReply *r = m_reply.data()) {
+        m_reply = nullptr;
+        r->abort();
+    }
+}
+
+void Lyrics::setOnline(bool on)
+{
+    if (on == m_online)
+        return;
+    m_online = on;
+    QSettings().setValue(QStringLiteral("lyrics/online"), on);
+    emit onlineChanged();
+    m_key.clear();
+    if (!on) {
+        cancel();
+        setLyrics({}, {});
+        setStatus(QStringLiteral("off"));
+        return;
+    }
+    setStatus(QStringLiteral("idle"));
+    follow();
+}
+
+void Lyrics::setActive(bool on)
+{
+    if (on == m_active)
+        return;
+    m_active = on;
+    emit activeChanged();
+    if (on)
+        follow();
+}
+
+void Lyrics::follow()
+{
+    if (!m_online || !m_active)
+        return;
+    m_debounce.start();
+}
+
+QStringList Lyrics::lines() const
+{
+    QStringList out;
+    out.reserve(m_lines.size());
+    for (const auto &l : m_lines)
+        out << l.text;
+    return out;
+}
+
+qint64 Lyrics::lineStart() const { return m_index >= 0 && m_index < m_lines.size() ? m_lines.at(m_index).ms : 0; }
+
+qint64 Lyrics::lineEnd() const
+{
+    if (m_index + 1 >= 0 && m_index + 1 < m_lines.size())
+        return m_lines.at(m_index + 1).ms;
+    return m_length > 0 ? m_length : lineStart() + 5000;
+}
+
+void Lyrics::setStatus(const QString &s)
+{
+    if (s == m_status)
+        return;
+    m_status = s;
+    emit statusChanged();
+}
+
+void Lyrics::setLyrics(const QString &kind, const QString &text)
+{
+    m_lines = kind == QLatin1String("synced") ? parseLrc(text) : QList<Line>();
+    if (kind == QLatin1String("plain")) { // kept as lines, but without timing nothing follows them
+        for (const auto &l : text.split(QLatin1Char('\n')))
+            m_lines.append({-1, l.trimmed()});
+    }
+    m_index = -1;
+    emit linesChanged();
+    emit lineChanged();
+    if (!kind.isEmpty())
+        setStatus(kind == QLatin1String("synced") && m_lines.isEmpty() ? QStringLiteral("notfound") : kind);
+    if (kind == QLatin1String("synced") && MediaController::instance())
+        updatePosition(MediaController::instance()->position());
+}
+
+void Lyrics::updatePosition(qint64 ms)
+{
+    if (!synced())
+        return;
+    const int i = lineAt(m_lines, ms + kLeadMs);
+    if (i == m_index)
+        return;
+    m_index = i;
+    emit lineChanged();
+}
+
+void Lyrics::lookUp(const QString &title, const QString &artist, const QString &album, qint64 lengthMs)
+{
+    if (!m_online)
+        return;
+    if (title.trimmed().isEmpty()) {
+        cancel();
+        m_key.clear();
+        m_title.clear();
+        setLyrics({}, {});
+        setStatus(QStringLiteral("idle"));
+        return;
+    }
+    const QString key = cacheKey(title, artist, album, lengthMs);
+    if (key == m_key && m_status != QLatin1String("error"))
+        return;
+    cancel();
+    m_key = key;
+    m_title = title.trimmed();
+    m_artist = artist.trimmed();
+    m_album = album.trimmed();
+    m_length = lengthMs;
+    setLyrics({}, {});
+
+    const QString base = m_cacheDir + QLatin1Char('/') + key;
+    auto read = [](const QString &path) {
+        QFile f(path);
+        return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+    };
+    auto touch = [](const QString &path) { // still in use: the cleanup leaves it alone
+        QFile f(path);
+        if (f.open(QIODevice::Append))
+            f.setFileTime(QDateTime::currentDateTime(), QFileDevice::FileModificationTime);
+    };
+    if (QFile::exists(base + QStringLiteral(".lrc"))) {
+        touch(base + QStringLiteral(".lrc"));
+        setLyrics(QStringLiteral("synced"), read(base + QStringLiteral(".lrc")));
+        return;
+    }
+    if (QFile::exists(base + QStringLiteral(".txt"))) {
+        touch(base + QStringLiteral(".txt"));
+        setLyrics(QStringLiteral("plain"), read(base + QStringLiteral(".txt")));
+        return;
+    }
+    if (QFile::exists(base + QStringLiteral(".instrumental"))) {
+        setLyrics(QStringLiteral("instrumental"), {});
+        return;
+    }
+    const QFileInfo none(base + QStringLiteral(".none"));
+    if (none.exists() && none.lastModified() > QDateTime::currentDateTime().addDays(-kNotFoundDays)) {
+        setStatus(QStringLiteral("notfound"));
+        return;
+    }
+    setStatus(QStringLiteral("loading"));
+    fetch(lengthMs <= 0); // /api/get needs the length: without it, search
+}
+
+void Lyrics::fetch(bool search)
+{
+    QUrlQuery q;
+    q.addQueryItem(QStringLiteral("track_name"), m_title);
+    q.addQueryItem(QStringLiteral("artist_name"), m_artist);
+    if (!search) {
+        q.addQueryItem(QStringLiteral("album_name"), m_album);
+        q.addQueryItem(QStringLiteral("duration"), QString::number(qRound64(m_length / 1000.0)));
+    }
+    QUrl url(m_api + (search ? QStringLiteral("/api/search") : QStringLiteral("/api/get")));
+    url.setQuery(q);
+    if (!m_nam)
+        m_nam = new QNetworkAccessManager(this);
+    QNetworkRequest req(url);
+    req.setHeader(QNetworkRequest::UserAgentHeader, AppInfo::userAgent());
+    req.setTransferTimeout(10000);
+    m_reply = m_nam->get(req);
+    m_reply->setReadBufferSize(kMaxAnswerBytes + 1024);
+    connect(m_reply, &QNetworkReply::readyRead, this, [reply = m_reply.data()] {
+        if (reply->bytesAvailable() > kMaxAnswerBytes)
+            reply->abort();
+    });
+    connect(m_reply, &QNetworkReply::finished, this, [this, search, reply = m_reply.data()] { finished(reply, search); });
+}
+
+void Lyrics::finished(QNetworkReply *reply, bool search)
+{
+    reply->deleteLater();
+    if (reply != m_reply) // replaced by a newer song (or aborted)
+        return;
+    m_reply = nullptr;
+    const int http = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    if (http == 404 && !search) { // not under this exact name/length: search for it
+        fetch(true);
+        return;
+    }
+    if (reply->error() != QNetworkReply::NoError && http != 404) {
+        setStatus(QStringLiteral("error"));
+        return;
+    }
+    QString kind;
+    const QString text = http == 404 ? QString() : pickFromApi(reply->read(kMaxAnswerBytes), m_length, &kind);
+    if (kind.isEmpty() && !search) {
+        fetch(true);
+        return;
+    }
+    if (kind == QLatin1String("synced"))
+        store(QStringLiteral(".lrc"), text);
+    else if (kind == QLatin1String("plain"))
+        store(QStringLiteral(".txt"), text);
+    else if (kind == QLatin1String("instrumental"))
+        store(QStringLiteral(".instrumental"), {});
+    else
+        store(QStringLiteral(".none"), {});
+    if (kind.isEmpty())
+        setStatus(QStringLiteral("notfound"));
+    else
+        setLyrics(kind, text);
+}
+
+void Lyrics::store(const QString &ext, const QString &text)
+{
+    QDir().mkpath(m_cacheDir);
+    QSaveFile f(m_cacheDir + QLatin1Char('/') + m_key + ext);
+    if (f.open(QIODevice::WriteOnly)) {
+        f.write(text.toUtf8());
+        f.commit();
+    }
+}
+
+QString Lyrics::cacheKey(const QString &title, const QString &artist, const QString &album, qint64 lengthMs)
+{
+    const QString id = QStringList{title.trimmed().toCaseFolded(), artist.trimmed().toCaseFolded(), album.trimmed().toCaseFolded(),
+                                   QString::number(qRound64(lengthMs / 1000.0))}.join(QChar(0x1f));
+    return QString::fromLatin1(QCryptographicHash::hash(id.toUtf8(), QCryptographicHash::Sha1).toHex().left(24));
+}
+
+QList<Lyrics::Line> Lyrics::parseLrc(const QString &lrc)
+{
+    static const QRegularExpression stamp(QStringLiteral("^\\[(\\d{1,3}):(\\d{1,2})(?:[.:](\\d{1,3}))?\\]"));
+    static const QRegularExpression offsetTag(QStringLiteral("^\\[offset:\\s*([+-]?\\d+)\\s*\\]"), QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression wordStamp(QStringLiteral("<\\d{1,3}:\\d{1,2}(?:[.:]\\d{1,3})?>")); // enhanced LRC
+    QList<Line> out;
+    qint64 offset = 0;
+    for (QString raw : lrc.split(QLatin1Char('\n'))) {
+        raw = raw.trimmed();
+        if (const auto m = offsetTag.match(raw); m.hasMatch()) {
+            offset = m.captured(1).toLongLong();
+            continue;
+        }
+        QList<qint64> times;
+        QStringView rest(raw);
+        for (auto m = stamp.matchView(rest); m.hasMatch(); m = stamp.matchView(rest)) {
+            const QString frac = m.captured(3);
+            const qint64 fracMs = frac.isEmpty() ? 0 : qRound64(QStringLiteral("0.%1").arg(frac).toDouble() * 1000);
+            times << m.captured(1).toLongLong() * 60000 + m.captured(2).toLongLong() * 1000 + fracMs;
+            rest = rest.mid(m.capturedLength());
+        }
+        if (times.isEmpty()) // [ar:…], [ti:…], comments, junk
+            continue;
+        const QString text = rest.toString().remove(wordStamp).simplified();
+        for (const qint64 t : std::as_const(times))
+            out.append({std::max<qint64>(0, t - offset), text}); // [offset:+N] shows the lines N ms sooner
+    }
+    std::stable_sort(out.begin(), out.end(), [](const Line &a, const Line &b) { return a.ms < b.ms; });
+    return out;
+}
+
+int Lyrics::lineAt(const QList<Line> &lines, qint64 ms)
+{
+    const auto it = std::upper_bound(lines.cbegin(), lines.cend(), ms, [](qint64 v, const Line &l) { return v < l.ms; });
+    return int(it - lines.cbegin()) - 1;
+}
+
+QString Lyrics::pickFromApi(const QByteArray &json, qint64 lengthMs, QString *kind)
+{
+    const QJsonDocument doc = QJsonDocument::fromJson(json);
+    QJsonArray candidates = doc.isArray() ? doc.array() : QJsonArray{doc.object()};
+    // A lyric for another version of the song (a live take, a remix) would drift: the length must
+    // be close when both are known.
+    auto fits = [lengthMs](const QJsonObject &o) {
+        const double d = o.value(QStringLiteral("duration")).toDouble();
+        return lengthMs <= 0 || d <= 0 || std::abs(d - lengthMs / 1000.0) <= 4;
+    };
+    const char *order[] = {"syncedLyrics", "plainLyrics"};
+    for (const char *field : order) {
+        for (const auto &v : std::as_const(candidates)) {
+            const QJsonObject o = v.toObject();
+            const QString text = o.value(QLatin1String(field)).toString();
+            if (!text.trimmed().isEmpty() && fits(o)) {
+                if (kind)
+                    *kind = field == order[0] ? QStringLiteral("synced") : QStringLiteral("plain");
+                return text;
+            }
+        }
+    }
+    for (const auto &v : std::as_const(candidates)) {
+        if (v.toObject().value(QStringLiteral("instrumental")).toBool() && fits(v.toObject())) {
+            if (kind)
+                *kind = QStringLiteral("instrumental");
+            return {};
+        }
+    }
+    if (kind)
+        kind->clear();
+    return {};
+}

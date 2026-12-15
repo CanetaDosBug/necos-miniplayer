@@ -1,4 +1,5 @@
 #include "overlaycontroller.h"
+#include "appinfo.h"
 #include "dragghost.h"
 #include "globalshortcut.h"
 #include "localization.h"
@@ -7,6 +8,7 @@
 
 #include <QApplication>
 #include <QCursor>
+#include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -20,6 +22,7 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QSystemTrayIcon>
+#include <QUrl>
 #include <QWindow>
 #include <algorithm>
 #include <cmath>
@@ -111,6 +114,21 @@ QStringList OverlayController::screens() const
     QStringList out;
     for (const auto *s : QGuiApplication::screens())
         out << s->name();
+    return out;
+}
+
+QStringList OverlayController::screenLabels() const
+{
+    QStringList out;
+    const auto all = QGuiApplication::screens();
+    for (int i = 0; i < all.size(); ++i) {
+        const QScreen *s = all[i];
+        QString label = s->name().isEmpty() ? tr("Monitor %1").arg(i + 1) : s->name();
+        if (!s->model().isEmpty() && s->model() != s->name())
+            label += QStringLiteral(" — ") + s->model();
+        label += QStringLiteral(" (%1 × %2)").arg(s->geometry().width()).arg(s->geometry().height());
+        out << label;
+    }
     return out;
 }
 
@@ -484,6 +502,12 @@ void OverlayController::setShown(bool on)
     m_shown = on;
     emit shownChanged();
     updateTrayTooltip();
+}
+
+void OverlayController::flash()
+{
+    setShown(true);
+    emit attentionRequested();
 }
 
 void OverlayController::setLocked(bool on)
@@ -883,6 +907,9 @@ void OverlayController::buildMenu()
     m_menu->addAction(tr("Liked songs…"), this, &OverlayController::likedRequested);
     m_menu->addAction(tr("Edit player…"), this, &OverlayController::editorRequested);
     m_menu->addAction(tr("Settings…"), this, &OverlayController::settingsRequested);
+    // Only in builds that were given a support link.
+    if (!AppInfo::supportUrl().isEmpty())
+        m_menu->addAction(tr("Support Neco ♥"), this, [] { QDesktopServices::openUrl(QUrl(AppInfo::supportUrl())); });
     m_menu->addSeparator();
     auto *lock = m_menu->addAction(tr("Lock position"));
     lock->setCheckable(true);

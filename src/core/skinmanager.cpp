@@ -1,4 +1,5 @@
 #include "skinmanager.h"
+#include "necopack.h"
 
 #include <QBuffer>
 #include <QCoreApplication>
@@ -25,11 +26,14 @@ namespace {
 const QString kBuiltinPrefix = QStringLiteral("builtin:");
 constexpr qint64 kMaxSkinBytes = 40 * 1024 * 1024;
 constexpr qint64 kMaxAssetBytes = 12 * 1024 * 1024;
+constexpr qint64 kMaxPackBytes = 120 * 1024 * 1024;
+constexpr int kMaxPackPlayers = 100;
 
 const QStringList kElementTypes = {
     QStringLiteral("frame"), QStringLiteral("cover"), QStringLiteral("text"), QStringLiteral("progress"),
     QStringLiteral("button"), QStringLiteral("visualizer"), QStringLiteral("orb"), QStringLiteral("sticker"),
     QStringLiteral("particles"), QStringLiteral("html"), QStringLiteral("liquid"), QStringLiteral("volume"),
+    QStringLiteral("lyrics"),
 };
 // Format 2: one "rect" frame shape with a corner radius (and optional per-corner radii) replaces
 // "rect"/"rounded"/"pill"; covers lose "square" (a rectangle with radius 0).
@@ -464,6 +468,9 @@ const QHash<QString, Ranges> &numberRanges()
         {QStringLiteral("volume"), {
             {QStringLiteral("steps"), {1, 32}}, {QStringLiteral("barRadius"), {0, 100}}, {QStringLiteral("length"), {10, 4000}},
             {QStringLiteral("iconScale"), {0, 3}}}},
+        {QStringLiteral("lyrics"), {
+            {QStringLiteral("size"), {1, 400}}, {QStringLiteral("otherScale"), {0.1, 2}},
+            {QStringLiteral("transitionTime"), {0, 10000}}}},
         {QStringLiteral("fx"), {
             {QStringLiteral("glow"), {0, 1}}, {QStringLiteral("blur"), {0, 80}}, {QStringLiteral("spread"), {0, 1}},
             {QStringLiteral("shadowX"), {-400, 400}}, {QStringLiteral("shadowY"), {-400, 400}}}},
@@ -758,6 +765,26 @@ bool SkinManager::deleteSkin(const QString &id)
 {
     if (isBuiltin(id) || pathFor(id).isEmpty() || !QFile::remove(pathFor(id)))
         return false;
+    forget(id);
+    return true;
+}
+
+QVariantMap SkinManager::removeSkin(const QString &id)
+{
+    const QString path = pathFor(id);
+    if (isBuiltin(id) || path.isEmpty() || !QFile::exists(path))
+        return {{QStringLiteral("ok"), false}};
+    // To the trash when the system has one (it can be brought back from there); tests never
+    // touch the real trash.
+    bool trashed = !QStandardPaths::isTestModeEnabled() && QFile::moveToTrash(path);
+    if (!trashed && !QFile::remove(path))
+        return {{QStringLiteral("ok"), false}};
+    forget(id);
+    return {{QStringLiteral("ok"), true}, {QStringLiteral("trashed"), trashed}};
+}
+
+void SkinManager::forget(const QString &id)
+{
     if (id == m_active)
         setActiveSkinId(kDefaultSkin);
     if (m_favorites.removeAll(id)) {
@@ -765,7 +792,6 @@ bool SkinManager::deleteSkin(const QString &id)
         emit favoritesChanged();
     }
     notifyChanged();
-    return true;
 }
 
 QString SkinManager::suggestedFileName(const QString &json) const
@@ -795,6 +821,9 @@ QVariantMap SkinManager::importSkin(const QUrl &file)
     QFile f(file.isLocalFile() ? file.toLocalFile() : file.toString());
     if (!f.open(QIODevice::ReadOnly))
         return fail(tr("Could not open the file"));
+    // A template pack: a ZIP of players (whatever the file is called, its first bytes say so).
+    if (f.fileName().endsWith(kPackExtension, Qt::CaseInsensitive) || f.peek(4) == QByteArray("PK\x03\x04", 4))
+        return importPack(f);
     if (f.size() > kMaxSkinBytes)
         return fail(tr("File too large (max. 40 MB)"));
     QJsonParseError pe;
@@ -810,6 +839,50 @@ QVariantMap SkinManager::importSkin(const QUrl &file)
         return fail(tr("Could not save the imported player"));
     return {{QStringLiteral("ok"), true}, {QStringLiteral("id"), id},
             {QStringLiteral("name"), obj.value(QStringLiteral("meta")).toObject().value(QStringLiteral("name")).toString()}};
+}
+
+QVariantMap SkinManager::importPack(QFile &f)
+{
+    auto fail = [](const QString &e) { return QVariantMap{{QStringLiteral("ok"), false}, {QStringLiteral("error"), e}}; };
+    if (f.size() > kMaxPackBytes)
+        return fail(tr("File too large (max. %1 MB)").arg(kMaxPackBytes / 1024 / 1024));
+    QString error;
+    const auto entries = NecoPack::read(f.readAll(), &error);
+    if (!error.isEmpty())
+        return fail(error);
+    // Every player is checked first: a pack goes in whole or not at all.
+    QList<QJsonObject> players;
+    for (const auto &e : entries) {
+        if (!e.name.endsWith(kExtension, Qt::CaseInsensitive))
+            continue; // LICENSE, README, pictures for the shop page…
+        if (players.size() >= kMaxPackPlayers)
+            return fail(tr("This pack has too many players (max. %1)").arg(kMaxPackPlayers));
+        QJsonParseError pe;
+        auto obj = QJsonDocument::fromJson(e.data, &pe).object();
+        const QString why = pe.error != QJsonParseError::NoError ? tr("This file is not a valid .neco player") : validate(obj);
+        if (!why.isEmpty())
+            return fail(QStringLiteral("%1: %2").arg(QFileInfo(e.name).fileName(), why));
+        obj.remove(QStringLiteral("id"));
+        players << obj;
+    }
+    if (players.isEmpty())
+        return fail(tr("There are no players in this pack"));
+    QString firstId, firstName;
+    int saved = 0;
+    for (const auto &obj : std::as_const(players)) {
+        const QString id = saveSkin(QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact)));
+        if (id.isEmpty())
+            continue;
+        if (firstId.isEmpty()) {
+            firstId = id;
+            firstName = obj.value(QStringLiteral("meta")).toObject().value(QStringLiteral("name")).toString();
+        }
+        ++saved;
+    }
+    if (!saved)
+        return fail(tr("Could not save the imported player"));
+    return {{QStringLiteral("ok"), true}, {QStringLiteral("id"), firstId}, {QStringLiteral("name"), firstName},
+            {QStringLiteral("count"), saved}, {QStringLiteral("pack"), QFileInfo(f.fileName()).completeBaseName()}};
 }
 
 QString SkinManager::validate(QJsonObject &skin)
@@ -869,8 +942,11 @@ QString SkinManager::validate(QJsonObject &skin)
         range(QStringLiteral("songChangeStrength"), 0.2, 2.0);
         range(QStringLiteral("songChangeTime"), 0.0, 4000.0);
         range(QStringLiteral("clickSize"), 0.4, 2.5);
-        if (w.value(QStringLiteral("clickRipple")).isBool())
-            fixed[QStringLiteral("clickRipple")] = w.value(QStringLiteral("clickRipple")).toBool();
+        range(QStringLiteral("albumTintAmount"), 0.0, 1.0);
+        for (const auto &k : {QStringLiteral("clickRipple"), QStringLiteral("albumTint")}) {
+            if (w.value(k).isBool())
+                fixed[k] = w.value(k).toBool();
+        }
         for (const auto &k : {QStringLiteral("minWidth"), QStringLiteral("maxWidth"), QStringLiteral("minHeight"), QStringLiteral("maxHeight")}) {
             const QJsonValue v = w.value(k);
             if (v.isDouble() && std::isfinite(v.toDouble()))

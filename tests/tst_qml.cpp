@@ -1,9 +1,14 @@
 // QML tests: shape/path engine, every built-in template rendering, the editor and its shortcuts.
+#include "appinfo.h"
 #include "audioanalyzer.h"
+#include "autoswitch.h"
 #include "localization.h"
+#include "lyrics.h"
 #include "mediacontroller.h"
 #include "overlaycontroller.h"
 #include "skinmanager.h"
+#include "streamshare.h"
+#include "updatechecker.h"
 
 #include <QDir>
 #include <QQmlEngine>
@@ -24,11 +29,17 @@ public slots:
         QCoreApplication::setApplicationName(QStringLiteral("necos-test-qml"));
         QDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/necos-miniplayer").removeRecursively();
         // The singletons exist before the QML engine, like in the app.
-        new Localization(this);
+        // The tests read English text, whatever language the machine speaks.
+        (new Localization(this))->setLanguage(QStringLiteral("en"));
         new MediaController(this);
         new AudioAnalyzer(this);
         new SkinManager(this);
         new OverlayController(this);
+        new AppInfo(this);
+        new Lyrics(this);
+        new StreamShare(this);
+        new AutoSwitch(this);
+        new UpdateChecker(this);
     }
     void qmlEngineAvailable(QQmlEngine *engine) { engine->addImportPath(QStringLiteral("qrc:/qt/qml")); }
 };

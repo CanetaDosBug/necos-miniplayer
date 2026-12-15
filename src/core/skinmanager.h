@@ -7,6 +7,8 @@
 #include <QObject>
 #include <QTimer>
 #include <QUrl>
+
+class QFile;
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
@@ -33,6 +35,7 @@ class SkinManager : public QObject
 public:
     static inline const QString kFormat = QStringLiteral("necos-miniplayer-skin");
     static inline const QString kExtension = QStringLiteral(".neco");
+    static inline const QString kPackExtension = QStringLiteral(".necopack"); // a ZIP of players
     static inline const QString kDefaultSkin = QStringLiteral("builtin:fluffy-cloud");
 
     // No default argument on purpose: a default-constructible singleton would make QML create a
@@ -52,7 +55,9 @@ public:
     Q_INVOKABLE QString loadSkin(const QString &id) const;   // JSON text ("" if missing)
     Q_INVOKABLE QString saveSkin(const QString &json);      // returns the saved id ("" = error)
     Q_INVOKABLE QString duplicateSkin(const QString &id);
-    Q_INVOKABLE bool deleteSkin(const QString &id);
+    Q_INVOKABLE bool deleteSkin(const QString &id); // for good
+    // Deleting from the gallery: to the system's trash when there is one. {ok, trashed}
+    Q_INVOKABLE QVariantMap removeSkin(const QString &id);
     Q_INVOKABLE bool isBuiltin(const QString &id) const;
     Q_INVOKABLE bool exists(const QString &id) const; // there and loadable (a broken file doesn't count)
     QStringList favorites() const { return m_favorites; }
@@ -60,7 +65,8 @@ public:
     Q_INVOKABLE void setFavorite(const QString &id, bool on);
 
     Q_INVOKABLE QString exportSkin(const QString &json, const QUrl &file) const; // "" = ok, else an error
-    Q_INVOKABLE QVariantMap importSkin(const QUrl &file);                         // {ok, id, name, error}
+    // A .neco, or a .necopack (several players): {ok, id, name, error} (+ {count, pack} for packs).
+    Q_INVOKABLE QVariantMap importSkin(const QUrl &file);
     Q_INVOKABLE QString suggestedFileName(const QString &json) const;
 
     Q_INVOKABLE QVariantMap fileToAsset(const QUrl &file) const;    // {ok, kind, name, data, width, height, error}
@@ -89,6 +95,8 @@ private:
     void notifyChanged();
     void normalizeFolder();
     void cleanAssetCache() const;
+    QVariantMap importPack(QFile &file);
+    void forget(const QString &id); // a deleted player: not active, not a favorite
 
     static SkinManager *s_instance;
 

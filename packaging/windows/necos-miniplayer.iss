@@ -62,6 +62,11 @@ Root: HKA; Subkey: "Software\Classes\.neco"; ValueType: string; ValueName: ""; V
 Root: HKA; Subkey: "Software\Classes\NecosMiniplayer.Player"; ValueType: string; ValueName: ""; ValueData: "Neco's Miniplayer player"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\NecosMiniplayer.Player\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"
 Root: HKA; Subkey: "Software\Classes\NecosMiniplayer.Player\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""
+; ...and a .necopack (a template pack) imports every player in it.
+Root: HKA; Subkey: "Software\Classes\.necopack"; ValueType: string; ValueName: ""; ValueData: "NecosMiniplayer.Pack"; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\NecosMiniplayer.Pack"; ValueType: string; ValueName: ""; ValueData: "Neco's Miniplayer template pack"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\NecosMiniplayer.Pack\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"
+Root: HKA; Subkey: "Software\Classes\NecosMiniplayer.Pack\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent

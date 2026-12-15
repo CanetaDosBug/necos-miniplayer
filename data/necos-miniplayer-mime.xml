@@ -7,4 +7,11 @@
     <icon name="necos-miniplayer"/>
     <glob pattern="*.neco"/>
   </mime-type>
+  <mime-type type="application/x-necos-miniplayer-pack">
+    <comment>Neco's Miniplayer template pack</comment>
+    <comment xml:lang="pt_BR">Pacote de templates do Neco's Miniplayer</comment>
+    <sub-class-of type="application/zip"/>
+    <icon name="necos-miniplayer"/>
+    <glob pattern="*.necopack"/>
+  </mime-type>
 </mime-info>

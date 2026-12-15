@@ -46,6 +46,8 @@ class OverlayController : public QObject
     Q_PROPERTY(bool autostart READ autostart WRITE setAutostart NOTIFY autostartChanged)
     Q_PROPERTY(QString screenName READ screenName WRITE setScreenName NOTIFY screenNameChanged)
     Q_PROPERTY(QStringList screens READ screens NOTIFY screensChanged)
+    // The same monitors as people know them: "DP-1 — DELL U2720Q (2560 × 1440)".
+    Q_PROPERTY(QStringList screenLabels READ screenLabels NOTIFY screensChanged)
     Q_PROPERTY(QString toggleShortcut READ toggleShortcut WRITE setToggleShortcut NOTIFY toggleShortcutChanged)
     Q_PROPERTY(bool shortcutSupported READ shortcutSupported CONSTANT)
     Q_PROPERTY(bool dragging READ dragging NOTIFY draggingChanged)
@@ -93,6 +95,7 @@ public:
     QString screenName() const { return m_screenName; }
     void setScreenName(const QString &name);
     QStringList screens() const;
+    QStringList screenLabels() const;
     QString toggleShortcut() const;
     void setToggleShortcut(const QString &sequence);
     bool shortcutSupported() const;
@@ -109,6 +112,8 @@ public:
     Q_INVOKABLE void updateDrag(qreal sceneX, qreal sceneY);
     Q_INVOKABLE void endDrag(qreal sceneX, qreal sceneY);
     Q_INVOKABLE void toggleShown() { setShown(!m_shown); }
+    // "Where is it?": shows the player and makes it pulse for a moment.
+    Q_INVOKABLE void flash();
     // Collapse to the bubble (or expand back), keeping the corner nearest to the screen edge put.
     Q_INVOKABLE void setCollapsed(bool on, qreal expandedW, qreal expandedH, qreal bubbleW, qreal bubbleH);
     Q_INVOKABLE void resetPosition();
@@ -154,6 +159,7 @@ signals:
     void editorRequested();
     void galleryRequested();
     void settingsRequested();
+    void attentionRequested(); // flash(): QML plays the pulse
 
 private:
     QScreen *targetScreen() const;

@@ -1,0 +1,174 @@
+#include "autoswitch.h"
+#include "mediacontroller.h"
+#include "skinmanager.h"
+
+#include <QJSEngine>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSettings>
+
+AutoSwitch *AutoSwitch::s_instance = nullptr;
+
+namespace {
+QTime parseTime(const QVariant &v, const QTime &fallback)
+{
+    const QTime t = QTime::fromString(v.toString(), QStringLiteral("H:mm"));
+    return t.isValid() ? t : fallback;
+}
+} // namespace
+
+AutoSwitch *AutoSwitch::create(QQmlEngine *, QJSEngine *)
+{
+    if (!s_instance)
+        new AutoSwitch(nullptr);
+    QJSEngine::setObjectOwnership(s_instance, QJSEngine::CppOwnership);
+    return s_instance;
+}
+
+AutoSwitch::AutoSwitch(QObject *parent)
+    : QObject(parent)
+{
+    s_instance = this;
+    QSettings s;
+    m_enabled = s.value(QStringLiteral("autoswitch/enabled"), false).toBool();
+    m_rules = QJsonDocument::fromJson(s.value(QStringLiteral("autoswitch/rules")).toByteArray()).array().toVariantList();
+    m_night = QJsonDocument::fromJson(s.value(QStringLiteral("autoswitch/night")).toByteArray()).object().toVariantMap();
+    if (!m_night.contains(QStringLiteral("from")))
+        m_night = {{QStringLiteral("on"), false}, {QStringLiteral("from"), QStringLiteral("22:00")},
+                   {QStringLiteral("to"), QStringLiteral("07:00")}, {QStringLiteral("skin"), QString()}};
+    m_manual = s.value(QStringLiteral("autoswitch/manual")).toString();
+
+    auto now = [this] {
+        if (auto *media = MediaController::instance())
+            evaluate(media->sourceApp(), QTime::currentTime());
+    };
+    if (auto *skins = SkinManager::instance()) {
+        if (m_manual.isEmpty())
+            m_manual = skins->activeSkinId();
+        connect(skins, &SkinManager::activeSkinIdChanged, this, [this, skins] {
+            if (m_applying)
+                return;
+            m_manual = skins->activeSkinId(); // you picked it: it stays until the next change
+            QSettings().setValue(QStringLiteral("autoswitch/manual"), m_manual);
+        });
+    }
+    if (auto *media = MediaController::instance())
+        connect(media, &MediaController::activePlayerChanged, this, now);
+    // Night falls (or the day comes) without anything else happening: a look at the clock now and then.
+    m_clock.setInterval(30 * 1000);
+    connect(&m_clock, &QTimer::timeout, this, now);
+    m_clock.start();
+}
+
+AutoSwitch::~AutoSwitch()
+{
+    if (s_instance == this)
+        s_instance = nullptr;
+}
+
+void AutoSwitch::setEnabled(bool on)
+{
+    if (on == m_enabled)
+        return;
+    m_enabled = on;
+    m_context.clear(); // turning it on applies the rules right away
+    save();
+    if (auto *media = MediaController::instance())
+        evaluate(media->sourceApp(), QTime::currentTime());
+}
+
+void AutoSwitch::setRule(const QString &app, const QString &skin)
+{
+    if (app.isEmpty())
+        return;
+    QVariantList out;
+    bool placed = false;
+    for (const auto &v : std::as_const(m_rules)) {
+        const auto m = v.toMap();
+        if (m.value(QStringLiteral("app")).toString() != app) {
+            out << m;
+        } else if (!skin.isEmpty() && !placed) {
+            out << QVariantMap{{QStringLiteral("app"), app}, {QStringLiteral("skin"), skin}};
+            placed = true;
+        }
+    }
+    if (!skin.isEmpty() && !placed)
+        out << QVariantMap{{QStringLiteral("app"), app}, {QStringLiteral("skin"), skin}};
+    m_rules = out;
+    m_context.clear();
+    save();
+    if (auto *media = MediaController::instance())
+        evaluate(media->sourceApp(), QTime::currentTime());
+}
+
+void AutoSwitch::setNight(bool on, const QString &from, const QString &to, const QString &skin)
+{
+    m_night = {{QStringLiteral("on"), on},
+               {QStringLiteral("from"), parseTime(from, QTime(22, 0)).toString(QStringLiteral("HH:mm"))},
+               {QStringLiteral("to"), parseTime(to, QTime(7, 0)).toString(QStringLiteral("HH:mm"))},
+               {QStringLiteral("skin"), skin}};
+    m_context.clear();
+    save();
+    if (auto *media = MediaController::instance())
+        evaluate(media->sourceApp(), QTime::currentTime());
+}
+
+void AutoSwitch::save()
+{
+    QSettings s;
+    s.setValue(QStringLiteral("autoswitch/enabled"), m_enabled);
+    s.setValue(QStringLiteral("autoswitch/rules"), QJsonDocument(QJsonArray::fromVariantList(m_rules)).toJson(QJsonDocument::Compact));
+    s.setValue(QStringLiteral("autoswitch/night"), QJsonDocument(QJsonObject::fromVariantMap(m_night)).toJson(QJsonDocument::Compact));
+    emit changed();
+}
+
+bool AutoSwitch::inWindow(const QTime &from, const QTime &to, const QTime &now)
+{
+    if (from == to)
+        return false;
+    return from < to ? (now >= from && now < to) : (now >= from || now < to);
+}
+
+QString AutoSwitch::pick(const QVariantList &rules, const QVariantMap &night, const QString &app, const QTime &now)
+{
+    if (!app.isEmpty()) {
+        for (const auto &v : rules) {
+            const auto m = v.toMap();
+            if (m.value(QStringLiteral("app")).toString() == app && !m.value(QStringLiteral("skin")).toString().isEmpty())
+                return m.value(QStringLiteral("skin")).toString();
+        }
+    }
+    if (night.value(QStringLiteral("on")).toBool() && !night.value(QStringLiteral("skin")).toString().isEmpty()
+        && inWindow(parseTime(night.value(QStringLiteral("from")), QTime(22, 0)), parseTime(night.value(QStringLiteral("to")), QTime(7, 0)), now))
+        return night.value(QStringLiteral("skin")).toString();
+    return {};
+}
+
+void AutoSwitch::evaluate(const QString &app, const QTime &now)
+{
+    if (!m_enabled)
+        return;
+    // Music stopping isn't a reason to change the look: the player keeps what it has.
+    if (app.isEmpty())
+        return;
+    const bool isNight = m_night.value(QStringLiteral("on")).toBool()
+                         && inWindow(parseTime(m_night.value(QStringLiteral("from")), QTime(22, 0)),
+                                     parseTime(m_night.value(QStringLiteral("to")), QTime(7, 0)), now);
+    const QString context = app + (isNight ? QStringLiteral("|night") : QStringLiteral("|day"));
+    if (context == m_context)
+        return; // nothing changed: a player picked by hand meanwhile stays
+    m_context = context;
+    const QString want = pick(m_rules, m_night, app, now);
+    apply(want.isEmpty() ? m_manual : want);
+}
+
+void AutoSwitch::apply(const QString &id)
+{
+    auto *skins = SkinManager::instance();
+    if (!skins || id.isEmpty() || id == skins->activeSkinId() || !skins->exists(id))
+        return;
+    m_applying = true;
+    skins->setActiveSkinId(id);
+    m_applying = false;
+}
