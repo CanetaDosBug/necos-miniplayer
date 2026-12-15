@@ -11,9 +11,11 @@
 | [DSEG7 Classic](https://github.com/keshikan/DSEG) (keshikan) | SIL OFL 1.1 | `fonts/`, unmodified (0.46). Reserved Font Name "DSEG". License: `fonts/LICENSE-DSEG.txt`. |
 | [VT323](https://fonts.google.com/specimen/VT323) | SIL OFL 1.1 | `fonts/`, unmodified. License: `fonts/LICENSE-VT323.txt`. |
 | [Comic Neue](https://fonts.google.com/specimen/Comic+Neue) | SIL OFL 1.1 | `fonts/`, unmodified. License: `fonts/LICENSE-ComicNeue.txt`. |
+| [Fredoka](https://fonts.google.com/specimen/Fredoka), [Pacifico](https://fonts.google.com/specimen/Pacifico), [Manrope](https://fonts.google.com/specimen/Manrope) | SIL OFL 1.1 | `fonts/`, unmodified. Licenses: `fonts/LICENSE-Fredoka.txt`, `fonts/LICENSE-Pacifico.txt`, `fonts/LICENSE-Manrope.txt`. |
+| [Quicksand](https://fonts.google.com/specimen/Quicksand), [Orbitron](https://fonts.google.com/specimen/Orbitron), [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) | SIL OFL 1.1 | `fonts/`, unmodified. Reserved Font Names "Quicksand", "Orbitron" and "Press Start 2P". Licenses: `fonts/LICENSE-Quicksand.txt`, `fonts/LICENSE-Orbitron.txt`, `fonts/LICENSE-PressStart2P.txt`. |
 | [Material Icons](https://fonts.google.com/icons) | Apache 2.0 | The media and interface icon paths in `qml/engine/Icon.qml` follow these designs. |
-| Photos from [Wikimedia Commons](https://commons.wikimedia.org) | CC0 | Backgrounds of the Aero Glass, Sky Gadget, Aero Meadow and Lakeside templates: sources and authors in `tools/template-assets/README.md`. |
+| Photos from [Wikimedia Commons](https://commons.wikimedia.org) | CC0 | Photo backgrounds of the built-in templates: sources and authors in `tools/template-assets/README.md`. |
 
 Adwaita, Fantasque Sans Mono and Noto Serif were subset (characters outside Latin, Greek, Cyrillic
 and common symbols removed) to keep the app small; song titles in other scripts fall back to your
-system fonts. Selawik, DSEG7, VT323 and Comic Neue are shipped as released.
+system fonts. All the other fonts are shipped as released.

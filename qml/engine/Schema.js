@@ -33,7 +33,7 @@ var icons = [
     ["paw", QT_TR_NOOP("Paw")], ["sparkle", QT_TR_NOOP("Sparkle")], ["open", QT_TR_NOOP("Open")],
     ["headphones", QT_TR_NOOP("Headphones")], ["cat", QT_TR_NOOP("Cat")], ["moon", QT_TR_NOOP("Moon")],
     ["bolt", QT_TR_NOOP("Bolt")], ["ghost", QT_TR_NOOP("Ghost")], ["minimize", QT_TR_NOOP("Minimize")],
-    ["more", QT_TR_NOOP("Menu")], ["heartOutline", QT_TR_NOOP("Heart (outline)")]
+    ["more", QT_TR_NOOP("Menu")], ["heartOutline", QT_TR_NOOP("Heart (outline)")], ["plus", QT_TR_NOOP("Plus")], ["minus", QT_TR_NOOP("Minus")]
 ];
 
 var builtinImages = [
@@ -45,7 +45,8 @@ var builtinImages = [
 ];
 
 // Fonts bundled with the app (they look the same on every computer).
-var bundledFonts = ["Adwaita Sans", "Adwaita Mono", "Fantasque Sans Mono", "Noto Serif", "Selawik", "DSEG7 Classic", "VT323", "Comic Neue"];
+var bundledFonts = ["Adwaita Sans", "Adwaita Mono", "Fantasque Sans Mono", "Noto Serif", "Selawik", "DSEG7 Classic", "VT323", "Comic Neue",
+                    "Fredoka", "Pacifico", "Quicksand", "Manrope", "Orbitron", "Press Start 2P"];
 
 function shapeUses(p, list) { return isOneOf(p.shape, list); }
 
