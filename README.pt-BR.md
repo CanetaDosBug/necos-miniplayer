@@ -72,7 +72,7 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
 
 ## Players prontos
 
-![Os modelos prontos](docs/templates.png)
+![Os 54 modelos prontos](docs/templates.png)
 
 | Meus players | Editor |
 |---|---|

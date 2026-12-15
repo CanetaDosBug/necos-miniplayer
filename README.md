@@ -76,7 +76,7 @@ anyone as a single `.neco` file.
 
 ## Built-in players
 
-![The built-in templates](docs/templates.png)
+![All 54 built-in templates](docs/templates.png)
 
 | My players | Editor |
 |---|---|
