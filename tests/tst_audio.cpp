@@ -1,10 +1,37 @@
 #include "audioanalyzer.h"
+#include "audiocapture.h"
 #include "visualizeritem.h"
 
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QtTest>
 #include <cmath>
+
+// A stand-in for the sound server: refuses to open while `failing`, then plays a 60 Hz tone.
+struct FakeCapture : AudioCapture
+{
+    static inline std::atomic<bool> failing{true};
+    static inline std::atomic<int> opens{0};
+    bool open(QString *error) override
+    {
+        ++opens;
+        if (failing && error)
+            *error = QStringLiteral("no sound server (fake)");
+        return !failing;
+    }
+    int sampleRate() const override { return AudioDsp::kSampleRate; }
+    bool read(std::vector<float> &out, int frames, const std::atomic<bool> &stop) override
+    {
+        for (int waited = 0; waited < 1000 * frames / sampleRate() && !stop; waited += 2)
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        out.resize(size_t(frames));
+        for (int i = 0; i < frames; ++i)
+            out[size_t(i)] = float(0.6 * std::sin(2 * M_PI * 60 * (m_t++) / sampleRate()));
+        return !stop;
+    }
+    QString sourceName() const override { return QStringLiteral("fake"); }
+    long m_t = 0;
+};
 
 class TstAudio : public QObject
 {
@@ -154,6 +181,40 @@ private slots:
         const auto loud = VisualizerItem::resample(src, 8, 3.0, false);
         for (float v : loud)
             QVERIFY(v <= 1.f);
+    }
+
+    // A capture that can't be opened (sound server restarting, not up yet at login) is tried
+    // again: the simulation stands in meanwhile, and the real sound comes back by itself.
+    // Turning the analyzer off and on while it fails never freezes the app.
+    void captureIsRetriedAfterAFailure()
+    {
+        AudioAnalyzer::setCaptureFactory([] { return std::make_unique<FakeCapture>(); });
+        FakeCapture::failing = true;
+        FakeCapture::opens = 0;
+        {
+            AudioAnalyzer a(nullptr);
+            a.setRetryInterval(60);
+            QSignalSpy frames(&a, &AudioAnalyzer::frame);
+            a.setActive(true);
+            QTRY_VERIFY_WITH_TIMEOUT(!a.captureAvailable(), 2000);
+            QTRY_VERIFY_WITH_TIMEOUT(frames.count() > 5, 2000); // simulated meanwhile
+            QTRY_VERIFY_WITH_TIMEOUT(FakeCapture::opens >= 3, 2000); // and still trying
+            // Off and on again while failing, then it works: the stale "failed" reports of the old
+            // thread must not stop (or wait for) the new one.
+            for (int i = 0; i < 5; ++i) {
+                a.setActive(false);
+                a.setActive(true);
+            }
+            FakeCapture::failing = false;
+            a.setActive(false);
+            a.setActive(true);
+            QTRY_VERIFY_WITH_TIMEOUT(a.captureAvailable(), 3000);
+            QTRY_VERIFY_WITH_TIMEOUT(a.bass() > 0.1, 3000); // frames from the 60 Hz tone
+            QTest::qWait(150);
+            QVERIFY(a.captureAvailable());
+            a.setActive(false);
+        }
+        AudioAnalyzer::setCaptureFactory({});
     }
 
     void realCaptureProbe()

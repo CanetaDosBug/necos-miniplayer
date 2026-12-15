@@ -163,6 +163,14 @@ namespace {
 // FPS-independent smoothing: "how far per frame" at 60 fps converted to the current fps.
 float rateFor(float per60, int fps) { return 1.f - std::pow(1.f - per60, 60.f / float(fps)); }
 
+AudioAnalyzer::CaptureFactory &captureFactory()
+{
+    static AudioAnalyzer::CaptureFactory factory;
+    return factory;
+}
+
+std::unique_ptr<AudioCapture> makeCapture() { return captureFactory() ? captureFactory()() : createAudioCapture(); }
+
 } // namespace
 
 AudioAnalyzer *AudioAnalyzer::s_instance = nullptr;
@@ -182,7 +190,8 @@ AudioAnalyzer::AudioAnalyzer(QObject *parent)
     QSettings s;
     m_fps = std::clamp(s.value(QStringLiteral("audio/fps"), 60).toInt(), 15, 120);
     m_sensitivity = std::clamp(s.value(QStringLiteral("audio/sensitivity"), 1.0).toDouble(), 0.2, 4.0);
-    m_captureAvailable = createAudioCapture() != nullptr;
+    m_canCapture = makeCapture() != nullptr;
+    m_captureAvailable = m_canCapture;
     m_beats.reset(m_fps);
     connect(&m_simTimer, &QTimer::timeout, this, &AudioAnalyzer::simulateStep);
     m_decayTimer.setInterval(16);
@@ -195,6 +204,8 @@ AudioAnalyzer::~AudioAnalyzer()
     if (s_instance == this)
         s_instance = nullptr;
 }
+
+void AudioAnalyzer::setCaptureFactory(CaptureFactory factory) { captureFactory() = std::move(factory); }
 
 void AudioAnalyzer::setActive(bool on)
 {
@@ -242,8 +253,11 @@ void AudioAnalyzer::setSensitivity(double s)
 
 void AudioAnalyzer::updateRunning()
 {
+    // While the capture can't be opened, the simulation stands in and the capture thread keeps
+    // trying in the background: whatever it was (the sound server restarting, not up yet at
+    // login), the real music comes back by itself.
     const bool wantSim = m_active && (m_simulate || !m_captureAvailable);
-    const bool wantCapture = m_active && !wantSim;
+    const bool wantCapture = m_active && !m_simulate && m_canCapture;
 
     if (wantSim && !m_simTimer.isActive())
         m_simTimer.start(1000 / m_fps);
@@ -311,20 +325,25 @@ void AudioAnalyzer::captureLoop()
     std::vector<float> ring(AudioDsp::kFftSize, 0.f), chunk;
     size_t head = 0;
 
+    // The UI thread only learns whether the capture works: this thread runs until stopCapture()
+    // joins it, never ending on its own (so nothing has to join it from a queued call, where it
+    // could catch a newer thread instead).
+    auto report = [this](bool ok) { QMetaObject::invokeMethod(this, [this, ok] { setCaptureAvailable(ok); }, Qt::QueuedConnection); };
+    bool warned = false;
+
     while (!m_stop) {
-        auto capture = createAudioCapture();
+        auto capture = makeCapture();
         QString error;
         if (!capture || !capture->open(&error)) {
-            qWarning("Audio capture unavailable: %s", qPrintable(error));
-            QMetaObject::invokeMethod(this, [this] {
-                m_captureAvailable = false;
-                emit captureAvailableChanged();
-                if (m_thread.joinable())
-                    m_thread.join(); // the thread has returned (or is returning)
-                updateRunning();
-            }, Qt::QueuedConnection);
-            return;
+            if (!warned)
+                qWarning("Audio capture unavailable (will keep trying): %s", qPrintable(error));
+            warned = true;
+            report(false);
+            for (int waited = 0; waited < m_retryMs && !m_stop; waited += 20)
+                std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            continue;
         }
+        report(true);
         const int rate = capture->sampleRate();
         const int hop = std::max(64, rate / fps);
 
@@ -353,10 +372,19 @@ void AudioAnalyzer::captureLoop()
     }
 }
 
+void AudioAnalyzer::setCaptureAvailable(bool ok)
+{
+    if (ok == m_captureAvailable)
+        return;
+    m_captureAvailable = ok;
+    emit captureAvailableChanged();
+    updateRunning();
+}
+
 QVariantMap AudioAnalyzer::probe(int ms)
 {
     QVariantMap out;
-    auto capture = createAudioCapture();
+    auto capture = makeCapture();
     QString error;
     if (!capture || !capture->open(&error)) {
         out.insert(QStringLiteral("ok"), false);

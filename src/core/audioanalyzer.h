@@ -6,9 +6,12 @@
 #include <QtQml/qqmlregistration.h>
 #include <atomic>
 #include <complex>
+#include <functional>
+#include <memory>
 #include <thread>
 #include <vector>
 
+class AudioCapture;
 class QJSEngine;
 class QQmlEngine;
 
@@ -100,6 +103,12 @@ public:
     // Diagnostics: opens the capture for `ms` milliseconds and returns {ok, error, peak, rms, source}.
     static QVariantMap probe(int ms);
 
+    // Tests: a stand-in for the platform's capture (set it before creating the analyzer), and how
+    // long to wait before trying to open the capture again after it failed.
+    using CaptureFactory = std::function<std::unique_ptr<AudioCapture>()>;
+    static void setCaptureFactory(CaptureFactory factory);
+    void setRetryInterval(int ms) { m_retryMs = ms; }
+
 signals:
     void activeChanged();
     void simulateChanged();
@@ -114,6 +123,7 @@ private:
     void startCapture();
     void stopCapture();
     void captureLoop();
+    void setCaptureAvailable(bool ok);
     void publish(AudioDsp::Frame f);
     void simulateStep();
     void decayStep();
@@ -123,6 +133,8 @@ private:
     bool m_active = false;
     bool m_simulate = false;
     bool m_captureAvailable = true;
+    bool m_canCapture = true; // the platform has a capture at all
+    std::atomic<int> m_retryMs{10000};
     int m_fps = 60;
     std::atomic<double> m_sensitivity{1.0};
 
