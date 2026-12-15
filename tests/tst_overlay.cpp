@@ -56,10 +56,26 @@ private slots:
         QFile f(OverlayController::autostartPath());
         QVERIFY(f.open(QIODevice::ReadOnly));
         const QByteArray content = f.readAll();
+        f.close();
         QVERIFY(content.contains("Exec="));
         QVERIFY(content.contains("Neco's Miniplayer"));
         o.setAutostart(false);
         QVERIFY(!o.autostart());
+
+#ifndef Q_OS_WIN
+        // Any path survives the Exec line (spaces, quotes, $, backticks, backslashes, %)...
+        QCOMPARE(OverlayController::desktopExecArgument(QStringLiteral("/opt/my apps/a\"b$c`d\\e%f")),
+                 QStringLiteral("\"/opt/my apps/a\\\\\"b\\\\$c\\\\`d\\\\\\\\e%%f\""));
+        // ...and an AppImage starts itself, not its temporary mount.
+        qputenv("APPIMAGE", "/home/me/Apps/Neco's Miniplayer.AppImage");
+        o.setAutostart(true);
+        qunsetenv("APPIMAGE");
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QByteArray appImage = f.readAll();
+        f.close();
+        QVERIFY2(appImage.contains("\nExec=\"/home/me/Apps/Neco's Miniplayer.AppImage\"\n"), appImage.constData());
+        o.setAutostart(false);
+#endif
     }
 
     void blurRegionFollowsShape()

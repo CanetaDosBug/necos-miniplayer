@@ -614,6 +614,35 @@ QString OverlayController::autostartPath()
     return QStandardPaths::writableLocation(QStandardPaths::ConfigLocation) + QStringLiteral("/autostart/necos-miniplayer.desktop");
 }
 
+// One argument of a desktop entry's Exec key, quoted as the spec says: inside the quotes, double
+// quotes, backticks, dollar signs and backslashes get a backslash, % is doubled (field codes), and
+// then the whole value gets the usual string escapes (which double every backslash again).
+QString OverlayController::desktopExecArgument(const QString &arg)
+{
+    QString quoted;
+    for (const QChar c : arg) {
+        if (c == QLatin1Char('"') || c == QLatin1Char('`') || c == QLatin1Char('$') || c == QLatin1Char('\\'))
+            quoted += QLatin1Char('\\');
+        quoted += c;
+        if (c == QLatin1Char('%'))
+            quoted += c;
+    }
+    QString out = QStringLiteral("\"");
+    for (const QChar c : std::as_const(quoted)) {
+        if (c == QLatin1Char('\\'))
+            out += QStringLiteral("\\\\");
+        else if (c == QLatin1Char('\n'))
+            out += QStringLiteral("\\n");
+        else if (c == QLatin1Char('\t'))
+            out += QStringLiteral("\\t");
+        else if (c == QLatin1Char('\r'))
+            out += QStringLiteral("\\r");
+        else
+            out += c;
+    }
+    return out + QLatin1Char('"');
+}
+
 bool OverlayController::autostart() const
 {
 #ifdef Q_OS_WIN
@@ -637,12 +666,16 @@ void OverlayController::setAutostart(bool on)
         run.remove(QStringLiteral("NecosMiniplayer"));
 #else
     if (on) {
+        // Inside an AppImage the running file is a temporary mount that is gone after a reboot:
+        // the AppImage itself is what has to start.
+        const QString appImage = qEnvironmentVariable("APPIMAGE");
+        const QString program = appImage.isEmpty() ? QCoreApplication::applicationFilePath() : appImage;
         QDir().mkpath(QFileInfo(autostartPath()).path());
         QFile f(autostartPath());
         if (f.open(QIODevice::WriteOnly)) {
             f.write(QStringLiteral("[Desktop Entry]\nType=Application\nName=Neco's Miniplayer\nIcon=necos-miniplayer\n"
-                                   "Exec=\"%1\"\nX-GNOME-Autostart-enabled=true\n")
-                        .arg(QCoreApplication::applicationFilePath())
+                                   "Exec=%1\nX-GNOME-Autostart-enabled=true\n")
+                        .arg(desktopExecArgument(program))
                         .toUtf8());
         }
     } else {
