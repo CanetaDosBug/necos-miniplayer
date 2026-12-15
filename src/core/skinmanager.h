@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QDateTime>
 #include <QFileSystemWatcher>
 #include <QHash>
 #include <QJsonObject>
@@ -87,6 +88,7 @@ private:
     QString uniqueId(const QString &name) const;
     void notifyChanged();
     void normalizeFolder();
+    void cleanAssetCache() const;
 
     static SkinManager *s_instance;
 
@@ -96,6 +98,14 @@ private:
     QStringList m_favorites;
     int m_revision = 0;
     QHash<QString, QUrl> m_assetCache;
+    // listSkins() reads a file again only when it changed (the gallery asks on every change).
+    struct Listed {
+        QDateTime modified;
+        qint64 size = -1;
+        QJsonObject meta; // {} = not a valid player
+        double width = 0, height = 0;
+    };
+    mutable QHash<QString, Listed> m_listed;
     QFileSystemWatcher m_watcher;
     QTimer m_watchDebounce;
 };

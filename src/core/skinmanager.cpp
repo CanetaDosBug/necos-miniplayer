@@ -14,6 +14,7 @@
 #include <QMimeDatabase>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QSet>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QXmlStreamReader>
@@ -557,6 +558,18 @@ SkinManager::SkinManager(QObject *parent)
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, &m_watchDebounce, qOverload<>(&QTimer::start));
     connect(&m_watchDebounce, &QTimer::timeout, this, &SkinManager::notifyChanged);
     normalizeFolder();
+    cleanAssetCache();
+}
+
+// Images and fonts unpacked from players (assetUrl) that no player has asked for in a month.
+// They come back by themselves if a player needs them again.
+void SkinManager::cleanAssetCache() const
+{
+    const QDateTime old = QDateTime::currentDateTime().addDays(-30);
+    for (const auto &fi : QDir(m_cacheDir).entryInfoList(QDir::Files)) {
+        if (fi.lastModified() < old)
+            QFile::remove(fi.filePath());
+    }
 }
 
 void SkinManager::normalizeFolder()
@@ -623,14 +636,26 @@ QString SkinManager::uniqueId(const QString &name) const
 QVariantList SkinManager::listSkins() const
 {
     QVariantList builtins, user;
-    auto read = [&](const QString &id, const QString &path, bool builtin) {
-        QFile f(path);
-        if (!f.open(QIODevice::ReadOnly) || f.size() > kMaxSkinBytes)
+    QSet<QString> seen;
+    auto read = [&](const QString &id, const QFileInfo &fi, bool builtin) {
+        const QString path = fi.filePath();
+        seen.insert(path);
+        Listed &cached = m_listed[path];
+        if (cached.size != fi.size() || cached.modified != fi.lastModified()) {
+            cached = Listed{fi.lastModified(), fi.size(), {}, 0, 0};
+            QFile f(path);
+            if (!f.open(QIODevice::ReadOnly) || f.size() > kMaxSkinBytes)
+                return;
+            auto obj = QJsonDocument::fromJson(f.readAll()).object();
+            if (!validate(obj).isEmpty())
+                return;
+            cached.meta = obj.value(QStringLiteral("meta")).toObject();
+            cached.width = obj.value(QStringLiteral("canvas")).toObject().value(QStringLiteral("width")).toDouble();
+            cached.height = obj.value(QStringLiteral("canvas")).toObject().value(QStringLiteral("height")).toDouble();
+        }
+        if (cached.meta.isEmpty())
             return;
-        auto obj = QJsonDocument::fromJson(f.readAll()).object();
-        if (!validate(obj).isEmpty())
-            return;
-        const auto meta = obj.value(QStringLiteral("meta")).toObject();
+        const QJsonObject &meta = cached.meta;
         const QString name = meta.value(QStringLiteral("name")).toString(id);
         const QString description = meta.value(QStringLiteral("description")).toString();
         (builtin ? builtins : user) << QVariantMap{
@@ -642,17 +667,19 @@ QVariantList SkinManager::listSkins() const
             {QStringLiteral("author"), meta.value(QStringLiteral("author")).toString()},
             {QStringLiteral("description"), description},
             {QStringLiteral("tags"), meta.value(QStringLiteral("tags")).toVariant().toStringList()},
-            {QStringLiteral("width"), obj.value(QStringLiteral("canvas")).toObject().value(QStringLiteral("width")).toDouble()},
-            {QStringLiteral("height"), obj.value(QStringLiteral("canvas")).toObject().value(QStringLiteral("height")).toDouble()},
+            {QStringLiteral("width"), cached.width},
+            {QStringLiteral("height"), cached.height},
             {QStringLiteral("builtin"), builtin},
             {QStringLiteral("favorite"), m_favorites.contains(id)},
             {QStringLiteral("active"), id == m_active},
         };
     };
     for (const auto &fi : QDir(QStringLiteral(":/skins")).entryInfoList({QStringLiteral("*.neco")}, QDir::Files))
-        read(kBuiltinPrefix + fi.completeBaseName(), fi.filePath(), true);
+        read(kBuiltinPrefix + fi.completeBaseName(), fi, true);
     for (const auto &fi : QDir(m_dir).entryInfoList({QStringLiteral("*.neco")}, QDir::Files, QDir::Time))
-        read(fi.completeBaseName(), fi.filePath(), false);
+        read(fi.completeBaseName(), fi, false);
+    for (auto it = m_listed.begin(); it != m_listed.end();) // deleted files
+        it = seen.contains(it.key()) ? std::next(it) : m_listed.erase(it);
 
     auto rank = [](const QVariant &v) {
         const int i = kBuiltinOrder.indexOf(v.toMap().value(QStringLiteral("id")).toString().mid(kBuiltinPrefix.size()));
@@ -1143,7 +1170,11 @@ QUrl SkinManager::assetUrl(const QString &dataUri)
         return it.value();
 
     const QString path = m_cacheDir + QLatin1Char('/') + key + QLatin1Char('.') + extensionForMime(mime);
-    if (!QFile::exists(path)) {
+    if (QFile f(path); f.exists()) {
+        // Still in use: the cache cleanup (a month without use) leaves it alone.
+        if (f.open(QIODevice::Append))
+            f.setFileTime(QDateTime::currentDateTime(), QFileDevice::FileModificationTime);
+    } else {
         QDir().mkpath(m_cacheDir);
         // (a half-written image would stay in the cache, broken, under its final name)
         if (!writeAtomically(path, QByteArray::fromBase64(dataUri.mid(comma + 1).toLatin1())))

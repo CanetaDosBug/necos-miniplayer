@@ -1,6 +1,7 @@
 #include "localization.h"
 #include "skinmanager.h"
 
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QImage>
@@ -470,6 +471,60 @@ private slots:
         txt.write("hi");
         txt.close();
         QVERIFY(!m.fileToAsset(QUrl::fromLocalFile(txt.fileName()))["ok"].toBool());
+    }
+
+    // Unpacked images nobody asked for in a month are cleaned up when the app starts; the ones in
+    // use are kept fresh.
+    void oldAssetsAreCleanedUp()
+    {
+        const QString cache = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/necos-miniplayer/assets";
+        QDir().mkpath(cache);
+        auto make = [&cache](const QString &name, int daysOld) {
+            QFile f(cache + '/' + name);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("x");
+            f.flush(); // (or closing it would date it today again)
+            QVERIFY(f.setFileTime(QDateTime::currentDateTime().addDays(-daysOld), QFileDevice::FileModificationTime));
+        };
+        make("old.png", 40);
+        make("recent.png", 3);
+        QString inUse;
+        {
+            SkinManager m(nullptr);
+            QVERIFY(!QFile::exists(cache + "/old.png"));
+            QVERIFY(QFile::exists(cache + "/recent.png"));
+            inUse = m.assetUrl("data:image/png;base64,iVBORw0KGgo=").toLocalFile();
+            QVERIFY(QFile::exists(inUse));
+            QFile f(inUse);
+            QVERIFY(f.open(QIODevice::Append));
+            QVERIFY(f.setFileTime(QDateTime::currentDateTime().addDays(-60), QFileDevice::FileModificationTime));
+        }
+        {
+            SkinManager m(nullptr); // the 60-day-old file goes...
+            QVERIFY(!QFile::exists(inUse));
+            QVERIFY(QFile::exists(m.assetUrl("data:image/png;base64,iVBORw0KGgo=").toLocalFile())); // ...and comes back on use
+        }
+    }
+
+    // The gallery re-reads a player only when its file changed.
+    void listNoticesChangedFiles()
+    {
+        SkinManager m(nullptr);
+        const QString id = m.saveSkin(json(minimalSkin(QStringLiteral("Before"))));
+        auto nameOf = [&m, &id] {
+            for (const auto &v : m.listSkins())
+                if (v.toMap().value("id").toString() == id)
+                    return v.toMap().value("name").toString();
+            return QString();
+        };
+        QCOMPARE(nameOf(), QStringLiteral("Before"));
+        QFile f(m.skinsFolder() + '/' + id + ".neco");
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write(QJsonDocument(minimalSkin(QStringLiteral("After a while"))).toJson());
+        f.close();
+        QCOMPARE(nameOf(), QStringLiteral("After a while"));
+        QVERIFY(m.deleteSkin(id));
+        QCOMPARE(nameOf(), QString());
     }
 
     void animatedGifsBecomeAssets()
