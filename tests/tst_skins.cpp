@@ -302,6 +302,38 @@ private slots:
         QCOMPARE(m.saveSkin(json(again)), id);
     }
 
+    // A save that can't be completed reports it (the editor shows an error) and leaves the file
+    // that was there untouched; the same for exports.
+    void failedSaveKeepsTheOldFile()
+    {
+        SkinManager m(nullptr);
+        QJsonObject s = minimalSkin(QStringLiteral("Read Only"));
+        const QString id = m.saveSkin(json(s));
+        QVERIFY(!id.isEmpty());
+        const QString dir = m.skinsFolder();
+        QFile file(dir + '/' + id + ".neco");
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QByteArray before = file.readAll();
+        file.close();
+        const auto perms = QFile::permissions(dir);
+        QVERIFY(QFile::setPermissions(dir, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+        QFile probe(dir + "/probe");
+        if (probe.open(QIODevice::WriteOnly)) { // running as root: permissions don't stop anything
+            probe.remove();
+            QFile::setPermissions(dir, perms);
+            QSKIP("the skins folder stays writable (root?)");
+        }
+        s["id"] = id;
+        s["meta"] = QJsonObject{{"name", "Changed"}};
+        QCOMPARE(m.saveSkin(json(s)), QString());
+        QVERIFY(!m.exportSkin(json(s), QUrl::fromLocalFile(dir + "/exported.neco")).isEmpty());
+        QVERIFY(QFile::setPermissions(dir, perms));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(file.readAll(), before);
+        QVERIFY(!QFile::exists(dir + "/exported.neco"));
+        QVERIFY(m.deleteSkin(id));
+    }
+
     void saveBuiltinCreatesCopy()
     {
         SkinManager m(nullptr);

@@ -13,6 +13,7 @@
 #include <QJsonDocument>
 #include <QMimeDatabase>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QXmlStreamReader>
@@ -511,6 +512,14 @@ double num(QStringView s)
 }
 
 QString n2(double v) { return QString::number(std::round(v * 100) / 100, 'g', 10); }
+
+// All or nothing: the old file stays as it was until the new one is complete (a full disk or a
+// crash halfway never leaves a truncated player behind).
+bool writeAtomically(const QString &path, const QByteArray &data)
+{
+    QSaveFile f(path);
+    return f.open(QIODevice::WriteOnly) && f.write(data) == data.size() && f.commit();
+}
 } // namespace
 
 SkinManager *SkinManager::s_instance = nullptr;
@@ -685,11 +694,8 @@ QString SkinManager::saveSkin(const QString &json)
     obj.remove(QStringLiteral("id"));
 
     const bool isNew = !QFile::exists(pathFor(id));
-    QFile f(pathFor(id));
-    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    if (!writeAtomically(pathFor(id), QJsonDocument(obj).toJson(QJsonDocument::Indented)))
         return {};
-    f.write(QJsonDocument(obj).toJson(QJsonDocument::Indented));
-    f.close();
     if (isNew && !m_favorites.contains(id)) { // players you make or import are starred right away
         m_favorites << id;
         QSettings().setValue(QStringLiteral("skin/favorites"), m_favorites);
@@ -745,10 +751,8 @@ QString SkinManager::exportSkin(const QString &json, const QUrl &file) const
     QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
     if (!path.endsWith(kExtension))
         path += kExtension;
-    QFile f(path);
-    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    if (!writeAtomically(path, QJsonDocument(obj).toJson(QJsonDocument::Indented)))
         return tr("Could not write to %1").arg(path);
-    f.write(QJsonDocument(obj).toJson(QJsonDocument::Indented));
     return {};
 }
 
@@ -1135,10 +1139,9 @@ QUrl SkinManager::assetUrl(const QString &dataUri)
     const QString path = m_cacheDir + QLatin1Char('/') + key + QLatin1Char('.') + extensionForMime(mime);
     if (!QFile::exists(path)) {
         QDir().mkpath(m_cacheDir);
-        QFile f(path);
-        if (!f.open(QIODevice::WriteOnly))
+        // (a half-written image would stay in the cache, broken, under its final name)
+        if (!writeAtomically(path, QByteArray::fromBase64(dataUri.mid(comma + 1).toLatin1())))
             return {};
-        f.write(QByteArray::fromBase64(dataUri.mid(comma + 1).toLatin1()));
     }
     const QUrl url = QUrl::fromLocalFile(path);
     m_assetCache.insert(key, url);
