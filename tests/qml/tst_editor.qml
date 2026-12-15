@@ -40,6 +40,16 @@ TestCase {
         return ed;
     }
 
+    // The stage asks for the song's lyrics only while it shows a lyrics element.
+    function test_stageShowsLyrics() {
+        const ed = makeEditor();
+        verify(!ed.showsLyrics);
+        ed.openSkin("builtin:lyrics-card");
+        verify(ed.showsLyrics);
+        ed.active = false; // another page is open
+        verify(!ed.showsLyrics);
+    }
+
     function test_addMutateUndoRedo() {
         const ed = makeEditor();
         const n = ed.skin.elements.length;

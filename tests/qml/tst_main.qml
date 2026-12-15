@@ -56,19 +56,24 @@ TestCase {
     }
 
     // Lyrics are only looked up while they are on screen: not just because the window is open.
+    // (A stand-in for the app window: the real one is tested with the editor.)
+    QtObject {
+        id: windowStub
+        property bool visible: true
+        property QtObject editorPage: QtObject { property bool showsLyrics: false }
+    }
     function test_lyricsOnlyWhileShown() {
         Skins.activeSkinId = "builtin:lyrics-card";
         const app = createTemporaryObject(mainComp, tc);
         verify(!app.overlay.visible);
         compare(Lyrics.active, false);
-        app.openWindow("gallery");
-        verify(app.mainWindow);
+        app.mainWindow = windowStub; // the gallery is open
         compare(Lyrics.active, false); // the gallery's cards only sing sample lines
-        app.openWindow("editor");
-        tryCompare(Lyrics, "active", true); // the editor's stage shows the Lyrics Card
-        app.openWindow("gallery");
-        tryCompare(Lyrics, "active", false);
-        app.closeWindow();
+        windowStub.editorPage.showsLyrics = true; // the editor's stage shows the Lyrics Card
+        compare(Lyrics.active, true);
+        windowStub.visible = false;
+        compare(Lyrics.active, false);
+        app.mainWindow = null;
         Skins.activeSkinId = Skins.defaultSkinId;
     }
 
