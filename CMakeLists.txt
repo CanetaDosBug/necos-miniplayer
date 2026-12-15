@@ -237,7 +237,7 @@ if(NECO_BUILD_TESTS)
     if(DBUS_RUN_SESSION)
         set(NECO_TEST_LAUNCHER ${DBUS_RUN_SESSION} --)
     endif()
-    set(NECO_TESTS skins audio overlay)
+    set(NECO_TESTS skins audio overlay liked)
     if(UNIX AND NOT APPLE)
         list(APPEND NECO_TESTS media) # fake MPRIS players on D-Bus
     endif()

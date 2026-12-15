@@ -1,10 +1,12 @@
 #include "likedsongs.h"
 
+#include <QBuffer>
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QImageReader>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSaveFile>
@@ -17,8 +19,31 @@ LikedSongs::LikedSongs(QObject *parent)
     m_path = dir + QStringLiteral("/liked-songs.json");
     m_artDir = dir + QStringLiteral("/liked-art");
     QFile f(m_path);
-    if (f.open(QIODevice::ReadOnly))
-        m_items = QJsonDocument::fromJson(f.readAll()).array();
+    if (!f.exists())
+        return;
+    if (!f.open(QIODevice::ReadOnly)) {
+        m_readOnly = true; // there, but unreadable: leave it alone rather than replace it
+        return;
+    }
+    const QByteArray data = f.readAll();
+    f.close();
+    if (data.trimmed().isEmpty())
+        return;
+    QJsonParseError error;
+    const QJsonDocument doc = QJsonDocument::fromJson(data, &error);
+    if (error.error == QJsonParseError::NoError && doc.isArray()) {
+        m_items = doc.array();
+        return;
+    }
+    // A damaged list is put aside, never written over with an empty one: the songs in it can
+    // still be rescued by hand. (A second damaged file gets its own name.)
+    QString backup = m_path + QStringLiteral(".bad");
+    for (int i = 2; QFile::exists(backup); ++i)
+        backup = m_path + QStringLiteral(".bad-%1").arg(i);
+    if (QFile::rename(m_path, backup))
+        qWarning("liked-songs.json could not be read (%s): moved to %s", qPrintable(error.errorString()), qPrintable(backup));
+    else
+        m_readOnly = true; // couldn't move it either: keep it as it is
 }
 
 QString LikedSongs::keyOf(const QString &title, const QString &artist)
@@ -59,7 +84,11 @@ QString LikedSongs::keepArt(const QString &artUrl) const
     QFile f(url.toLocalFile());
     if (!f.open(QIODevice::ReadOnly) || f.size() > 8 * 1024 * 1024)
         return {};
-    const QByteArray data = f.readAll();
+    QByteArray data = f.readAll();
+    // Only pictures are copied (the "art" a player names could be any file of yours).
+    QBuffer buffer(&data);
+    if (QImageReader(&buffer).format().isEmpty())
+        return {};
     QDir().mkpath(m_artDir);
     const QString path = m_artDir + QLatin1Char('/') + QString::fromLatin1(QCryptographicHash::hash(data, QCryptographicHash::Sha1).toHex())
                          + QStringLiteral(".img");
@@ -69,6 +98,19 @@ QString LikedSongs::keepArt(const QString &artUrl) const
             out.write(data);
     }
     return QUrl::fromLocalFile(path).toString();
+}
+
+// The copy of an album's art goes away with the last liked song that shows it.
+void LikedSongs::dropArtIfUnused(const QString &artUrl) const
+{
+    const QUrl url(artUrl);
+    if (!url.isLocalFile() || QFileInfo(url.toLocalFile()).absolutePath() != QFileInfo(m_artDir).absoluteFilePath())
+        return; // not one of our copies
+    for (const auto &v : m_items) {
+        if (v.toObject().value(QStringLiteral("art")).toString() == artUrl)
+            return;
+    }
+    QFile::remove(url.toLocalFile());
 }
 
 bool LikedSongs::toggle(const TrackInfo &t, const QString &appName)
@@ -81,6 +123,7 @@ bool LikedSongs::toggle(const TrackInfo &t, const QString &appName)
         if (keyOf(o.value(QStringLiteral("title")).toString(), o.value(QStringLiteral("artist")).toString()) == key) {
             m_items.removeAt(i);
             save();
+            dropArtIfUnused(o.value(QStringLiteral("art")).toString());
             emit changed();
             return false;
         }
@@ -102,13 +145,17 @@ void LikedSongs::remove(int index)
 {
     if (index < 0 || index >= m_items.size())
         return;
+    const QString art = m_items.at(index).toObject().value(QStringLiteral("art")).toString();
     m_items.removeAt(index);
     save();
+    dropArtIfUnused(art);
     emit changed();
 }
 
 void LikedSongs::save() const
 {
+    if (m_readOnly)
+        return;
     QDir().mkpath(QFileInfo(m_path).path());
     QSaveFile f(m_path);
     if (f.open(QIODevice::WriteOnly)) {
@@ -125,7 +172,13 @@ QString LikedSongs::exportCsv(const QUrl &file) const
     QSaveFile f(path);
     if (!f.open(QIODevice::WriteOnly))
         return tr("Could not write to %1").arg(path);
-    auto cell = [](QString s) { return QLatin1Char('"') + s.replace(QLatin1Char('"'), QStringLiteral("\"\"")) + QLatin1Char('"'); };
+    auto cell = [](QString s) {
+        // A title like "=HYPERLINK(…)" must stay text when the file is opened in a spreadsheet.
+        static const QString formulaStart = QStringLiteral("=+-@\t\r");
+        if (!s.isEmpty() && formulaStart.contains(s.front()))
+            s.prepend(QLatin1Char('\''));
+        return QLatin1Char('"') + s.replace(QLatin1Char('"'), QStringLiteral("\"\"")) + QLatin1Char('"');
+    };
     QByteArray out = "title,artist,album,app,date\n";
     for (const auto &v : m_items) {
         const QJsonObject o = v.toObject();

@@ -29,8 +29,10 @@ private:
     void save() const;
     static QString keyOf(const QString &title, const QString &artist);
     QString keepArt(const QString &artUrl) const;
+    void dropArtIfUnused(const QString &artUrl) const;
 
     QJsonArray m_items;
+    bool m_readOnly = false; // the file on disk couldn't be read nor put aside: never replace it
     QString m_path;
     QString m_artDir;
 };
