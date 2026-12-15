@@ -51,6 +51,7 @@ signals:
 
 private:
     void update(); // what Media plays now → the files
+    void clear(const QString &folder); // the files say nothing is playing
 
     static StreamShare *s_instance;
     bool m_enabled = false;

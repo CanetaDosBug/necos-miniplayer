@@ -299,6 +299,34 @@ private slots:
         QCOMPARE(share.folder(), QDir::cleanPath(folder));
         share.setFolder({});
         QCOMPARE(share.folder(), StreamShare::defaultFolder());
+
+        // Turned off, and when the app quits: the files say nothing is playing (an overlay
+        // doesn't show the last song forever).
+        auto cleared = [&folder] {
+            QFile t(folder + "/now-playing.txt"), j(folder + "/now-playing.json");
+            if (!t.open(QIODevice::ReadOnly) || !j.open(QIODevice::ReadOnly))
+                return false;
+            const QJsonObject o = QJsonDocument::fromJson(j.readAll()).object();
+            return t.readAll().isEmpty() && o.value("playing") == QJsonValue(false) && o.value("title").toString().isEmpty();
+        };
+        song.artist = QStringLiteral("Midnight Arcade");
+        share.setFolder(folder);
+        share.setEnabled(true);
+        QVERIFY(StreamShare::write(folder, song)); // (a song arrived)
+        QVERIFY(!cleared());
+        share.setEnabled(false);
+        QVERIFY(cleared());
+        share.setEnabled(true);
+        QVERIFY(StreamShare::write(folder, song));
+        QMetaObject::invokeMethod(QCoreApplication::instance(), "aboutToQuit");
+        QVERIFY(cleared());
+        {
+            StreamShare other(nullptr); // (on, from the setting)
+            QVERIFY(other.enabled());
+            QVERIFY(StreamShare::write(folder, song));
+        }
+        QVERIFY(cleared());
+        share.setEnabled(false);
     }
 
     // ---------------------------------------------------------------- auto-switch

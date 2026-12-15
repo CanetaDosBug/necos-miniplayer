@@ -1,6 +1,7 @@
 #include "streamshare.h"
 #include "mediacontroller.h"
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
@@ -56,12 +57,30 @@ StreamShare::StreamShare(QObject *parent)
     }
     if (m_enabled)
         m_debounce.start();
+    // Once the app is gone, a stream overlay shows nothing instead of the last song forever.
+    if (auto *app = QCoreApplication::instance())
+        connect(app, &QCoreApplication::aboutToQuit, this, [this] {
+            if (m_enabled)
+                clear(m_folder);
+        });
 }
 
 StreamShare::~StreamShare()
 {
+    if (m_enabled)
+        clear(m_folder);
     if (s_instance == this)
         s_instance = nullptr;
+}
+
+// Nothing playing: an empty text and "playing": false. Only files that are there are rewritten
+// (a folder that never had them is left alone).
+void StreamShare::clear(const QString &folder)
+{
+    m_debounce.stop();
+    m_lastText.clear();
+    if (QFile::exists(folder + QStringLiteral("/now-playing.json")) || QFile::exists(folder + QStringLiteral("/now-playing.txt")))
+        write(folder, Song{});
 }
 
 QString StreamShare::defaultFolder()
@@ -79,6 +98,8 @@ void StreamShare::setEnabled(bool on)
     m_lastText.clear();
     if (on)
         update();
+    else
+        clear(m_folder);
 }
 
 void StreamShare::setFolder(const QString &path)
@@ -89,6 +110,8 @@ void StreamShare::setFolder(const QString &path)
     p = QDir::cleanPath(p);
     if (p == m_folder)
         return;
+    if (m_enabled)
+        clear(m_folder); // the old folder doesn't keep a song that goes on changing elsewhere
     m_folder = p;
     QSettings().setValue(QStringLiteral("stream/folder"), p == defaultFolder() ? QString() : p);
     emit folderChanged();
