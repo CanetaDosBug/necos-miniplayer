@@ -29,7 +29,7 @@ ColumnLayout {
                 visible: sec.badge !== ""
                 radius: 8; Layout.preferredHeight: 16; Layout.preferredWidth: badgeLabel.implicitWidth + 12
                 color: "#33ff8fc7"
-                Label { id: badgeLabel; anchors.centerIn: parent; text: sec.badge; color: Theme.accent; font.pixelSize: 10 }
+                Label { id: badgeLabel; anchors.centerIn: parent; text: sec.badge; color: Theme.accent; font.pixelSize: 11 }
             }
             Icon {
                 Layout.preferredWidth: 16; Layout.preferredHeight: 16

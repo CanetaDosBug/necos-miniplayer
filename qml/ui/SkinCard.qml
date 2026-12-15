@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 // One player in the gallery: a live preview (still at rest, animated while hovered) + actions.
+// Keyboard: Tab reaches the card, Enter uses the player, Space customizes it.
 Rectangle {
     id: card
     property string skinId
@@ -19,11 +20,30 @@ Rectangle {
     signal exportSkin()
     signal remove()
 
+    readonly property bool lively: hh.hovered || activeFocus
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Button
+    Accessible.name: card.name + (card.active ? ", " + qsTr("in use") : "")
+    Accessible.description: card.description
+    Keys.onReturnPressed: if (!card.active) card.use()
+    Keys.onEnterPressed: if (!card.active) card.use()
+    Keys.onSpacePressed: card.edit()
+
     radius: Theme.radius
-    color: hh.hovered ? Theme.panel2 : Theme.panel
+    color: card.lively ? Theme.panel2 : Theme.panel
     border.color: active ? Theme.accent : hh.hovered ? Theme.borderStrong : Theme.border
     border.width: active ? 2 : 1
     Behavior on color { ColorAnimation { duration: 120 } }
+
+    Rectangle { // keyboard focus ring, just outside the card
+        anchors.fill: parent
+        anchors.margins: -4
+        radius: card.radius + 4
+        color: "transparent"
+        border.color: Theme.selection
+        border.width: 2
+        visible: card.activeFocus
+    }
 
     function load() {
         const t = Skins.loadSkin(skinId);
@@ -67,9 +87,9 @@ Rectangle {
                     demo: true
                     preview: true
                     // Still at rest; comes alive (from where it was) while the mouse is over it.
-                    running: hh.hovered && card.visible
+                    running: card.lively && card.visible
                     active: card.visible
-                    hovered: hh.hovered
+                    hovered: card.lively
                     pixelScale: fit.k
                     scale: fit.k
                     transformOrigin: Item.TopLeft
@@ -86,7 +106,7 @@ Rectangle {
                 tint: card.favorite ? "#ffd166" : "#ccffffff"
                 tip: card.favorite ? qsTr("Remove from favorites") : qsTr("Add to favorites (listed in the player's menu)")
                 onClicked: Skins.setFavorite(card.skinId, !card.favorite)
-                opacity: card.favorite || hh.hovered ? 1 : 0
+                opacity: card.favorite || card.lively ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 120 } }
             }
             MouseArea { // clicking the preview uses the player; double click edits it

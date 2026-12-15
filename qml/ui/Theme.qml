@@ -11,7 +11,7 @@ QtObject {
     readonly property color borderStrong: "#433a57"
     readonly property color text: "#f3eff9"
     readonly property color dim: "#a59eb8"
-    readonly property color faint: "#6f6884"
+    readonly property color faint: "#8e87a4" // ≥ 4.5:1 on bg, panel and panel2 (WCAG AA)
     readonly property color accent: "#ff8fc7"
     readonly property color accent2: "#b07cff"
     readonly property color accentInk: "#2a0f1f"

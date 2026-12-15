@@ -15,13 +15,17 @@ AbstractButton {
     focusPolicy: Qt.TabFocus
     font.pixelSize: compact ? 12 : 13
     font.weight: Font.DemiBold
+    Accessible.name: text
+    Keys.onReturnPressed: click()
+    Keys.onEnterPressed: click()
 
     background: Rectangle {
         radius: height / 2
         color: btn.primary ? "transparent" : btn.danger ? (btn.hovered ? "#3a1f2a" : "#2a1820")
              : btn.checked ? Theme.panel3 : btn.hovered ? Theme.hover : Theme.panel2
-        border.color: btn.primary ? "transparent" : btn.danger ? "#5a2a3a" : btn.checked ? Theme.accent2 : Theme.border
-        border.width: 1
+        border.color: btn.visualFocus ? (btn.primary ? Theme.text : Theme.accent)
+                    : btn.primary ? "transparent" : btn.danger ? "#5a2a3a" : btn.checked ? Theme.accent2 : Theme.border
+        border.width: btn.visualFocus ? 2 : 1
         opacity: btn.enabled ? 1 : 0.45
         gradient: btn.primary ? grad : null
         Gradient {

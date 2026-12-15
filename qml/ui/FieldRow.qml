@@ -23,7 +23,7 @@ ColumnLayout {
         visible: row.field.t !== "bool"
         text: row.label
         color: Theme.dim
-        font.pixelSize: 11
+        font.pixelSize: 12
         Layout.fillWidth: true
         elide: Text.ElideRight
     }
@@ -53,7 +53,7 @@ ColumnLayout {
         text: row.field.hint ? qsTranslate(row.ctx, row.field.hint) : ""
         wrapMode: Text.Wrap
         Layout.fillWidth: true
-        font.pixelSize: 10
+        font.pixelSize: 11
         color: Theme.faint
     }
 
@@ -190,7 +190,7 @@ ColumnLayout {
                         readonly property int slot: [0, 1, 3, 2][index]
                         spacing: 1
                         Layout.fillWidth: true
-                        Label { text: modelData; color: Theme.faint; font.pixelSize: 10 }
+                        Label { text: modelData; color: Theme.faint; font.pixelSize: 11 }
                         ThemeSpinBox {
                             Layout.fillWidth: true
                             from: 0

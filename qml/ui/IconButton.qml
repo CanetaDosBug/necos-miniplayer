@@ -1,7 +1,8 @@
 import QtQuick
 import QtQuick.Controls
 
-// Icon-only button with a tooltip on hover.
+// Icon-only button with a tooltip on hover. The tooltip is also its accessible name, so screen
+// readers say what it does; Tab reaches it, Space/Enter press it, and focus shows as a ring.
 AbstractButton {
     id: btn
     property string iconName: "plus"
@@ -12,13 +13,20 @@ AbstractButton {
     implicitHeight: size
     hoverEnabled: true
     focusPolicy: Qt.TabFocus
-    ToolTip.visible: hovered && tip !== ""
+    text: tip
+    display: AbstractButton.IconOnly
+    Accessible.name: tip
+    Accessible.role: checkable ? Accessible.CheckBox : Accessible.Button
+    ToolTip.visible: (hovered || visualFocus) && tip !== ""
     ToolTip.text: tip
-    ToolTip.delay: 450
+    ToolTip.delay: visualFocus ? 0 : 450
+    Keys.onReturnPressed: click()
+    Keys.onEnterPressed: click()
     background: Rectangle {
         radius: width / 2.6
         color: btn.checked ? Theme.panel3 : btn.hovered ? Theme.hover : "transparent"
-        border.color: btn.checked ? Theme.accent2 : "transparent"
+        border.color: btn.visualFocus ? Theme.accent : btn.checked ? Theme.accent2 : "transparent"
+        border.width: btn.visualFocus ? 2 : 1
         opacity: btn.enabled ? 1 : 0.4
     }
     contentItem: Item {

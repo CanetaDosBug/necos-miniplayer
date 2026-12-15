@@ -24,11 +24,21 @@ RowLayout {
     }
 
     Rectangle {
+        id: swatch
         Layout.preferredWidth: 34
         Layout.preferredHeight: 28
         radius: 7
-        border.color: Theme.borderStrong
+        border.color: activeFocus ? Theme.accent : Theme.borderStrong
+        border.width: activeFocus ? 2 : 1
         clip: true
+        // A button for the keyboard and screen readers too: Tab, then Space or Enter.
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: qsTr("Pick a color")
+        Accessible.description: field.value
+        Keys.onSpacePressed: dialog.open()
+        Keys.onReturnPressed: dialog.open()
+        Keys.onEnterPressed: dialog.open()
         Grid { // checkerboard, so transparency shows
             anchors.fill: parent
             columns: 6
@@ -41,7 +51,7 @@ RowLayout {
                 }
             }
         }
-        Rectangle { anchors.fill: parent; radius: 7; color: field.resolved; border.color: "#55000000" }
+        Rectangle { anchors.fill: parent; radius: 7; color: field.resolved; border.color: swatch.activeFocus ? Theme.accent : "#55000000"; border.width: swatch.activeFocus ? 2 : 1 }
         Label {
             anchors.centerIn: parent
             visible: field.isAuto
@@ -62,6 +72,7 @@ RowLayout {
         font.family: Theme.mono
         font.pixelSize: 12
         selectByMouse: true
+        Accessible.name: qsTr("Color code")
         validator: RegularExpressionValidator {
             regularExpression: /^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|auto:(main|second|dark|light|text)(\/\d{1,3})?)?$/
         }

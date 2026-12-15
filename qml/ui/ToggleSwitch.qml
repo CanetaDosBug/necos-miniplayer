@@ -7,6 +7,8 @@ Switch {
     font.pixelSize: 13
     spacing: 10
     hoverEnabled: true
+    Accessible.name: text
+    Accessible.role: Accessible.CheckBox
 
     indicator: Rectangle {
         implicitWidth: 38
@@ -15,7 +17,8 @@ Switch {
         y: (sw.height - height) / 2
         radius: height / 2
         color: sw.checked ? Theme.accent : sw.hovered ? Theme.hover : Theme.panel3
-        border.color: sw.checked ? Theme.accent : Theme.borderStrong
+        border.color: sw.visualFocus ? Theme.text : sw.checked ? Theme.accent : Theme.borderStrong
+        border.width: sw.visualFocus ? 2 : 1
         opacity: sw.enabled ? 1 : 0.45
         Behavior on color { ColorAnimation { duration: 120 } }
         Rectangle {

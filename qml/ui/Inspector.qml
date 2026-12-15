@@ -56,20 +56,20 @@ Rectangle {
                     font.pixelSize: 12
                     text: qsTr("Click an element on the stage (or in the layer list) to edit it. The player's name and size are below.")
                 }
-                Label { text: qsTr("Name"); color: Theme.dim; font.pixelSize: 11 }
+                Label { text: qsTr("Name"); color: Theme.dim; font.pixelSize: 12 }
                 ThemeTextField {
                     Layout.fillWidth: true
                     text: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.meta.name : ""; }
                     onTextEdited: insp.editor.setMeta("name", text)
                 }
-                Label { text: qsTr("Author"); color: Theme.dim; font.pixelSize: 11 }
+                Label { text: qsTr("Author"); color: Theme.dim; font.pixelSize: 12 }
                 ThemeTextField {
                     Layout.fillWidth: true
                     placeholderText: qsTr("your @, for whoever gets this player")
                     text: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.meta.author || "" : ""; }
                     onTextEdited: insp.editor.setMeta("author", text)
                 }
-                Label { text: qsTr("Description"); color: Theme.dim; font.pixelSize: 11 }
+                Label { text: qsTr("Description"); color: Theme.dim; font.pixelSize: 12 }
                 TextArea {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 64
@@ -77,7 +77,7 @@ Rectangle {
                     text: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.meta.description || "" : ""; }
                     onTextChanged: if (activeFocus) insp.editor.setMeta("description", text)
                 }
-                Label { text: qsTr("Canvas size (width × height)"); color: Theme.dim; font.pixelSize: 11 }
+                Label { text: qsTr("Canvas size (width × height)"); color: Theme.dim; font.pixelSize: 12 }
                 RowLayout {
                     ThemeSpinBox {
                         from: 40; to: 2000; editable: true
@@ -146,7 +146,7 @@ Rectangle {
                                 required property var modelData
                                 spacing: 1
                                 Layout.fillWidth: true
-                                Label { text: modelData[1]; color: Theme.dim; font.pixelSize: 11 }
+                                Label { text: modelData[1]; color: Theme.dim; font.pixelSize: 12 }
                                 ThemeSpinBox {
                                     Layout.fillWidth: true
                                     from: 40; to: 4000; editable: true
@@ -266,7 +266,7 @@ Rectangle {
                                 required property var modelData
                                 spacing: 2
                                 Layout.fillWidth: true
-                                Label { text: modelData[1]; color: Theme.dim; font.pixelSize: 11 }
+                                Label { text: modelData[1]; color: Theme.dim; font.pixelSize: 12 }
                                 ThemeSpinBox {
                                     Layout.fillWidth: true
                                     from: modelData[0] === "w" || modelData[0] === "h" ? 1 : -4000
@@ -314,8 +314,8 @@ Rectangle {
                             currentIndex: Math.max(0, modes.indexOf(insp.el && insp.el.pin ? insp.el.pin.v || "top" : "top"))
                             onActivated: (i) => { const m = modes[i]; insp.editor.mutate(e => e.pin = Object.assign({}, e.pin || {}, { v: m }), "pin.v"); }
                         }
-                        Label { text: qsTr("Hide if narrower than"); color: Theme.dim; font.pixelSize: 11 }
-                        Label { text: qsTr("…or shorter than"); color: Theme.dim; font.pixelSize: 11 }
+                        Label { text: qsTr("Hide if narrower than"); color: Theme.dim; font.pixelSize: 12 }
+                        Label { text: qsTr("…or shorter than"); color: Theme.dim; font.pixelSize: 12 }
                         ThemeSpinBox {
                             Layout.fillWidth: true
                             from: 0; to: 4000; editable: true

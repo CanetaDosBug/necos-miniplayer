@@ -837,7 +837,7 @@ Item {
                     Label {
                         y: parent.height + 6
                         text: page.selEl ? page.selEl.w + " × " + page.selEl.h + (page.selEl.locked ? "  🔒" : "") : ""
-                        font.pixelSize: 10
+                        font.pixelSize: 11
                         color: Theme.selection
                     }
                 }
