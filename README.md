@@ -170,12 +170,12 @@ as your paused song, the player keeps showing the song instead of vanishing.
 
 Add a **Lyrics** element to a player (or use the **Lyrics Card** template) and turn on
 Settings → Music → **Fetch lyrics online (lrclib.net)**. It is **off by default**: only while it
-is on, and only while a player shows lyrics, the song's title, artist, album and length are sent
-to [LRCLIB](https://lrclib.net), a free and open lyrics library. Lyrics that are found are kept
-on your computer (`~/.cache/necos-miniplayer/lyrics/` on Linux), so a song is only looked up
-once. The element shows the line being sung, or the line before, the one being sung and the
-next; it can **light up the words as they are sung**, and lines change with the same transitions
-as texts. In the editor, sample lines show how it looks.
+is on, and only while lyrics are on screen (in the player or on the editor's stage), the song's
+title, artist, album and length are sent to [LRCLIB](https://lrclib.net), a free and open lyrics
+library. Lyrics that are found are kept on your computer (`~/.cache/necos-miniplayer/lyrics/` on
+Linux), so a song is only looked up once. The element shows the line being sung, or the line
+before, the one being sung and the next; it can **light up the words as they are sung**, and
+lines change with the same transitions as texts. In the editor, sample lines show how it looks.
 
 ## Streaming (OBS)
 

@@ -157,12 +157,13 @@ navegador da sua música pausada, o player continua mostrando a música em vez d
 
 Coloque um elemento **Letra** num player (ou use o modelo **Cartão de Letra**) e ligue
 Configurações → Música → **Buscar letras na internet (lrclib.net)**. Isso vem **desligado**: só
-com ele ligado, e só enquanto um player mostra a letra, o título, o artista, o álbum e a duração
-da música vão pro [LRCLIB](https://lrclib.net), uma biblioteca de letras livre e aberta. As
-letras encontradas ficam guardadas no seu computador (`~/.cache/necos-miniplayer/lyrics/` no
-Linux), então cada música só é buscada uma vez. O elemento mostra a linha que está sendo cantada,
-ou a anterior, a atual e a próxima; pode **acender as palavras conforme são cantadas**, e as
-linhas trocam com as mesmas transições dos textos. No editor, linhas de exemplo mostram como fica.
+com ele ligado, e só enquanto uma letra está na tela (no player ou no palco do editor), o
+título, o artista, o álbum e a duração da música vão pro [LRCLIB](https://lrclib.net), uma
+biblioteca de letras livre e aberta. As letras encontradas ficam guardadas no seu computador
+(`~/.cache/necos-miniplayer/lyrics/` no Linux), então cada música só é buscada uma vez. O
+elemento mostra a linha que está sendo cantada, ou a anterior, a atual e a próxima; pode
+**acender as palavras conforme são cantadas**, e as linhas trocam com as mesmas transições dos
+textos. No editor, linhas de exemplo mostram como fica.
 
 ## Transmissões (OBS)
 

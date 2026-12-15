@@ -18,6 +18,8 @@ Item {
     property int rev: 0
     property int sel: -1
     property bool dirty: false
+    // The stage shows a lyrics element right now (the song's real lyrics, while music plays).
+    readonly property bool showsLyrics: { rev; return active && Schema.usesLyrics(skin); }
     property real zoom: 2
     property bool autoZoom: true // keeps fitting the window until the zoom is changed by hand
     // Where the canvas sits: centered, plus however far it was moved by hand (pixels on screen).
