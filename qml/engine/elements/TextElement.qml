@@ -14,6 +14,12 @@ ElementBase {
     readonly property bool scrolling: overflowMode === "marquee" && label.implicitWidth > width + 1
     readonly property int renderType: label.renderType
     readonly property real fontSize: label.font.pixelSize
+    // How wide the text really is (lyrics light up exactly that much).
+    readonly property real textWidth: Math.min(label.contentWidth, scrolling ? label.implicitWidth : width)
+    // A scrolling title fades out where the box cuts it, instead of slicing a letter in half.
+    readonly property real fadeSize: Math.min(12, width / 6)
+    readonly property real fadeLeft: scrolling ? Math.min(fadeSize, Math.max(0, -label.x)) : 0
+    readonly property real fadeRight: scrolling ? Math.min(fadeSize, Math.max(0, label.x + label.implicitWidth - width)) : 0
     property real offset: 0
 
     // ---- song change: the old line leaves while the new one comes in ----
@@ -113,8 +119,11 @@ ElementBase {
             Scale { origin.x: lane.width / 2; origin.y: lane.height / 2; xScale: root.inScale; yScale: root.inScale },
             Rotation { origin.x: lane.width / 2; origin.y: lane.height / 2; axis { x: 1; y: 0; z: 0 } angle: root.inFlip }
         ]
-        layer.enabled: root.inBlur > 0.01
-        layer.effect: MultiEffect { blurEnabled: true; blur: root.inBlur; blurMax: 24 }
+        // Layers only while needed: blurring in, or scrolling (the faded edges). Textures as sharp as
+        // the screen shows them.
+        layer.enabled: root.inBlur > 0.01 || root.scrolling
+        layer.textureSize: Qt.size(Math.ceil(lane.width * root.texScale), Math.ceil(lane.height * root.texScale))
+        layer.effect: root.inBlur > 0.01 ? blurEffect : fadeEffect
     Text {
         id: label
         x: root.scrolling ? Math.round(root.offset * 2) / 2 : 0
@@ -149,6 +158,34 @@ ElementBase {
         minimumPixelSize: 6
         lineHeight: root.v("lineHeight")
     }
+    }
+
+    Component {
+        id: blurEffect
+        MultiEffect { blurEnabled: true; blur: root.inBlur; blurMax: 24 }
+    }
+    Component {
+        id: fadeEffect
+        ShaderEffect {
+            readonly property var maskSource: fadeMask
+            fragmentShader: "qrc:/shaders/alphamask.frag.qsb"
+        }
+    }
+    // The fade: opaque in the middle, clear at the edges the text runs past.
+    Rectangle {
+        id: fadeMask
+        visible: false
+        width: lane.width
+        height: lane.height
+        layer.enabled: root.scrolling
+        layer.textureSize: Qt.size(Math.max(16, Math.ceil(width * root.texScale)), 2)
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: root.fadeLeft > 0.5 ? "transparent" : "white" }
+            GradientStop { position: root.fadeLeft / Math.max(1, root.width); color: "white" }
+            GradientStop { position: 1 - root.fadeRight / Math.max(1, root.width); color: "white" }
+            GradientStop { position: 1; color: root.fadeRight > 0.5 ? "transparent" : "white" }
+        }
     }
 
     // Letters waving in, one after the other.
