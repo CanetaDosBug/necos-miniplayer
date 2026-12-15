@@ -11,6 +11,7 @@
 #include <QDBusVariant>
 #include <QHash>
 #include <QStringList>
+#include <algorithm>
 
 namespace {
 const QString kPrefix = QStringLiteral("org.mpris.MediaPlayer2.");
@@ -89,11 +90,9 @@ public:
     {
         QDBusConnection::sessionBus().asyncCall(QDBusMessage::createMethodCall(id, kPath, kRootIface, QStringLiteral("Raise")));
     }
-    qint64 processId(const QString &id) const override
-    {
-        const auto reply = QDBusConnection::sessionBus().interface()->servicePid(id);
-        return reply.isValid() ? qint64(reply.value()) : 0;
-    }
+    // Looked up once per bus connection, in the background (add()): asking D-Bus right here would
+    // block the UI every time the active player changes.
+    qint64 processId(const QString &id) const override { return m_pids.value(m_owners.value(id)); }
 
     void refreshPosition(const QString &id) override
     {
@@ -115,6 +114,8 @@ private slots:
             return;
         if (!oldOwner.isEmpty() && m_owners.remove(name)) {
             m_flags.remove(name);
+            if (std::find(m_owners.cbegin(), m_owners.cend(), oldOwner) == m_owners.cend())
+                m_pids.remove(oldOwner);
             emit playerRemoved(name);
         }
         if (!newOwner.isEmpty())
@@ -159,6 +160,29 @@ private:
         m_owners.insert(service, owner);
         emit playerAdded(service, service.mid(kPrefix.size()).section(QLatin1Char('.'), 0, 0));
         fetchAll(service);
+        fetchPid(service, owner);
+    }
+
+    void fetchPid(const QString &service, const QString &owner)
+    {
+        if (owner.isEmpty())
+            return;
+        if (m_pids.contains(owner)) {
+            emit processIdChanged(service);
+            return;
+        }
+        auto msg = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.DBus"), QStringLiteral("/org/freedesktop/DBus"),
+                                                  QStringLiteral("org.freedesktop.DBus"), QStringLiteral("GetConnectionUnixProcessID"));
+        msg.setArguments({owner});
+        auto *w = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(msg), this);
+        connect(w, &QDBusPendingCallWatcher::finished, this, [this, service, owner](QDBusPendingCallWatcher *w) {
+            w->deleteLater();
+            const QDBusMessage reply = w->reply();
+            if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty() || m_owners.value(service) != owner)
+                return;
+            m_pids.insert(owner, reply.arguments().first().toLongLong());
+            emit processIdChanged(service);
+        });
     }
 
     void fetchAll(const QString &service)
@@ -241,6 +265,7 @@ private:
 
     QHash<QString, QString> m_owners; // service → unique bus name (":1.42")
     QHash<QString, PlayerFlags> m_flags;
+    QHash<QString, qint64> m_pids; // unique bus name → process id
 };
 } // namespace
 

@@ -85,6 +85,10 @@ void MediaController::connectBackend()
             chooseActive();
         }
     });
+    connect(m_backend, &MediaBackend::processIdChanged, this, [this](const QString &id) {
+        if (id == m_active)
+            retargetAppVolume();
+    });
     connect(m_backend, &MediaBackend::identityChanged, this, [this](const QString &id, const QString &identity) {
         auto it = m_players.find(id);
         if (it == m_players.end() || it->identity == identity)
@@ -492,10 +496,18 @@ void MediaController::updatePalette()
         QNetworkRequest req(u);
         req.setTransferTimeout(8000);
         m_artReply = m_nam->get(req);
+        // Album art is small: anything bigger than kMaxArtBytes is dropped while it downloads,
+        // instead of being kept in memory to the end first.
+        static constexpr qint64 kMaxArtBytes = 8 * 1024 * 1024;
+        m_artReply->setReadBufferSize(kMaxArtBytes + 1);
+        connect(m_artReply, &QNetworkReply::downloadProgress, this, [reply = m_artReply.data()](qint64 received, qint64 total) {
+            if (received > kMaxArtBytes || total > kMaxArtBytes)
+                reply->abort();
+        });
         connect(m_artReply, &QNetworkReply::finished, this, [this, url, reply = m_artReply.data()] {
             reply->deleteLater();
             if (reply->error() == QNetworkReply::NoError && url == m_paletteUrl)
-                computePaletteAsync(url, reply->read(8 * 1024 * 1024), {});
+                computePaletteAsync(url, reply->read(kMaxArtBytes), {});
         });
     }
 }

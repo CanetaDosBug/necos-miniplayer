@@ -50,6 +50,7 @@ signals:
     void statusChanged(const QString &id, const QString &status); // Playing / Paused / Stopped
     void positionChanged(const QString &id, qint64 ms);
     void flagsChanged(const QString &id, const PlayerFlags &flags);
+    void processIdChanged(const QString &id); // processId() learned (looked up in the background)
 };
 
 // Platform factory (nullptr when the platform has no media integration).
