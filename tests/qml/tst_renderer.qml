@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import Necos
+import "qrc:/qt/qml/Necos/Schema.js" as Schema
 
 // Every built-in template must load and draw something, with sample data.
 TestCase {
@@ -114,6 +115,37 @@ TestCase {
         // The main color itself sits on the album's hue.
         const keyColor = Qt.hsla(n.tintKeyHue, 0.6, 0.5, 1);
         verify(hueGap(Qt.color(n.tinted(keyColor.toString())).hslHue, n.main.hslHue) < 0.02);
+    }
+
+    // Every color field of every element (gradient stops, borders, tracks, outlines…) turns with
+    // the album, not just the main fill: each one is read through the tint.
+    function test_albumTintReachesEveryColorField_data() {
+        return Schema.order.filter(t => t !== "html").map(t => ({ tag: t, type: t }));
+    }
+    function test_albumTintReachesEveryColorField(data) {
+        const green = "#ff20c040";
+        const props = { fillType: "linear", strokeType: "gradient" };
+        const keys = Schema.types[data.type].fields.filter(f => f.t === "color").map(f => f.k);
+        verify(keys.length > 0);
+        for (const k of keys)
+            props[k] = green;
+        const skin = Object.assign(skinWith({ type: data.type, x: 10, y: 10, w: 120, h: 60, props: props }), { window: { albumTint: true } });
+        const r = createTemporaryObject(rendererComp, tc, { skin: skin, forceDemo: true });
+        verify(r.now.tint);
+        const el = r.hostAt(0).content;
+        verify(el, "element made");
+        const hueGap = (a, b) => { const d = Math.abs(a - b) % 1; return Math.min(d, 1 - d); };
+        for (const k of keys)
+            verify(hueGap(Qt.color(el.v(k)).hslHue, Qt.color(green).hslHue) > 0.1, data.type + "." + k + " is tinted: " + el.v(k));
+        // …and the element really reads them that way (a raw() color would skip the tint). The
+        // lyrics hand theirs to text lines, which tint them in turn.
+        if (data.type === "lyrics")
+            return;
+        const name = data.type.charAt(0).toUpperCase() + data.type.slice(1) + "Element.qml";
+        const src = TestFiles.read(":/qt/qml/Necos/" + name);
+        verify(src.length > 0, name);
+        for (const k of keys)
+            verify(src.indexOf("v(\"" + k + "\")") >= 0, name + " reads " + k + " through v()");
     }
 
     function test_nowPlayingTokens() {

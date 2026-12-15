@@ -21,7 +21,8 @@
 
 Q_IMPORT_QML_PLUGIN(NecosPlugin)
 
-// What QML can't do by itself: write (or break) a player file behind the app's back.
+// What QML can't do by itself: write (or break) a player file behind the app's back, and read
+// the app's own QML sources.
 class TestFiles : public QObject
 {
     Q_OBJECT
@@ -33,6 +34,11 @@ public:
         return f.open(QIODevice::WriteOnly) && f.write(text.toUtf8()) >= 0 && f.commit();
     }
     Q_INVOKABLE bool remove(const QString &path) { return QFile::remove(path); }
+    Q_INVOKABLE QString read(const QString &path) const
+    {
+        QFile f(path);
+        return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+    }
 };
 
 class Setup : public QObject
