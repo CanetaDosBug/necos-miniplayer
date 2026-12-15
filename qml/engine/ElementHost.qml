@@ -62,7 +62,7 @@ Item {
         paused: running && !host.live
         from: 0
         to: 1
-        duration: 2000 / Math.max(0.05, host.an.speed || 1)
+        duration: 2000 / Math.max(0.05, Math.min(10, host.an.speed || 1))
         loops: Animation.Infinite
     }
     readonly property real wave1: Math.sin(phase * Math.PI * 2)
@@ -94,7 +94,7 @@ Item {
     visible: !!el && el.visible !== false && showFactor > 0.001
     opacity: (el && el.opacity !== undefined ? el.opacity : 1) * (1 - (rc.opacity || 0) * (1 - rv)) * animOpacity * showFactor
     rotation: (el ? el.rotation || 0 : 0) + (rc.rotate || 0) * rv + animRot
-    scale: (1 + (rc.scale || 0) * rv) * animScale
+    scale: (1 + Math.max(0, Math.min(2, rc.scale || 0)) * rv) * animScale
     transformOrigin: animType === "sway" ? Item.Bottom : animType === "swing" ? Item.Top : Item.Center
     transform: Translate { x: host.animX; y: -(host.rc.bounce || 0) * host.rv + host.animY }
 

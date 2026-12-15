@@ -195,6 +195,93 @@ private slots:
         QCOMPARE(s["meta"].toObject()["name"].toString().size(), 80);
     }
 
+    // A skin is something people send to each other: no number inside an element may make the
+    // player allocate without bound (a dotted bar 0.0003 px thick, ten million particles a beat).
+    void elementNumbersAreClamped()
+    {
+        QJsonArray els{
+            QJsonObject{{"type", "progress"}, {"w", 4000}, {"props", QJsonObject{{"style", "dots"}, {"thickness", 0.0003}}}},
+            QJsonObject{{"type", "particles"},
+                        {"props", QJsonObject{{"rate", 1e6}, {"burstCount", 1e7}, {"speed", -3}, {"size", "1e7"}, {"kind", "hearts"}}}},
+            QJsonObject{{"type", "text"}, {"props", QJsonObject{{"size", 1e5}, {"text", "{title}"}, {"someday", 1e300}, {"flag", true}}},
+                        {"fx", QJsonObject{{"glow", 7}, {"blur", 1e6}, {"shadowX", -1e9}, {"glowColor", "#ff00ff00"}}},
+                        {"react", QJsonObject{{"source", "bass"}, {"scale", 1e6}, {"rotate", QJsonArray{1, 2}}}},
+                        {"anim", QJsonObject{{"type", "spin"}, {"speed", 1e9}, {"amount", -5}}}},
+            QJsonObject{{"type", "cover"}, {"props", QJsonObject{{"spin", true}, {"spinSeconds", 0.0001}}}},
+            QJsonObject{{"type", "frame"}, {"props", QJsonObject{{"shape", "rect"}, {"radius", 9999}, {"sides", 1e6}}}},
+        };
+        QJsonObject s = minimalSkin();
+        s["version"] = 2;
+        s["elements"] = els;
+        QVERIFY(SkinManager::validate(s).isEmpty());
+        const auto out = s["elements"].toArray();
+        auto props = [&out](int i, const char *group = "props") { return out.at(i).toObject().value(QLatin1String(group)).toObject(); };
+        QCOMPARE(props(0)["thickness"].toDouble(), 0.5);
+        QCOMPARE(props(1)["rate"].toDouble(), 120.0);
+        QCOMPARE(props(1)["burstCount"].toDouble(), 60.0);
+        QCOMPARE(props(1)["speed"].toDouble(), 1.0);
+        QVERIFY(!props(1).contains("size")); // a number written as text: dropped, the default is used
+        QCOMPARE(props(1)["kind"].toString(), QStringLiteral("hearts"));
+        QCOMPARE(props(2)["size"].toDouble(), 400.0);
+        QCOMPARE(props(2)["someday"].toDouble(), 10000.0); // unknown fields can't be absurd either
+        QCOMPARE(props(2)["flag"].toBool(), true);
+        QCOMPARE(props(2, "fx")["glow"].toDouble(), 1.0);
+        QCOMPARE(props(2, "fx")["blur"].toDouble(), 80.0);
+        QCOMPARE(props(2, "fx")["shadowX"].toDouble(), -400.0);
+        QCOMPARE(props(2, "fx")["glowColor"].toString(), QStringLiteral("#ff00ff00"));
+        QCOMPARE(props(2, "react")["scale"].toDouble(), 2.0);
+        QVERIFY(!props(2, "react").contains("rotate"));
+        QCOMPARE(props(2, "react")["source"].toString(), QStringLiteral("bass"));
+        QCOMPARE(props(2, "anim")["speed"].toDouble(), 10.0);
+        QCOMPARE(props(2, "anim")["amount"].toDouble(), 0.0);
+        QCOMPARE(props(3)["spinSeconds"].toDouble(), 0.2);
+        QCOMPARE(props(4)["radius"].toDouble(), 9999.0); // pills: far above the editor's 400, but harmless
+        QCOMPARE(props(4)["sides"].toDouble(), 64.0);
+    }
+
+    // `--render file.neco` goes through the same checks as an import.
+    void validateJsonLikeAnImport()
+    {
+        QJsonObject s = minimalSkin();
+        s["elements"] = QJsonArray{QJsonObject{{"type", "particles"}, {"props", QJsonObject{{"burstCount", 1e7}}}},
+                                   QJsonObject{{"type", "script"}}};
+        QString error;
+        const QString clean = SkinManager::validateJson(QJsonDocument(s).toJson(), &error);
+        QVERIFY(error.isEmpty());
+        const auto obj = QJsonDocument::fromJson(clean.toUtf8()).object();
+        QCOMPARE(obj["elements"].toArray().size(), 1);
+        QCOMPARE(obj["elements"].toArray().first().toObject()["props"].toObject()["burstCount"].toDouble(), 60.0);
+        QVERIFY(SkinManager::validateJson("{ not json", &error).isEmpty());
+        QVERIFY(!error.isEmpty());
+        QVERIFY(SkinManager::validateJson(R"({"format": "something-else"})", &error).isEmpty());
+        QVERIFY(!error.isEmpty());
+        QVERIFY(SkinManager::validateJson(QByteArray(41 * 1024 * 1024, ' '), &error).isEmpty());
+        QVERIFY(!error.isEmpty());
+    }
+
+    // The limits never change a built-in template: every number in them is already in range.
+    void builtinNumbersAreUntouched()
+    {
+        for (const auto &fi : QDir(QStringLiteral(":/skins")).entryInfoList({QStringLiteral("*.neco")}, QDir::Files)) {
+            QFile f(fi.filePath());
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            const auto original = QJsonDocument::fromJson(f.readAll()).object();
+            QJsonObject checked = original;
+            QVERIFY(SkinManager::validate(checked).isEmpty());
+            const auto before = original["elements"].toArray(), after = checked["elements"].toArray();
+            QCOMPARE(after.size(), before.size());
+            for (qsizetype i = 0; i < before.size(); ++i) {
+                for (const char *group : {"props", "fx", "react", "anim"}) {
+                    const QJsonValue v = before.at(i).toObject().value(QLatin1String(group));
+                    const QString where = fi.fileName() + ' ' + before.at(i).toObject().value("name").toString() + ' ' + group;
+                    QVERIFY2(v.isUndefined() || v.isObject(), qPrintable(where + " is not an object"));
+                    if (v.isObject())
+                        QVERIFY2(after.at(i).toObject().value(QLatin1String(group)).toObject() == v.toObject(), qPrintable(where));
+                }
+            }
+        }
+    }
+
     void saveLoadRoundTrip()
     {
         SkinManager m(nullptr);

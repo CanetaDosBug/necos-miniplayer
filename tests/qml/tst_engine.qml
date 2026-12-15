@@ -23,6 +23,29 @@ TestCase {
         }
     }
 
+    // Every number the editor lets you pick must survive loading: SkinManager clamps element
+    // numbers to its own table, which has to cover the editor's ranges (and know every field).
+    function test_editorRangesFitTheLoadLimits() {
+        const limits = Skins.numberLimits();
+        const groups = [["fx", Schema.fxFields], ["react", Schema.reactFields], ["anim", Schema.animFields]];
+        for (const type of Schema.order)
+            groups.push([type, Schema.types[type].fields]);
+        for (const [group, fields] of groups) {
+            const known = {};
+            for (const f of fields) {
+                if (f.t !== "num" && f.t !== "slider" && f.t !== "corners")
+                    continue;
+                known[f.k] = true;
+                verify(f.min !== undefined && f.max !== undefined, group + "." + f.k + " has a range in the editor");
+                const r = limits[group] ? limits[group][f.k] : undefined;
+                verify(r !== undefined, group + "." + f.k + " is clamped on load");
+                verify(r[0] <= f.min && r[1] >= f.max, group + "." + f.k + ": load range " + r + " covers the editor's " + f.min + ".." + f.max);
+            }
+            for (const k in limits[group])
+                verify(known[k], group + "." + k + " is a numeric field of the editor");
+        }
+    }
+
     function test_tinyAndHugeSizesDoNotBreak() {
         for (const shape of Paths.shapes) {
             for (const [w, h] of [[1, 1], [4, 300], [2000, 2000]]) {

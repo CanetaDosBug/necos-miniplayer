@@ -12,7 +12,8 @@ ElementBase {
     readonly property string style: v("style")
     readonly property bool ring: style === "ring"
     readonly property bool linear: ["bar", "line", "glow", "wave"].indexOf(style) >= 0
-    readonly property real th: ring ? Math.min(v("thickness"), Math.min(width, height) / 2) : Math.min(v("thickness"), height)
+    // Never thinner than half a pixel: the dots and blocks below are counted from it.
+    readonly property real th: Math.max(0.5, ring ? Math.min(v("thickness"), Math.min(width, height) / 2) : Math.min(v("thickness"), height))
     readonly property bool hasKnob: v("knob") && (linear || ring)
     readonly property real knobSize: hasKnob ? Math.max(th * 2.2, 10) * v("knobSize") : 0
     readonly property real trackX: linear ? knobSize / 2 : 0
@@ -136,11 +137,13 @@ ElementBase {
     // ---- dots / blocks ----
     Row {
         id: dotsRow
+        objectName: "dots"
         visible: root.style === "dots" || root.style === "segments"
         anchors.verticalCenter: parent.verticalCenter
         readonly property bool blocks: root.style === "segments"
         readonly property real gap: blocks ? Math.max(1, root.th * 0.3) : root.th * 0.6
-        readonly property int count: Math.max(3, Math.floor((root.width + gap) / ((blocks ? root.th * 1.2 : root.th) + gap)))
+        // At most 200 of them, however wide and thin the bar is.
+        readonly property int count: Math.max(3, Math.min(200, Math.floor((root.width + gap) / ((blocks ? root.th * 1.2 : root.th) + gap))))
         readonly property real cell: (root.width - gap * (count - 1)) / count
         spacing: gap
         Repeater {

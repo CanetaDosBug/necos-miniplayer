@@ -5,28 +5,30 @@ Window {
     id: host
     property string skinJson
     property real renderScale: 2
+    // Never more than 8192 pixels on a side, however big the player and the scale.
+    readonly property real usedScale: Math.min(renderScale, 8192 / Math.max(1, renderer.width, renderer.height))
     property color background: "transparent"
     // `--size WxH`: shows the player resized to that size (0 = its designed size)
     property real viewWidth: 0
     property real viewHeight: 0
     color: background
-    width: Math.ceil(renderer.width * renderScale)
-    height: Math.ceil(renderer.height * renderScale)
+    width: Math.ceil(renderer.width * usedScale)
+    height: Math.ceil(renderer.height * usedScale)
     // Hidden, grabWindow() renders offscreen on the GPU. Animated sequences and HTML (Chromium)
     // need a really exposed window, so in those cases C++ shows it behind everything for a moment.
     visible: false
 
     Item {
-        scale: host.renderScale
+        scale: host.usedScale
         transformOrigin: Item.TopLeft
         SkinRenderer {
             id: renderer
             skin: host.skinJson ? JSON.parse(host.skinJson) : null
             demo: true
             forceDemo: true
-            pixelScale: host.renderScale
-            viewWidth: host.viewWidth > 0 ? host.viewWidth : designWidth
-            viewHeight: host.viewHeight > 0 ? host.viewHeight : designHeight
+            pixelScale: host.usedScale
+            viewWidth: host.viewWidth > 0 ? Math.min(4000, host.viewWidth) : designWidth
+            viewHeight: host.viewHeight > 0 ? Math.min(4000, host.viewHeight) : designHeight
         }
     }
 }

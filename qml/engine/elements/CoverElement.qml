@@ -151,7 +151,7 @@ ElementBase {
             paused: running && !(root.live && root.now && root.now.playing)
             from: 0
             to: 360
-            duration: root.v("spinSeconds") * 1000
+            duration: Math.max(200, root.v("spinSeconds") * 1000)
             loops: Animation.Infinite
         }
     }

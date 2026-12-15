@@ -10,6 +10,22 @@ ElementBase {
     readonly property real spd: v("speed")
     readonly property string iconName: kind === "hearts" ? "heart" : kind === "notes" ? "note" : kind === "stars" ? "star" : "paw"
 
+    // Limits that hold whatever the skin says: every live particle (an Icon item, for hearts and
+    // notes) costs memory, so there are never more than maxAlive at once, none lives longer than
+    // maxLife, and the ones that leave the element for good are let go.
+    readonly property int maxAlive: 400
+    readonly property int maxLife: 45000
+    // Long enough to cross the element at its speed (the slow midnight stars take 33 s).
+    readonly property real life: {
+        const dist = dir === "out" ? Math.min(width, height) / 2
+            : (dir === "left" || dir === "right") ? width : height;
+        return Math.min(maxLife, Math.max(700, dist / Math.max(1, spd) * 1000));
+    }
+    // Fewer per second when they live long, so the steady stream stays under maxAlive.
+    readonly property real rate: Math.min(Math.max(0, v("rate")), 120, maxAlive / (life / 1000))
+    // How far outside the element a particle may drift before it is removed.
+    readonly property real escapeMargin: Math.max(48, sz * 3)
+
     // Hearts, notes, stars, paws, sparkles, snow, bubbles or your own image. Paused (not
     // stopped) when the player rests, so particles freeze in place instead of vanishing.
     ParticleSystem {
@@ -26,12 +42,9 @@ ElementBase {
         y: root.dir === "up" ? root.height - 8 : root.dir === "out" ? root.height / 2 - 4 : 0
         width: root.dir === "out" || root.dir === "left" || root.dir === "right" ? 8 : root.width
         height: root.dir === "left" || root.dir === "right" ? root.height : 8
-        emitRate: root.v("rate")
-        lifeSpan: {
-            const dist = root.dir === "out" ? Math.min(root.width, root.height) / 2
-                : (root.dir === "left" || root.dir === "right") ? root.width : root.height;
-            return Math.max(700, dist / Math.max(1, root.spd) * 1000);
-        }
+        emitRate: root.rate
+        maximumEmitted: root.maxAlive
+        lifeSpan: root.life
         lifeSpanVariation: lifeSpan * 0.3
         size: root.sz
         sizeVariation: root.sz * 0.4
@@ -41,6 +54,22 @@ ElementBase {
             angleVariation: root.dir === "out" ? 180 : 18
             magnitude: root.spd
             magnitudeVariation: root.spd * 0.4
+        }
+    }
+
+    // Four bands around the element, `escapeMargin` away from it: a particle that gets there is gone.
+    Repeater {
+        model: 4
+        Age {
+            required property int index
+            readonly property real band: 1000
+            system: sys
+            lifeLeft: 0
+            once: true
+            x: index === 0 ? -root.escapeMargin - band : index === 1 ? root.width + root.escapeMargin : -root.escapeMargin - band
+            y: index === 2 ? -root.escapeMargin - band : index === 3 ? root.height + root.escapeMargin : -root.escapeMargin - band
+            width: index < 2 ? band : root.width + (root.escapeMargin + band) * 2
+            height: index < 2 ? root.height + (root.escapeMargin + band) * 2 : band
         }
     }
 
@@ -79,6 +108,8 @@ ElementBase {
     Connections {
         target: Audio
         enabled: root.live && root.visible && root.v("beatBurst")
-        function onBeatDetected(strength) { emitter.burst(Math.max(1, Math.round(root.v("burstCount") * strength))); }
+        function onBeatDetected(strength) {
+            emitter.burst(Math.max(1, Math.min(60, Math.round(root.v("burstCount") * Math.min(1, strength)))));
+        }
     }
 }

@@ -12,7 +12,9 @@ Item {
     property real strength: 1
     property real pixelScale: 1 // outside zoom, keeps the mip choice right
 
-    readonly property real pad: Math.ceil(radius + 2)
+    // Blur radius actually used: a huge one would only make a huge, empty texture.
+    readonly property real blurRadius: Math.max(0, Math.min(80, radius))
+    readonly property real pad: Math.ceil(blurRadius + 2)
     readonly property real res: 0.5 // the glow is blurry anyway: half resolution is plenty
     x: -pad + offsetX
     y: -pad + offsetY
@@ -34,10 +36,10 @@ Item {
         anchors.fill: parent
         readonly property var source: silhouette
         readonly property vector4d tint: Qt.vector4d(fx.color.r, fx.color.g, fx.color.b, fx.color.a)
-        readonly property point spread: Qt.point(fx.radius / Math.max(1, fx.width), fx.radius / Math.max(1, fx.height))
+        readonly property point spread: Qt.point(fx.blurRadius / Math.max(1, fx.width), fx.blurRadius / Math.max(1, fx.height))
         // Mip level whose texels span about a third of the radius, minus the level the GPU
         // already picks for drawing this texture at its on-screen size.
-        readonly property real lodBias: Math.max(0, Math.log2(Math.max(1, fx.radius / 3 * fx.res)))
+        readonly property real lodBias: Math.max(0, Math.log2(Math.max(1, fx.blurRadius / 3 * fx.res)))
                                         - Math.log2(fx.res / Math.max(0.25, Screen.devicePixelRatio * fx.pixelScale))
         readonly property real strength: fx.strength
         fragmentShader: "qrc:/shaders/glow.frag.qsb"

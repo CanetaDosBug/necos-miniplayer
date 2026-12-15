@@ -247,6 +247,51 @@ TestCase {
         compare(r.clickEffect, "hearts");
     }
 
+    // A hostile skin (huge or tiny numbers) must neither allocate without bound nor crash: the
+    // elements limit themselves, and loading the file clamps the numbers anyway.
+    function hostileSkin() {
+        return { format: "necos-miniplayer-skin", version: 2, meta: { name: "Hostile" }, canvas: { width: 300, height: 120 }, assets: {},
+                 elements: [
+                     { type: "progress", x: 0, y: 0, w: 4000, h: 10, props: { style: "dots", thickness: 0.0003 } },
+                     { type: "particles", x: 0, y: 0, w: 300, h: 4000, props: { kind: "hearts", rate: 1e6, burstCount: 1e7, speed: 0.001 } },
+                     { type: "text", x: 0, y: 0, w: 300, h: 40, props: { text: "big", size: 1e5 }, fx: { glow: 1, blur: 1e6 },
+                       react: { source: "bass", scale: 1e6 }, anim: { type: "pulse", speed: 1e9 } },
+                     { type: "cover", x: 0, y: 0, w: 80, h: 80, props: { spin: true, spinSeconds: 1e-5 } }
+                 ] };
+    }
+    function checkHostile(r) {
+        const dots = findChild(r.hostAt(0).content, "dots");
+        verify(dots && dots.count <= 200, "at most 200 dots: " + (dots ? dots.count : "?"));
+        const particles = r.hostAt(1).content;
+        verify(particles.rate <= 120, "particle rate " + particles.rate);
+        verify(particles.life <= particles.maxLife, "particle life " + particles.life);
+        verify(particles.rate * particles.life / 1000 <= particles.maxAlive + 1, "live particles stay bounded");
+        verify(r.hostAt(2).content.fontSize <= 400, "text size " + r.hostAt(2).content.fontSize);
+        verify(r.hostAt(2).scale <= 3.5, "react scale " + r.hostAt(2).scale);
+    }
+    function test_hostileNumbersStayBounded() {
+        // As is (the elements' own limits)...
+        const raw = createTemporaryObject(rendererComp, tc, { skin: hostileSkin() });
+        wait(300);
+        checkHostile(raw);
+        verify(grabImage(raw).width > 0);
+        // ...and saved and loaded back (clamped by SkinManager).
+        const id = Skins.saveSkin(JSON.stringify(hostileSkin()));
+        verify(id !== "");
+        const clean = JSON.parse(Skins.loadSkin(id));
+        compare(clean.elements[0].props.thickness, 0.5);
+        compare(clean.elements[1].props.rate, 120);
+        compare(clean.elements[1].props.burstCount, 60);
+        compare(clean.elements[2].fx.blur, 80);
+        compare(clean.elements[2].anim.speed, 10);
+        compare(clean.elements[3].props.spinSeconds, 0.2);
+        const r = createTemporaryObject(rendererComp, tc, { skin: clean });
+        wait(300);
+        checkHostile(r);
+        verify(grabImage(r).width > 0);
+        verify(Skins.deleteSkin(id));
+    }
+
     // Every volume look draws, in both orientations, opened and closed, without a warning.
     function test_everyVolumeLookRuns_data() {
         const rows = [];

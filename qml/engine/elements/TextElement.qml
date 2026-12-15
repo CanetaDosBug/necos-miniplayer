@@ -13,6 +13,7 @@ ElementBase {
     }
     readonly property bool scrolling: overflowMode === "marquee" && label.implicitWidth > width + 1
     readonly property int renderType: label.renderType
+    readonly property real fontSize: label.font.pixelSize
     property real offset: 0
 
     // ---- song change: the old line leaves while the new one comes in ----
@@ -130,7 +131,7 @@ ElementBase {
         // "" = the app font (bundled Adwaita Sans)
         font.family: root.fontIsAsset ? (fontLoader.status === FontLoader.Ready ? fontLoader.font.family : appFont.font.family)
                                       : (root.fontRef || appFont.font.family)
-        font.pixelSize: root.v("size")
+        font.pixelSize: Math.max(1, Math.min(400, root.v("size")))
         font.weight: Number(root.v("weight"))
         font.italic: root.v("italic")
         font.letterSpacing: root.v("spacing")

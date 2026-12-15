@@ -413,6 +413,96 @@ QString extensionForMime(const QString &mime)
     return ext.isEmpty() ? QStringLiteral("bin") : ext;
 }
 
+// Safe range of every number inside an element's props (per type), fx, react and anim. They
+// cover the editor's limits in qml/engine/Schema.js (tst_qml checks that each editor field has
+// one here that is at least as wide) and are looser where it costs nothing or a template needs it
+// (pill frames use radius 9999, the midnight stars drift at speed 4). Where a number decides how
+// many things get drawn or how big a texture is, the range is what keeps the player from
+// eating all the memory: a skin is something people send to each other.
+using Ranges = QHash<QString, std::pair<double, double>>;
+const QHash<QString, Ranges> &numberRanges()
+{
+    static const QHash<QString, Ranges> ranges = {
+        {QStringLiteral("frame"), {
+            {QStringLiteral("radius"), {0, 10000}}, {QStringLiteral("exponent"), {2, 40}}, {QStringLiteral("bump"), {2, 400}},
+            {QStringLiteral("sides"), {3, 64}}, {QStringLiteral("inner"), {0.01, 1}}, {QStringLiteral("morphSeconds"), {0.5, 120}},
+            {QStringLiteral("wobble"), {0, 2}}, {QStringLiteral("angle"), {-3600, 3600}}, {QStringLiteral("spin"), {0, 600}},
+            {QStringLiteral("fillBlur"), {0, 1}}, {QStringLiteral("fillDim"), {0, 1}}, {QStringLiteral("strokeWidth"), {0, 200}},
+            {QStringLiteral("strokeSpin"), {0.1, 600}}, {QStringLiteral("dashSpeed"), {0, 50}},
+            {QStringLiteral("dashLength"), {0.5, 400}}, {QStringLiteral("dashGap"), {0.5, 400}},
+            {QStringLiteral("gloss"), {0, 1}}, {QStringLiteral("glossSize"), {0.05, 1}}, {QStringLiteral("bevel"), {0, 1}},
+            {QStringLiteral("bevelSize"), {0, 400}}, {QStringLiteral("innerGlow"), {0, 1}}}},
+        {QStringLiteral("cover"), {
+            {QStringLiteral("radius"), {0, 10000}}, {QStringLiteral("transitionTime"), {0, 10000}}, {QStringLiteral("gloss"), {0, 1}},
+            {QStringLiteral("spinSeconds"), {0.2, 600}}, {QStringLiteral("holeSize"), {0, 1}}, {QStringLiteral("borderWidth"), {0, 400}}}},
+        {QStringLiteral("text"), {
+            {QStringLiteral("size"), {1, 400}}, {QStringLiteral("spacing"), {-50, 200}}, {QStringLiteral("lineHeight"), {0.3, 5}},
+            {QStringLiteral("transitionTime"), {0, 10000}}}},
+        {QStringLiteral("progress"), {{QStringLiteral("thickness"), {0.5, 200}}, {QStringLiteral("knobSize"), {0, 10}}}},
+        {QStringLiteral("button"), {
+            {QStringLiteral("iconScale"), {0, 3}}, {QStringLiteral("radius"), {0, 0.5}}, {QStringLiteral("gloss"), {0, 1}},
+            {QStringLiteral("bevel"), {0, 1}}}},
+        {QStringLiteral("visualizer"), {
+            {QStringLiteral("bands"), {1, 128}}, {QStringLiteral("gap"), {0, 0.95}}, {QStringLiteral("roundness"), {0, 1}},
+            {QStringLiteral("lineWidth"), {0.1, 50}}, {QStringLiteral("innerRadius"), {0, 1}}, {QStringLiteral("gain"), {0, 10}}}},
+        {QStringLiteral("orb"), {
+            {QStringLiteral("pulse"), {0, 2}}, {QStringLiteral("rippleSize"), {1, 6}}, {QStringLiteral("rippleWidth"), {0, 50}},
+            {QStringLiteral("coverSize"), {0, 1}}}},
+        {QStringLiteral("sticker"), {
+            {QStringLiteral("slice"), {0, 4000}}, {QStringLiteral("gifSpeed"), {0.01, 20}}, {QStringLiteral("speed"), {0.05, 20}},
+            {QStringLiteral("chromaTolerance"), {0, 1}}, {QStringLiteral("hue"), {-360, 360}}, {QStringLiteral("saturation"), {0, 4}},
+            {QStringLiteral("brightness"), {-1, 1}}}},
+        {QStringLiteral("particles"), {
+            {QStringLiteral("rate"), {0, 120}}, {QStringLiteral("size"), {1, 200}}, {QStringLiteral("speed"), {1, 1000}},
+            {QStringLiteral("burstCount"), {0, 60}}}},
+        {QStringLiteral("html"), {{QStringLiteral("zoom"), {0.1, 10}}}},
+        {QStringLiteral("liquid"), {
+            {QStringLiteral("blobs"), {1, 8}}, {QStringLiteral("size"), {0.1, 5}}, {QStringLiteral("speed"), {0, 10}},
+            {QStringLiteral("react"), {0, 3}}, {QStringLiteral("outlineWidth"), {0, 1}}}},
+        {QStringLiteral("volume"), {
+            {QStringLiteral("steps"), {1, 32}}, {QStringLiteral("barRadius"), {0, 100}}, {QStringLiteral("length"), {10, 4000}},
+            {QStringLiteral("iconScale"), {0, 3}}}},
+        {QStringLiteral("fx"), {
+            {QStringLiteral("glow"), {0, 1}}, {QStringLiteral("blur"), {0, 80}}, {QStringLiteral("spread"), {0, 1}},
+            {QStringLiteral("shadowX"), {-400, 400}}, {QStringLiteral("shadowY"), {-400, 400}}}},
+        {QStringLiteral("react"), {
+            {QStringLiteral("scale"), {0, 2}}, {QStringLiteral("bounce"), {-400, 400}}, {QStringLiteral("rotate"), {-720, 720}},
+            {QStringLiteral("opacity"), {0, 1}}, {QStringLiteral("glow"), {0, 1}}}},
+        {QStringLiteral("anim"), {{QStringLiteral("speed"), {0.05, 10}}, {QStringLiteral("amount"), {0, 10}}}},
+    };
+    return ranges;
+}
+
+// Numbers the table doesn't know (a newer app's fields) still can't be absurd.
+constexpr double kAnyNumberLimit = 10000;
+
+// Clamps the numbers of one props/fx/react/anim object. A known numeric field that holds anything
+// but a number is dropped (the element uses its default): QML would happily do math with "1e7".
+QJsonObject clampNumbers(QJsonObject obj, const QString &group)
+{
+    const Ranges ranges = numberRanges().value(group);
+    for (auto it = obj.begin(); it != obj.end();) {
+        const auto range = ranges.constFind(it.key());
+        const QJsonValue v = it.value();
+        const bool finite = v.isDouble() && std::isfinite(v.toDouble());
+        if (range != ranges.constEnd()) {
+            if (!finite) {
+                it = obj.erase(it);
+                continue;
+            }
+            *it = QJsonValue(std::clamp(v.toDouble(), range->first, range->second));
+        } else if (v.isDouble()) {
+            if (!finite) {
+                it = obj.erase(it);
+                continue;
+            }
+            *it = QJsonValue(std::clamp(v.toDouble(), -kAnyNumberLimit, kAnyNumberLimit));
+        }
+        ++it;
+    }
+    return obj;
+}
+
 double num(QStringView s)
 {
     QString t = s.toString().trimmed();
@@ -788,6 +878,10 @@ QString SkinManager::validate(QJsonObject &skin)
         }
         if (version < 2)
             migrateFromV1(el);
+        // The numbers inside: props by element type, the others by their own table.
+        el[QStringLiteral("props")] = clampNumbers(el.value(QStringLiteral("props")).toObject(), el.value(QStringLiteral("type")).toString());
+        for (const auto &k : {QStringLiteral("fx"), QStringLiteral("react"), QStringLiteral("anim")})
+            el[k] = clampNumbers(el.value(k).toObject(), k);
         // Per-corner radii: exactly four finite numbers, or nothing.
         QJsonObject props = el.value(QStringLiteral("props")).toObject();
         if (props.contains(QStringLiteral("corners"))) {
@@ -851,6 +945,35 @@ QString SkinManager::validate(QJsonObject &skin)
     }
     skin[QStringLiteral("assets")] = assets;
     return {};
+}
+
+QString SkinManager::validateJson(const QByteArray &json, QString *error)
+{
+    QString why;
+    QJsonObject obj;
+    if (json.size() > kMaxSkinBytes) {
+        why = tr("File too large (max. 40 MB)");
+    } else {
+        QJsonParseError pe;
+        obj = QJsonDocument::fromJson(json, &pe).object();
+        why = pe.error != QJsonParseError::NoError ? tr("This file is not a valid .neco player") : validate(obj);
+    }
+    if (error)
+        *error = why;
+    return why.isEmpty() ? QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact)) : QString();
+}
+
+QVariantMap SkinManager::numberLimits() const
+{
+    QVariantMap out;
+    const auto &all = numberRanges();
+    for (auto group = all.begin(); group != all.end(); ++group) {
+        QVariantMap fields;
+        for (auto it = group->begin(); it != group->end(); ++it)
+            fields.insert(it.key(), QVariantList{it->first, it->second});
+        out.insert(group.key(), fields);
+    }
+    return out;
 }
 
 QVariantMap SkinManager::fileToAsset(const QUrl &file) const

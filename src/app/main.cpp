@@ -227,7 +227,19 @@ int main(int argc, char *argv[])
             qCritical("Could not open %s", qPrintable(cli.value(renderOpt)));
             return 1;
         }
-        const QString skinText = QString::fromUtf8(f.readAll());
+        // Checked and cleaned exactly like a player you import.
+        QString error;
+        const QString skinText = SkinManager::validateJson(f.read(40 * 1024 * 1024 + 1), &error);
+        if (skinText.isEmpty()) {
+            qCritical("%s: %s", qPrintable(cli.value(renderOpt)), qPrintable(error));
+            return 1;
+        }
+        // The picture stays a sane size whatever the command line says.
+        bool scaleOk = false;
+        const double scale = qBound(0.25, cli.value(scaleOpt).toDouble(&scaleOk), 8.0);
+        const QString size = cli.value(sizeOpt);
+        const double viewW = qBound(0.0, size.section(QLatin1Char('x'), 0, 0).toDouble(), 4000.0);
+        const double viewH = qBound(0.0, size.section(QLatin1Char('x'), 1, 1).toDouble(), 4000.0);
         const bool hasHtml = skinText.contains(QLatin1String("\"type\": \"html\"")) || skinText.contains(QLatin1String("\"type\":\"html\""));
         int frames = qMax(1, cli.value(framesOpt).toInt());
         if (hasHtml && frames > 1) {
@@ -239,9 +251,9 @@ int main(int argc, char *argv[])
         engine.setInitialProperties({
             {QStringLiteral("skinJson"), skinText},
             {QStringLiteral("background"), QColor::fromString(cli.value(bgOpt))},
-            {QStringLiteral("renderScale"), cli.value(scaleOpt).toDouble()},
-            {QStringLiteral("viewWidth"), cli.value(sizeOpt).section(QLatin1Char('x'), 0, 0).toDouble()},
-            {QStringLiteral("viewHeight"), cli.value(sizeOpt).section(QLatin1Char('x'), 1, 1).toDouble()},
+            {QStringLiteral("renderScale"), scaleOk ? scale : 2.0},
+            {QStringLiteral("viewWidth"), viewW},
+            {QStringLiteral("viewHeight"), viewH},
         });
         audio.setSimulate(true);
         audio.setActive(true);

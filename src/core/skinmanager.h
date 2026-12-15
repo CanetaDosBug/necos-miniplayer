@@ -66,6 +66,11 @@ public:
 
     // Sanitizes a player that came from outside. "" = ok, else an error message.
     static QString validate(QJsonObject &skin);
+    // The same for a player's raw file contents (e.g. a file given on the command line): the
+    // sanitized JSON, or "" with the reason in `error`.
+    static QString validateJson(const QByteArray &json, QString *error = nullptr);
+    // The ranges validate() clamps element numbers to: {type or "fx"/"react"/"anim": {key: [lo, hi]}}.
+    Q_INVOKABLE QVariantMap numberLimits() const;
     static QVariantMap svgToPath(const QByteArray &svg);
 
 signals:
