@@ -496,12 +496,17 @@ void MediaController::updatePalette()
         QNetworkRequest req(u);
         req.setTransferTimeout(8000);
         m_artReply = m_nam->get(req);
-        // Album art is small: anything bigger than kMaxArtBytes is dropped while it downloads,
-        // instead of being kept in memory to the end first.
+        // Album art is small: anything bigger than kMaxArtBytes is dropped as soon as that shows
+        // (announced size, or what arrived so far), instead of being kept in memory to the end.
+        // The read buffer stops the download right past the limit, whatever the network's speed.
         static constexpr qint64 kMaxArtBytes = 8 * 1024 * 1024;
-        m_artReply->setReadBufferSize(kMaxArtBytes + 1);
-        connect(m_artReply, &QNetworkReply::downloadProgress, this, [reply = m_artReply.data()](qint64 received, qint64 total) {
-            if (received > kMaxArtBytes || total > kMaxArtBytes)
+        m_artReply->setReadBufferSize(kMaxArtBytes + 256 * 1024);
+        connect(m_artReply, &QNetworkReply::metaDataChanged, this, [reply = m_artReply.data()] {
+            if (reply->header(QNetworkRequest::ContentLengthHeader).toLongLong() > kMaxArtBytes)
+                reply->abort();
+        });
+        connect(m_artReply, &QNetworkReply::readyRead, this, [reply = m_artReply.data()] {
+            if (reply->bytesAvailable() > kMaxArtBytes)
                 reply->abort();
         });
         connect(m_artReply, &QNetworkReply::finished, this, [this, url, reply = m_artReply.data()] {

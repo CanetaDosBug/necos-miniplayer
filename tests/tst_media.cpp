@@ -10,6 +10,8 @@
 #include <QDBusObjectPath>
 #include <QImage>
 #include <QStandardPaths>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <QtTest>
 
 class FakeMpris;
@@ -395,6 +397,46 @@ private slots:
         mc.toggleLike();
         QVERIFY(!mc.liked());
         QCOMPARE(mc.likedSongs().size(), before);
+        mc.setPreferredPlayer({});
+    }
+
+    // Album art from the web that never ends (or is just huge) is dropped once it passes 8 MB,
+    // instead of piling up in memory.
+    void bigCoverDownloadsStopEarly()
+    {
+        QTcpServer server;
+        QVERIFY(server.listen(QHostAddress::LocalHost));
+        qint64 sent = 0;
+        bool closed = false;
+        connect(&server, &QTcpServer::newConnection, this, [&] {
+            QTcpSocket *s = server.nextPendingConnection();
+            auto pump = [s, &sent] { // an endless "image", 256 KB at a time
+                static const QByteArray chunk(256 * 1024, 'x');
+                while (s->property("started").toBool() && s->state() == QAbstractSocket::ConnectedState && s->bytesToWrite() < 1024 * 1024) {
+                    s->write(chunk);
+                    sent += chunk.size();
+                }
+            };
+            connect(s, &QTcpSocket::readyRead, s, [s, pump] {
+                s->readAll();
+                if (!s->property("started").toBool()) {
+                    s->write("HTTP/1.1 200 OK\r\nContent-Type: image/jpeg\r\nConnection: close\r\n\r\n");
+                    s->setProperty("started", true);
+                    pump();
+                }
+            });
+            connect(s, &QTcpSocket::bytesWritten, s, pump);
+            connect(s, &QTcpSocket::disconnected, s, [&closed] { closed = true; });
+        });
+        MediaController mc(nullptr);
+        FakeMpris fake("necotest9", "Big Art");
+        fake.player->m_meta["mpris:artUrl"] = QStringLiteral("http://127.0.0.1:%1/huge.jpg").arg(server.serverPort());
+        mc.setPreferredPlayer(fake.service);
+        QElapsedTimer t;
+        t.start();
+        QTRY_VERIFY_WITH_TIMEOUT(closed, 15000);
+        QVERIFY2(t.elapsed() < 6000, "stopped by its size, not by the 8 s transfer timeout");
+        QVERIFY2(sent < 24 * 1024 * 1024, qPrintable(QString::number(sent)));
         mc.setPreferredPlayer({});
     }
 
