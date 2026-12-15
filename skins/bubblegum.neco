@@ -44,7 +44,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "stretch"
+   }
   },
   {
    "type": "frame",
@@ -71,7 +75,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "sticker",
@@ -95,7 +103,11 @@
     "amount": 2
    },
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
   },
   {
    "type": "sticker",
@@ -119,7 +131,11 @@
     "amount": 2
    },
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "bottom"
+   }
   },
   {
    "type": "sticker",
@@ -143,7 +159,11 @@
     "amount": 2
    },
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
   },
   {
    "type": "cover",
@@ -165,7 +185,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -190,7 +214,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -215,7 +243,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "progress",
@@ -239,7 +271,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -260,7 +296,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -282,7 +322,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -303,7 +347,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -325,10 +373,19 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
   }
  ],
  "window": {
-  "songChange": "pulse"
+  "songChange": "pulse",
+  "resize": "free",
+  "minWidth": 323,
+  "maxWidth": 760,
+  "minHeight": 168,
+  "maxHeight": 218
  }
 }

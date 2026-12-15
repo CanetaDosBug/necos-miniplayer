@@ -46,7 +46,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "stretch"
+   }
   },
   {
    "type": "cover",
@@ -69,7 +73,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -93,7 +101,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -115,7 +127,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "progress",
@@ -137,7 +153,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -159,7 +179,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -184,7 +208,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -206,7 +234,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "visualizer",
@@ -229,7 +261,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
   },
   {
    "type": "volume",
@@ -242,17 +278,30 @@
    "opacity": 1,
    "visible": true,
    "props": {
+    "style": "bubble",
+    "direction": "up",
     "color": "#ffffffff",
     "bg": "#26ffffff",
     "fillColor": "#ff00ff9d",
     "track": "#3300ff9d",
-    "length": 110
+    "length": 71
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
   }
- ]
+ ],
+ "window": {
+  "resize": "free",
+  "minWidth": 388,
+  "maxWidth": 776,
+  "minHeight": 156,
+  "maxHeight": 203
+ }
 }

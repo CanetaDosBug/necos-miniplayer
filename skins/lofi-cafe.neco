@@ -45,7 +45,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "stretch"
+   }
   },
   {
    "type": "frame",
@@ -70,7 +74,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "cover",
@@ -91,7 +99,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -114,7 +126,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -137,7 +153,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "progress",
@@ -159,7 +179,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -180,7 +204,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -202,7 +230,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -223,7 +255,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "sticker",
@@ -246,7 +282,18 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "playpause"
+   "click": "playpause",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
   }
- ]
+ ],
+ "window": {
+  "resize": "free",
+  "minWidth": 388,
+  "maxWidth": 776,
+  "minHeight": 168,
+  "maxHeight": 218
+ }
 }

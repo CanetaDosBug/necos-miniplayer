@@ -236,6 +236,7 @@
    "opacity": 1,
    "visible": true,
    "props": {
+    "style": "bubble",
     "direction": "up",
     "color": "auto:light/85",
     "bg": "#33000000",

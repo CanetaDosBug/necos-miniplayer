@@ -201,7 +201,7 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "direction": "up",
+    "style": "knob",
     "color": "#ff4a1d14",
     "bg": "#fff6e7c8",
     "fillColor": "#ffd9534a",
@@ -301,5 +301,10 @@
    "show": "always",
    "click": "none"
   }
- ]
+ ],
+ "window": {
+  "resize": "scale",
+  "minWidth": 185,
+  "maxWidth": 581
+ }
 }

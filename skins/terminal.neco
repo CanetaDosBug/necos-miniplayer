@@ -42,7 +42,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "stretch"
+   }
   },
   {
    "type": "frame",
@@ -71,7 +75,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
   },
   {
    "type": "button",
@@ -95,7 +103,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
   },
   {
    "type": "button",
@@ -119,7 +131,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
   },
   {
    "type": "button",
@@ -143,7 +159,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
   },
   {
    "type": "text",
@@ -166,7 +186,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "center",
+    "v": "top"
+   }
   },
   {
    "type": "text",
@@ -189,7 +213,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -215,7 +243,11 @@
     "amount": 1
    },
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -238,7 +270,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -260,7 +296,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "progress",
@@ -282,7 +322,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -306,7 +350,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -328,7 +376,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -350,7 +402,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -372,7 +428,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "visualizer",
@@ -396,10 +456,19 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
   }
  ],
  "window": {
-  "chrome": "never"
+  "chrome": "never",
+  "resize": "free",
+  "minWidth": 323,
+  "maxWidth": 760,
+  "minHeight": 170,
+  "maxHeight": 221
  }
 }

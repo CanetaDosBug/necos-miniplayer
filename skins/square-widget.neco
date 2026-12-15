@@ -120,19 +120,20 @@
   {
    "type": "volume",
    "name": "Volume",
-   "x": 194,
-   "y": 90,
-   "w": 28,
-   "h": 28,
+   "x": 132,
+   "y": 92,
+   "w": 90,
+   "h": 24,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
+    "style": "slider",
+    "direction": "right",
     "color": "auto:light/85",
     "bg": "#33000000",
     "fillColor": "auto:light",
-    "track": "auto:light/25",
-    "length": 90
+    "track": "auto:light/25"
    },
    "fx": {},
    "react": {},

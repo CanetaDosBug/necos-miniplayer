@@ -48,7 +48,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "stretch"
+   }
   },
   {
    "type": "frame",
@@ -80,7 +84,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "stretch"
+   }
   },
   {
    "type": "frame",
@@ -110,7 +118,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "visualizer",
@@ -134,7 +146,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -158,7 +174,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -181,7 +201,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -204,7 +228,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -229,7 +257,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -254,7 +286,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -277,7 +313,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
   },
   {
    "type": "progress",
@@ -300,7 +340,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -324,7 +368,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
   },
   {
    "type": "progress",
@@ -349,7 +397,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -372,7 +424,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -395,7 +451,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -417,7 +477,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -440,30 +504,39 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "volume",
    "name": "Volume",
-   "x": 232,
+   "x": 174,
    "y": 170,
-   "w": 28,
+   "w": 86,
    "h": 28,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "color": "#ff0b4d9e",
+    "style": "slider",
+    "direction": "right",
+    "color": "#ffeaf6ff",
     "bg": "#ffcfe9ff",
-    "fillColor": "#ff1e7fe0",
-    "track": "#331462c6",
-    "length": 100
+    "fillColor": "#ffffffff",
+    "track": "#400b4d9e"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "center",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -486,12 +559,21 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
   }
  ],
  "window": {
   "songChange": "shine",
   "clickEffect": "ring",
-  "clickColor": "#ccffffff"
+  "clickColor": "#ccffffff",
+  "resize": "free",
+  "minWidth": 388,
+  "maxWidth": 776,
+  "minHeight": 236,
+  "maxHeight": 307
  }
 }

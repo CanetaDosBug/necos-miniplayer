@@ -42,7 +42,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "stretch"
+   }
   },
   {
    "type": "particles",
@@ -68,7 +72,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "stretch"
+   }
   },
   {
    "type": "sticker",
@@ -95,7 +103,11 @@
     "amount": 1
    },
    "show": "always",
-   "click": "playpause"
+   "click": "playpause",
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
   },
   {
    "type": "cover",
@@ -118,7 +130,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -140,7 +156,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -161,7 +181,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "progress",
@@ -183,7 +207,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -204,7 +232,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -229,7 +261,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -250,19 +286,25 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "volume",
    "name": "Volume",
-   "x": 318,
+   "x": 258,
    "y": 104,
-   "w": 28,
+   "w": 88,
    "h": 28,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
+    "style": "slider",
+    "direction": "right",
     "color": "#ffffb27a",
     "bg": "#33000000",
     "fillColor": "#ffff8a3d",
@@ -273,7 +315,18 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
   }
- ]
+ ],
+ "window": {
+  "resize": "free",
+  "minWidth": 380,
+  "maxWidth": 760,
+  "minHeight": 164,
+  "maxHeight": 213
+ }
 }

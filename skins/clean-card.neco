@@ -266,11 +266,13 @@
    "opacity": 1,
    "visible": true,
    "props": {
+    "style": "bubble",
+    "direction": "up",
     "color": "#ff1d1b24",
     "bg": "#0f1d1b24",
     "fillColor": "#ff1d1b24",
     "track": "#1f1d1b24",
-    "length": 110
+    "length": 59
    },
    "fx": {},
    "react": {},
@@ -287,7 +289,7 @@
   "resize": "free",
   "minWidth": 300,
   "maxWidth": 640,
-  "minHeight": 116,
+  "minHeight": 136,
   "maxHeight": 180
  }
 }

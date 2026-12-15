@@ -49,7 +49,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "stretch"
+   }
   },
   {
    "type": "frame",
@@ -80,7 +84,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
   },
   {
    "type": "text",
@@ -107,7 +115,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
   },
   {
    "type": "button",
@@ -133,7 +145,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
   },
   {
    "type": "button",
@@ -159,7 +175,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
   },
   {
    "type": "button",
@@ -186,7 +206,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
   },
   {
    "type": "frame",
@@ -214,7 +238,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "stretch"
+   }
   },
   {
    "type": "cover",
@@ -243,7 +271,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -266,7 +298,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "text",
@@ -288,7 +324,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "progress",
@@ -313,7 +353,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "frame",
@@ -343,7 +387,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -364,7 +412,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "center",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -388,7 +440,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "center",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -409,7 +465,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "center",
+    "v": "center"
+   }
   },
   {
    "type": "button",
@@ -431,7 +491,11 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "center",
+    "v": "center"
+   }
   },
   {
    "type": "volume",
@@ -444,22 +508,33 @@
    "opacity": 1,
    "visible": true,
    "props": {
+    "style": "bubble",
+    "direction": "up",
     "color": "#ff2a4a6a",
     "bg": "#00ffffff",
     "fillColor": "#ff36a2ff",
     "track": "#331e3a5c",
-    "length": 110
+    "length": 100
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none"
+   "click": "none",
+   "pin": {
+    "h": "center",
+    "v": "center"
+   }
   }
  ],
  "window": {
   "chrome": "never",
   "songChange": "shine",
-  "clickEffect": "glow"
+  "clickEffect": "glow",
+  "resize": "free",
+  "minWidth": 388,
+  "maxWidth": 776,
+  "minHeight": 236,
+  "maxHeight": 307
  }
 }

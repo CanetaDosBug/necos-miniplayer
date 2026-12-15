@@ -237,7 +237,7 @@
   "resize": "free",
   "minWidth": 290,
   "maxWidth": 640,
-  "minHeight": 92,
+  "minHeight": 112,
   "maxHeight": 140
  }
 }

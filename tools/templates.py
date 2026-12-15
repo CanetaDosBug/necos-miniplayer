@@ -58,9 +58,10 @@ def button(name, x, y, s, action, **p):
     return E("button", name, x, y, s, s, p, o)
 
 
-def volume(name, x, y, s, **p):
+def volume(name, x, y, s, w=None, **p):
+    """A volume control, `s` tall (and `w` wide when it is an always-there slider or bars)."""
     o = {k: p.pop(k) for k in list(p) if k in META}
-    return E("volume", name, x, y, s, s, p, o)
+    return E("volume", name, x, y, w or s, s, p, o)
 
 
 def controls(x, y, color, play_bg=None, play_color=None, small=28, big=36, gap=6, style="circle", fx=None, show="always", pin=None):
@@ -165,7 +166,7 @@ skin("neon-hud", "Neon HUD", "A sci-fi panel with a spinning neon border that gl
     button("Shuffle", 238, 96, 26, "shuffle", style="plain", color="#8800f0ff", activeColor=C2),
     button("Repeat", 268, 96, 26, "repeat", style="plain", color="#8800f0ff", activeColor=C2),
     button("Like", 298, 96, 26, "like", style="plain", color="#8800f0ff", activeColor=C2),
-    volume("Volume", 330, 95, 28, color=C1, bg="#33000000", fillColor=C1, track="#3300f0ff", length=120),
+    volume("Volume", 330, 95, 28, style="bubble", direction="up", color=C1, bg="#33000000", fillColor=C1, track="#3300f0ff", length=120),
 ])
 
 # 3 ─ Living Cover (free resize) ────────────────────────────────────────────────────────────
@@ -182,7 +183,7 @@ skin("living-cover", "Living Cover", "The background is the blurred album art, a
     text("Time", 150, 111, 70, 18, "{position} / {duration}", size=11, color="auto:light/70", overflow="elide", pin=LEFT_MID, hideBelowW=386),
     *controls(226, 104, "auto:light", play_bg="auto:main", play_color="auto:text", small=26, big=32,
               fx={"glow": 0.35, "glowColor": "auto:main/80"}, pin=RIGHT_MID),
-    volume("Volume", 330, 106, 28, color="auto:light", bg="#33000000", fillColor="auto:main", track="auto:light/25", length=120, pin=RIGHT_MID),
+    volume("Volume", 330, 106, 28, style="bubble", direction="up", color="auto:light", bg="#33000000", fillColor="auto:main", track="auto:light/25", length=120, pin=RIGHT_MID),
 ], window={"resize": "free", "minWidth": 330, "maxWidth": 720, "minHeight": 144, "maxHeight": 220})
 
 # 4 ─ Bass Orb ──────────────────────────────────────────────────────────────────────────────
@@ -211,7 +212,7 @@ skin("prism", "Prism", "A rainbow border that keeps turning, with a rainbow spec
     progress("Progress", 140, 78, 216, 12, style="bar", thickness=5, color="#ffff5e7e", color2="#ff6e7bff", track="#22ffffff", knob=True, pin=FILL_X),
     *controls(140, 94, "#ffe8e4f5", play_bg="#ffffffff", play_color="#ff1b1726", small=26, big=32, pin=LEFT_MID),
     viz("Rainbow spectrum", 248, 96, 68, 28, style="bars", bands=10, rainbow=True, gap=0.35, roundness=1, pin=FILL_X, hideBelowW=350),
-    volume("Volume", 328, 96, 28, color="#ffe8e4f5", bg="#26ffffff", fillColor="#ff5effc0", track="#22ffffff", length=110, pin=RIGHT_MID),
+    volume("Volume", 328, 96, 28, style="bubble", direction="up", color="#ffe8e4f5", bg="#26ffffff", fillColor="#ff5effc0", track="#22ffffff", length=110, pin=RIGHT_MID),
 ], window={"resize": "free", "minWidth": 330, "maxWidth": 700, "minHeight": 136, "maxHeight": 200})
 
 # 6 ─ Frosted Glass (free resize) ───────────────────────────────────────────────────────────
@@ -246,7 +247,7 @@ skin("vinyl-deck", "Vinyl Deck", "A record player in warm wood: the album art sp
              knobColor="#fff6e8d6"),
     button("Like", 174, 108, 26, "like", style="plain", color="#ffcfae8c", activeColor="#ffff8f8f"),
     *controls(220, 105, "#ffe6cfb3", play_bg="#ffd9a46b", play_color="#ff2a1b11", small=26, big=32),
-    volume("Volume", 334, 107, 28, color="#ffe6cfb3", bg="#33000000", fillColor="#ffd9a46b", track="#33f6e8d6", length=100),
+    volume("Volume", 332, 106, 30, style="knob", color="#ffe6cfb3", bg="#ff4a3828", fillColor="#ffd9a46b", track="#33f6e8d6", length=100),
 ])
 
 # 8 ─ Cassette ──────────────────────────────────────────────────────────────────────────────
@@ -375,7 +376,7 @@ skin("clean-card", "Clean Card", "A crisp light widget, at home on bright wallpa
     progress("Progress", 124, 68, 214, 10, style="bar", thickness=4, color=INK, color2=INK, track="#1a1d1b24", knob=True, knobColor=INK, pin=FILL_X),
     text("Time", 124, 88, 56, 18, "{position}", size=10, color="#ff9c98ab", overflow="elide", pin=LEFT_MID, hideBelowW=362),
     *controls(187, 82, INK, play_bg=INK, play_color="#ffffffff", small=24, big=28, pin=CENTER_MID),
-    volume("Volume", 312, 83, 26, color=INK, bg="#0f1d1b24", fillColor=INK, track="#1f1d1b24", length=110, pin=RIGHT_MID),
+    volume("Volume", 312, 83, 26, style="bubble", direction="up", color=INK, bg="#0f1d1b24", fillColor=INK, track="#1f1d1b24", length=110, pin=RIGHT_MID),
 ], window={"resize": "free", "minWidth": 300, "maxWidth": 640, "minHeight": 116, "maxHeight": 180})
 
 # 14 ─ Cyber Glitch ─────────────────────────────────────────────────────────────────────────
@@ -398,7 +399,7 @@ skin("cyber-glitch", "Cyber Glitch", "Targeting brackets, an oscilloscope, and a
     button("Next", 200, 96, 26, "next", style="outline", color=G1, activeColor=G2),
     button("Shuffle", 236, 96, 26, "shuffle", style="plain", color="#8800ff9c", activeColor=G2),
     button("Like", 266, 96, 26, "like", style="plain", color="#8800ff9c", activeColor=G2),
-    volume("Volume", 332, 95, 28, color=G1, bg="#2200ff9c", fillColor=G1, track="#3300ff9c", length=110),
+    volume("Volume", 304, 98, 22, w=56, style="bars", steps=7, barRadius=0, color=G1, bg="#2200ff9c", fillColor=G1, track="#3300ff9c", length=110),
 ])
 
 # 15 ─ Lofi Café ────────────────────────────────────────────────────────────────────────────
@@ -443,7 +444,7 @@ skin("midnight", "Midnight", "A quiet navy night: a floating moon, drifting star
     progress("Progress", 144, 80, 156, 10, style="line", thickness=4, color="#fff8e7b0", color2="#ffffd98a", track="#22f8e7b0", knob=False),
     text("Remaining", 306, 77, 40, 16, "{remaining}", font=SERIF, size=10, align="right", color="#889aa3d1", overflow="elide"),
     *controls(144, 96, "#ffc9cff0", play_bg="#fff8e7b0", play_color="#ff10163a", small=26, big=30),
-    volume("Volume", 318, 97, 28, color="#ffc9cff0", bg="#26000000", fillColor="#fff8e7b0", track="#33c9cff0", length=100),
+    volume("Volume", 262, 97, 28, w=84, style="slider", direction="right", color="#ffc9cff0", bg="#26000000", fillColor="#fff8e7b0", track="#33c9cff0", length=100),
 ])
 
 # 18 ─ Mini Bubble (scales as a whole) ──────────────────────────────────────────────────────
@@ -487,7 +488,7 @@ skin("ocean", "Ocean", "Deep blue waves with bubbles rising to the surface.",
     text("Artist", 134, 56, 216, 18, "{artist}", size=12, color="#ff9fdcf0"),
     progress("Progress", 134, 80, 216, 12, style="wave", thickness=5, color="#ff7fdcff", track="#267fdcff", knob=False),
     *controls(134, 98, "#ffbfeeff", play_bg="#ff1f9fd0", play_color="#ffffffff", small=26, big=32, fx={"glow": 0.3, "glowColor": "#887fdcff"}),
-    volume("Volume", 322, 100, 28, color="#ffbfeeff", bg="#33000000", fillColor="#ff7fdcff", track="#337fdcff", length=110),
+    volume("Volume", 254, 100, 28, w=96, style="slider", direction="right", color="#ffbfeeff", bg="#33000000", fillColor="#ff7fdcff", track="#337fdcff", length=110),
 ])
 
 # 21 ─ Pixel Retro ──────────────────────────────────────────────────────────────────────────
@@ -523,7 +524,7 @@ skin("rgb-gamer", "RGB Gamer", "Chamfered corners and an RGB border that cycles 
     button("Play / pause", 166, 94, 30, "playpause", style="outline", color=R1, activeColor=R1, fx={"glow": 0.4, "glowColor": "#cc00ff9d"}),
     button("Next", 202, 96, 26, "next", style="outline", color="#ffffffff", activeColor=R1),
     viz("RGB bars", 240, 94, 80, 30, style="bars", bands=12, rainbow=True, gap=0.3, roundness=0.2),
-    volume("Volume", 330, 95, 28, color="#ffffffff", bg="#26ffffff", fillColor=R1, track="#3300ff9d", length=110),
+    volume("Volume", 330, 95, 28, style="bubble", direction="up", color="#ffffffff", bg="#26ffffff", fillColor=R1, track="#3300ff9d", length=110),
 ])
 
 # 23 ─ Sakura ───────────────────────────────────────────────────────────────────────────────
@@ -555,7 +556,7 @@ skin("spooky", "Spooky", "A friendly little ghost, pumpkin orange and fireflies.
     text("Artist", 138, 60, 208, 18, "{artist}", size=12, color="#ffb69bd6"),
     progress("Progress", 138, 84, 208, 12, style="dots", thickness=7, color="#ffff8a3d", track="#33ff8a3d"),
     *controls(138, 102, "#ffffb27a", play_bg="#ffff8a3d", play_color="#ff2d1444", small=26, big=32, fx={"glow": 0.3, "glowColor": "#99ff8a3d"}),
-    volume("Volume", 318, 104, 28, color="#ffffb27a", bg="#33000000", fillColor="#ffff8a3d", track="#33ff8a3d", length=100),
+    volume("Volume", 258, 104, 28, w=88, style="slider", direction="right", color="#ffffb27a", bg="#33000000", fillColor="#ffff8a3d", track="#33ff8a3d", length=100),
 ])
 
 # 25 ─ Strawberry Milk ──────────────────────────────────────────────────────────────────────
@@ -628,7 +629,7 @@ skin("album-card", "Album Card", "A portrait card: big album art over its own bl
              knobColor="#ffffffff"),
     button("Like", 28, 210, 26, "like", style="plain", color="auto:light/85", activeColor="auto:light"),
     *controls(63, 208, "auto:light", play_bg="#ffffffff", play_color="auto:dark", small=26, big=30),
-    volume("Volume", 166, 210, 26, direction="up", color="auto:light/85", bg="#33000000", fillColor="auto:light", track="auto:light/25", length=110),
+    volume("Volume", 166, 210, 26, style="bubble", direction="up", color="auto:light/85", bg="#33000000", fillColor="auto:light", track="auto:light/25", length=110),
 ], window={"resize": "scale", "minWidth": 170, "maxWidth": 400})
 
 # 29 ─ Lava Lamp (portrait) ─────────────────────────────────────────────────────────────────
@@ -657,7 +658,7 @@ skin("jelly", "Jelly", "A wobbly jelly around the album art that changes form on
     progress("Progress", 60, 189, 120, 8, style="dots", thickness=6, color="#ffff86c8", track="#33a37cff"),
     button("Like", 26, 206, 26, "like", style="plain", color="#ffb59bd6", activeColor="#ffff5ca8"),
     *controls(73, 204, "#ff9a83b0", play_bg="#ffff86c8", play_color="#ffffffff", small=26, big=30),
-    volume("Volume", 186, 205, 28, direction="up", color="#ffb59bd6", bg="#1aa37cff", fillColor="#ffff86c8", track="#26a37cff", length=100),
+    volume("Volume", 186, 205, 28, style="bubble", direction="up", color="#ffb59bd6", bg="#1aa37cff", fillColor="#ffff86c8", track="#26a37cff", length=100),
 ], window={"songChange": "pulse"})
 
 # 31 ─ Polaroid (portrait) ──────────────────────────────────────────────────────────────────
@@ -691,7 +692,7 @@ skin("retro-radio", "Retro Radio", "A 50s tabletop radio: the speaker grille dan
     text("Artist", 38, 137, 188, 17, "{artist}", font=SERIF, size=11, italic=True, color="#ff8a4a36"),
     progress("Tuning needle", 38, 155, 188, 12, style="line", thickness=2, color=BROWN, color2=BROWN, track="#334a1d14", knob=True,
              knobColor=RED, knobSize=1.2),
-    volume("Volume knob", 30, 188, 34, direction="up", color=BROWN, bg=CREAM, fillColor=RED, track="#334a1d14", length=120),
+    volume("Volume knob", 30, 188, 34, style="knob", color=BROWN, bg=CREAM, fillColor=RED, track="#334a1d14", length=120),
     button("Previous", 76, 191, 28, "previous", style="plain", color=CREAM),
     button("Play / pause", 112, 185, 40, "playpause", style="circle", bg=CREAM, color=RED),
     button("Next", 160, 191, 28, "next", style="plain", color=CREAM),
@@ -707,7 +708,7 @@ skin("square-widget", "Square Widget", "A home-screen style square: the art, the
     text("App", 132, 28, 90, 16, "{player}", size=10, weight="600", uppercase=True, spacing=1, align="right", color="auto:light/70",
          overflow="elide"),
     button("Like", 196, 56, 26, "like", style="plain", color="auto:light/85", activeColor="auto:light"),
-    volume("Volume", 194, 90, 28, color="auto:light/85", bg="#33000000", fillColor="auto:light", track="auto:light/25", length=90),
+    volume("Volume", 132, 92, 24, w=90, style="slider", direction="right", color="auto:light/85", bg="#33000000", fillColor="auto:light", track="auto:light/25"),
     text("Title", 26, 128, 196, 22, "{title}", size=16, weight="700", color="#ffffffff"),
     text("Artist", 26, 150, 196, 17, "{artist}", size=12, color="auto:light/80"),
     progress("Progress", 26, 173, 196, 10, style="bar", thickness=4, color="auto:light", color2="auto:light", track="auto:light/20", knob=True,
@@ -736,7 +737,7 @@ skin("kitty-window", "Kitty Window", "A kitty sits on the windowsill while the a
     text("Artist", 26, 158, 188, 17, "{artist}", size=12, align="center", color="#ffc27a96"),
     button("Like", 33, 184, 26, "like", style="plain", color="#ffe28aa2", activeColor="#ffff5c93"),
     *controls(69, 182, "#ffe28aa2", play_bg=PINK, play_color="#ffffffff", small=26, big=30, gap=10),
-    volume("Volume", 181, 184, 26, direction="up", color="#ffe28aa2", bg="#1aff94bd", fillColor=PINK, track="#26ff94bd", length=90),
+    volume("Volume", 181, 184, 26, style="bubble", direction="up", color="#ffe28aa2", bg="#1aff94bd", fillColor=PINK, track="#26ff94bd", length=90),
 ])
 
 # 35 ─ Pulse (square) ───────────────────────────────────────────────────────────────────────
@@ -754,7 +755,7 @@ skin("pulse", "Pulse", "A neon shape that jumps to a new form on every beat arou
     text("Artist", 26, 170, 200, 17, "{artist}", size=12, align="center", color="#ffd6b8ff"),
     button("Like", 36, 197, 26, "like", style="plain", color="#ffd6b8ff", activeColor="#ffff3df0"),
     *controls(78, 194, "#ffe9dcff", play_bg="#ffff3df0", play_color="#ffffffff", small=26, big=32, fx={"glow": 0.4, "glowColor": "#ccff3df0"}),
-    volume("Volume", 188, 196, 28, direction="up", color="#ffe9dcff", bg="#26ffffff", fillColor="#ff3dd5ff", track="#26ffffff", length=110),
+    volume("Volume", 188, 196, 28, style="bubble", direction="up", color="#ffe9dcff", bg="#26ffffff", fillColor="#ff3dd5ff", track="#26ffffff", length=110),
 ])
 
 
@@ -802,7 +803,7 @@ skin("aero-bubble", "Aero Bubble", "A glossy blue shell with a glass LCD screen 
     button("Next", 68, 170, 28, "next", style="glossy", bg="#ff9fd4ff", color="#ff0b4d9e", iconScale=0.5),
     button("Shuffle", 108, 172, 24, "shuffle", style="plain", color="#ccffffff", activeColor="#ffbff0ff"),
     button("Like", 138, 172, 24, "like", style="plain", color="#ccffffff", activeColor="#ffff8fc7", press="bounce"),
-    volume("Volume", 232, 170, 28, color="#ff0b4d9e", bg="#ffcfe9ff", fillColor="#ff1e7fe0", track="#331462c6", length=100),
+    volume("Volume", 174, 170, 28, w=86, style="slider", direction="right", color="#ffeaf6ff", bg="#ffcfe9ff", fillColor="#ffffffff", track="#400b4d9e"),
     button("Menu", 318, 150, 24, "menu", style="glossy", bg="#ffcfe9ff", color="#ff0b4d9e", iconScale=0.55),
 ], window={"songChange": "shine", "clickEffect": "ring", "clickColor": "#ccffffff"})
 
@@ -834,7 +835,7 @@ skin("aero-glass", "Aero Glass", "A Windows 7–style glass window over a summer
     button("Play / pause", 198, 141, 42, "playpause", style="glossy", bg="#ff2a86e8", color="#ffffffff", iconScale=0.45, press="pop"),
     button("Next", 250, 150, 24, "next", style="plain", color="#ff2a4a6a"),
     button("Like", 284, 152, 20, "like", style="plain", color="#ff4a6a8a", activeColor="#ffe8417a"),
-    volume("Volume", 312, 149, 26, color="#ff2a4a6a", bg="#00ffffff", fillColor="#ff36a2ff", track="#331e3a5c", length=110),
+    volume("Volume", 312, 149, 26, style="bubble", direction="up", color="#ff2a4a6a", bg="#00ffffff", fillColor="#ff36a2ff", track="#331e3a5c", length=110),
 ], window={"chrome": "never", "songChange": "shine", "clickEffect": "glow"}, assets={"sky": photo("aero-sky-wide.jpg")})
 
 # 38 ─ Sky Gadget (portrait) ────────────────────────────────────────────────────────────────
@@ -872,7 +873,7 @@ skin("aero-meadow", "Aero Meadow", "A silver media window looking out on a green
     button("Next", 94, 147, 24, "next", style="glossy", bg="#ffe4ecf8", color="#ff2a4a6a", iconScale=0.5),
     button("Shuffle", 128, 148, 22, "shuffle", style="plain", color="#ff4a5a7a", activeColor="#ff2a7de0"),
     button("Like", 156, 148, 22, "like", style="plain", color="#ff4a5a7a", activeColor="#ffe8417a"),
-    volume("Volume", 336, 146, 26, color="#ff2a4a6a", bg="#00ffffff", fillColor="#ff2a7de0", track="#337a8aa6", length=120),
+    volume("Volume", 250, 146, 26, w=112, style="slider", direction="right", color="#ff2a4a6a", bg="#00ffffff", fillColor="#ff2a7de0", track="#337a8aa6", length=120),
 ], window={"songChange": "shine", "clickEffect": "glow"}, assets={"meadow": photo("meadow.jpg")})
 
 # 40 ─ Glossy Green (portrait) ──────────────────────────────────────────────────────────────
@@ -920,7 +921,7 @@ skin("classic-98", "Classic 98", "A late-90s desktop window: gray 3D bevels, a b
     button("Next", 90, 144, 28, "next", iconScale=0.55, **B98),
     button("Shuffle", 128, 144, 28, "shuffle", iconScale=0.55, **B98),
     button("Repeat", 160, 144, 28, "repeat", iconScale=0.55, **B98),
-    volume("Volume", 326, 144, 28, color="#ff000000", bg=GRAY98, fillColor="#ff000080", track="#ff808080", length=120),
+    volume("Volume", 244, 144, 28, w=110, style="slider", direction="right", color="#ff000000", bg=GRAY98, fillColor="#ff000080", track="#ff808080", length=120),
 ], window={"chrome": "never", "songChange": "none", "clickEffect": "none"})
 
 # 42 ─ Luna (the blue-and-cream desktop of the early 2000s) ─────────────────────────────────
@@ -945,7 +946,7 @@ skin("luna", "Luna", "A blue glossy title bar over a cream window, green-block p
     button("Play / pause", 174, 124, 34, "playpause", style="glossy", bg="#ff35b535", color="#ffffffff", iconScale=0.5, press="pop"),
     button("Next", 214, 128, 26, "next", style="glossy", bg="#ff2f6fe0", color="#ffffffff", iconScale=0.5),
     button("Like", 300, 130, 22, "like", style="plain", color="#ff4d6b9e", activeColor="#ffe0482c"),
-    volume("Volume", 330, 128, 26, color="#ff1e3a8a", bg="#00ffffff", fillColor="#ff2f7bf5", track="#331e3a8a", length=120),
+    volume("Volume", 330, 128, 26, style="bubble", direction="up", color="#ff1e3a8a", bg="#00ffffff", fillColor="#ff2f7bf5", track="#331e3a8a", length=120),
 ], window={"chrome": "never", "songChange": "pulse", "clickEffect": "ring"})
 
 # 43 ─ Webcore ──────────────────────────────────────────────────────────────────────────────
@@ -1016,9 +1017,202 @@ skin("lakeside", "Lakeside", "Dusk over a still lake behind a pane of frosted gl
     button("Play / pause", 180, 108, 28, "playpause", style="circle", bg="#40ffffff", color="#ffffffff", iconScale=0.5, hover="glow"),
     button("Next", 214, 110, 24, "next", style="plain", color="#e6ffffff"),
     button("Like", 290, 111, 22, "like", style="plain", color="#ccffffff", activeColor="#ffffb3c7"),
-    volume("Volume", 320, 108, 26, color="#e6ffffff", bg="#26ffffff", fillColor="#ffffffff", track="#40ffffff", length=110),
+    volume("Volume", 320, 108, 26, style="bubble", direction="up", color="#e6ffffff", bg="#26ffffff", fillColor="#ffffffff", track="#40ffffff", length=110),
 ], window={"songChange": "colorwave", "songChangeStrength": 0.6, "clickEffect": "glow", "clickColor": "#ccffffff"},
    assets={"lake": photo("lake-dusk.jpg")})
+
+# =============================================================================================
+# Resizing. Windows and cards resize like real windows: the frame keeps its corners and border,
+# a title bar keeps its height and its buttons keep their size and corner, and what is inside
+# adapts (text columns, progress bars and spectrums stretch, art keeps its size, controls stay
+# with their side). Objects (a cassette, a radio, a lamp…) grow and shrink as a whole instead.
+# =============================================================================================
+
+def auto_pins(data, title_bar=0, overrides=None):
+    """Picks each element's constraints from where it sits (explicit pins are kept).
+
+    Each thing keeps to the side it hugs inside its own column: the space between the edges
+    of the frame that holds it and the cover (or other fixed block) beside it. So a row of
+    buttons under a title that starts after the cover stays left-aligned with that title, a
+    clock tucked in the right of a screen stays there, and anything inside a frame that does
+    not stretch moves with that frame."""
+    W, H = data["canvas"]["width"], data["canvas"]["height"]
+    overrides = overrides or {}
+    els = data["elements"]
+
+    def box(e):
+        return (e["x"], e["y"], e["x"] + e["w"], e["y"] + e["h"])
+
+    def inside(a, b):
+        return a[0] >= b[0] - 0.5 and a[1] >= b[1] - 0.5 and a[2] <= b[2] + 0.5 and a[3] <= b[3] + 0.5
+
+    def ring(e):
+        return e["type"] == "visualizer" and e["props"].get("style") in ("radial", "circle")
+
+    holders = [e for e in els if e["type"] == "frame" and e["w"] >= 40 and e["h"] >= 30]
+
+    def holder(b, skip):
+        fits = [f for f in holders if f not in skip and inside(b, box(f)) and f["w"] * f["h"] > (b[2] - b[0]) * (b[3] - b[1])]
+        return min(fits, key=lambda f: f["w"] * f["h"], default=None)
+
+    # Fixed blocks that make a column's edge: the cover (or orb) and the frames it sits in.
+    blocks = [e for e in els if e["type"] in ("cover", "orb")]
+    blocks += [f for f in holders if f["w"] < 0.45 * W and any(inside(box(c), box(f)) for c in blocks)]
+
+    def span(b, skip):
+        """The column around box b: its holder's edges, narrowed by the cover beside it."""
+        c = holder(b, skip)
+        cb = box(c) if c else (0, 0, W, H)
+        lo, hi = cb[0], cb[2]
+        for o in els:
+            if o in skip or not (o in blocks or ring(o)) or not inside(box(o), cb):
+                continue
+            ob = box(o)
+            if ob[3] <= b[1] or ob[1] >= b[3]:
+                continue
+            if ob[2] <= b[0] + 1:
+                lo = max(lo, ob[2])
+            elif ob[0] >= b[2] - 1:
+                hi = min(hi, ob[0])
+        return c, lo, hi
+
+    def side(b, skip):
+        c, lo, hi = span(b, skip)
+        if c and c.get("pin") and c["pin"]["h"] != "stretch":
+            return c["pin"]["h"]
+        lg, rg = b[0] - lo, hi - b[2]
+        if lg <= rg * 0.6:
+            return "left"
+        if rg <= lg * 0.6:
+            return "right"
+        return "center"
+
+    panels = [e for e in els if e["type"] == "frame" and e["w"] >= 0.75 * W and e["h"] >= 0.6 * H]
+    # Big frames first: what sits inside follows them.
+    order = sorted(els, key=lambda e: (e["type"] != "frame", -(e["w"] * e["h"])))
+    for e in order:
+        if e["name"] in overrides:
+            e["pin"] = overrides[e["name"]]
+            continue
+        if e.get("pin"):
+            continue
+        b, t = box(e), e["type"]
+        c, lo, hi = span(b, [e])
+        if c and c.get("pin") and c["pin"]["h"] != "stretch":
+            hp = c["pin"]["h"]
+        elif t == "particles" or e["w"] >= 0.75 * W or (t == "frame" and e["w"] >= 0.45 * W):
+            hp = "stretch"
+        elif t in ("text", "progress") and e["w"] >= 0.5 * (hi - lo) or (t == "visualizer" and not ring(e) and e["w"] >= 0.3 * W):
+            hp = "stretch"
+        else:
+            hp = side(b, [e])
+        if t == "particles" or e["h"] >= 0.75 * H or e in panels:
+            vp = "stretch"
+        elif title_bar and e["y"] + e["h"] <= title_bar + 1:
+            vp = "top"
+        elif t in ("sticker", "frame", "visualizer") and any(b[1] <= f["y"] + 6 for f in panels if f is not e):
+            vp = "top"      # a bow or a ghost sitting on the top edge stays on it
+        elif t in ("sticker", "frame", "visualizer") and any(b[3] >= f["y"] + f["h"] - 6 for f in panels if f is not e):
+            vp = "bottom"   # so does a floor along the bottom
+        else:
+            vp = "center"
+        e["pin"] = {"h": hp, "v": vp}
+    # Rows of controls move as one block (prev · play · next stay together): buttons on the same
+    # line, close to each other, all take the side of the block.
+    small = [e for e in els if e["type"] in ("button", "volume") and e["w"] <= 64 and e["name"] not in overrides]
+    groups = []
+    for e in sorted(small, key=lambda e: e["x"]):
+        cy = e["y"] + e["h"] / 2
+        for g in groups:
+            last = g[-1]
+            if abs((last["y"] + last["h"] / 2) - cy) <= 8 and e["x"] - (last["x"] + last["w"]) <= 26:
+                g.append(e)
+                break
+        else:
+            groups.append([e])
+    for g in groups:
+        if len(g) < 2:
+            continue
+        gb = (min(e["x"] for e in g), min(e["y"] for e in g), max(e["x"] + e["w"] for e in g), max(e["y"] + e["h"] for e in g))
+        c, lo, hi = span(gb, g)
+        if not (c and c.get("pin") and c["pin"]["h"] != "stretch") and gb[2] - gb[0] >= 0.75 * (hi - lo):
+            # A row as wide as its column (♡ · ⏮ ⏯ ⏭ · 🔊): its ends stay with the column's
+            # edges and the middle stays in the middle.
+            third = (hi - lo) / 3
+            parts = [[g[0]]]
+            for a, e in zip(g, g[1:]):
+                if e["x"] - (a["x"] + a["w"]) > 12:
+                    parts.append([])
+                parts[-1].append(e)
+            for part in parts:
+                mid = (part[0]["x"] + part[-1]["x"] + part[-1]["w"]) / 2
+                hp = "left" if mid < lo + third else "right" if mid > hi - third else "center"
+                for e in part:
+                    e["pin"] = dict(e["pin"], h=hp)
+            continue
+        hp = side(gb, g)
+        for e in g:
+            e["pin"] = dict(e["pin"], h=hp)
+
+
+def make_free(id_, min_w=1.0, max_w=2.0, min_h=1.0, max_h=1.3, title_bar=0, overrides=None):
+    data = next(d for i, d in T if i == id_)
+    auto_pins(data, title_bar, overrides)
+    W, H = data["canvas"]["width"], data["canvas"]["height"]
+    w = data.setdefault("window", {})
+    w.update(resize="free", minWidth=round(W * min_w), maxWidth=round(W * max_w), minHeight=round(H * min_h), maxHeight=round(H * max_h))
+
+
+def make_scale(id_, min_k=0.7, max_k=2.2):
+    data = next(d for i, d in T if i == id_)
+    W = data["canvas"]["width"]
+    w = data.setdefault("window", {})
+    w.update(resize="scale", minWidth=round(W * min_k), maxWidth=round(W * max_k))
+    for k in ("minHeight", "maxHeight"):
+        w.pop(k, None)
+
+
+LEFT_TOP, RIGHT_TOP, STRETCH_TOP = {"h": "left", "v": "top"}, {"h": "right", "v": "top"}, {"h": "stretch", "v": "top"}
+# Cards and windows
+# The ones whose rows are already tight only grow; the rest can also get a bit narrower.
+for _id in ["fluffy-cloud", "neon-hud", "rgb-gamer", "cyber-glitch", "lakeside", "aero-bubble", "lcd-deck", "lofi-cafe",
+            "midnight", "ocean", "spooky"]:
+    make_free(_id)
+for _id in ["bass-orb", "neon-sign", "sakura", "strawberry-milk", "matcha", "aurora", "bubblegum", "pixel-retro"]:
+    make_free(_id, min_w=0.85)
+make_free("vinyl-deck", overrides={"Tonearm": {"h": "left", "v": "center"}, "Pivot": {"h": "left", "v": "center"}})
+make_free("synthwave", overrides={"Sun": {"h": "right", "v": "bottom"}, "Horizon": {"h": "stretch", "v": "bottom"}})
+make_free("terminal", min_w=0.85, title_bar=33, overrides={"Close": LEFT_TOP, "Minimize": LEFT_TOP, "Menu": LEFT_TOP,
+                                                "Path": {"h": "center", "v": "top"}})
+make_free("aero-glass", title_bar=40, overrides={"App": STRETCH_TOP})
+make_free("classic-98", min_w=0.85, title_bar=34, overrides={"Caption": STRETCH_TOP})
+make_free("luna", title_bar=40, overrides={"Icon": LEFT_TOP, "Caption": STRETCH_TOP})
+make_free("aero-meadow", min_w=0.85, overrides={"Screen": {"h": "stretch", "v": "center"}, "Status bar": {"h": "stretch", "v": "center"},
+                                    "Notes": {"h": "right", "v": "center"}})
+make_free("webcore")
+# The players that were already resizable keep their own constraints; they only never get
+# shorter than designed (their rows would not fit).
+for _id in ["living-cover", "prism", "frosted-glass", "clean-card"]:
+    data = next(d for i, d in T if i == _id)
+    data["window"]["minHeight"] = data["canvas"]["height"]
+# Objects: they scale as a whole
+for _id in ["cassette", "jelly", "lava-lamp", "polaroid", "kitty-window", "pulse", "retro-radio", "sky-gadget", "glossy-green"]:
+    make_scale(_id)
+
+
+# Volume cards that pop up above their button are as tall as the room above them allows.
+for _id, data in T:
+    frames = [e for e in data["elements"] if e["type"] == "frame"]
+    panel = max(frames, key=lambda e: e["w"] * e["h"], default=None)
+    top = panel["y"] if panel else 0
+    for e in data["elements"]:
+        p = e["props"]
+        if e["type"] == "volume" and p.get("style") == "bubble" and p.get("direction") == "up":
+            # ...and never over the buttons up there (a window's title bar)
+            roof = max([top] + [b["y"] + b["h"] for b in data["elements"] if b["type"] == "button" and b["y"] + b["h"] <= e["y"]
+                                and b["x"] < e["x"] + e["w"] and b["x"] + b["w"] > e["x"]])
+            p["length"] = int(min(p.get("length", 110), e["y"] - 6 - roof - 8))
+            assert p["length"] >= 56, (_id, p["length"])
 
 # =============================================================================================
 # Gallery order (the first one is the default player). Templates added by hand to skins/ that are

@@ -261,6 +261,7 @@
    "opacity": 1,
    "visible": true,
    "props": {
+    "style": "bubble",
     "direction": "up",
     "color": "#ffb59bd6",
     "bg": "#1aa37cff",
@@ -276,6 +277,9 @@
   }
  ],
  "window": {
-  "songChange": "pulse"
+  "songChange": "pulse",
+  "resize": "scale",
+  "minWidth": 168,
+  "maxWidth": 528
  }
 }

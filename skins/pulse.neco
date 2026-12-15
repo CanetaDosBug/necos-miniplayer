@@ -269,6 +269,7 @@
    "opacity": 1,
    "visible": true,
    "props": {
+    "style": "bubble",
     "direction": "up",
     "color": "#ffe9dcff",
     "bg": "#26ffffff",
@@ -282,5 +283,10 @@
    "show": "always",
    "click": "none"
   }
- ]
+ ],
+ "window": {
+  "resize": "scale",
+  "minWidth": 176,
+  "maxWidth": 554
+ }
 }

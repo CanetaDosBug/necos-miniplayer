@@ -291,6 +291,9 @@
   "songChange": "flash",
   "songChangeColor": "#ff4cd64c",
   "songChangeStrength": 0.6,
-  "clickEffect": "ring"
+  "clickEffect": "ring",
+  "resize": "scale",
+  "minWidth": 154,
+  "maxWidth": 484
  }
 }

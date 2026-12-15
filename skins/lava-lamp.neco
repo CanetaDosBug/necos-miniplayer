@@ -227,5 +227,10 @@
    "show": "always",
    "click": "none"
   }
- ]
+ ],
+ "window": {
+  "resize": "scale",
+  "minWidth": 140,
+  "maxWidth": 440
+ }
 }

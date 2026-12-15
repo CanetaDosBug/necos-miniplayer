@@ -277,6 +277,9 @@
  "window": {
   "songChange": "shine",
   "clickEffect": "sparkles",
-  "clickColor": "#ffffffff"
+  "clickColor": "#ffffffff",
+  "resize": "scale",
+  "minWidth": 154,
+  "maxWidth": 484
  }
 }

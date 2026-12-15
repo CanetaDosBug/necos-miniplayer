@@ -54,6 +54,10 @@ NOT_CENTERED = {
 COMPACT_PAD = {"tiny-pill": 8, "mini-bubble": 6}
 
 
+# Things that must not end up on top of each other when the player is resized.
+RESIZE_SOLID = {"button", "volume", "progress", "text", "cover", "visualizer"}
+
+
 def rect(e):
     return (e["x"], e["y"], e["x"] + e["w"], e["y"] + e["h"])
 
@@ -76,7 +80,8 @@ def corner_radii(p, w, h):
 def is_round(e):
     p = e.get("props") or {}
     t = e["type"]
-    return (t == "cover" and p.get("shape") == "circle") or t in ("orb", "button", "volume") or \
+    return (t == "cover" and p.get("shape") == "circle") or t in ("orb", "button") or \
+        (t == "volume" and p.get("style", "pill") in ("pill", "bubble", "knob")) or \
         (t == "progress" and p.get("style") == "ring") or (t == "visualizer" and p.get("style") in ("radial", "circle"))
 
 
@@ -179,19 +184,78 @@ def edge_problems(e, panel_el, curve_pad=CURVE_PAD, straight_pad=MIN_PAD):
     return out
 
 
+def axis(pos, size, total, total2, mode):
+    """Same rules as qml/engine/Layout.js: where an element goes when the player is resized."""
+    d = total2 - total
+    if mode in ("right", "bottom"):
+        return pos + d, size
+    if mode == "stretch":
+        return pos, max(1, size + d)
+    if mode == "center":
+        return pos + d / 2, size
+    if mode == "scale":
+        k = total2 / max(1, total)
+        return pos * k, max(1, size * k)
+    return pos, size
+
+
+def placed(e, W, H, W2, H2):
+    pin = e.get("pin") or {}
+    x, w = axis(e["x"], e["w"], W, W2, pin.get("h", "left"))
+    y, h = axis(e["y"], e["h"], H, H2, pin.get("v", "top"))
+    return dict(e, x=x, y=y, w=w, h=h)
+
+
+def sizes_to_check(skin):
+    """The designed size, plus the corners of the size range of a freely resizable player."""
+    c = skin["canvas"]
+    W, H = c["width"], c["height"]
+    w = skin.get("window") or {}
+    if w.get("resize") != "free":
+        return [(W, H)]
+    lo_w, hi_w = w.get("minWidth", round(W * 0.7)), w.get("maxWidth", round(W * 2.5))
+    lo_h, hi_h = w.get("minHeight", round(H * 0.7)), w.get("maxHeight", round(H * 2.5))
+    return sorted({(W, H), (lo_w, lo_h), (hi_w, hi_h), (lo_w, hi_h), (hi_w, lo_h)})
+
+
 def lint(path):
     skin = json.loads(Path(path).read_text())
     sid = Path(path).stem
     problems = []
-    exempt = EXEMPT.get(sid, set())
     canvas = skin["canvas"]
-    CW, CH = canvas["width"], canvas["height"]
-    if CW > MAX_W or CH > MAX_H:
-        problems.append(f"canvas {CW}×{CH} is larger than {MAX_W}×{MAX_H} (won't preview at 1:1)")
-    els = [e for e in skin["elements"] if e.get("visible", True)]
+    W, H = canvas["width"], canvas["height"]
+    if W > MAX_W or H > MAX_H:
+        problems.append(f"canvas {W}×{H} is larger than {MAX_W}×{MAX_H} (won't preview at 1:1)")
+    exempt = EXEMPT.get(sid, set())
+    solid = [i for i, e in enumerate(skin["elements"]) if e["type"] in RESIZE_SOLID and e["name"] not in exempt]
+    # Decorations standing on their own (a sun, a sticker) count too: nothing should slide onto them.
+    alone = [i for i, e in enumerate(skin["elements"]) if e["type"] in ("frame", "sticker") and e["name"] not in exempt
+             and not any(overlap(rect(e), rect(skin["elements"][j])) for j in solid)]
+    solid = sorted(solid + alone)
+    together = {(i, j) for i in solid for j in solid if i < j
+                and overlap(rect(skin["elements"][i]), rect(skin["elements"][j]))}
+    for (W2, H2) in sizes_to_check(skin):
+        shown = [e.get("visible", True) and not (e.get("hideBelowW") and W2 < e["hideBelowW"])
+                 and not (e.get("hideBelowH") and H2 < e["hideBelowH"]) for e in skin["elements"]]
+        at = [dict(placed(e, W, H, W2, H2), designedW=e["w"]) for e in skin["elements"]]
+        els = [e for e, ok in zip(at, shown) if ok]
+        label = "" if (W2, H2) == (W, H) else f"at {W2:g}×{H2:g}: "
+        problems += [label + m for m in check(els, W2, H2, sid, skin, designed=(W2, H2) == (W, H))]
+        # Resizing must not push apart-designed things on top of each other (a button under the
+        # cover, a label over the clock...).
+        for i in solid:
+            for j in solid:
+                if i < j and shown[i] and shown[j] and (i, j) not in together and overlap(rect(at[i]), rect(at[j])):
+                    problems.append(f"{label}'{at[i]['name']}' runs into '{at[j]['name']}'")
+    return list(dict.fromkeys(problems))
+
+
+def check(els, CW, CH, sid, skin, designed):
+    problems = []
+    exempt = EXEMPT.get(sid, set())
     for e in els:
         x0, y0, x1, y1 = rect(e)
-        if x0 < 0 or y0 < 0 or x1 > CW or y1 > CH:
+        if x0 < -0.5 or y0 < -0.5 or x1 > CW + 0.5 or y1 > CH + 0.5:
             problems.append(f"'{e['name']}' leaves the canvas")
     frames = [e for e in els if e["type"] == "frame" and e["name"] not in exempt]
     panel_el = max(frames, key=lambda e: e["w"] * e["h"], default=None)
@@ -223,15 +287,16 @@ def lint(path):
                 bottom -= max(4, min((panel_el.get("props") or {}).get("bump", 16), (panel[3] - panel[1]) / 3))
             if abs(top - bottom) > CENTER_SLACK:
                 problems.append(f"content is off-center: {top:g}px above, {bottom:g}px below")
-        # Volume sliders open over the player: they must stay inside the panel.
+        # Volume sliders that open over the player must stay inside the panel.
         for e in els:
-            if e["type"] != "volume":
-                continue
             pr = e.get("props") or {}
+            if e["type"] != "volume" or pr.get("style", "pill") not in ("pill", "bubble"):
+                continue
             d, n = pr.get("direction", "left"), pr.get("length", 110)
+            gap = 6 if pr.get("style") == "bubble" else 0
             x0, y0, x1, y1 = rect(e)
-            ext = {"left": (x0 - n, y0, x1, y1), "right": (x0, y0, x1 + n, y1),
-                   "up": (x0, y0 - n, x1, y1), "down": (x0, y0, x1, y1 + n)}[d]
+            ext = {"left": (x0 - n - gap, y0, x1, y1), "right": (x0, y0, x1 + n + gap, y1),
+                   "up": (x0, y0 - n - gap, x1, y1), "down": (x0, y0, x1, y1 + n + gap)}[d]
             if ext[0] < panel[0] + 8 or ext[1] < panel[1] + 8 or ext[2] > panel[2] - 8 or ext[3] > panel[3] - 8:
                 problems.append(f"volume '{e['name']}' opens outside the panel ({d}, {n}px)")
     for e in els:
@@ -239,14 +304,16 @@ def lint(path):
         if e["type"] == "text":
             size = pr.get("size", 16)
             if e["h"] < size * 1.25:
-                problems.append(f"text '{e['name']}' is {e['h']}px tall for a {size}px font (glyphs get cut)")
+                problems.append(f"text '{e['name']}' is {e['h']:g}px tall for a {size}px font (glyphs get cut)")
             font = pr.get("font", "")
             if font not in BUNDLED_FONTS and not str(font).startswith("asset:"):
                 problems.append(f"text '{e['name']}' uses '{font}', which is not bundled")
+            if not designed and e["w"] < e.get("designedW", e["w"]) - 0.5 and e["w"] < size * 2.5 and pr.get("overflow", "marquee") != "elide":
+                problems.append(f"text '{e['name']}' is only {e['w']:g}px wide (hide it below a width, or keep it wider)")
         if e["type"] == "progress" and pr.get("knob", True) and pr.get("style", "bar") in ("bar", "line", "glow", "wave"):
             knob = max(pr.get("thickness", 6) * 2.2, 10) * pr.get("knobSize", 1)
             if e["h"] + 0.5 < knob:
-                problems.append(f"progress '{e['name']}' is {e['h']}px tall but its knob is {knob:.0f}px")
+                problems.append(f"progress '{e['name']}' is {e['h']:g}px tall but its knob is {knob:.0f}px")
     controls = [e for e in els if e["type"] in ("button", "volume", "progress", "text") and e["name"] not in exempt]
     for i, a in enumerate(controls):
         for b in controls[i + 1:]:
