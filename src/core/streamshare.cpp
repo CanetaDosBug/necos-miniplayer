@@ -79,6 +79,8 @@ void StreamShare::clear(const QString &folder)
 {
     m_debounce.stop();
     m_lastText.clear();
+    if (m_passive)
+        return;
     if (QFile::exists(folder + QStringLiteral("/now-playing.json")) || QFile::exists(folder + QStringLiteral("/now-playing.txt")))
         write(folder, Song{});
 }
@@ -126,9 +128,15 @@ void StreamShare::openFolder() const
     QDesktopServices::openUrl(QUrl::fromLocalFile(m_folder));
 }
 
+void StreamShare::setPassive()
+{
+    m_passive = true;
+    m_debounce.stop();
+}
+
 void StreamShare::update()
 {
-    if (!m_enabled)
+    if (!m_enabled || m_passive)
         return;
     Song song;
     if (auto *media = MediaController::instance(); media && media->available()) {

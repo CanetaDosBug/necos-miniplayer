@@ -47,7 +47,7 @@ AutoSwitch::AutoSwitch(QObject *parent)
         if (m_manual.isEmpty())
             m_manual = skins->activeSkinId();
         connect(skins, &SkinManager::activeSkinIdChanged, this, [this, skins] {
-            if (m_applying)
+            if (m_applying || m_passive)
                 return;
             m_manual = skins->activeSkinId(); // you picked it: it stays until the next change
             QSettings().setValue(QStringLiteral("autoswitch/manual"), m_manual);
@@ -58,7 +58,24 @@ AutoSwitch::AutoSwitch(QObject *parent)
     // Night falls (or the day comes) without anything else happening: a look at the clock now and then.
     m_clock.setInterval(30 * 1000);
     connect(&m_clock, &QTimer::timeout, this, now);
-    m_clock.start();
+    updateClock();
+}
+
+// The clock only matters for the night rule, and only while switching is on.
+void AutoSwitch::updateClock()
+{
+    const bool needed = !m_passive && m_enabled && m_night.value(QStringLiteral("on")).toBool()
+                        && !m_night.value(QStringLiteral("skin")).toString().isEmpty();
+    if (needed && !m_clock.isActive())
+        m_clock.start();
+    else if (!needed)
+        m_clock.stop();
+}
+
+void AutoSwitch::setPassive()
+{
+    m_passive = true;
+    updateClock();
 }
 
 AutoSwitch::~AutoSwitch()
@@ -116,6 +133,7 @@ void AutoSwitch::setNight(bool on, const QString &from, const QString &to, const
 
 void AutoSwitch::save()
 {
+    updateClock();
     QSettings s;
     s.setValue(QStringLiteral("autoswitch/enabled"), m_enabled);
     s.setValue(QStringLiteral("autoswitch/rules"), QJsonDocument(QJsonArray::fromVariantList(m_rules)).toJson(QJsonDocument::Compact));
@@ -147,7 +165,7 @@ QString AutoSwitch::pick(const QVariantList &rules, const QVariantMap &night, co
 
 void AutoSwitch::evaluate(const QString &app, const QTime &now)
 {
-    if (!m_enabled)
+    if (!m_enabled || m_passive)
         return;
     // Music stopping isn't a reason to change the look: the player keeps what it has.
     if (app.isEmpty())

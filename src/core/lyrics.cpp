@@ -115,9 +115,16 @@ void Lyrics::setActive(bool on)
 
 void Lyrics::follow()
 {
-    if (!m_online || !m_active)
+    if (!m_online || !m_active || m_passive)
         return;
     m_debounce.start();
+}
+
+void Lyrics::setPassive()
+{
+    m_passive = true;
+    m_debounce.stop();
+    cancel();
 }
 
 QStringList Lyrics::lines() const
@@ -175,7 +182,7 @@ void Lyrics::updatePosition(qint64 ms)
 
 void Lyrics::lookUp(const QString &title, const QString &artist, const QString &album, qint64 lengthMs)
 {
-    if (!m_online)
+    if (!m_online || m_passive)
         return;
     if (title.trimmed().isEmpty()) {
         cancel();

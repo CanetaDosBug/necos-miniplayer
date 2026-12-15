@@ -168,12 +168,16 @@ QString instanceSocketName()
 
 QString instanceLockPath()
 {
+#ifdef Q_OS_WIN
+    // (RuntimeLocation is the home folder on Windows: the lock goes with the app's local data)
+    QString dir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    if (dir.isEmpty() || !QDir().mkpath(dir))
+        dir = QDir::tempPath();
+    return dir + QStringLiteral("/necos-miniplayer.lock");
+#else
     QString dir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
     if (dir.isEmpty())
         dir = QDir::tempPath();
-#ifdef Q_OS_WIN
-    return dir + QStringLiteral("/necos-miniplayer.lock");
-#else
     return dir + QStringLiteral("/necos-miniplayer-%1.lock").arg(getuid());
 #endif
 }
@@ -191,20 +195,21 @@ bool sendToRunningPlayer(const QString &socketName, const QStringList &messages)
     return true;
 }
 
-// A window that has not drawn yet comes out white, and none of ours ever is.
+// A window that has not drawn yet comes out white (or fully transparent), and none of ours ever is.
 bool notDrawnYet(const QImage &img)
 {
     if (img.isNull() || img.width() < 200 || img.height() < 200)
         return true;
-    int white = 0, total = 0;
+    int blank = 0, total = 0;
     for (int y = img.height() / 20; y < img.height(); y += img.height() / 10) {
         for (int x = img.width() / 20; x < img.width(); x += img.width() / 10) {
             ++total;
-            if ((img.pixel(x, y) & 0xffffff) == 0xffffff)
-                ++white;
+            const QRgb px = img.pixel(x, y);
+            if (qAlpha(px) == 0 || (px & 0xffffff) == 0xffffff)
+                ++blank;
         }
     }
-    return white * 2 > total;
+    return blank * 2 > total;
 }
 } // namespace
 
@@ -274,6 +279,13 @@ int main(int argc, char *argv[])
     StreamShare streaming(nullptr);
     AutoSwitch autoSwitch(nullptr);
     UpdateChecker updates(nullptr);
+    // Pictures (--render, --snapshot) may be taken next to the real player: they show these
+    // settings but never act on them (no lookups, no now-playing files, no switching players).
+    if (cli.isSet(renderOpt) || cli.isSet(snapshotOpt) || cli.isSet(diagnoseOpt)) {
+        lyrics.setPassive();
+        streaming.setPassive();
+        autoSwitch.setPassive();
+    }
 
     if (cli.isSet(diagnoseOpt)) {
         overlay.initGlobalShortcut();

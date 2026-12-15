@@ -47,6 +47,11 @@ public:
 
     // Checks the rules against what is playing and the clock (called by itself; public for tests).
     void evaluate(const QString &app, const QTime &now);
+    // For --snapshot and --render: the settings can be shown, but no player is ever switched
+    // (and the one in use is not remembered as picked by hand).
+    void setPassive();
+    // Is the clock being watched? Only when there is a night rule to act on (for tests).
+    bool watchesClock() const { return m_clock.isActive(); }
 
 signals:
     void changed();
@@ -54,6 +59,7 @@ signals:
 private:
     void save();
     void apply(const QString &id);
+    void updateClock();
 
     static AutoSwitch *s_instance;
     bool m_enabled = false;
@@ -62,5 +68,6 @@ private:
     QString m_manual;  // the player you chose yourself
     QString m_context; // app + night: the rules act when this changes
     bool m_applying = false;
+    bool m_passive = false;
     QTimer m_clock;
 };

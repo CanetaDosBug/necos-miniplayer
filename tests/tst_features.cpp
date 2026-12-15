@@ -326,6 +326,13 @@ private slots:
             QVERIFY(StreamShare::write(folder, song));
         }
         QVERIFY(cleared());
+        // Pictures (--snapshot, --render) leave the files of the real player alone.
+        {
+            StreamShare other(nullptr);
+            other.setPassive();
+            QVERIFY(StreamShare::write(folder, song));
+        }
+        QVERIFY(!cleared());
         share.setEnabled(false);
     }
 
@@ -389,6 +396,27 @@ private slots:
         sw.setRule("spotify", "");
         sw.setRule("vlc", "");
         QVERIFY(sw.rules().isEmpty());
+        // The clock is only watched for an active night rule.
+        QVERIFY(sw.watchesClock());
+        sw.setNight(false, "22:00", "07:00", "builtin:midnight");
+        QVERIFY(!sw.watchesClock());
+        sw.setNight(true, "22:00", "07:00", "builtin:midnight");
+        QVERIFY(sw.watchesClock());
+        sw.setEnabled(false);
+        QVERIFY(!sw.watchesClock());
+
+        // Pictures (--snapshot, --render) never switch players, nor remember one as picked by hand.
+        sw.setEnabled(true);
+        sw.setRule("spotify", "builtin:neon-hud");
+        sw.setPassive();
+        QVERIFY(!sw.watchesClock());
+        sw.evaluate("spotify", QTime(12, 0));
+        QCOMPARE(skins.activeSkinId(), QStringLiteral("builtin:prism"));
+        skins.setActiveSkinId("builtin:fluffy-cloud");
+        QCOMPARE(QSettings().value("autoswitch/manual").toString(), QStringLiteral("builtin:prism"));
+        skins.setActiveSkinId("builtin:prism");
+        sw.setRule("spotify", "");
+        sw.setNight(false, "22:00", "07:00", "");
         sw.setEnabled(false);
     }
 

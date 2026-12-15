@@ -54,6 +54,8 @@ public:
     void setOnline(bool on);
     bool active() const { return m_active; }
     void setActive(bool on);
+    // For --snapshot and --render: the setting can be shown, but nothing is ever looked up.
+    void setPassive();
     QString status() const { return m_status; }
     bool synced() const { return m_status == QLatin1String("synced"); }
     QStringList lines() const;
@@ -101,6 +103,7 @@ private:
     static Lyrics *s_instance;
     bool m_online = false;
     bool m_active = false;
+    bool m_passive = false;
     QString m_status = QStringLiteral("off");
     QString m_cacheDir;
     QString m_api = QStringLiteral("https://lrclib.net");
