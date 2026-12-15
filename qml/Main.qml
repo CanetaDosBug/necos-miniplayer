@@ -53,6 +53,8 @@ QtObject {
         const txt = Skins.loadSkin(Skins.activeSkinId);
         if (txt)
             skin = JSON.parse(txt);
+        else if (Skins.activeSkinId !== Skins.defaultSkinId)
+            Skins.activeSkinId = Skins.defaultSkinId; // broken or gone: back to the default player (loads it again)
     }
 
     // The main window (Controls, Dialogs…) is only loaded when opened: the player alone stays light.

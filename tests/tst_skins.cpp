@@ -6,6 +6,7 @@
 #include <QImage>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -413,6 +414,33 @@ private slots:
         SkinManager again(nullptr);
         QCOMPARE(again.activeSkinId(), QStringLiteral("builtin:bass-orb"));
         again.setActiveSkinId(SkinManager::kDefaultSkin);
+    }
+
+    // A player whose file got broken (or replaced by junk) is no longer "there": it can't become
+    // the active one, and if it already was, the app starts with the default instead of nothing.
+    void brokenActiveSkinFallsBack()
+    {
+        QString id;
+        {
+            SkinManager m(nullptr);
+            id = m.saveSkin(json(minimalSkin(QStringLiteral("Soon Broken"))));
+            m.setActiveSkinId(id);
+            QCOMPARE(m.activeSkinId(), id);
+            QFile f(m.skinsFolder() + '/' + id + ".neco");
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            f.write("{\"format\": \"necos-miniplayer-skin\", \"elem");
+            f.close();
+            QVERIFY(!m.exists(id));
+            QVERIFY(m.loadSkin(id).isEmpty());
+            m.setActiveSkinId(SkinManager::kDefaultSkin);
+            m.setActiveSkinId(id); // refused: it can't be loaded
+            QCOMPARE(m.activeSkinId(), SkinManager::kDefaultSkin);
+            QSettings().setValue(QStringLiteral("skin/active"), id); // as if it broke while active
+        }
+        SkinManager again(nullptr);
+        QCOMPARE(again.activeSkinId(), SkinManager::kDefaultSkin);
+        QCOMPARE(again.defaultSkinId(), SkinManager::kDefaultSkin);
+        QVERIFY(again.deleteSkin(id));
     }
 
     void assets()

@@ -590,7 +590,13 @@ bool SkinManager::isBuiltin(const QString &id) const { return id.startsWith(kBui
 bool SkinManager::exists(const QString &id) const
 {
     const QString p = pathFor(id);
-    return !p.isEmpty() && QFile::exists(p);
+    if (p.isEmpty())
+        return false;
+    QFile f(p);
+    if (!f.open(QIODevice::ReadOnly) || f.size() > kMaxSkinBytes)
+        return false;
+    auto obj = QJsonDocument::fromJson(f.readAll()).object();
+    return validate(obj).isEmpty();
 }
 
 QString SkinManager::pathFor(const QString &id) const

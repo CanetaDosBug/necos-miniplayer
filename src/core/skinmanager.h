@@ -20,6 +20,8 @@ class SkinManager : public QObject
     QML_NAMED_ELEMENT(Skins)
     QML_SINGLETON
     Q_PROPERTY(QString activeSkinId READ activeSkinId WRITE setActiveSkinId NOTIFY activeSkinIdChanged)
+    // What the player falls back to when the active one can't be loaded any more.
+    Q_PROPERTY(QString defaultSkinId READ defaultSkinId CONSTANT)
     Q_PROPERTY(QString skinsFolder READ skinsFolder CONSTANT)
     Q_PROPERTY(int revision READ revision NOTIFY skinsChanged)
     // Starred players: the only ones listed in the tray / player menu.
@@ -40,6 +42,7 @@ public:
 
     QString activeSkinId() const { return m_active; }
     void setActiveSkinId(const QString &id);
+    QString defaultSkinId() const { return kDefaultSkin; }
     QString skinsFolder() const { return m_dir; }
     int revision() const { return m_revision; }
     bool webEnabled() const { return !qEnvironmentVariableIsSet("NECO_NO_WEB"); }
@@ -50,7 +53,7 @@ public:
     Q_INVOKABLE QString duplicateSkin(const QString &id);
     Q_INVOKABLE bool deleteSkin(const QString &id);
     Q_INVOKABLE bool isBuiltin(const QString &id) const;
-    Q_INVOKABLE bool exists(const QString &id) const;
+    Q_INVOKABLE bool exists(const QString &id) const; // there and loadable (a broken file doesn't count)
     QStringList favorites() const { return m_favorites; }
     Q_INVOKABLE bool isFavorite(const QString &id) const { return m_favorites.contains(id); }
     Q_INVOKABLE void setFavorite(const QString &id, bool on);
