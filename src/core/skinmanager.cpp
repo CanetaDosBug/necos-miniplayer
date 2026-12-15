@@ -622,6 +622,12 @@ bool SkinManager::exists(const QString &id) const
     return validate(obj).isEmpty();
 }
 
+bool SkinManager::hasFile(const QString &id) const
+{
+    const QString p = pathFor(id);
+    return !p.isEmpty() && QFile::exists(p);
+}
+
 QString SkinManager::pathFor(const QString &id) const
 {
     static const QRegularExpression safe(QStringLiteral("^[a-z0-9][a-z0-9-]{0,60}$"));

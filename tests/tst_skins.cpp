@@ -432,6 +432,7 @@ private slots:
             f.write("{\"format\": \"necos-miniplayer-skin\", \"elem");
             f.close();
             QVERIFY(!m.exists(id));
+            QVERIFY(m.hasFile(id)); // still there: the app shows the default meanwhile, but keeps it picked
             QVERIFY(m.loadSkin(id).isEmpty());
             m.setActiveSkinId(SkinManager::kDefaultSkin);
             m.setActiveSkinId(id); // refused: it can't be loaded
@@ -442,6 +443,9 @@ private slots:
         QCOMPARE(again.activeSkinId(), SkinManager::kDefaultSkin);
         QCOMPARE(again.defaultSkinId(), SkinManager::kDefaultSkin);
         QVERIFY(again.deleteSkin(id));
+        QVERIFY(!again.hasFile(id));
+        QVERIFY(again.hasFile(SkinManager::kDefaultSkin));
+        QVERIFY(!again.hasFile(QStringLiteral("../escape")));
     }
 
     void assets()

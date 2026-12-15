@@ -49,12 +49,25 @@ QtObject {
             Floating.setPlayerSize(skinKey, c[0], c[1]);
     }
 
+    // The active player can't be read (half-written by a sync tool, mid-edit in a text editor…):
+    // the default one is shown meanwhile, but your choice stays, and comes back once it loads.
+    property bool showingFallback: false
     function loadActive() {
         const txt = Skins.loadSkin(Skins.activeSkinId);
-        if (txt)
+        if (txt) {
             skin = JSON.parse(txt);
-        else if (Skins.activeSkinId !== Skins.defaultSkinId)
-            Skins.activeSkinId = Skins.defaultSkinId; // broken or gone: back to the default player (loads it again)
+            showingFallback = false;
+        } else if (Skins.activeSkinId === Skins.defaultSkinId) {
+            showingFallback = false;
+        } else if (Skins.hasFile(Skins.activeSkinId)) {
+            const fallback = Skins.loadSkin(Skins.defaultSkinId);
+            if (fallback)
+                skin = JSON.parse(fallback);
+            showingFallback = true;
+        } else {
+            showingFallback = false;
+            Skins.activeSkinId = Skins.defaultSkinId; // gone for good: the default player (loads it again)
+        }
     }
 
     // The main window (Controls, Dialogs…) is only loaded when opened: the player alone stays light.
@@ -226,6 +239,7 @@ QtObject {
             app.peek();
         }
         function onSkinSaved(id) { if (id === Skins.activeSkinId) app.loadActive(); }
+        function onSkinsChanged() { if (app.showingFallback) app.loadActive(); } // fixed (or deleted) meanwhile
     }
     property Connections trayWatch: Connections {
         target: Floating

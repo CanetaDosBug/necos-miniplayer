@@ -11,12 +11,29 @@
 #include "updatechecker.h"
 
 #include <QDir>
+#include <QFile>
+#include <QQmlContext>
 #include <QQmlEngine>
+#include <QSaveFile>
 #include <QStandardPaths>
 #include <QtQml/QQmlExtensionPlugin>
 #include <QtQuickTest>
 
 Q_IMPORT_QML_PLUGIN(NecosPlugin)
+
+// What QML can't do by itself: write (or break) a player file behind the app's back.
+class TestFiles : public QObject
+{
+    Q_OBJECT
+public:
+    using QObject::QObject;
+    Q_INVOKABLE bool write(const QString &path, const QString &text)
+    {
+        QSaveFile f(path);
+        return f.open(QIODevice::WriteOnly) && f.write(text.toUtf8()) >= 0 && f.commit();
+    }
+    Q_INVOKABLE bool remove(const QString &path) { return QFile::remove(path); }
+};
 
 class Setup : public QObject
 {
@@ -41,7 +58,11 @@ public slots:
         new AutoSwitch(this);
         new UpdateChecker(this);
     }
-    void qmlEngineAvailable(QQmlEngine *engine) { engine->addImportPath(QStringLiteral("qrc:/qt/qml")); }
+    void qmlEngineAvailable(QQmlEngine *engine)
+    {
+        engine->addImportPath(QStringLiteral("qrc:/qt/qml"));
+        engine->rootContext()->setContextProperty(QStringLiteral("TestFiles"), new TestFiles(engine));
+    }
 };
 
 QUICK_TEST_MAIN_WITH_SETUP(necos, Setup)

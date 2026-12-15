@@ -60,6 +60,7 @@ public:
     Q_INVOKABLE QVariantMap removeSkin(const QString &id);
     Q_INVOKABLE bool isBuiltin(const QString &id) const;
     Q_INVOKABLE bool exists(const QString &id) const; // there and loadable (a broken file doesn't count)
+    Q_INVOKABLE bool hasFile(const QString &id) const; // its file is there, loadable or not
     QStringList favorites() const { return m_favorites; }
     Q_INVOKABLE bool isFavorite(const QString &id) const { return m_favorites.contains(id); }
     Q_INVOKABLE void setFavorite(const QString &id, bool on);
