@@ -64,7 +64,7 @@ Item {
 
     // ------------------------------------------------------------- history
     function snapshot() {
-        // (assets stay out: they can be megabytes, and unused ones are dropped on save anyway)
+        // (assets stay out: they can be megabytes, and the editor never drops one, see fileCopy())
         return JSON.stringify({ meta: skin.meta, canvas: skin.canvas, window: skin.window || {}, elements: skin.elements });
     }
     // Groups consecutive changes to the same field (e.g. dragging a slider) into a single undo step.
@@ -279,20 +279,23 @@ Item {
         rev++;
         Qt.callLater(fitZoom);
     }
-    function pruneAssets() {
+    // The player as it goes into a file: without the images and fonts no element uses. The editor
+    // itself keeps them all, so undoing a deletion (even after saving) brings the picture back too.
+    function fileCopy() {
         const used = {};
         for (const e of skin.elements)
             for (const k in (e.props || {}))
                 if (typeof e.props[k] === "string" && e.props[k].startsWith("asset:"))
                     used[e.props[k].slice(6)] = true;
+        const assets = {};
         for (const name in skin.assets)
-            if (!used[name]) delete skin.assets[name];
+            if (used[name]) assets[name] = skin.assets[name];
+        return Object.assign({}, skin, { assets: assets });
     }
     function save() {
         if (!skin) return "";
-        pruneAssets();
         if (Skins.isBuiltin(skin.id || "")) skin.id = "";
-        const id = Skins.saveSkin(JSON.stringify(skin));
+        const id = Skins.saveSkin(JSON.stringify(fileCopy()));
         if (!id) {
             toast.show(qsTr("Could not save 😿"), true);
             return "";
@@ -457,8 +460,7 @@ Item {
         defaultSuffix: "neco"
         nameFilters: [qsTr("Neco players (*.neco)")]
         onAccepted: {
-            page.pruneAssets();
-            const err = Skins.exportSkin(JSON.stringify(page.skin), selectedFile);
+            const err = Skins.exportSkin(JSON.stringify(page.fileCopy()), selectedFile);
             page.toast.show(err ? err : qsTr("Exported! Now just send the file to whoever you like 💌"), !!err);
         }
     }

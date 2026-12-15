@@ -188,9 +188,34 @@ TestCase {
         ed.skin.assets["used.png"] = "data:image/png;base64,BBBB";
         ed.addElement("sticker");
         ed.mutate(e => e.props.src = "asset:used.png", "src");
-        ed.pruneAssets();
-        verify(ed.skin.assets["used.png"] !== undefined);
-        verify(ed.skin.assets["leftover.png"] === undefined);
+        const file = ed.fileCopy();
+        verify(file.assets["used.png"] !== undefined);
+        verify(file.assets["leftover.png"] === undefined);
+        verify(ed.skin.assets["leftover.png"] !== undefined); // the editor keeps it (undo may need it)
+    }
+
+    // Undo after saving brings back a deleted picture with its image: saving leaves unused assets
+    // out of the file, never out of the editor.
+    function test_undoAfterSaveKeepsAssets() {
+        const ed = makeEditor();
+        ed.startFrom("");
+        const png = "data:image/png;base64,iVBORw0KGgo=";
+        ed.skin.assets["kitty.png"] = png;
+        ed.addElement("sticker");
+        ed.mutate(e => e.props.src = "asset:kitty.png", "src");
+        const id = ed.save();
+        verify(id.length > 0);
+        verify(Skins.loadSkin(id).indexOf("kitty.png") >= 0);
+        ed.removeSelected();
+        compare(ed.save(), id);
+        compare(JSON.parse(Skins.loadSkin(id)).assets["kitty.png"], undefined); // unused: not in the file
+        ed.undo();
+        const back = ed.skin.elements[ed.skin.elements.length - 1];
+        compare(back.props.src, "asset:kitty.png");
+        compare(ed.skin.assets["kitty.png"], png);
+        compare(ed.save(), id);
+        compare(JSON.parse(Skins.loadSkin(id)).assets["kitty.png"], png);
+        verify(Skins.deleteSkin(id));
     }
 
     function test_htmlElementWarnsAboutMemory() {
