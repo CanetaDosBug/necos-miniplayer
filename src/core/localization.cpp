@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QJSEngine>
 #include <QLibraryInfo>
+#include <QLocale>
 #include <QQmlEngine>
 #include <QSettings>
 
@@ -22,8 +23,26 @@ Localization::Localization(QObject *parent)
     : QObject(parent)
 {
     s_instance = this;
-    m_language = QSettings().value(QStringLiteral("app/language"), QStringLiteral("en")).toString();
+    // Until a language is picked in Settings, the app speaks the system's (when it knows it).
+    m_language = QSettings().value(QStringLiteral("app/language"), systemLanguage()).toString();
     apply();
+}
+
+QString Localization::systemLanguage()
+{
+    return languageFor(QLocale::system().uiLanguages());
+}
+
+QString Localization::languageFor(const QStringList &uiLanguages)
+{
+    // The first language the user listed that the app speaks; English otherwise.
+    for (const QString &l : uiLanguages) {
+        if (l.startsWith(QLatin1String("pt"), Qt::CaseInsensitive))
+            return QStringLiteral("pt_BR");
+        if (l.startsWith(QLatin1String("en"), Qt::CaseInsensitive))
+            return QStringLiteral("en");
+    }
+    return QStringLiteral("en");
 }
 
 Localization::~Localization()

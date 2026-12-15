@@ -43,6 +43,10 @@ public:
     QString language() const { return m_language; }
     void setLanguage(const QString &code); // "en", "pt_BR"
     QVariantList languages() const;        // [{code, name}]
+    // The app language that matches the system's (pt* → pt_BR, otherwise en), used until the
+    // user picks one; languageFor() does it for a given list of UI languages (most wanted first).
+    static QString systemLanguage();
+    static QString languageFor(const QStringList &uiLanguages);
     void setEngine(QQmlEngine *engine);    // so switching language retranslates the live UI
 
 signals:
