@@ -33,6 +33,10 @@ ElementBase {
         anchors.fill: parent
         paused: !root.live
     }
+    // A ListView that lets a gallery card go invalidates its QML context before the items die;
+    // a system still ticking then makes ItemParticle create delegates in a dead context (a
+    // flood of "Cannot create a component in an invalid context"). Stop it first.
+    Component.onDestruction: sys.stop()
 
     Emitter {
         id: emitter

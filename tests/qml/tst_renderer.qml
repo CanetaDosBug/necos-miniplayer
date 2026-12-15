@@ -366,4 +366,34 @@ TestCase {
                 if (img.pixel(x, y).a > 0.1) drawn++;
         verify(drawn > 5, data.tag + " drew something (" + drawn + ")");
     }
+
+    // A list that lets its particle cards go (the gallery, refreshed) must stop their particle
+    // systems first: ticking on in a released card floods "Cannot create a component in an
+    // invalid context".
+    Component {
+        id: particleListComp
+        ListView {
+            width: 300
+            height: 600
+            delegate: SkinRenderer {
+                required property var modelData
+                skin: modelData
+                demo: true
+                running: true
+            }
+        }
+    }
+    function test_releasedParticleCardsStopTicking() {
+        failOnWarning(/.*/);
+        const rows = [];
+        for (const kind of ["hearts", "notes", "sparkle", "stars", "paws", "hearts"])
+            rows.push(skinWith({ type: "particles", x: 0, y: 0, w: 200, h: 80, props: { kind: kind, rate: 120, speed: 60, direction: "up" } }));
+        const lv = createTemporaryObject(particleListComp, tc);
+        for (let i = 0; i < 5; ++i) {
+            lv.model = rows.map(s => JSON.parse(JSON.stringify(s)));
+            wait(200); // long enough for the hearts to be on their way
+        }
+        lv.model = [];
+        wait(200);
+    }
 }
