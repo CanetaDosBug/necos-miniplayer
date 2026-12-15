@@ -107,6 +107,9 @@ set(QML_SOURCES
     qml/ui/LikedPage.qml
     qml/ui/ConfirmDialog.qml
     qml/ui/Toast.qml
+    qml/ui/HelpTip.qml
+    qml/ui/TextDialog.qml
+    qml/ui/AutoSwitchEditor.qml
 )
 # All QML/JS files live at the module root, so types see each other without relative imports.
 foreach(_f IN LISTS QML_SOURCES)
