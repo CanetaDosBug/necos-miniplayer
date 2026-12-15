@@ -1,6 +1,7 @@
 import QtQuick
 import QtWebEngine
 import "Schema.js" as Schema
+import "HtmlEscape.js" as Escape
 
 // Real HTML + CSS (Chromium engine): paste components from sites like uiverse.io.
 // For safety it runs WITHOUT JavaScript and without network or file access: HTML and CSS only
@@ -19,15 +20,8 @@ Item {
         return x === undefined || x === null ? Schema.def("html", key) : x;
     }
 
-    function escapeHtml(s) {
-        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-    function cssColor(c) {
-        return "rgba(" + Math.round(c.r * 255) + "," + Math.round(c.g * 255) + "," + Math.round(c.b * 255) + "," + c.a.toFixed(3) + ")";
-    }
-    function cssString(s) {
-        return "\"" + String(s).replace(/\\/g, "\\\\").replace(/"/g, "\\\"").replace(/\n/g, " ") + "\"";
-    }
+    // Where the document "lives": a made-up local folder, so nothing relative reaches the network.
+    readonly property string baseUrl: "file:///necos-miniplayer/skin/"
 
     // The document only changes when the song changes (text/colors) or when you edit — never per frame.
     readonly property string doc: {
@@ -35,11 +29,11 @@ Item {
         let vars = "";
         if (now) {
             if (v("template"))
-                html = html.replace(/\{(title|artist|album|player)\}/g, (m, k) => escapeHtml(now[k === "player" ? "playerName" : k] || ""));
-            vars = "--cover-main:" + cssColor(now.main) + ";--cover-second:" + cssColor(now.second)
-                 + ";--cover-dark:" + cssColor(now.dark) + ";--cover-light:" + cssColor(now.light)
-                 + ";--cover-text:" + cssColor(now.textColor) + ";--title:" + cssString(now.title)
-                 + ";--artist:" + cssString(now.artist) + ";";
+                html = html.replace(/\{(title|artist|album|player)\}/g, (m, k) => Escape.html(now[k === "player" ? "playerName" : k] || ""));
+            vars = "--cover-main:" + Escape.cssColor(now.main) + ";--cover-second:" + Escape.cssColor(now.second)
+                 + ";--cover-dark:" + Escape.cssColor(now.dark) + ";--cover-light:" + Escape.cssColor(now.light)
+                 + ";--cover-text:" + Escape.cssColor(now.textColor) + ";--title:" + Escape.cssString(now.title)
+                 + ";--artist:" + Escape.cssString(now.artist) + ";";
         }
         return "<!doctype html><html><head><meta charset=\"utf-8\"><style>"
             + ":root{" + vars + "}"
@@ -52,7 +46,7 @@ Item {
     Timer {
         id: reload
         interval: 150
-        onTriggered: web.loadHtml(root.doc, "file:///necos-miniplayer/skin/")
+        onTriggered: web.show()
     }
 
     WebEngineView {
@@ -68,11 +62,27 @@ Item {
         settings.focusOnNavigationEnabled: false
         settings.playbackRequiresUserGesture: true
         settings.printElementBackgrounds: true
+        // The player never turns into a browser: the only navigation let through is the document
+        // this element loads itself (it arrives as a data: URL or as the base URL, in the main
+        // frame, right after show()). Links, forms, <meta http-equiv="refresh"> and iframes
+        // pointing anywhere are refused.
+        property bool ownLoadPending: false
+        function show() {
+            ownLoadPending = true;
+            loadHtml(root.doc, root.baseUrl);
+        }
         onNavigationRequested: (request) => {
-            // Links go nowhere: the player never turns into a browser.
-            if (request.navigationType === WebEngineNavigationRequest.LinkClickedNavigation)
+            const url = String(request.url);
+            if (ownLoadPending && request.isMainFrame && (url.startsWith("data:") || url === root.baseUrl))
+                ownLoadPending = false;
+            else
                 request.reject();
         }
-        Component.onCompleted: loadHtml(root.doc, "file:///necos-miniplayer/skin/")
+        // (if Chromium didn't ask about our own load, nothing else may use the pass)
+        onLoadingChanged: (info) => {
+            if (info.status !== WebEngineView.LoadStartedStatus)
+                ownLoadPending = false;
+        }
+        Component.onCompleted: show()
     }
 }

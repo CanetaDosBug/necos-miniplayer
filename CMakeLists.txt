@@ -43,6 +43,7 @@ set(QML_SOURCES
     qml/engine/Schema.js
     qml/engine/Paths.js
     qml/engine/SvgPath.js
+    qml/engine/HtmlEscape.js
     qml/engine/Layout.js
     qml/engine/SkinRenderer.qml
     qml/engine/ElementHost.qml

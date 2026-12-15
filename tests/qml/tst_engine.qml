@@ -5,6 +5,7 @@ import "qrc:/qt/qml/Necos/Paths.js" as Paths
 import "qrc:/qt/qml/Necos/SvgPath.js" as SvgPath
 import "qrc:/qt/qml/Necos/Schema.js" as Schema
 import "qrc:/qt/qml/Necos/Layout.js" as Sizing
+import "qrc:/qt/qml/Necos/HtmlEscape.js" as Escape
 
 TestCase {
     name: "Engine"
@@ -44,6 +45,22 @@ TestCase {
             for (const k in limits[group])
                 verify(known[k], group + "." + k + " is a numeric field of the editor");
         }
+    }
+
+    // Song titles go into the HTML element's <style> (--title) and markup ({title}): whatever
+    // the title is, it stays text.
+    function test_songTextCantEscapeTheHtmlDocument() {
+        compare(Escape.cssString("</style><img src=x>"), "\"\\3c /style\\3e \\3c img src=x\\3e \"");
+        const evil = "a\"b\\c</style>\n\r\t\u0000\u2028}<script>end";
+        const css = Escape.cssString(evil);
+        verify(css.indexOf("<") < 0 && css.indexOf(">") < 0, css);
+        verify(!/[\u0000-\u001f\u2028\u2029]/.test(css), "no control characters");
+        // Once its escapes are taken out, the string has no quote left that could end it early.
+        const inner = css.slice(1, -1).replace(/\\[\s\S]/g, "");
+        verify(inner.indexOf("\"") < 0 && inner.indexOf("\\") < 0, inner);
+        verify(css.startsWith("\"") && css.endsWith("\""));
+        compare(Escape.html("<b a=\"1\">'&"), "&lt;b a=&quot;1&quot;&gt;&#39;&amp;");
+        compare(Escape.cssColor(Qt.rgba(1, 0, 0, 0.5)), "rgba(255,0,0,0.500)");
     }
 
     function test_tinyAndHugeSizesDoNotBreak() {
