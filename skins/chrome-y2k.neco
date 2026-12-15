@@ -1,0 +1,582 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 2,
+ "meta": {
+  "name": "Chrome Y2K",
+  "author": "Neco's Miniplayer",
+  "description": "Maximalist 2000s: liquid chrome with a holographic border, a CD that spins, glitter, stars and a pink speech bubble.",
+  "tags": [
+   "retro",
+   "futuristic",
+   "cute"
+  ]
+ },
+ "canvas": {
+  "width": 388,
+  "height": 236
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Holo aura",
+   "x": 8,
+   "y": 8,
+   "w": 372,
+   "h": 220,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "blob",
+    "liquid": true,
+    "wobble": 0.45,
+    "fillType": "conic",
+    "fill": "#88ff8ae0",
+    "fill2": "#887ae8ff",
+    "fill3": "#88fff59a",
+    "spin": 10,
+    "strokeType": "none"
+   },
+   "fx": {
+    "glow": 0.5,
+    "glowColor": "#99ff8ae0",
+    "blur": 18
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Chrome",
+   "x": 22,
+   "y": 24,
+   "w": 344,
+   "h": 188,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 46,
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#fffdfdff",
+    "fill2": "#ff8d93a6",
+    "fill3": "#ffe7e9f2",
+    "strokeType": "conic",
+    "stroke": "#ffff7ad9",
+    "stroke2": "#ff7af0ff",
+    "stroke3": "#fffff07a",
+    "strokeWidth": 3,
+    "strokeSpin": 4,
+    "gloss": 0.8,
+    "glossSize": 0.42,
+    "bevel": 0.8,
+    "bevelSize": 6
+   },
+   "fx": {
+    "glow": 0.4,
+    "glowColor": "#88401a6e",
+    "blur": 14,
+    "shadowY": 5
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Holo screen",
+   "x": 36,
+   "y": 36,
+   "w": 316,
+   "h": 96,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 30,
+    "fillType": "conic",
+    "fill": "#ffffd1f4",
+    "fill2": "#ffd1f0ff",
+    "fill3": "#ffeedcff",
+    "spin": 14,
+    "strokeType": "none",
+    "bevel": 0.6,
+    "bevelStyle": "sunken",
+    "bevelSize": 5,
+    "innerGlow": 0.4,
+    "innerGlowColor": "#ccffffff"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 46,
+   "y": 44,
+   "w": 80,
+   "h": 80,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "borderWidth": 4,
+    "borderColor": "#ffffffff",
+    "spin": true,
+    "spinSeconds": 6,
+    "hole": true,
+    "holeSize": 0.14,
+    "holeColor": "#ffe0e3ec",
+    "gloss": 0.3,
+    "placeholder": "#ffd59cff"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Speech bubble",
+   "x": 140,
+   "y": 42,
+   "w": 124,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "bubble",
+    "radius": 13,
+    "bump": 7,
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#ffff7fd4",
+    "fill2": "#ffff5fc8",
+    "stroke": "#ffffffff",
+    "strokeWidth": 2,
+    "gloss": 0.5,
+    "glossSize": 0.45
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Now playing",
+   "x": 146,
+   "y": 42,
+   "w": 112,
+   "h": 23,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Pacifico",
+    "size": 13,
+    "align": "center",
+    "color": "#ffffffff",
+    "transition": "none",
+    "text": "now playing!"
+   },
+   "fx": {
+    "glow": 0.4,
+    "glowColor": "#99b0207a",
+    "blur": 4
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 140,
+   "y": 76,
+   "w": 132,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Orbitron",
+    "size": 15,
+    "weight": "800",
+    "color": "#ff40167a",
+    "outline": "raised",
+    "outlineColor": "#ccffffff",
+    "transition": "wave",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 140,
+   "y": 98,
+   "w": 132,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Fredoka",
+    "size": 13,
+    "weight": "500",
+    "color": "#ff8a3fb8",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "visualizer",
+   "name": "Spectrum",
+   "x": 282,
+   "y": 48,
+   "w": 58,
+   "h": 74,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "bars",
+    "bands": 8,
+    "color": "#ffff5fc8",
+    "color2": "#ff7af0ff",
+    "gap": 0.3,
+    "roundness": 1
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 42,
+   "y": 138,
+   "w": 304,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "bar",
+    "thickness": 6,
+    "color": "#ffff5fc8",
+    "color2": "#ff7af0ff",
+    "track": "#33402060",
+    "knob": true,
+    "knobColor": "#ffffffff",
+    "knobSize": 1.2
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Like",
+   "x": 46,
+   "y": 162,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ff40167a",
+    "activeColor": "#ffff5fc8",
+    "press": "bounce",
+    "action": "like"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Shuffle",
+   "x": 78,
+   "y": 163,
+   "w": 24,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#cc40167a",
+    "activeColor": "#ffff5fc8",
+    "action": "shuffle"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 132,
+   "y": 160,
+   "w": 32,
+   "h": 32,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "glossy",
+    "bg": "#ffc9d0e0",
+    "color": "#ff40167a",
+    "iconScale": 0.5,
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 170,
+   "y": 156,
+   "w": 40,
+   "h": 40,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "glossy",
+    "bg": "#ffff5fc8",
+    "color": "#ffffffff",
+    "iconScale": 0.48,
+    "press": "jelly",
+    "action": "playpause"
+   },
+   "fx": {
+    "glow": 0.4,
+    "glowColor": "#99ff5fc8",
+    "blur": 10
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 216,
+   "y": 160,
+   "w": 32,
+   "h": 32,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "glossy",
+    "bg": "#ffc9d0e0",
+    "color": "#ff40167a",
+    "iconScale": 0.5,
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "volume",
+   "name": "Volume",
+   "x": 290,
+   "y": 164,
+   "w": 52,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "bars",
+    "steps": 6,
+    "barRadius": 3,
+    "color": "#ff40167a",
+    "fillColor": "#ffff5fc8",
+    "track": "#33402060"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "particles",
+   "name": "Glitter",
+   "x": 24,
+   "y": 26,
+   "w": 340,
+   "h": 184,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "kind": "sparkle",
+    "color": "#ffffffff",
+    "direction": "up",
+    "rate": 3,
+    "size": 9,
+    "speed": 10,
+    "beatBurst": true,
+    "burstCount": 3
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Big star",
+   "x": 112,
+   "y": 28,
+   "w": 22,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#ffffe45c",
+    "src": "builtin:star"
+   },
+   "fx": {
+    "glow": 0.5,
+    "glowColor": "#ccffd23d",
+    "blur": 6
+   },
+   "react": {},
+   "anim": {
+    "type": "pulse",
+    "speed": 0.8,
+    "amount": 1.2
+   },
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Sparkle",
+   "x": 336,
+   "y": 26,
+   "w": 20,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#ffffffff",
+    "src": "builtin:sparkle"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {
+    "type": "spin",
+    "speed": 0.3
+   },
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Little star",
+   "x": 30,
+   "y": 120,
+   "w": 14,
+   "h": 14,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#ff7af0ff",
+    "src": "builtin:star"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {
+    "type": "blink",
+    "speed": 0.6,
+    "amount": 1
+   },
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Heart",
+   "x": 336,
+   "y": 186,
+   "w": 18,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#ffff5fc8",
+    "src": "builtin:heart"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {
+    "type": "heartbeat",
+    "speed": 1
+   },
+   "show": "always",
+   "click": "none"
+  }
+ ],
+ "window": {
+  "songChange": "sparkles",
+  "clickEffect": "stars",
+  "clickColor": "#ffff5fc8",
+  "resize": "scale",
+  "minWidth": 272,
+  "maxWidth": 854
+ }
+}

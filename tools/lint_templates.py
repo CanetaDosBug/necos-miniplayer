@@ -19,7 +19,8 @@ import math
 import sys
 from pathlib import Path
 
-BUNDLED_FONTS = {"", "Adwaita Sans", "Adwaita Mono", "Fantasque Sans Mono", "Noto Serif", "Selawik", "DSEG7 Classic", "VT323", "Comic Neue"}
+BUNDLED_FONTS = {"", "Adwaita Sans", "Adwaita Mono", "Fantasque Sans Mono", "Noto Serif", "Selawik", "DSEG7 Classic", "VT323", "Comic Neue",
+                 "Fredoka", "Pacifico", "Quicksand", "Manrope", "Orbitron", "Press Start 2P"}
 CONTENT = {"text", "cover", "progress", "button", "volume", "visualizer", "orb", "liquid"}
 MAX_W, MAX_H = 390, 264
 MIN_PAD = 16          # content to a straight panel edge
@@ -41,6 +42,9 @@ EXEMPT = {
     "classic-98": {"Caption", "Minimize", "Close", "Menu"},
     "luna": {"Caption", "Minimize", "Menu", "Close", "Icon"},
     "aero-bubble": {"Ring"},                    # the progress ring goes around the play orb
+    "chrome-y2k": {"Holo aura"},                # the liquid glow around the chrome body
+    "neon-alley": {"Night"},                    # the shade over the photo, as big as it
+    "night-drive": {"Shade"},
 }
 # Content that is meant to sit lower or higher than the middle (scenery takes part of the panel).
 NOT_CENTERED = {

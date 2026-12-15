@@ -1163,10 +1163,6 @@ Clique em Adicionar ✨</translation>
         <translation>Texto do selo</translation>
     </message>
     <message>
-        <source>Blossom</source>
-        <translation>Flor</translation>
-    </message>
-    <message>
         <source>Body</source>
         <translation>Corpo</translation>
     </message>
@@ -1395,10 +1391,6 @@ Clique em Adicionar ✨</translation>
         <translation>Barrinhas</translation>
     </message>
     <message>
-        <source>Little blossom</source>
-        <translation>Florzinha</translation>
-    </message>
-    <message>
         <source>Menu</source>
         <translation>Menu</translation>
     </message>
@@ -1415,8 +1407,84 @@ Clique em Adicionar ✨</translation>
         <translation>Minimizar</translation>
     </message>
     <message>
-        <source>Moon</source>
-        <translation>Lua</translation>
+        <source>Album</source>
+        <translation>Álbum</translation>
+    </message>
+    <message>
+        <source>Backlight</source>
+        <translation>Luz de fundo</translation>
+    </message>
+    <message>
+        <source>Bezel</source>
+        <translation>Moldura da tela</translation>
+    </message>
+    <message>
+        <source>Big star</source>
+        <translation>Estrela grande</translation>
+    </message>
+    <message>
+        <source>Blossoms</source>
+        <translation>Flores</translation>
+    </message>
+    <message>
+        <source>Brushed ring</source>
+        <translation>Anel escovado</translation>
+    </message>
+    <message>
+        <source>Chrome</source>
+        <translation>Cromado</translation>
+    </message>
+    <message>
+        <source>City</source>
+        <translation>Cidade</translation>
+    </message>
+    <message>
+        <source>Click pad</source>
+        <translation>Click pad</translation>
+    </message>
+    <message>
+        <source>Crown</source>
+        <translation>Coroa</translation>
+    </message>
+    <message>
+        <source>Disc</source>
+        <translation>Disco</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Decorrido</translation>
+    </message>
+    <message>
+        <source>Frosted pane</source>
+        <translation>Vidro fosco</translation>
+    </message>
+    <message>
+        <source>Glitter</source>
+        <translation>Glitter</translation>
+    </message>
+    <message>
+        <source>Holo aura</source>
+        <translation>Aura holográfica</translation>
+    </message>
+    <message>
+        <source>Holo screen</source>
+        <translation>Tela holográfica</translation>
+    </message>
+    <message>
+        <source>Lanyard loop</source>
+        <translation>Argola da cordinha</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Duração</translation>
+    </message>
+    <message>
+        <source>Lid</source>
+        <translation>Tampa</translation>
+    </message>
+    <message>
+        <source>Little star</source>
+        <translation>Estrelinha</translation>
     </message>
     <message>
         <source>Mullion</source>
@@ -1467,6 +1535,10 @@ Clique em Adicionar ✨</translation>
         <translation>Pétalas</translation>
     </message>
     <message>
+        <source>Phone glass</source>
+        <translation>Vidro do celular</translation>
+    </message>
+    <message>
         <source>Photo</source>
         <translation>Foto</translation>
     </message>
@@ -1495,6 +1567,10 @@ Clique em Adicionar ✨</translation>
         <translation>Base</translation>
     </message>
     <message>
+        <source>Power light</source>
+        <translation>Luz de ligado</translation>
+    </message>
+    <message>
         <source>Previous</source>
         <translation>Anterior</translation>
     </message>
@@ -1519,6 +1595,10 @@ Clique em Adicionar ✨</translation>
         <translation>Barras RGB</translation>
     </message>
     <message>
+        <source>Rainbow sheen</source>
+        <translation>Reflexo arco-íris</translation>
+    </message>
+    <message>
         <source>Rainbow spectrum</source>
         <translation>Espectro arco-íris</translation>
     </message>
@@ -1529,6 +1609,10 @@ Clique em Adicionar ✨</translation>
     <message>
         <source>Record label</source>
         <translation>Selo do disco</translation>
+    </message>
+    <message>
+        <source>Red block</source>
+        <translation>Bloco vermelho</translation>
     </message>
     <message>
         <source>Remaining</source>
@@ -1563,6 +1647,10 @@ Clique em Adicionar ✨</translation>
         <translation>Anel</translation>
     </message>
     <message>
+        <source>Rule</source>
+        <translation>Linha</translation>
+    </message>
+    <message>
         <source>Scope</source>
         <translation>Osciloscópio</translation>
     </message>
@@ -1583,6 +1671,10 @@ Clique em Adicionar ✨</translation>
         <translation>Busca</translation>
     </message>
     <message>
+        <source>Shade</source>
+        <translation>Sombra</translation>
+    </message>
+    <message>
         <source>Shell</source>
         <translation>Carcaça</translation>
     </message>
@@ -1599,12 +1691,24 @@ Clique em Adicionar ✨</translation>
         <translation>Céu</translation>
     </message>
     <message>
+        <source>Sparkle</source>
+        <translation>Brilho</translation>
+    </message>
+    <message>
         <source>Speaker</source>
         <translation>Alto-falante</translation>
     </message>
     <message>
         <source>Spectrum</source>
         <translation>Espectro</translation>
+    </message>
+    <message>
+        <source>Speech bubble</source>
+        <translation>Balão de fala</translation>
+    </message>
+    <message>
+        <source>Spindle</source>
+        <translation>Eixo</translation>
     </message>
     <message>
         <source>Stage</source>
@@ -1627,8 +1731,16 @@ Clique em Adicionar ✨</translation>
         <translation>Estrelas</translation>
     </message>
     <message>
+        <source>Status</source>
+        <translation>Status</translation>
+    </message>
+    <message>
         <source>Status bar</source>
         <translation>Barra de status</translation>
+    </message>
+    <message>
+        <source>Street</source>
+        <translation>Rua</translation>
     </message>
     <message>
         <source>Stripes</source>
@@ -1711,8 +1823,16 @@ Clique em Adicionar ✨</translation>
         <translation>Volume</translation>
     </message>
     <message>
+        <source>Volume down</source>
+        <translation>Diminuir volume</translation>
+    </message>
+    <message>
         <source>Volume knob</source>
         <translation>Botão de volume</translation>
+    </message>
+    <message>
+        <source>Volume up</source>
+        <translation>Aumentar volume</translation>
     </message>
     <message>
         <source>Wall</source>
@@ -1721,6 +1841,10 @@ Clique em Adicionar ✨</translation>
     <message>
         <source>Wave</source>
         <translation>Onda</translation>
+    </message>
+    <message>
+        <source>Well</source>
+        <translation>Cavidade</translation>
     </message>
     <message>
         <source>Widget</source>
@@ -2782,6 +2906,14 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
         <translation>Deslizar pra cima</translation>
     </message>
     <message>
+        <source>Plus</source>
+        <translation>Mais</translation>
+    </message>
+    <message>
+        <source>Minus</source>
+        <translation>Menos</translation>
+    </message>
+    <message>
         <source>Zoom in</source>
         <translation>Zoom</translation>
     </message>
@@ -3360,6 +3492,30 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
     <message>
         <source>A speaker button that opens a volume slider on hover or click. Can control only the music app.</source>
         <translation>Um botão de alto-falante que abre um controle de volume ao passar o mouse ou clicar. Pode controlar só o app de música.</translation>
+    </message>
+    <message>
+        <source>Button that grows into a slider</source>
+        <translation>Botão que vira um controle deslizante</translation>
+    </message>
+    <message>
+        <source>Button with a pop-up slider</source>
+        <translation>Botão com um controle que aparece por cima</translation>
+    </message>
+    <message>
+        <source>Slider always there (fills the box)</source>
+        <translation>Controle deslizante sempre visível (ocupa a caixa)</translation>
+    </message>
+    <message>
+        <source>Rotary knob</source>
+        <translation>Botão giratório</translation>
+    </message>
+    <message>
+        <source>Rising bars</source>
+        <translation>Barras crescentes</translation>
+    </message>
+    <message>
+        <source>Bar roundness</source>
+        <translation>Arredondamento das barras</translation>
     </message>
     <message>
         <source>Controls</source>
@@ -4085,16 +4241,8 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
         <translation>Sakura</translation>
     </message>
     <message>
-        <source>Soft blossom pink, with petals drifting down.</source>
-        <translation>Rosa flor de cerejeira, com pétalas caindo devagarinho.</translation>
-    </message>
-    <message>
         <source>Midnight</source>
         <translation>Meia-noite</translation>
-    </message>
-    <message>
-        <source>A quiet navy night: a floating moon, drifting stars and a serif title.</source>
-        <translation>Uma noite azul-marinho tranquila: lua flutuando, estrelas passeando e título com serifa.</translation>
     </message>
     <message>
         <source>Kitty Window</source>
@@ -4143,6 +4291,10 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
     <message>
         <source>A 50s tabletop radio: the speaker grille dances, the dial needle tunes through the song.</source>
         <translation>Um rádio de mesa dos anos 50: a grade do alto-falante dança e o ponteiro do dial sintoniza a música.</translation>
+    </message>
+    <message>
+        <source>Waves at dusk inside a wavy frame, with bubbles rising to the surface.</source>
+        <translation>Ondas ao entardecer numa moldura ondulada, com bolhas subindo até a superfície.</translation>
     </message>
     <message>
         <source>Northern lights in a living blob that ripples with the music around a dark glass panel.</source>
@@ -4257,8 +4409,80 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
         <translation>Entardecer num lago calmo atrás de um vidro fosco. Tranquilo, pra músicas lentas.</translation>
     </message>
     <message>
+        <source>Pocket MP3</source>
+        <translation>MP3 de Bolso</translation>
+    </message>
+    <message>
+        <source>A candy-blue flash MP3 player from 2005: a backlit pixel screen and a click pad, with volume on its top and bottom. Drag the edge to scale it.</source>
+        <translation>Um MP3 player azul-bala de 2005: tela de pixels iluminada e um click pad, com o volume em cima e embaixo. Arraste a borda pra mudar o tamanho.</translation>
+    </message>
+    <message>
+        <source>Portable CD</source>
+        <translation>CD Portátil</translation>
+    </message>
+    <message>
+        <source>A silver portable CD player seen from above: the album spins as the disc under a smoky lid. Click the lid to pause; drag the edge to scale it.</source>
+        <translation>Um CD player portátil prateado visto de cima: o álbum gira como o disco sob uma tampa fumê. Clique na tampa pra pausar; arraste a borda pra mudar o tamanho.</translation>
+    </message>
+    <message>
+        <source>Chrome Y2K</source>
+        <translation>Cromado Y2K</translation>
+    </message>
+    <message>
+        <source>Maximalist 2000s: liquid chrome with a holographic border, a CD that spins, glitter, stars and a pink speech bubble.</source>
+        <translation>Anos 2000 maximalista: cromo líquido com borda holográfica, um CD girando, glitter, estrelas e um balão de fala rosa.</translation>
+    </message>
+    <message>
+        <source>Glossy Blue</source>
+        <translation>Azul Brilhante</translation>
+    </message>
+    <message>
+        <source>An early smartphone&apos;s music app: dark brushed glass and big glossy blue orbs to tap.</source>
+        <translation>O app de música dos primeiros smartphones: vidro escuro escovado e grandes orbes azuis brilhantes pra tocar.</translation>
+    </message>
+    <message>
+        <source>Glitter Profile</source>
+        <translation>Perfil com Glitter</translation>
+    </message>
+    <message>
+        <source>The song on a 2000s profile page: glitter, a heart, marching dots, stars and a big ~*~ header. Drag the edge to scale it.</source>
+        <translation>A música de um perfil dos anos 2000: glitter, um coração, bolinhas em marcha, estrelas e um grande cabeçalho ~*~. Arraste a borda pra mudar o tamanho.</translation>
+    </message>
+    <message>
+        <source>Night Drive</source>
+        <translation>Rolê Noturno</translation>
+    </message>
+    <message>
+        <source>A city seen from above at night, with neon type and a clock on the dash. For late drives and late songs.</source>
+        <translation>Uma cidade vista de cima à noite, com letras neon e um relógio no painel. Pra rolês e músicas de madrugada.</translation>
+    </message>
+    <message>
+        <source>Neon Alley</source>
+        <translation>Beco Neon</translation>
+    </message>
+    <message>
+        <source>A street of neon signs on a warm night, the song written in glowing script.</source>
+        <translation>Uma rua de letreiros neon numa noite quente, com a música escrita em letra cursiva brilhante.</translation>
+    </message>
+    <message>
+        <source>Swiss</source>
+        <translation>Suíço</translation>
+    </message>
+    <message>
+        <source>A poster grid: off-white paper, one red block, big tight type and nothing else. Resize it freely.</source>
+        <translation>Um grid de pôster: papel off-white, um bloco vermelho, tipografia grande e justa, e nada mais. Redimensione à vontade.</translation>
+    </message>
+    <message>
         <source>A paper ticket in coffee tones, with a café cat keeping you company.</source>
         <translation>Um ingresso de papel em tons de café, com um gatinho de cafeteria te fazendo companhia.</translation>
+    </message>
+    <message>
+        <source>Cherry blossoms against a spring sky, behind a pane of frosted glass, with petals drifting down.</source>
+        <translation>Flores de cerejeira contra um céu de primavera, atrás de um vidro fosco, com pétalas caindo.</translation>
+    </message>
+    <message>
+        <source>Stars over a still lake at night, a serif title and a slider for the volume.</source>
+        <translation>Estrelas sobre um lago calmo à noite, um título serifado e um controle deslizante de volume.</translation>
     </message>
     <message>
         <source>Terminal</source>
@@ -4267,10 +4491,6 @@ Use um player com botão ♥ e toque nele enquanto uma música estiver tocando.<
     <message>
         <source>Ocean</source>
         <translation>Oceano</translation>
-    </message>
-    <message>
-        <source>Deep blue waves with bubbles rising to the surface.</source>
-        <translation>Ondas azul-profundo com bolhas subindo até a superfície.</translation>
     </message>
     <message>
         <source>Aurora</source>

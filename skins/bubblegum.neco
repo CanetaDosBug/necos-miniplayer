@@ -202,8 +202,9 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "size": 17,
-    "weight": "900",
+    "font": "Fredoka",
+    "size": 18,
+    "weight": "600",
     "color": "#ffffffff",
     "text": "{title}"
    },
@@ -231,8 +232,9 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "size": 12,
-    "weight": "600",
+    "font": "Fredoka",
+    "size": 13,
+    "weight": "500",
     "color": "#f2ffffff",
     "text": "{artist}"
    },

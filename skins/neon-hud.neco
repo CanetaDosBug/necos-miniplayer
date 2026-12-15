@@ -124,8 +124,8 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "font": "Adwaita Mono",
-    "size": 16,
+    "font": "Orbitron",
+    "size": 15,
     "weight": "700",
     "uppercase": true,
     "spacing": 1.5,

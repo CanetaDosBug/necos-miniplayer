@@ -83,8 +83,9 @@
    "opacity": 1,
    "visible": true,
    "props": {
+    "font": "Manrope",
     "size": 15,
-    "weight": "600",
+    "weight": "700",
     "color": "#ff1d1b24",
     "text": "{title}"
    },
@@ -109,7 +110,9 @@
    "opacity": 1,
    "visible": true,
    "props": {
+    "font": "Manrope",
     "size": 12,
+    "weight": "500",
     "color": "#ff77738a",
     "text": "{artist}"
    },
@@ -163,6 +166,7 @@
    "opacity": 1,
    "visible": true,
    "props": {
+    "font": "Manrope",
     "size": 10,
     "color": "#ff9c98ab",
     "overflow": "elide",

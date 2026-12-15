@@ -121,7 +121,8 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "size": 17,
+    "font": "Orbitron",
+    "size": 15,
     "weight": "700",
     "color": "#ffffffff",
     "text": "{title}"

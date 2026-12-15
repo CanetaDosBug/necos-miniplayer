@@ -86,7 +86,7 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "font": "Noto Serif",
+    "font": "Quicksand",
     "size": 17,
     "weight": "700",
     "color": "#ff3f5a2d",
@@ -113,7 +113,9 @@
    "opacity": 1,
    "visible": true,
    "props": {
+    "font": "Quicksand",
     "size": 12,
+    "weight": "600",
     "color": "#ff7a9466",
     "text": "{artist}"
    },

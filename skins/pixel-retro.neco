@@ -106,16 +106,15 @@
    "type": "text",
    "name": "Title",
    "x": 144,
-   "y": 30,
+   "y": 32,
    "w": 208,
-   "h": 22,
+   "h": 18,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "font": "Adwaita Mono",
-    "size": 15,
-    "weight": "700",
+    "font": "Press Start 2P",
+    "size": 11,
     "uppercase": true,
     "color": "#ff7cf3c9",
     "text": "{title}"
@@ -141,8 +140,8 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "font": "Adwaita Mono",
-    "size": 12,
+    "font": "VT323",
+    "size": 14,
     "color": "#ffff9ecb",
     "text": "{artist}"
    },
@@ -193,8 +192,8 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "font": "Adwaita Mono",
-    "size": 11,
+    "font": "Press Start 2P",
+    "size": 8,
     "align": "right",
     "color": "#997cf3c9",
     "overflow": "elide",

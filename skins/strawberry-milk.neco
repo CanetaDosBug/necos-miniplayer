@@ -115,8 +115,9 @@
    "opacity": 1,
    "visible": true,
    "props": {
+    "font": "Fredoka",
     "size": 16,
-    "weight": "700",
+    "weight": "600",
     "color": "#ffb03a5b",
     "text": "{title}"
    },
@@ -141,6 +142,7 @@
    "opacity": 1,
    "visible": true,
    "props": {
+    "font": "Fredoka",
     "size": 12,
     "color": "#ffd77f98",
     "text": "{artist}"
