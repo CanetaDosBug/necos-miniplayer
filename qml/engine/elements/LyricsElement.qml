@@ -35,6 +35,10 @@ ElementBase {
         return qsTr("The lyrics of the song that plays show up here.");
     }
 
+    // The player on screen with lyrics turned off: one faint line saying how to get them, instead
+    // of an empty space.
+    readonly property bool offHint: !editMode && !preview && !realLyrics && !!now && Lyrics.status === "off"
+
     // ---- sizes: the line being sung, and smaller ones around it ----
     readonly property real mainSize: Math.max(1, Math.min(400, v("size")))
     readonly property real otherSize: Math.max(1, mainSize * Math.max(0.1, Math.min(2, v("otherScale"))))
@@ -120,6 +124,15 @@ ElementBase {
             height: parent.height
             el: root.line(root.currentLine, root.mainSize, root.raw("karaokeColor"), "none")
         }
+    }
+
+    Line { // lyrics are off
+        visible: root.offHint
+        opacity: 0.8 // (in the dimmer color of the lines around)
+        y: Math.round((root.height - height) / 2)
+        height: Math.ceil(Math.max(9, Math.min(root.mainSize * 0.7, 16)) * 1.4)
+        el: { const l = root.line("♪ " + qsTr("Turn on lyrics in Settings"), Math.max(9, Math.min(root.mainSize * 0.7, 16)), root.raw("otherColor"), "none");
+              l.props.overflow = "shrink"; return l; }
     }
 
     Text { // the editor's hint

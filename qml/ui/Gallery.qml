@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
+import "Schema.js" as Schema
 
 // "My players": every look, with live previews. Hover a card to see it move. Yours (the one in
 // use, the ones you made and your favorites) come first, the templates after.
@@ -79,7 +80,13 @@ Item {
     function useSkin(id, name) {
         Skins.activeSkinId = id;
         Floating.shown = true;
-        toast.show(qsTr("\"%1\" is your player now ✨").arg(name));
+        // A player that sings along stays empty until lyrics are turned on: say where.
+        const txt = Lyrics.online ? "" : Skins.loadSkin(id);
+        if (txt && Schema.usesLyrics(JSON.parse(txt)))
+            toast.show(qsTr("\"%1\" is your player now. Its lyrics need “Fetch lyrics online”.").arg(name), false,
+                       qsTr("Turn on…"), () => gallery.settingsRequested("music"));
+        else
+            toast.show(qsTr("\"%1\" is your player now ✨").arg(name));
     }
     function openImport() { importDialog.open(); }
     // One message for whatever came in: a player, several, a template pack.

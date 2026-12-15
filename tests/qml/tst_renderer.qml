@@ -68,6 +68,27 @@ TestCase {
         tryCompare(lyr, "currentLine", n.demoLines[1]);
         compare(lyr.previousLine, n.demoLines[0]);
         compare(lyr.hint, ""); // the player itself never explains
+        verify(!lyr.offHint);
+    }
+
+    // With lyrics turned off, the player says (in one faint line) how to get them; gallery cards
+    // and pictures sing their sample lines instead.
+    function test_lyricsOffLeavesAHint() {
+        compare(Lyrics.status, "off");
+        const skin = JSON.parse(Skins.loadSkin("builtin:lyrics-card"));
+        const lyricsOf = r => {
+            for (let i = 0; i < r.skin.elements.length; ++i)
+                if (r.skin.elements[i].type === "lyrics")
+                    return r.hostAt(i).content;
+            return null;
+        };
+        const player = createTemporaryObject(rendererComp, tc, { skin: skin, demo: false });
+        const lyr = lyricsOf(player);
+        verify(lyr.offHint);
+        compare(lyr.currentLine, "");
+        const card = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(JSON.stringify(skin)), preview: true });
+        verify(!lyricsOf(card).offHint);
+        verify(lyricsOf(card).currentLine.length > 0);
     }
 
     // "Tint with album colors": colorful colors turn toward the album's hue; grays and players
