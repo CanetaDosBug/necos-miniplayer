@@ -728,16 +728,9 @@ QString SkinManager::loadSkin(const QString &id) const
 
 QString SkinManager::saveSkin(const QString &json)
 {
-    auto obj = QJsonDocument::fromJson(json.toUtf8()).object();
-    if (!validate(obj).isEmpty())
-        return {};
-    QString id = obj.value(QStringLiteral("id")).toString();
-    if (id.isEmpty() || isBuiltin(id) || pathFor(id).isEmpty())
-        id = uniqueId(obj.value(QStringLiteral("meta")).toObject().value(QStringLiteral("name")).toString());
-    obj.remove(QStringLiteral("id"));
-
-    const bool isNew = !QFile::exists(pathFor(id));
-    if (!writeAtomically(pathFor(id), QJsonDocument(obj).toJson(QJsonDocument::Indented)))
+    bool isNew = false;
+    const QString id = writeSkin(QJsonDocument::fromJson(json.toUtf8()).object(), &isNew);
+    if (id.isEmpty())
         return {};
     if (isNew && !m_favorites.contains(id)) { // players you make or import are starred right away
         m_favorites << id;
@@ -746,6 +739,23 @@ QString SkinManager::saveSkin(const QString &json)
     }
     notifyChanged();
     emit skinSaved(id);
+    return id;
+}
+
+// Writes the player to its file, nothing else: no favorites, no signals (saveSkin and the pack
+// import do those, the import once for the whole pack).
+QString SkinManager::writeSkin(QJsonObject obj, bool *isNew)
+{
+    if (!validate(obj).isEmpty())
+        return {};
+    QString id = obj.value(QStringLiteral("id")).toString();
+    if (id.isEmpty() || isBuiltin(id) || pathFor(id).isEmpty())
+        id = uniqueId(obj.value(QStringLiteral("meta")).toObject().value(QStringLiteral("name")).toString());
+    obj.remove(QStringLiteral("id"));
+
+    *isNew = !QFile::exists(pathFor(id));
+    if (!writeAtomically(pathFor(id), QJsonDocument(obj).toJson(QJsonDocument::Indented)))
+        return {};
     return id;
 }
 
@@ -858,6 +868,10 @@ QVariantMap SkinManager::importPack(QFile &f)
     for (const auto &e : entries) {
         if (!e.name.endsWith(kExtension, Qt::CaseInsensitive))
             continue; // LICENSE, README, pictures for the shop page…
+        // What the macOS Finder adds when it zips a folder ("__MACOSX/…", "._one.neco"): not players.
+        if (e.name.startsWith(QStringLiteral("__MACOSX/")) || e.name.contains(QStringLiteral("/__MACOSX/"))
+            || QFileInfo(e.name).fileName().startsWith(QStringLiteral("._")))
+            continue;
         if (players.size() >= kMaxPackPlayers)
             return fail(tr("This pack has too many players (max. %1)").arg(kMaxPackPlayers));
         QJsonParseError pe;
@@ -870,22 +884,36 @@ QVariantMap SkinManager::importPack(QFile &f)
     }
     if (players.isEmpty())
         return fail(tr("There are no players in this pack"));
+    // All written first, then one change for the whole pack (not a gallery rebuild per player).
     QString firstId, firstName;
-    int saved = 0;
+    QStringList saved;
+    bool starred = false;
     for (const auto &obj : std::as_const(players)) {
-        const QString id = saveSkin(QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact)));
+        bool isNew = false;
+        const QString id = writeSkin(obj, &isNew);
         if (id.isEmpty())
             continue;
         if (firstId.isEmpty()) {
             firstId = id;
             firstName = obj.value(QStringLiteral("meta")).toObject().value(QStringLiteral("name")).toString();
         }
-        ++saved;
+        if (isNew && !m_favorites.contains(id)) {
+            m_favorites << id;
+            starred = true;
+        }
+        saved << id;
     }
-    if (!saved)
+    if (starred) {
+        QSettings().setValue(QStringLiteral("skin/favorites"), m_favorites);
+        emit favoritesChanged();
+    }
+    if (saved.isEmpty())
         return fail(tr("Could not save the imported player"));
+    notifyChanged();
+    for (const auto &id : std::as_const(saved))
+        emit skinSaved(id);
     return {{QStringLiteral("ok"), true}, {QStringLiteral("id"), firstId}, {QStringLiteral("name"), firstName},
-            {QStringLiteral("count"), saved}, {QStringLiteral("pack"), QFileInfo(f.fileName()).completeBaseName()}};
+            {QStringLiteral("count"), saved.size()}, {QStringLiteral("pack"), QFileInfo(f.fileName()).completeBaseName()}};
 }
 
 QString SkinManager::validate(QJsonObject &skin)

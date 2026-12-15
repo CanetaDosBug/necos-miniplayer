@@ -96,6 +96,7 @@ private:
     void normalizeFolder();
     void cleanAssetCache() const;
     QVariantMap importPack(QFile &file);
+    QString writeSkin(QJsonObject skin, bool *isNew);
     void forget(const QString &id); // a deleted player: not active, not a favorite
 
     static SkinManager *s_instance;

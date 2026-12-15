@@ -432,10 +432,19 @@ private slots:
             return QUrl::fromLocalFile(f.fileName());
         };
         const int before = m.listSkins().size();
+        QSignalSpy changed(&m, &SkinManager::skinsChanged), starred(&m, &SkinManager::favoritesChanged);
+        // (zipped by the macOS Finder: "__MACOSX/" and "._" files hold Finder data, not players)
+        const QByteArray appleDouble("\x00\x05\x16\x07\x00\x02\x00\x00Mac OS X", 16);
         const auto r = m.importSkin(writePack("cozy.necopack", makeZip({{"players/one.neco", a}, {"two.neco", b, false},
-                                                                         {"LICENSE.txt", "CC BY 4.0"}, {"players/", {}}})));
+                                                                         {"LICENSE.txt", "CC BY 4.0"}, {"players/", {}},
+                                                                         {"__MACOSX/players/._one.neco", appleDouble},
+                                                                         {"players/._two.neco", appleDouble}})));
         QVERIFY2(r.value("ok").toBool(), qPrintable(r.value("error").toString()));
         QCOMPARE(r.value("count").toInt(), 2);
+        // One change for the whole pack (one gallery rebuild), both players starred at once.
+        QCOMPARE(changed.count(), 1);
+        QCOMPARE(starred.count(), 1);
+        QVERIFY(m.favorites().contains(r.value("id").toString()));
         QCOMPARE(r.value("pack").toString(), QStringLiteral("cozy"));
         QCOMPARE(r.value("name").toString(), QStringLiteral("Pack One"));
         QCOMPARE(m.listSkins().size(), before + 2);
