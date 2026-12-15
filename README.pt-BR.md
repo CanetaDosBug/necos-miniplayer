@@ -37,10 +37,13 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
   trocam com 14 transições (máquina de escrever, decodificar, letras em onda, virar, desfoque…),
   as capas com 9, e os botões têm efeitos de clique e animações próprias. Intensidade, duração e
   cor são escolha sua, e o **Testar troca de música** do editor mostra tudo enquanto você cria.
-- **45 modelos caprichados**, deitados, **quadrados e em pé**: fofos, futuristas, minimalistas,
-  e uma leva direto do desktop dos anos 2000: vidro e brilho **Frutiger Aero**, uma janela do fim
-  dos anos 90, uma barra de título azul do começo dos 2000, um som com LCD e uma página
-  **webcore** com contador de visitas.
+- **53 modelos caprichados**, deitados, **quadrados e em pé**: fofos, futuristas, minimalistas,
+  e uma leva direto dos anos 2000: vidro e brilho **Frutiger Aero**, uma janela do fim dos anos
+  90, uma barra de título azul do começo dos 2000, um som com LCD, um **MP3 de bolso** com click
+  pad, um **CD portátil**, um player **cromado Y2K** maximalista, a música de um perfil cheio de
+  glitter e uma página **webcore** com contador de visitas. Os modelos com foto usam fotos reais
+  de domínio público (cerejeiras, um lago estrelado, uma rua de neon, uma cidade à noite…), e 14
+  fontes vêm junto.
 - **Um editor visual de verdade** pra criar o seu: camadas, encaixe magnético,
   desfazer/refazer, copiar/colar, prévia ao vivo na tela, arrastar e soltar imagens, GIFs, SVGs
   e fontes, arredondamento de cada canto e **vidro e profundidade em qualquer forma** (brilho de
@@ -51,7 +54,8 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
   menu do player.
 - **Do tamanho que você quiser.** O player pode ter tamanho fixo, crescer inteiro como um zoom
   ou redimensionar livre com um layout que se adapta (como as restrições do Figma). Arraste a
-  alça do canto ou use Ctrl + rodinha do mouse.
+  alça do canto ou use Ctrl + rodinha do mouse. Como numa janela de verdade, molduras e barras de
+  título mantêm os cantos e os botões mantêm o tamanho: só o que está dentro se adapta.
 - **Leve.** As animações pausam quando a música pausa, o áudio só é capturado quando o player
   precisa, e o motor de HTML só carrega se um player usar.
 - **Nítido em qualquer lugar.** Textos e formas ficam nítidos em qualquer tamanho, zoom e escala
@@ -60,7 +64,7 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
 
 ## Players prontos
 
-![Os 45 modelos prontos](docs/templates.png)
+![Os 53 modelos prontos](docs/templates.png)
 
 | Meus players | Editor |
 |---|---|
@@ -155,7 +159,9 @@ Todo player é feito de camadas, com 12 tipos de elemento: forma/moldura (17 for
 como retângulo com **cada canto arredondado do seu jeito**, squircle, nuvem e ingresso, uma
 **forma que muda na batida**, uma bolha que **dança com a música**, qualquer SVG ou recorte por
 imagem), capa do álbum (com furo de vinil de qualquer tamanho e cor), texto, barra de progresso,
-botão (inclusive **curtir**), **controle de volume**, visualizador de som, orbe do grave,
+botão (inclusive **curtir**), **controle de volume** (botão que vira controle deslizante,
+cartão que aparece, controle sempre visível, **botão giratório** ou **barras crescentes**),
+visualizador de som, orbe do grave,
 imagem/GIF/adesivo, partículas, **líquido/lava** e **HTML/CSS** (cole componentes do
 uiverse.io). Em **qualquer** elemento: animações, reação ao som, quando aparece (inclusive **só
 com o mouse em cima**), o que o clique faz, brilho/sombra e como ele acompanha o player quando

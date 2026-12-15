@@ -42,9 +42,12 @@ anyone as a single `.neco` file.
   (typewriter, decode, letters waving in, flip, blur…), covers with 9, and buttons have their own
   click effects and press animations. Strength, length and color are yours to pick, and
   **Try a song change** in the editor shows them while you design.
-- **45 polished templates**, landscape, **square and portrait**: cute, futuristic, minimal, and
-  a set straight out of the 2000s desktop: **Frutiger Aero** glass and gloss, a late-90s window,
-  an early-2000s blue title bar, a hi-fi LCD, a **webcore** homepage with a hit counter.
+- **53 polished templates**, landscape, **square and portrait**: cute, futuristic, minimal, and
+  a set straight out of the 2000s: **Frutiger Aero** glass and gloss, a late-90s window, an
+  early-2000s blue title bar, a hi-fi LCD, a pocket **MP3 player** with a click pad, a portable
+  **CD player**, a maximalist **Y2K chrome** player, the song on a glittery profile page and a
+  **webcore** homepage with a hit counter. The photo templates use real public-domain photos
+  (cherry blossoms, a starry lake, a neon street, a city at night…), and 14 fonts are bundled.
 - **A real visual editor** to make your own: layers, snapping, undo/redo, copy/paste, live
   preview on screen, drag & drop of images, GIFs, SVGs and fonts, per-corner rounding, and
   **glass and depth for any shape** (a glossy sheen, soft or classic 3D edges, raised or sunken,
@@ -53,7 +56,9 @@ anyone as a single `.neco` file.
   Keyboard shortcuts for everything (press **F1**). Star your favorites to keep them one click
   away in the player's menu.
 - **Any size you like.** Players can be fixed, zoom as a whole, or resize freely with a layout
-  that adapts (like constraints in Figma). Drag the corner grip or use Ctrl + mouse wheel.
+  that adapts (like constraints in Figma). Drag the corner grip or use Ctrl + mouse wheel. Like a
+  real window, frames and title bars keep their corners and their buttons keep their size: only
+  what is inside adapts.
 - **Light.** Animations pause while the music is paused, audio is only captured when a player
   needs it, and the HTML engine only loads if a player uses it.
 - **Sharp everywhere.** Text and shapes stay crisp at any size, zoom and screen scaling
@@ -62,7 +67,7 @@ anyone as a single `.neco` file.
 
 ## Built-in players
 
-![All 45 built-in templates](docs/templates.png)
+![All 53 built-in templates](docs/templates.png)
 
 | My players | Editor |
 |---|---|
@@ -168,10 +173,10 @@ player is made of layers, and there are 12 kinds of element:
 |---|---|
 | **Shape / frame** | 17 ready-made shapes (rectangle with **each corner rounded on its own**, squircle, cloud, scallop, sci-fi HUD, pixel art, ticket, speech bubble, heart, star…), a **shape that morphs on the beat** (floral, geometric, bubbly…), a blob that **dances with the music**, **any SVG path**, or a shape cut out by an image. Solid, linear, radial or **spinning conic** fills, images, the **blurred album art**. Solid, gradient or **spinning neon** borders, dashed, dotted or marching, with adjustable dash lengths. **Glass and depth**: a glossy sheen, 3D edges (soft or classic, raised or sunken), inner glow. **Frosted glass** on KDE. |
 | **Album art** | Rectangle (any corner rounding) or circle, with a glassy sheen if you like; spins like vinyl, with a hole of any size and color; 9 transitions to the next cover (crossfade, slide, push, flip, spin, blur…); your own image when there is no art |
-| **Text** | `{title}` `{artist}` `{album}` `{position}` `{duration}` `{remaining}` `{player}` `{status}` `{time}` `{date}` `{volume}`, any font (four are bundled, and you can embed your own), marquee, wrap, line height, outline; fades, slides or zooms to the next song |
+| **Text** | `{title}` `{artist}` `{album}` `{position}` `{duration}` `{remaining}` `{player}` `{status}` `{time}` `{date}` `{volume}`, any font (14 are bundled, and you can embed your own), marquee, wrap, line height, outline; fades, slides or zooms to the next song |
 | **Progress bar** | Bar, line, neon, **animated wave**, **ring**, dots, pixel blocks; song time, **the music app's volume** or the system volume; knob of any size |
 | **Button** | Play/pause, previous/next, ±10 s, shuffle, repeat, volume, mute, **like**, **sleep timer**, open the music app, shrink to bubble, hide, open the menu… with a built-in icon **or your own image/GIF**; plain, circle, rounded, outline or a **glossy glass orb**; squish, bounce, pop, spin or jelly when pressed |
-| **Volume control** | A speaker button that opens a slider on hover or click, in any direction; controls only the music app (or the whole system) |
+| **Volume control** | A button that grows into a slider, a button with a pop-up slider card, a slider that is always there, a **rotary knob** or a row of **rising bars**; controls only the music app (or the whole system) |
 | **Sound visualizer** | Bars, mirrored, wave, rays, pulsing ring, LEDs, oscilloscope, rainbow |
 | **Bass orb** | The ball that pulses with the bass and **sends out a wave on every beat** |
 | **Image / GIF / sticker** | PNG, **animated GIF**, WebP, SVG; crisp pixel art; 9-slice frames; tiles; **remove a background color**; hue shifts on the beat; GIFs that only move while music plays or **speed up with the sound**; built-in stickers like the **kitty that wags its tail** |
