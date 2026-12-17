@@ -262,8 +262,9 @@ ElementBase {
         animated = true;
     }
     onItemsChanged: { placed = false; relayoutSoon(); }
-    onWidthChanged: relayoutSoon()
-    onHeightChanged: relayoutSoon()
+    // Resized: the lines are put in place at once (no glide for something that isn't the song).
+    onWidthChanged: { placed = false; relayoutSoon(); }
+    onHeightChanged: { placed = false; relayoutSoon(); }
     onOneLineChanged: relayoutSoon()
     onLineSpacingChanged: relayoutSoon()
     onOtherScaleChanged: relayoutSoon()
