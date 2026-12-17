@@ -35,7 +35,7 @@ EXEMPT = {
     "bass-orb": {"Rays"},                       # rays around the orb, reach the panel on purpose
     "neon-hud": {"Background spectrum"},
     "ocean": {"Swell"},
-    "cyber-glitch": {"Scope", "Backdrop"},
+    "cyber-glitch": {"Tracking noise"},           # the noise band runs across the whole screen
     "mini-bubble": {"Ring", "Album art", "Hover veil"},
     "lava-lamp": {"Lava"},                      # blobs drift inside their box, never to its corners
     "terminal": {"Close", "Minimize", "Menu", "Path"},  # the title bar, like a real window's

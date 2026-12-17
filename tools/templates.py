@@ -474,43 +474,82 @@ skin("bubblegum", "Gumball Machine", "A gumball machine: the album art is the pr
     text("Artist", 68, 238, 94, 12, "{artist}", font=ROUND, size=9, weight="500", align="center", color="#ffa0665e", rotation=-2),
 ], window={"songChange": "pulse", "clickEffect": "ring", "clickColor": "#ccffffff"})
 
-# 13 ─ Clean Card (free resize) ─────────────────────────────────────────────────────────────
-INK = "#ff1d1b24"
-skin("clean-card", "Clean Card", "A crisp light widget, at home on bright wallpapers. Resize it freely.",
-     ["minimal"], 364, 136, [
-    frame("Card", 10, 10, 344, 116, shape="rect", radius=22, fillType="solid", fill="#fffcfcfd", stroke="#ffe6e3ec", strokeWidth=1,
-          fx={"glow": 0.3, "glowColor": "#40000000", "shadowY": 4}, pin=STRETCH),
-    cover("Album art", 26, 26, 84, 84, shape="rounded", radius=16, placeholder="#ffb4aacd", pin=LEFT_MID),
-    text("Title", 124, 26, 214, 21, "{title}", font=GROTESK, size=15, weight="700", color=INK, pin=FILL_X),
-    text("Artist", 124, 47, 214, 17, "{artist}", font=GROTESK, size=12, weight="500", color="#ff77738a", pin=FILL_X),
-    progress("Progress", 124, 68, 214, 10, style="bar", thickness=4, color=INK, color2=INK, track="#1a1d1b24", knob=True, knobColor=INK, pin=FILL_X),
-    text("Time", 124, 88, 56, 18, "{position}", font=GROTESK, size=10, color="#ff9c98ab", overflow="elide", pin=LEFT_MID, hideBelowW=362),
-    *controls(187, 82, INK, play_bg=INK, play_color="#ffffffff", small=24, big=28, pin=CENTER_MID),
-    volume("Volume", 312, 83, 26, style="bubble", direction="up", color=INK, bg="#0f1d1b24", fillColor=INK, track="#1f1d1b24", length=110, pin=RIGHT_MID),
-], window={"resize": "free", "minWidth": 300, "maxWidth": 640, "minHeight": 116, "maxHeight": 180})
+# 13 ─ Receipt (a thermal till receipt for the song; id "clean-card") ────────────────────────
+# Torn top and bottom, the shop is the music app, the song is the line item, the progress is a
+# dotted line and the visualizer prints as a barcode. A pink stamp says it's paid (or on hold).
+RECEIPT_INK, RECEIPT_GREY, STAMP_PINK = "#ff262422", "#ff7d7973", "#ffe0457b"
 
-# 14 ─ Cyber Glitch ─────────────────────────────────────────────────────────────────────────
-G1, G2 = "#ff00ff9c", "#ffff2a6d"
-skin("cyber-glitch", "Cyber Glitch", "Targeting brackets, an oscilloscope, and a title that flickers with the highs.",
-     ["futuristic"], 388, 156, [
-    frame("Backdrop", 10, 10, 368, 136, shape="rect", radius=0, fillType="solid", fill="#eb05080a", strokeType="none"),
-    frame("Brackets", 10, 10, 368, 136, shape="brackets", radius=20, fillType="none", stroke=G1, strokeWidth=3,
-          fx={"glow": 0.4, "glowColor": "#9900ff9c"}),
-    viz("Scope", 132, 92, 228, 34, style="scope", color="#4400ff9c", color2="#44ff2a6d", lineWidth=1.5, gain=0.7),
-    cover("Album art", 28, 34, 88, 88, shape="rounded", radius=0, borderWidth=2, borderColor=G2, placeholder="#ff2a0d1a",
-          fx={"glow": 0.35, "glowColor": "#ccff2a6d"}),
-    text("Title", 132, 32, 228, 22, "{title}", font=MONO, size=15, weight="700", uppercase=True, spacing=1, color=G1,
-         react={"source": "treble", "opacity": 0.35}),
-    text("Artist", 132, 54, 228, 18, "{artist}", font=MONO, size=12, color=G2),
-    progress("Progress", 132, 78, 170, 10, style="segments", thickness=8, color=G1, track="#2200ff9c"),
-    text("Clock", 308, 75, 52, 16, "{time}", font=MONO, size=10, align="right", color="#8800ff9c", overflow="elide"),
-    button("Previous", 132, 96, 26, "previous", style="outline", color=G1, activeColor=G2),
-    button("Play / pause", 164, 94, 30, "playpause", style="outline", color=G2, activeColor=G2, fx={"glow": 0.35, "glowColor": "#ccff2a6d"}),
-    button("Next", 200, 96, 26, "next", style="outline", color=G1, activeColor=G2),
-    button("Shuffle", 236, 96, 26, "shuffle", style="plain", color="#8800ff9c", activeColor=G2),
-    button("Like", 266, 96, 26, "like", style="plain", color="#8800ff9c", activeColor=G2),
-    volume("Volume", 304, 98, 22, w=56, style="bars", steps=7, barRadius=0, color=G1, bg="#2200ff9c", fillColor=G1, track="#3300ff9c", length=110),
-])
+
+def torn_paper(w, h, tooth=10, depth=5):
+    """A strip of paper torn along a zigzag at the top and at the bottom."""
+    n = int(w // tooth)
+    step = w / n
+    top = " ".join("L%.2f %g L%.2f %g" % (i * step + step / 2, 0, (i + 1) * step, depth) for i in range(n))
+    bottom = " ".join("L%.2f %g L%.2f %g" % (w - i * step - step / 2, h, w - (i + 1) * step, h - depth) for i in range(n))
+    return "M0 %g %s L%g %g %s Z" % (depth, top, w, h - depth, bottom)
+
+
+RULE = "M0 1 H148"
+skin("clean-card", "Receipt", "A till receipt for the song that's playing: the shop is your music app, the barcode prints to the beat and a pink stamp says it's paid.",
+     ["minimal", "cute"], 210, 264, [
+    frame("Paper", 15, 8, 180, 248, shape="custom", path=torn_paper(180, 248), viewBox="0 0 180 248", fillType="linear", angle=180,
+          fill="#fffdfdfa", fill2="#fff4f3ee", strokeType="none", fx={"glow": 0.3, "glowColor": "#59000000", "blur": 10, "shadowY": 4}),
+    text("Shop", 31, 24, 148, 18, "{player}", font=MONO, size=13, weight="700", align="center", color=RECEIPT_INK, overflow="elide",
+         transition="none"),
+    text("Date", 31, 42, 148, 15, "{date}  {time}", font=MONO, size=10, align="center", color=RECEIPT_GREY, transition="none"),
+    frame("Rule", 31, 61, 148, 2, shape="custom", path=RULE, viewBox="0 0 148 2", fillType="none", stroke=RECEIPT_GREY, strokeWidth=1,
+          dash="dashed", dashLength=3, dashGap=2),
+    text("Item", 31, 68, 104, 16, "1× {title}", font=MONO, size=11, weight="700", color=RECEIPT_INK, transition="typewriter"),
+    text("Price", 137, 68, 42, 16, "{duration}", font=MONO, size=11, weight="700", align="right", color=RECEIPT_INK, transition="none"),
+    text("Artist", 47, 84, 132, 15, "{artist}", font=MONO, size=10, color=RECEIPT_GREY, transition="typewriter"),
+    frame("Rule 2", 31, 104, 148, 2, shape="custom", path=RULE, viewBox="0 0 148 2", fillType="none", stroke=RECEIPT_GREY, strokeWidth=1,
+          dash="dashed", dashLength=3, dashGap=2),
+    text("Played label", 31, 110, 80, 16, "Played", font=MONO, size=11, color=RECEIPT_INK, transition="none"),
+    text("Played", 111, 110, 68, 16, "{position}", font=MONO, size=11, weight="700", align="right", color=RECEIPT_INK, transition="none"),
+    progress("Progress", 31, 128, 148, 8, style="dots", thickness=3, color=RECEIPT_INK, track="#33262422"),
+    viz("Barcode", 37, 144, 136, 30, style="bars", bands=44, color=RECEIPT_INK, color2=RECEIPT_INK, gap=0.4, roundness=0, gain=1.1,
+        addBars=False),
+    button("Previous", 50, 182, 26, "previous", style="plain", color=RECEIPT_INK, iconScale=0.6),
+    button("Play / pause", 82, 180, 30, "playpause", style="outline", color=RECEIPT_INK, iconScale=0.5),
+    button("Next", 118, 182, 26, "next", style="plain", color=RECEIPT_INK, iconScale=0.6),
+    text("Thanks", 31, 218, 80, 16, "Thank you!", font=MONO, size=11, color=RECEIPT_GREY, transition="none"),
+    button("Like", 155, 183, 24, "like", style="plain", color=RECEIPT_GREY, activeColor=STAMP_PINK, iconScale=0.65, press="bounce"),
+    frame("Stamp", 110, 210, 64, 28, shape="rect", radius=4, fillType="none", stroke=STAMP_PINK, strokeWidth=2, rotation=-14, opacity=0.85),
+    text("Paid", 110, 212, 64, 24, "PAID", font=MONO, size=16, weight="700", align="center", spacing=2, color=STAMP_PINK, rotation=-14,
+         opacity=0.85, show="playing", transition="none"),
+    text("On hold", 110, 212, 64, 24, "HOLD", font=MONO, size=16, weight="700", align="center", spacing=2, color=STAMP_PINK, rotation=-14,
+         opacity=0.85, show="paused", transition="none"),
+], window={"songChange": "none", "clickEffect": "none"})
+
+# 14 ─ VCR Screen (the on-screen display of a video recorder; id "cyber-glitch") ──────────────
+# The blue screen a tape deck shows: PLAY or PAUSE in the corner, the tape speed, the song in
+# big blocky letters, a band of tracking noise that jitters with the music and the time code.
+VCR_BLUE, VCR_WHITE = "#ff0018a8", "#fff4f6ff"
+OSD = {"glow": 0.5, "glowColor": "#cc000a40", "blur": 2, "shadowX": 1, "shadowY": 1}
+scanlines = " ".join("M0 %g H364" % y for y in range(1, 176, 3))
+
+skin("cyber-glitch", "VCR Screen", "The blue screen of a video recorder: PLAY in the corner, the song in big blocky letters, tracking noise that jitters with the music and a running time code.",
+     ["retro"], 388, 200, [
+    frame("Screen", 10, 10, 368, 180, shape="rect", radius=18, fillType="radial", fill="#ff0a24c0", fill2="#ff00128a", stroke="#ff0b0c14",
+          strokeWidth=3, fx={"glow": 0.4, "glowColor": "#99000000", "blur": 14, "shadowY": 5}),
+    frame("Scanlines", 12, 12, 364, 176, shape="custom", path=scanlines, viewBox="0 0 364 176", fillType="none", stroke="#1a000000",
+          strokeWidth=1),
+    frame("Play mark", 30, 31, 16, 20, shape="custom", path="M0 0 L16 10 L0 20 Z", viewBox="0 0 16 20", fillType="solid", fill=VCR_WHITE,
+          strokeType="none", fx=OSD, show="playing"),
+    frame("Pause mark", 30, 31, 16, 20, shape="custom", path="M0 0 H6 V20 H0 Z M10 0 H16 V20 H10 Z", viewBox="0 0 16 20", fillType="solid",
+          fill=VCR_WHITE, strokeType="none", fx=OSD, show="paused"),
+    text("Play", 54, 26, 120, 30, "PLAY", font=PIXEL, size=24, color=VCR_WHITE, fx=OSD, show="playing", transition="none", click="playpause"),
+    text("Pause", 54, 26, 120, 30, "PAUSE", font=PIXEL, size=24, color=VCR_WHITE, fx=OSD, show="paused", transition="none", click="playpause"),
+    text("Speed", 262, 26, 96, 30, "SP", font=PIXEL, size=24, align="right", color=VCR_WHITE, fx=OSD, transition="none"),
+    text("Title", 30, 62, 328, 33, "{title}", font=PIXEL, size=26, uppercase=True, color=VCR_WHITE, fx=OSD, transition="typewriter"),
+    text("Artist", 30, 95, 328, 23, "{artist}", font=PIXEL, size=18, uppercase=True, color="#ffb9c6ff", fx=OSD, transition="typewriter"),
+    viz("Tracking noise", 14, 122, 360, 18, style="scope", color="#8cf4f6ff", color2="#40f4f6ff", lineWidth=1, gain=1.6),
+    button("Previous", 30, 146, 28, "previous", icon="seekback", style="plain", color=VCR_WHITE, iconScale=0.7, fx=OSD),
+    button("Play / pause", 62, 146, 28, "playpause", style="plain", color=VCR_WHITE, iconScale=0.7, fx=OSD),
+    button("Next", 94, 146, 28, "next", icon="seekfwd", style="plain", color=VCR_WHITE, iconScale=0.7, fx=OSD),
+    progress("Progress", 136, 153, 134, 14, style="segments", thickness=10, color=VCR_WHITE, track="#40f4f6ff"),
+    text("Time", 278, 144, 80, 30, "{position}", font=PIXEL, size=24, align="right", color=VCR_WHITE, fx=OSD, transition="none"),
+], window={"songChange": "glitch", "songChangeStrength": 0.7, "clickEffect": "none"})
 
 # 15 ─ Lofi Café ────────────────────────────────────────────────────────────────────────────
 skin("lofi-cafe", "Lofi Café", "A paper ticket in coffee tones, with a café cat keeping you company.",
@@ -1053,32 +1092,48 @@ skin("glossy-green", "Glossy Green", "Deep green and black, a thick green frame 
     button("Next", 158, 208, 22, "next", style="plain", color="#ffffffff"),
 ], window={"songChange": "flash", "songChangeColor": "#ff4cd64c", "songChangeStrength": 0.6, "clickEffect": "ring"})
 
-# 41 ─ Classic 98 ───────────────────────────────────────────────────────────────────────────
-GRAY98 = "#ffc0c0c0"
-B98 = dict(style="rounded", radius=0, bg=GRAY98, color="#ff000000", bevel=1, bevelStyle="hard", press="none", hover="none", ripple=False)
-skin("classic-98", "Classic 98", "A late-90s desktop window: gray 3D bevels, a blue title bar and a green terminal-style screen.",
-     ["retro"], 380, 204, [
-    frame("Window", 10, 10, 360, 184, shape="rect", radius=0, fillType="solid", fill=GRAY98, strokeType="none", bevel=1, bevelStyle="hard",
-          bevelSize=2, fx={"glow": 0.3, "glowColor": "#88000000", "blur": 2, "shadowX": 3, "shadowY": 3}),
-    frame("Title bar", 14, 14, 352, 20, shape="rect", radius=0, fillType="linear", angle=90, fill="#ff000080", fill2="#ff1084d0", strokeType="none"),
-    text("Caption", 20, 15, 270, 18, "{title}", size=11, weight="700", color="#ffffffff", overflow="elide", transition="none"),
-    button("Minimize", 314, 16, 16, "collapse", iconScale=0.65, **B98),
-    button("Close", 346, 16, 16, "hide", icon="close", iconScale=0.65, **B98),
-    button("Menu", 330, 16, 16, "menu", iconScale=0.65, **B98),
-    frame("Screen", 26, 42, 328, 70, shape="rect", radius=0, fillType="solid", fill="#ff000000", strokeType="none", bevel=1,
-          bevelStyle="hardsunken", bevelSize=2),
-    text("Title", 36, 46, 308, 26, "{title}", font=PIXEL, size=20, color="#ff39ff39"),
-    text("Artist", 36, 72, 196, 20, "{artist}", font=PIXEL, size=16, color="#ff22aa22"),
-    text("Time ghost", 236, 76, 108, 30, "88:88", font=LCD, size=20, align="right", color="#2639ff39", transition="none"),
-    text("Time", 236, 76, 108, 30, "{position}", font=LCD, size=20, align="right", color="#ff39ff39"),
-    progress("Seek", 26, 120, 328, 16, style="bar", thickness=4, color="#ff000080", color2="#ff000080", track="#ff808080", knob=True,
-             knobColor="#fff4f4f4", knobSize=1.5),
-    button("Previous", 26, 144, 28, "previous", iconScale=0.55, **B98),
-    button("Play / pause", 58, 144, 28, "playpause", iconScale=0.55, **B98),
-    button("Next", 90, 144, 28, "next", iconScale=0.55, **B98),
-    button("Shuffle", 128, 144, 28, "shuffle", iconScale=0.55, **B98),
-    button("Repeat", 160, 144, 28, "repeat", iconScale=0.55, **B98),
-    volume("Volume", 244, 144, 28, w=110, style="slider", direction="right", color="#ff000000", bg=GRAY98, fillColor="#ff000080", track="#ff808080", length=120),
+# 41 ─ Beige Box Window (a late-90s program window of our own; id "classic-98") ─────────────
+# Beige plastic and hard bevels, a flat teal title strip with embossed square buttons, a sunken
+# liquid-crystal display, a row of chunky keys and a status bar with a resize grip.
+BEIGE, BEIGE_INK, BOX_TEAL, LCD_MINT = "#ffd8d0bb", "#ff2a2418", "#ff2b6c72", "#ffb8f0d6"
+BOX_KEY = dict(style="rounded", radius=0, bg=BEIGE, color=BEIGE_INK, bevel=1, bevelStyle="hard", press="none", hover="none", ripple=False)
+
+
+def grip(s=14, step=4):
+    """The ridged triangle in the bottom-right corner that says 'drag me to resize'."""
+    return " ".join("M%g %g L%g %g" % (s, k, k, s) for k in range(step, s, step))
+
+
+skin("classic-98", "Beige Box Window", "A late-90s program window in beige plastic: a teal title strip, chunky beveled keys, a mint liquid-crystal display and a status bar. Resize it freely.",
+     ["retro"], 380, 222, [
+    frame("Window", 10, 10, 360, 202, shape="rect", radius=0, fillType="solid", fill=BEIGE, strokeType="none", bevel=1, bevelStyle="hard",
+          bevelSize=2, fx={"glow": 0.3, "glowColor": "#73000000", "blur": 2, "shadowX": 3, "shadowY": 3}),
+    frame("Title strip", 14, 14, 352, 20, shape="rect", radius=0, fillType="solid", fill=BOX_TEAL, strokeType="none"),
+    button("Menu", 17, 16, 16, "menu", icon="more", iconScale=0.7, **BOX_KEY),
+    text("Caption", 40, 15, 260, 18, "{player}", size=11, weight="700", color="#fff2f7f4", overflow="elide", transition="none"),
+    button("Minimize", 328, 16, 16, "collapse", icon="minus", iconScale=0.7, **BOX_KEY),
+    button("Close", 346, 16, 16, "hide", icon="close", iconScale=0.7, **BOX_KEY),
+    frame("Display", 26, 44, 328, 62, shape="rect", radius=0, fillType="linear", angle=180, fill="#ff0d1e1c", fill2="#ff142b27",
+          strokeType="none", bevel=1, bevelStyle="hardsunken", bevelSize=2),
+    text("Title", 36, 48, 308, 25, "{title}", font=PIXEL, size=20, color=LCD_MINT),
+    text("Artist", 36, 74, 196, 20, "{artist}", font=PIXEL, size=16, color="#ff6fb39a"),
+    text("Time ghost", 238, 74, 106, 28, "88:88", font=LCD, size=18, align="right", color="#1fb8f0d6", transition="none"),
+    text("Time", 238, 74, 106, 28, "{position}", font=LCD, size=18, align="right", color=LCD_MINT),
+    progress("Seek", 26, 112, 328, 16, style="bar", thickness=4, color=BOX_TEAL, color2=BOX_TEAL, track="#ff9c937c", knob=True,
+             knobColor="#fff4efe2", knobSize=1.5),
+    button("Previous", 26, 136, 28, "previous", iconScale=0.55, **BOX_KEY),
+    button("Play / pause", 58, 136, 28, "playpause", iconScale=0.55, **BOX_KEY),
+    button("Next", 90, 136, 28, "next", iconScale=0.55, **BOX_KEY),
+    button("Shuffle", 128, 136, 28, "shuffle", iconScale=0.55, **dict(BOX_KEY, activeColor=BOX_TEAL)),
+    button("Repeat", 160, 136, 28, "repeat", iconScale=0.55, **dict(BOX_KEY, activeColor=BOX_TEAL)),
+    volume("Volume", 244, 136, 28, w=110, style="slider", direction="right", color=BEIGE_INK, bg=BEIGE, fillColor=BOX_TEAL, track="#ff9c937c"),
+    frame("Status pane", 26, 172, 120, 22, shape="rect", radius=0, fillType="solid", fill=BEIGE, strokeType="none", bevel=1,
+          bevelStyle="hardsunken", bevelSize=1),
+    text("Status", 32, 174, 108, 18, "{status}", size=11, color=BEIGE_INK, overflow="elide", transition="none"),
+    frame("Album pane", 150, 172, 204, 22, shape="rect", radius=0, fillType="solid", fill=BEIGE, strokeType="none", bevel=1,
+          bevelStyle="hardsunken", bevelSize=1),
+    text("Album", 156, 174, 192, 18, "{album}", size=11, color=BEIGE_INK, overflow="elide"),
+    frame("Grip", 352, 194, 14, 14, shape="custom", path=grip(), viewBox="0 0 14 14", fillType="none", stroke="#ff8a8270", strokeWidth=1.2),
 ], window={"chrome": "never", "songChange": "none", "clickEffect": "none"})
 
 # 42 ─ Luna (the blue-and-cream desktop of the early 2000s) ─────────────────────────────────
@@ -1560,7 +1615,7 @@ def make_scale(id_, min_k=0.7, max_k=2.2):
 LEFT_TOP, RIGHT_TOP, STRETCH_TOP = {"h": "left", "v": "top"}, {"h": "right", "v": "top"}, {"h": "stretch", "v": "top"}
 # Cards and windows
 # The ones whose rows are already tight only grow; the rest can also get a bit narrower.
-for _id in ["fluffy-cloud", "neon-hud", "rgb-gamer", "cyber-glitch", "lakeside", "aero-bubble", "lcd-deck", "lofi-cafe",
+for _id in ["fluffy-cloud", "neon-hud", "rgb-gamer", "lakeside", "aero-bubble", "lcd-deck", "lofi-cafe",
             "midnight", "ocean", "spooky"]:
     make_free(_id)
 for _id in ["bass-orb", "neon-sign", "sakura", "strawberry-milk", "matcha", "pixel-retro"]:
@@ -1570,7 +1625,8 @@ make_free("synthwave", overrides={"Sun": {"h": "right", "v": "bottom"}, "Horizon
                                   **{n: LEFT_MID for n in ("Previous", "Play / pause", "Next", "Like")}})
 make_free("terminal", min_w=0.85, title_bar=33, overrides={"Close": LEFT_TOP, "Minimize": LEFT_TOP, "Menu": LEFT_TOP,
                                                 "Path": {"h": "center", "v": "top"}})
-make_free("classic-98", min_w=0.85, title_bar=34, overrides={"Caption": STRETCH_TOP})
+make_free("classic-98", min_w=0.85, title_bar=34, overrides={"Caption": STRETCH_TOP, "Menu": LEFT_TOP,
+                                                                "Grip": {"h": "right", "v": "bottom"}})
 make_free("luna", title_bar=40, overrides={"Icon": LEFT_TOP, "Caption": STRETCH_TOP})
 make_free("aero-meadow", min_w=0.85, overrides={"Screen": {"h": "stretch", "v": "center"}, "Status bar": {"h": "stretch", "v": "center"},
                                     "Notes": {"h": "right", "v": "center"}})
@@ -1585,11 +1641,11 @@ make_free("lyrics-card", min_w=0.85, max_w=1.8, max_h=1.5,
                      "Lyrics": STRETCH, "Progress": {"h": "stretch", "v": "bottom"}})
 # The players that were already resizable keep their own constraints; they only never get
 # shorter than designed (their rows would not fit).
-for _id in ["living-cover", "prism", "frosted-glass", "clean-card"]:
+for _id in ["living-cover", "prism", "frosted-glass"]:
     data = next(d for i, d in T if i == _id)
     data["window"]["minHeight"] = data["canvas"]["height"]
 # Objects: they scale as a whole
-for _id in ["aero-glass", "album-card", "aurora", "bubblegum", "cassette", "jelly", "lava-lamp", "polaroid", "kitty-window", "pulse", "retro-radio", "sky-gadget", "glossy-green",
+for _id in ["aero-glass", "album-card", "aurora", "bubblegum", "clean-card", "cyber-glitch", "cassette", "jelly", "lava-lamp", "polaroid", "kitty-window", "pulse", "retro-radio", "sky-gadget", "glossy-green",
             "pocket-mp3", "cd-player", "chrome-y2k", "glitter-profile"]:
     make_scale(_id)
 

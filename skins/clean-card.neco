@@ -2,298 +2,517 @@
  "format": "necos-miniplayer-skin",
  "version": 2,
  "meta": {
-  "name": "Clean Card",
+  "name": "Receipt",
   "author": "Neco's Miniplayer",
-  "description": "A crisp light widget, at home on bright wallpapers. Resize it freely.",
+  "description": "A till receipt for the song that's playing: the shop is your music app, the barcode prints to the beat and a pink stamp says it's paid.",
   "tags": [
-   "minimal"
+   "minimal",
+   "cute"
   ]
  },
  "canvas": {
-  "width": 364,
-  "height": 136
+  "width": 210,
+  "height": 264
  },
  "assets": {},
  "elements": [
   {
    "type": "frame",
-   "name": "Card",
-   "x": 10,
-   "y": 10,
-   "w": 344,
-   "h": 116,
+   "name": "Paper",
+   "x": 15,
+   "y": 8,
+   "w": 180,
+   "h": 248,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "shape": "rect",
-    "radius": 22,
-    "fillType": "solid",
-    "fill": "#fffcfcfd",
-    "stroke": "#ffe6e3ec",
-    "strokeWidth": 1
+    "shape": "custom",
+    "path": "M0 5 L5.00 0 L10.00 5 L15.00 0 L20.00 5 L25.00 0 L30.00 5 L35.00 0 L40.00 5 L45.00 0 L50.00 5 L55.00 0 L60.00 5 L65.00 0 L70.00 5 L75.00 0 L80.00 5 L85.00 0 L90.00 5 L95.00 0 L100.00 5 L105.00 0 L110.00 5 L115.00 0 L120.00 5 L125.00 0 L130.00 5 L135.00 0 L140.00 5 L145.00 0 L150.00 5 L155.00 0 L160.00 5 L165.00 0 L170.00 5 L175.00 0 L180.00 5 L180 243 L175.00 248 L170.00 243 L165.00 248 L160.00 243 L155.00 248 L150.00 243 L145.00 248 L140.00 243 L135.00 248 L130.00 243 L125.00 248 L120.00 243 L115.00 248 L110.00 243 L105.00 248 L100.00 243 L95.00 248 L90.00 243 L85.00 248 L80.00 243 L75.00 248 L70.00 243 L65.00 248 L60.00 243 L55.00 248 L50.00 243 L45.00 248 L40.00 243 L35.00 248 L30.00 243 L25.00 248 L20.00 243 L15.00 248 L10.00 243 L5.00 248 L0.00 243 Z",
+    "viewBox": "0 0 180 248",
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#fffdfdfa",
+    "fill2": "#fff4f3ee",
+    "strokeType": "none"
    },
    "fx": {
     "glow": 0.3,
-    "glowColor": "#40000000",
+    "glowColor": "#59000000",
+    "blur": 10,
     "shadowY": 4
    },
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "stretch"
-   }
-  },
-  {
-   "type": "cover",
-   "name": "Album art",
-   "x": 26,
-   "y": 26,
-   "w": 84,
-   "h": 84,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "shape": "rounded",
-    "radius": 16,
-    "placeholder": "#ffb4aacd"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
    "type": "text",
-   "name": "Title",
-   "x": 124,
-   "y": 26,
-   "w": 214,
-   "h": 21,
+   "name": "Shop",
+   "x": 31,
+   "y": 24,
+   "w": 148,
+   "h": 18,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "font": "Manrope",
-    "size": 15,
+    "font": "Adwaita Mono",
+    "size": 13,
     "weight": "700",
-    "color": "#ff1d1b24",
-    "text": "{title}"
+    "align": "center",
+    "color": "#ff262422",
+    "overflow": "elide",
+    "transition": "none",
+    "text": "{player}"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Date",
+   "x": 31,
+   "y": 42,
+   "w": 148,
+   "h": 15,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 10,
+    "align": "center",
+    "color": "#ff7d7973",
+    "transition": "none",
+    "text": "{date}  {time}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Rule",
+   "x": 31,
+   "y": 61,
+   "w": 148,
+   "h": 2,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "custom",
+    "path": "M0 1 H148",
+    "viewBox": "0 0 148 2",
+    "fillType": "none",
+    "stroke": "#ff7d7973",
+    "strokeWidth": 1,
+    "dash": "dashed",
+    "dashLength": 3,
+    "dashGap": 2
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Item",
+   "x": 31,
+   "y": 68,
+   "w": 104,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 11,
+    "weight": "700",
+    "color": "#ff262422",
+    "transition": "typewriter",
+    "text": "1× {title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Price",
+   "x": 137,
+   "y": 68,
+   "w": 42,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 11,
+    "weight": "700",
+    "align": "right",
+    "color": "#ff262422",
+    "transition": "none",
+    "text": "{duration}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
   },
   {
    "type": "text",
    "name": "Artist",
-   "x": 124,
-   "y": 47,
-   "w": 214,
-   "h": 17,
+   "x": 47,
+   "y": 84,
+   "w": 132,
+   "h": 15,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "font": "Manrope",
-    "size": 12,
-    "weight": "500",
-    "color": "#ff77738a",
+    "font": "Adwaita Mono",
+    "size": 10,
+    "color": "#ff7d7973",
+    "transition": "typewriter",
     "text": "{artist}"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
-   "type": "progress",
-   "name": "Progress",
-   "x": 124,
-   "y": 68,
-   "w": 214,
-   "h": 10,
+   "type": "frame",
+   "name": "Rule 2",
+   "x": 31,
+   "y": 104,
+   "w": 148,
+   "h": 2,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "bar",
-    "thickness": 4,
-    "color": "#ff1d1b24",
-    "color2": "#ff1d1b24",
-    "track": "#1a1d1b24",
-    "knob": true,
-    "knobColor": "#ff1d1b24"
+    "shape": "custom",
+    "path": "M0 1 H148",
+    "viewBox": "0 0 148 2",
+    "fillType": "none",
+    "stroke": "#ff7d7973",
+    "strokeWidth": 1,
+    "dash": "dashed",
+    "dashLength": 3,
+    "dashGap": 2
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
    "type": "text",
-   "name": "Time",
-   "x": 124,
-   "y": 88,
-   "w": 56,
-   "h": 18,
+   "name": "Played label",
+   "x": 31,
+   "y": 110,
+   "w": 80,
+   "h": 16,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "font": "Manrope",
-    "size": 10,
-    "color": "#ff9c98ab",
-    "overflow": "elide",
+    "font": "Adwaita Mono",
+    "size": 11,
+    "color": "#ff262422",
+    "transition": "none",
+    "text": "Played"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Played",
+   "x": 111,
+   "y": 110,
+   "w": 68,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 11,
+    "weight": "700",
+    "align": "right",
+    "color": "#ff262422",
+    "transition": "none",
     "text": "{position}"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 31,
+   "y": 128,
+   "w": 148,
+   "h": 8,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "dots",
+    "thickness": 3,
+    "color": "#ff262422",
+    "track": "#33262422"
    },
-   "hideBelowW": 362
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "visualizer",
+   "name": "Barcode",
+   "x": 37,
+   "y": 144,
+   "w": 136,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "bars",
+    "bands": 44,
+    "color": "#ff262422",
+    "color2": "#ff262422",
+    "gap": 0.4,
+    "roundness": 0,
+    "gain": 1.1,
+    "addBars": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
   },
   {
    "type": "button",
    "name": "Previous",
-   "x": 187,
-   "y": 84,
-   "w": 24,
-   "h": 24,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "style": "plain",
-    "color": "#ff1d1b24",
-    "action": "previous"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "center",
-    "v": "center"
-   }
-  },
-  {
-   "type": "button",
-   "name": "Play / pause",
-   "x": 217,
-   "y": 82,
-   "w": 28,
-   "h": 28,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "style": "circle",
-    "color": "#ffffffff",
-    "bg": "#ff1d1b24",
-    "action": "playpause"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "center",
-    "v": "center"
-   }
-  },
-  {
-   "type": "button",
-   "name": "Next",
-   "x": 251,
-   "y": 84,
-   "w": 24,
-   "h": 24,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "style": "plain",
-    "color": "#ff1d1b24",
-    "action": "next"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "center",
-    "v": "center"
-   }
-  },
-  {
-   "type": "volume",
-   "name": "Volume",
-   "x": 312,
-   "y": 83,
+   "x": 50,
+   "y": 182,
    "w": 26,
    "h": 26,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "bubble",
-    "direction": "up",
-    "color": "#ff1d1b24",
-    "bg": "#0f1d1b24",
-    "fillColor": "#ff1d1b24",
-    "track": "#1f1d1b24",
-    "length": 59
+    "style": "plain",
+    "color": "#ff262422",
+    "iconScale": 0.6,
+    "action": "previous"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "right",
-    "v": "center"
-   }
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 82,
+   "y": 180,
+   "w": 30,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "outline",
+    "color": "#ff262422",
+    "iconScale": 0.5,
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 118,
+   "y": 182,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ff262422",
+    "iconScale": 0.6,
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Thanks",
+   "x": 31,
+   "y": 218,
+   "w": 80,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 11,
+    "color": "#ff7d7973",
+    "transition": "none",
+    "text": "Thank you!"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Like",
+   "x": 155,
+   "y": 183,
+   "w": 24,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ff7d7973",
+    "activeColor": "#ffe0457b",
+    "iconScale": 0.65,
+    "press": "bounce",
+    "action": "like"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Stamp",
+   "x": 110,
+   "y": 210,
+   "w": 64,
+   "h": 28,
+   "rotation": -14,
+   "opacity": 0.85,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 4,
+    "fillType": "none",
+    "stroke": "#ffe0457b",
+    "strokeWidth": 2
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Paid",
+   "x": 110,
+   "y": 212,
+   "w": 64,
+   "h": 24,
+   "rotation": -14,
+   "opacity": 0.85,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 16,
+    "weight": "700",
+    "align": "center",
+    "spacing": 2,
+    "color": "#ffe0457b",
+    "transition": "none",
+    "text": "PAID"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "playing",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "On hold",
+   "x": 110,
+   "y": 212,
+   "w": 64,
+   "h": 24,
+   "rotation": -14,
+   "opacity": 0.85,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 16,
+    "weight": "700",
+    "align": "center",
+    "spacing": 2,
+    "color": "#ffe0457b",
+    "transition": "none",
+    "text": "HOLD"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "paused",
+   "click": "none"
   }
  ],
  "window": {
-  "resize": "free",
-  "minWidth": 300,
-  "maxWidth": 640,
-  "minHeight": 136,
-  "maxHeight": 180
+  "songChange": "none",
+  "clickEffect": "none",
+  "resize": "scale",
+  "minWidth": 147,
+  "maxWidth": 462
  }
 }
