@@ -33,7 +33,7 @@ anyone as a single `.neco` file.
   sliders, change Spotify's (or the browser's) volume, not your whole system's.
 - **Likes from any app.** A ♥ button saves the song to your **Liked songs**, wherever it plays;
   open it later on Spotify, YouTube Music or YouTube, or export a `.csv`.
-- **Sing along.** A **Lyrics** element shows the song's synced lyrics line by line, lighting up
+- **Sing along.** A **Lyrics** element scrolls through the song's synced lyrics, lighting up
   the words as they are sung (from the free [LRCLIB](https://lrclib.net) library; off until you
   turn it on, see [Lyrics](#lyrics)).
 - **Colors that follow the album.** Turn on **Tint with album colors** in a player and every
@@ -173,9 +173,23 @@ Settings → Music → **Fetch lyrics online (lrclib.net)**. It is **off by defa
 is on, and only while lyrics are on screen (in the player or on the editor's stage), the song's
 title, artist, album and length are sent to [LRCLIB](https://lrclib.net), a free and open lyrics
 library. Lyrics that are found are kept on your computer (`~/.cache/necos-miniplayer/lyrics/` on
-Linux), so a song is only looked up once. The element shows the line being sung, or the line
-before, the one being sung and the next; it can **light up the words as they are sung**, and
-lines change with the same transitions as texts. In the editor, sample lines show how it looks.
+Linux), so a song is only looked up once.
+
+The lyrics scroll like a list: each line glides up when the next one starts, grows while it is
+sung and shrinks back after, and the sung part **lights up letter by letter** with a soft edge,
+reaching the end of the line right when the singing does (word by word when the lyrics have word
+timing; otherwise an estimate, so a line followed by a guitar solo doesn't light up over the whole
+solo). Long breaks show three dots filling up; lyrics without timing scroll slowly with the song.
+In the editor you choose how many lines show before and after the one being sung (0 and 0 = only
+that line, changing with the text transitions), how the words light up (as sung, a smooth
+sweep, word by word, the whole line, or not at all), the colors of the lines to come and the ones
+already sung, the scroll length and motion, line spacing, where the line being sung sits, faded
+edges, fading or blurring the lines further away, glow, all caps and letter spacing. Sample lines
+show how it looks.
+
+Lyrics running ahead of the singing (or behind)? Settings → Music → **Lyrics timing** moves them
+for every song, and the player menu → **This song → Lyrics** moves them 0.25 s at a time for that
+song only (remembered), or **searches for them again**.
 
 ## Streaming (OBS)
 
@@ -216,7 +230,7 @@ player is made of layers, and there are 13 kinds of element:
 | **Shape / frame** | 17 ready-made shapes (rectangle with **each corner rounded on its own**, squircle, cloud, scallop, sci-fi HUD, pixel art, ticket, speech bubble, heart, star…), a **shape that morphs on the beat** (floral, geometric, bubbly…), a blob that **dances with the music**, **any SVG path**, or a shape cut out by an image. Solid, linear, radial or **spinning conic** fills, images, the **blurred album art**. Solid, gradient or **spinning neon** borders, dashed, dotted or marching, with adjustable dash lengths. **Glass and depth**: a glossy sheen, 3D edges (soft or classic, raised or sunken), inner glow. **Frosted glass** on KDE. |
 | **Album art** | Rectangle (any corner rounding) or circle, with a glassy sheen if you like; spins like vinyl, with a hole of any size and color; 9 transitions to the next cover (crossfade, slide, push, flip, spin, blur…); your own image when there is no art |
 | **Text** | `{title}` `{artist}` `{album}` `{position}` `{duration}` `{remaining}` `{player}` `{status}` `{time}` `{date}` `{volume}`, any font (14 are bundled, and you can embed your own), marquee, wrap, line height, outline; fades, slides or zooms to the next song |
-| **Lyrics** | The song's synced lyrics: just the line being sung, or with the one before and the next (smaller and dimmer); words that **light up as they are sung**; the text transitions; any font |
+| **Lyrics** | The song's synced lyrics, **scrolling** with as many lines before and after the one being sung as you like (or just that line, with the text transitions); words that **light up as they are sung**, letter by letter; dots during long breaks; any font |
 | **Progress bar** | Bar, line, neon, **animated wave**, **ring**, dots, pixel blocks; song time, **the music app's volume** or the system volume; knob of any size |
 | **Button** | Play/pause, previous/next, ±10 s, shuffle, repeat, volume, mute, **like**, **sleep timer**, open the music app, shrink to bubble, hide, open the menu… with a built-in icon **or your own image/GIF**; plain, circle, rounded, outline or a **glossy glass orb**; squish, bounce, pop, spin or jelly when pressed |
 | **Volume control** | A button that grows into a slider, a button with a pop-up slider card, a slider that is always there, a **rotary knob** or a row of **rising bars**; controls only the music app (or the whole system) |

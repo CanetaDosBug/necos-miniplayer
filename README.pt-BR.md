@@ -28,8 +28,8 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
   mudam o volume do Spotify (ou do navegador), não o do sistema todo.
 - **Curtidas de qualquer app.** Um botão ♥ salva a música nas suas **Músicas curtidas**, venha de
   onde vier; depois é só abrir no Spotify, YouTube Music ou YouTube, ou exportar um `.csv`.
-- **Pra cantar junto.** Um elemento **Letra** mostra a letra sincronizada da música, linha por
-  linha, acendendo as palavras conforme são cantadas (da biblioteca livre
+- **Pra cantar junto.** Um elemento **Letra** rola pela letra sincronizada da música,
+  acendendo as palavras conforme são cantadas (da biblioteca livre
   [LRCLIB](https://lrclib.net); fica desligado até você ligar, veja [Letras](#letras)).
 - **Cores que acompanham o álbum.** Ligue **Tingir com as cores do álbum** num player e todas as
   cores dele puxam pra cor da capa, música após música. E os players podem **trocar sozinhos**:
@@ -160,10 +160,24 @@ Configurações → Música → **Buscar letras na internet (lrclib.net)**. Isso
 com ele ligado, e só enquanto uma letra está na tela (no player ou no palco do editor), o
 título, o artista, o álbum e a duração da música vão pro [LRCLIB](https://lrclib.net), uma
 biblioteca de letras livre e aberta. As letras encontradas ficam guardadas no seu computador
-(`~/.cache/necos-miniplayer/lyrics/` no Linux), então cada música só é buscada uma vez. O
-elemento mostra a linha que está sendo cantada, ou a anterior, a atual e a próxima; pode
-**acender as palavras conforme são cantadas**, e as linhas trocam com as mesmas transições dos
-textos. No editor, linhas de exemplo mostram como fica.
+(`~/.cache/necos-miniplayer/lyrics/` no Linux), então cada música só é buscada uma vez.
+
+A letra rola como uma lista: cada linha sobe suave quando a próxima começa, cresce enquanto é
+cantada e diminui depois, e a parte cantada **acende letra por letra** com uma borda suave,
+chegando no fim da linha bem na hora em que o canto chega (palavra por palavra quando a letra tem
+o tempo de cada palavra; senão, uma estimativa, então uma linha seguida de um solo de guitarra
+não fica acendendo durante o solo inteiro). Pausas longas mostram três pontinhos se enchendo;
+letras sem tempo marcado rolam devagar junto com a música. No editor você escolhe quantas linhas
+aparecem antes e depois da que está sendo cantada (0 e 0 = só ela, trocando com as transições de
+texto), como as palavras acendem (conforme são cantadas, varredura suave, palavra por palavra, a
+linha inteira ou nada), as cores das próximas linhas e das já cantadas, a duração e o movimento
+da rolagem, o espaço entre as linhas, onde fica a linha cantada, bordas esmaecidas, esmaecer ou
+desfocar as linhas mais distantes, brilho, tudo em maiúsculas e o espaçamento entre letras.
+Linhas de exemplo mostram como fica.
+
+A letra vem antes do canto (ou depois)? Configurações → Música → **Tempo da letra** ajusta pra
+todas as músicas, e o menu do player → **Esta música → Letra** ajusta 0,25 s por vez só pra
+aquela música (fica guardado), ou **busca a letra de novo**.
 
 ## Transmissões (OBS)
 
@@ -201,8 +215,8 @@ Abra **Meus players**, escolha um modelo e clique em **Personalizar**, ou em **C
 Todo player é feito de camadas, com 13 tipos de elemento: forma/moldura (17 formatos prontos,
 como retângulo com **cada canto arredondado do seu jeito**, squircle, nuvem e ingresso, uma
 **forma que muda na batida**, uma bolha que **dança com a música**, qualquer SVG ou recorte por
-imagem), capa do álbum (com furo de vinil de qualquer tamanho e cor), texto, **letra** (a linha
-cantada, ou com a anterior e a próxima, acendendo as palavras), barra de progresso,
+imagem), capa do álbum (com furo de vinil de qualquer tamanho e cor), texto, **letra** (rolando,
+com quantas linhas quiser antes e depois da cantada, acendendo as palavras letra por letra), barra de progresso,
 botão (inclusive **curtir**), **controle de volume** (botão que vira controle deslizante,
 cartão que aparece, controle sempre visível, **botão giratório** ou **barras crescentes**),
 visualizador de som, orbe do grave,
