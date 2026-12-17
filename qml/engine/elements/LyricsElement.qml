@@ -75,6 +75,25 @@ ElementBase {
         return out;
     }
 
+    // How many lines (breaks not counted) come before each item: "lines before/after" count lines.
+    readonly property var ranks: {
+        const out = new Array(items.length);
+        let n = 0;
+        for (let i = 0; i < items.length; ++i) {
+            out[i] = n;
+            if (!items[i].gap)
+                ++n;
+        }
+        return out;
+    }
+    // Distance in lines from the item being sung (a break being "sung" sits between two lines).
+    function lineDistance(j) {
+        const f = focusIndex;
+        if (j === f || !items[f])
+            return j - f;
+        return ranks[j] - ranks[f] + (j > f && items[f].gap ? 1 : 0);
+    }
+
     // Only in the editor: why it is empty. The player itself stays quiet.
     readonly property string hint: {
         if (!editMode || realLyrics || plain || !now)

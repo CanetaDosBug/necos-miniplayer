@@ -3,6 +3,7 @@
 #include "dragghost.h"
 #include "globalshortcut.h"
 #include "localization.h"
+#include "lyrics.h"
 #include "mediacontroller.h"
 #include "skinmanager.h"
 
@@ -15,6 +16,7 @@
 #include <QGuiApplication>
 #include <QIcon>
 #include <QJSEngine>
+#include <QLocale>
 #include <QClipboard>
 #include <QMenu>
 #include <QQuickWindow>
@@ -901,6 +903,30 @@ void OverlayController::buildMenu()
                 media->searchSong(site);
         });
     }
+    // Its lyrics: a timing that runs ahead or behind, fixed for this song only; or another look.
+    song->addSeparator();
+    auto *lyricsMenu = song->addMenu(tr("Lyrics"));
+    auto *earlier = lyricsMenu->addAction(tr("Show them 0.25 s earlier"));
+    connect(earlier, &QAction::triggered, this, [] {
+        if (auto *l = Lyrics::instance())
+            l->adjustSongOffset(-250);
+    });
+    auto *later = lyricsMenu->addAction(tr("Show them 0.25 s later"));
+    connect(later, &QAction::triggered, this, [] {
+        if (auto *l = Lyrics::instance())
+            l->adjustSongOffset(250);
+    });
+    auto *resetTiming = lyricsMenu->addAction(tr("Original timing"));
+    connect(resetTiming, &QAction::triggered, this, [] {
+        if (auto *l = Lyrics::instance())
+            l->resetSongOffset();
+    });
+    lyricsMenu->addSeparator();
+    auto *searchAgain = lyricsMenu->addAction(tr("Search for them again"));
+    connect(searchAgain, &QAction::triggered, this, [] {
+        if (auto *l = Lyrics::instance())
+            l->searchAgain();
+    });
     auto *sleep = m_menu->addMenu(tr("Sleep timer"));
     m_menu->addSeparator();
     m_menu->addAction(tr("My players…"), this, &OverlayController::galleryRequested);
@@ -936,6 +962,15 @@ void OverlayController::buildMenu()
 
         openApp->setEnabled(MediaController::instance() && MediaController::instance()->available());
         song->setEnabled(MediaController::instance() && !MediaController::instance()->songText().isEmpty());
+        {
+            const Lyrics *l = Lyrics::instance();
+            lyricsMenu->setEnabled(l && l->online() && l->hasSong());
+            const int off = l ? l->songOffset() : 0;
+            resetTiming->setEnabled(off != 0);
+            const QString secs = QLocale().toString(std::abs(off) / 1000.0, 'f', 2);
+            resetTiming->setText(off == 0 ? tr("Original timing") : off > 0 ? tr("Original timing (now %1 s later)").arg(secs)
+                                                                            : tr("Original timing (now %1 s earlier)").arg(secs));
+        }
         sleep->clear();
         if (auto *media = MediaController::instance()) {
             const int left = media->sleepMinutes();

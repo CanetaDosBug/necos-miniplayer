@@ -369,6 +369,26 @@ Dialog {
                             }
                         }
                     }
+                    RowLayout {
+                        visible: Lyrics.online
+                        Layout.fillWidth: true
+                        FieldLabel {
+                            Layout.fillWidth: true
+                            // A sign always, and the same width for every value (tabular digits).
+                            text: Lyrics.globalOffset === 0 ? qsTr("Lyrics timing: on time")
+                                : Lyrics.globalOffset > 0 ? qsTr("Lyrics timing: %1 s later").arg((Lyrics.globalOffset / 1000).toLocaleString(Qt.locale(), "f", 2))
+                                : qsTr("Lyrics timing: %1 s earlier").arg((-Lyrics.globalOffset / 1000).toLocaleString(Qt.locale(), "f", 2))
+                            font.features: { "tnum": 1 }
+                        }
+                        HelpTip { tip: qsTr("If the lyrics always run ahead of the singing (or behind it), move them here. A single song can be fixed from the player's menu: This song → Lyrics.") }
+                    }
+                    ThemeSlider {
+                        visible: Lyrics.online
+                        Layout.fillWidth: true
+                        from: -2000; to: 2000; stepSize: 50
+                        value: Lyrics.globalOffset
+                        onMoved: Lyrics.globalOffset = Math.round(value)
+                    }
 
                     Heading { text: qsTr("Streaming") }
                     Toggle {

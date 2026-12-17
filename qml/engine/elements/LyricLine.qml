@@ -19,7 +19,9 @@ Item {
     // Where it is in the song: 0 = the line being sung, -1 the one before, 1 the next…
     readonly property int d: index - lyr.focusIndex
     readonly property bool current: d === 0 && !lyr.waiting && !lyr.plain
-    readonly property bool inWindow: d >= -lyr.linesBefore && d <= lyr.linesAfter
+    // The same, in lines (breaks in between don't count).
+    readonly property int dl: lyr.lineDistance(index)
+    readonly property bool inWindow: dl >= -lyr.linesBefore && dl <= lyr.linesAfter
 
     // ---- size: wrapped at the box width (or shrunk / cut, as the player asks) ----
     readonly property string overflow: lyr.overflowMode
@@ -42,7 +44,7 @@ Item {
             return d === 0 && !lyr.waiting ? 1 : 0;
         if (d === 0)
             return lyr.waiting ? 0.55 : 1;
-        return inWindow ? Math.pow(1 - lyr.distanceDim, Math.abs(d) - 1) : 0;
+        return inWindow ? Math.pow(1 - lyr.distanceDim, Math.abs(dl) - 1) : 0;
     }
     // Lines further down start a little later: the list ripples instead of moving as one block.
     readonly property int delay: lyr.stagger ? Math.min(35 * Math.max(0, d * lyr.direction), lyr.moveDur * 0.35) : 0
@@ -70,7 +72,7 @@ Item {
     }
 
     // Lines away from the one being sung can be softly out of focus.
-    readonly property real blur: lyr.distanceBlur > 0 && !current && !lyr.plain ? lyr.distanceBlur * Math.min(1, Math.max(0.5, Math.abs(d) / 2)) : 0
+    readonly property real blur: lyr.distanceBlur > 0 && !current && !lyr.plain ? lyr.distanceBlur * Math.min(1, Math.max(0.5, Math.abs(dl) / 2)) : 0
     layer.enabled: blur > 0.01 && visible
     layer.textureSize: Qt.size(Math.ceil(width * lyr.texScale), Math.ceil(height * lyr.texScale))
     layer.effect: MultiEffect { blurEnabled: true; blur: line.blur; blurMax: 16 }
