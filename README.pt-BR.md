@@ -44,7 +44,9 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
   vidro, uma falha digital, uma explosão de brilhos, uma gelatina, pixels grandes…), os títulos
   trocam com 14 transições (máquina de escrever, decodificar, letras em onda, virar, desfoque…),
   as capas com 9, e os botões têm efeitos de clique e animações próprias. Intensidade, duração e
-  cor são escolha sua, e o **Testar troca de música** do editor mostra tudo enquanto você cria.
+  cor são escolha sua, e o **Testar troca de música** do editor mostra tudo enquanto você cria. Prefere
+  tudo mais parado? **Reduzir movimento** (Configurações → Geral, já vem ligado se a sua área de
+  trabalho desliga as animações) pula esses efeitos.
 - **54 modelos caprichados**, deitados, **quadrados e em pé**: fofos, futuristas, minimalistas,
   um **Cartão de Letra** pra cantar junto, e uma leva direto dos anos 2000: vidro e brilho **Frutiger Aero**, uma janela do fim dos anos
   90, uma barra de título azul do começo dos 2000, um som com LCD, um **MP3 de bolso** com click
@@ -52,7 +54,8 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
   glitter e uma página **webcore** com contador de visitas. Os modelos com foto usam fotos reais
   de domínio público (cerejeiras, um lago estrelado, uma rua de neon, uma cidade à noite…), e 14
   fontes vêm junto.
-- **Um editor visual de verdade** pra criar o seu: camadas, encaixe magnético,
+- **Um editor visual de verdade** pra criar o seu, com o player no tamanho real sobre um tapete
+  de corte com réguas em pixels: camadas, encaixe magnético,
   desfazer/refazer, copiar/colar, prévia ao vivo na tela, arrastar e soltar imagens, GIFs, SVGs
   e fontes, arredondamento de cada canto e **vidro e profundidade em qualquer forma** (brilho de
   vidro, bordas 3D suaves ou clássicas, em relevo ou afundadas, brilho interno), com sombras que
@@ -74,7 +77,7 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
 
 ![Os 54 modelos prontos](docs/templates.png)
 
-| Meus players | Editor |
+| Players | Editor |
 |---|---|
 | ![Galeria](docs/pt-BR/gallery.png) | ![Editor](docs/pt-BR/editor.png) |
 
@@ -211,8 +214,8 @@ procurar cada uma no Spotify, YouTube Music ou YouTube, e exportação em `.csv`
 
 ## Crie o seu player
 
-Abra **Meus players**, escolha um modelo e clique em **Personalizar**, ou em **Criar do zero**.
-Todo player é feito de camadas, com 13 tipos de elemento: forma/moldura (17 formatos prontos,
+Abra **Players**, escolha um modelo e clique em **Personalizar**, ou em **Novo player**.
+Todo player é feito de camadas, com 13 tipos de elemento: formato (17 formatos prontos,
 como retângulo com **cada canto arredondado do seu jeito**, squircle, nuvem e ingresso, uma
 **forma que muda na batida**, uma bolha que **dança com a música**, qualquer SVG ou recorte por
 imagem), capa do álbum (com furo de vinil de qualquer tamanho e cor), texto, **letra** (rolando,
@@ -220,7 +223,7 @@ com quantas linhas quiser antes e depois da cantada, acendendo as palavras letra
 botão (inclusive **curtir**), **controle de volume** (botão que vira controle deslizante,
 cartão que aparece, controle sempre visível, **botão giratório** ou **barras crescentes**),
 visualizador de som, orbe do grave,
-imagem/GIF/adesivo, partículas, **líquido/lava** e **HTML/CSS** (cole componentes do
+imagem ou GIF, partículas, **lava** e **HTML e CSS** (cole componentes do
 uiverse.io). Em **qualquer** elemento: animações, reação ao som, quando aparece (inclusive **só
 com o mouse em cima**), o que o clique faz, brilho/sombra e como ele acompanha o player quando
 é redimensionado. As cores podem acompanhar a música (`auto:main`, `auto:dark`…), ou você
@@ -246,7 +249,7 @@ algum nome de arquivo apontar pra fora dele, se um player estiver quebrado, ou s
 
 ## Apoio e atualizações
 
-O app pode mostrar um botão **Apoie o Neco ♥** (galeria, menu, Configurações → Sobre), procurar
+O app pode mostrar um botão **Apoiar o Neco** (topo da janela, menu, Configurações → Sobre), procurar
 uma vez por dia uma **versão nova** no GitHub e ter links pro site e pra página de problemas. Os
 links do site e dos problemas apontam pra este repositório se não forem definidos de outro jeito
 (vazio = sem link); o botão de apoio e a busca por atualizações só existem nas versões que definem:

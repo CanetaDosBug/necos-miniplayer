@@ -49,7 +49,9 @@ anyone as a single `.neco` file.
   glitch, a burst of sparkles, a jelly wobble, big pixels…), titles change with 14 transitions
   (typewriter, decode, letters waving in, flip, blur…), covers with 9, and buttons have their own
   click effects and press animations. Strength, length and color are yours to pick, and
-  **Try a song change** in the editor shows them while you design.
+  **Try a song change** in the editor shows them while you design. Prefer things still?
+  **Reduce motion** (Settings → General, on by itself if your desktop turns animations off)
+  skips them.
 - **54 polished templates**, landscape, **square and portrait**: cute, futuristic, minimal, a
   **Lyrics Card** to sing along to, and
   a set straight out of the 2000s: **Frutiger Aero** glass and gloss, a late-90s window, an
@@ -57,7 +59,8 @@ anyone as a single `.neco` file.
   **CD player**, a maximalist **Y2K chrome** player, the song on a glittery profile page and a
   **webcore** homepage with a hit counter. The photo templates use real public-domain photos
   (cherry blossoms, a starry lake, a neon street, a city at night…), and 14 fonts are bundled.
-- **A real visual editor** to make your own: layers, snapping, undo/redo, copy/paste, live
+- **A real visual editor** to make your own, with the player at its real size on a cutting mat
+  with pixel rulers: layers, snapping, undo/redo, copy/paste, live
   preview on screen, drag & drop of images, GIFs, SVGs and fonts, per-corner rounding, and
   **glass and depth for any shape** (a glossy sheen, soft or classic 3D edges, raised or sunken,
   inner glow), with shadows you can soften and move anywhere. Ctrl + wheel zooms where the mouse
@@ -78,7 +81,7 @@ anyone as a single `.neco` file.
 
 ![All 54 built-in templates](docs/templates.png)
 
-| My players | Editor |
+| Players | Editor |
 |---|---|
 | ![Gallery](docs/gallery.png) | ![Editor](docs/editor.png) |
 
@@ -222,12 +225,12 @@ Spotify, YouTube Music or YouTube, and a `.csv` export.
 
 ## Make your own player
 
-Open **My players**, pick a template and hit **Customize**, or **Create from scratch**. Every
+Open **Players**, pick a template and hit **Customize**, or **New player**. Every
 player is made of layers, and there are 13 kinds of element:
 
 | Element | What it does |
 |---|---|
-| **Shape / frame** | 17 ready-made shapes (rectangle with **each corner rounded on its own**, squircle, cloud, scallop, sci-fi HUD, pixel art, ticket, speech bubble, heart, star…), a **shape that morphs on the beat** (floral, geometric, bubbly…), a blob that **dances with the music**, **any SVG path**, or a shape cut out by an image. Solid, linear, radial or **spinning conic** fills, images, the **blurred album art**. Solid, gradient or **spinning neon** borders, dashed, dotted or marching, with adjustable dash lengths. **Glass and depth**: a glossy sheen, 3D edges (soft or classic, raised or sunken), inner glow. **Frosted glass** on KDE. |
+| **Shape** | 17 ready-made shapes (rectangle with **each corner rounded on its own**, squircle, cloud, scallop, sci-fi HUD, pixel art, ticket, speech bubble, heart, star…), a **shape that morphs on the beat** (floral, geometric, bubbly…), a blob that **dances with the music**, **any SVG path**, or a shape cut out by an image. Solid, linear, radial or **spinning conic** fills, images, the **blurred album art**. Solid, gradient or **spinning neon** borders, dashed, dotted or marching, with adjustable dash lengths. **Glass and depth**: a glossy sheen, 3D edges (soft or classic, raised or sunken), inner glow. **Frosted glass** on KDE. |
 | **Album art** | Rectangle (any corner rounding) or circle, with a glassy sheen if you like; spins like vinyl, with a hole of any size and color; 9 transitions to the next cover (crossfade, slide, push, flip, spin, blur…); your own image when there is no art |
 | **Text** | `{title}` `{artist}` `{album}` `{position}` `{duration}` `{remaining}` `{player}` `{status}` `{time}` `{date}` `{volume}`, any font (14 are bundled, and you can embed your own), marquee, wrap, line height, outline; fades, slides or zooms to the next song |
 | **Lyrics** | The song's synced lyrics, **scrolling** with as many lines before and after the one being sung as you like (or just that line, with the text transitions); words that **light up as they are sung**, letter by letter; dots during long breaks; any font |
@@ -236,10 +239,10 @@ player is made of layers, and there are 13 kinds of element:
 | **Volume control** | A button that grows into a slider, a button with a pop-up slider card, a slider that is always there, a **rotary knob** or a row of **rising bars**; controls only the music app (or the whole system) |
 | **Sound visualizer** | Bars, mirrored, wave, rays, pulsing ring, LEDs, oscilloscope, rainbow |
 | **Bass orb** | The ball that pulses with the bass and **sends out a wave on every beat** |
-| **Image / GIF / sticker** | PNG, **animated GIF**, WebP, SVG; crisp pixel art; 9-slice frames; tiles; **remove a background color**; hue shifts on the beat; GIFs that only move while music plays or **speed up with the sound**; built-in stickers like the **kitty that wags its tail** |
+| **Image or GIF** | PNG, **animated GIF**, WebP, SVG; crisp pixel art; 9-slice frames; tiles; **remove a background color**; hue shifts on the beat; GIFs that only move while music plays or **speed up with the sound**; built-in stickers like the **kitty that wags its tail** |
 | **Particles** | Sparkles, snow, bubbles, hearts, notes, stars, paws or **your own image**, bursting on the beats |
-| **Liquid / lava** | Soft blobs that drift, swell with the music and melt into each other, like a lava lamp |
-| **HTML/CSS** | **Paste HTML + CSS from sites like uiverse.io**: conic gradients, keyframes, filters, pseudo-elements… |
+| **Lava** | Soft blobs that drift, swell with the music and melt into each other, like a lava lamp |
+| **HTML and CSS** | **Paste HTML + CSS from sites like uiverse.io**: conic gradients, keyframes, filters, pseudo-elements… |
 
 And on **any** element: animations (float, bounce, sway, swing, wiggle, shake, spin, pulse,
 heartbeat, breathe, blink), **reactions to the sound** (grow, jump, turn, flash or glow with the
@@ -271,7 +274,7 @@ unpack to more than 160 MB. To make one: `zip -r my-pack.necopack *.neco LICENSE
 
 ## Support and updates
 
-The app can show a **Support Neco ♥** button (gallery, menu, Settings → About), check once a day
+The app can show a **Support Neco** button (window header, menu, Settings → About), check once a day
 for a **new version** on GitHub, and link to the website and the issue tracker. The website and
 issue links point to this repository unless set otherwise (empty = no link); the support button
 and the update check are only in builds that set them:
