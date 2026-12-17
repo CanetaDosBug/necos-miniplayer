@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import "Schema.js" as Schema
 
 ElementBase {
     id: root
@@ -11,6 +12,8 @@ ElementBase {
         const s = root.now ? root.now.format(raw("text")) : raw("text");
         return v("uppercase") ? s.toUpperCase() : s;
     }
+    // Tabular figures: on for clocks ({position}, {time}…) unless the player says otherwise.
+    readonly property bool tabularDigits: Schema.tabularDigits({ tabular: p.tabular, text: raw("text") })
     readonly property bool scrolling: overflowMode === "marquee" && label.implicitWidth > width + 1
     readonly property int renderType: label.renderType
     readonly property real fontSize: label.font.pixelSize
@@ -144,6 +147,7 @@ ElementBase {
         font.weight: Number(root.v("weight"))
         font.italic: root.v("italic")
         font.letterSpacing: root.v("spacing")
+        font.features: root.tabularDigits ? { "tnum": 1 } : ({})
         style: root.v("outline") === "outline" ? Text.Outline : root.v("outline") === "raised" ? Text.Raised
              : root.v("outline") === "sunken" ? Text.Sunken : Text.Normal
         styleColor: root.v("outlineColor")

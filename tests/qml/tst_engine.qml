@@ -120,7 +120,8 @@ TestCase {
                     continue;
                 verify(f.k && f.l && f.t, type + "." + f.k);
                 verify(Schema.groups[Schema.groupOf(f)] !== undefined, type + "." + f.k + " belongs to a known group");
-                verify(f.d !== undefined, type + "." + f.k + " has a default");
+                // A default, or a rule that works it out from the other values (`auto`).
+                verify(f.d !== undefined || typeof f.auto === "function", type + "." + f.k + " has a default");
                 if (f.t === "enum") {
                     verify(f.opts.some(o => o[0] === f.d), type + "." + f.k + " default is one of the options");
                     for (const o of f.opts)
@@ -132,6 +133,20 @@ TestCase {
         }
         compare(Schema.def("frame", "shape"), "rect"); // one rectangle with a corner radius (format 2)
         compare(Schema.def("does-not-exist", "x"), undefined);
+    }
+
+    // Clocks get digits of the same width ("1:11" as wide as "0:58"), unless the player says
+    // otherwise; other texts keep the font's own digits.
+    function test_tabularDigitsForClocks() {
+        verify(Schema.tabularDigits({ text: "{position} / {duration}" }));
+        verify(Schema.tabularDigits({ text: "-{remaining}" }));
+        verify(Schema.tabularDigits({ text: "{time}" }));
+        verify(!Schema.tabularDigits({ text: "{title}" }));
+        verify(!Schema.tabularDigits({ text: "{date}" }));
+        verify(!Schema.tabularDigits({ tabular: false, text: "{time}" }));
+        verify(Schema.tabularDigits({ tabular: true, text: "Track 1" }));
+        const el = Schema.create("text", { width: 380, height: 150 });
+        verify(!("tabular" in el.props), "new texts decide by their content, not a stored default");
     }
 
     function test_usesAudioAndVolume() {

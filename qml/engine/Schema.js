@@ -208,6 +208,10 @@ var types = {
             { k: "weight", l: QT_TR_NOOP("Weight"), g: "typography", t: "enum", d: "400", opts: [["300", QT_TR_NOOP("Light")], ["400", QT_TR_NOOP("Regular")], ["500", QT_TR_NOOP("Medium")], ["600", QT_TR_NOOP("Semibold")], ["700", QT_TR_NOOP("Bold")], ["900", QT_TR_NOOP("Black")]] },
             { k: "italic", l: QT_TR_NOOP("Italic"), g: "typography", t: "bool", d: false },
             { k: "uppercase", l: QT_TR_NOOP("UPPERCASE"), g: "typography", t: "bool", d: false },
+            // No default: on by itself when the text shows a time that counts (see tabularDigits).
+            { k: "tabular", l: QT_TR_NOOP("Same width for every digit"), g: "typography", t: "bool",
+              auto: function (p) { return clockText(p.text); },
+              hint: QT_TR_NOOP("Times stop shifting as they count. On by itself for {position}, {duration}, {remaining} and {time}.") },
             { k: "spacing", l: QT_TR_NOOP("Letter spacing"), g: "typography", t: "slider", d: 0, min: -2, max: 16, step: 0.5 },
             { k: "align", l: QT_TR_NOOP("Alignment"), g: "layout", t: "enum", d: "left", opts: [["left", QT_TR_NOOP("Left")], ["center", QT_TR_NOOP("Center")], ["right", QT_TR_NOOP("Right")]] },
             { k: "overflow", l: QT_TR_NOOP("When it does not fit"), g: "layout", t: "enum", d: "marquee", opts: [["marquee", QT_TR_NOOP("Scroll (marquee)")], ["elide", QT_TR_NOOP("Cut with …")], ["wrap", QT_TR_NOOP("Wrap lines")], ["shrink", QT_TR_NOOP("Shrink the font")]] },
@@ -532,6 +536,14 @@ var reactFields = [
 var showOptions = [["always", QT_TR_NOOP("Always")], ["playing", QT_TR_NOOP("Only while playing")], ["paused", QT_TR_NOOP("Only while paused")],
                    ["hover", QT_TR_NOOP("Only on mouse hover")], ["nothover", QT_TR_NOOP("Hides on mouse hover")]];
 var clickOptions = [["none", QT_TR_NOOP("Nothing")]].concat(actions);
+
+// A text that shows a time that counts: its digits are all the same width unless told otherwise,
+// so "1:11" and "0:58" take the same room and nothing shifts every second.
+function clockText(text) { return /\{(position|duration|remaining|time)\}/.test(String(text || "")); }
+function tabularDigits(props) {
+    var t = props ? props.tabular : undefined;
+    return t === undefined || t === null ? clockText(props ? props.text : "") : !!t;
+}
 
 var _defaults = {};
 
