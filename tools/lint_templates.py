@@ -53,6 +53,7 @@ NOT_CENTERED = {
     "classic-98": "the title bar takes the top of the window",
     "luna": "the title bar takes the top of the window",
     "night-drive": "the road runs along the bottom of the night, under the sign",
+    "sakura": "the fortune hangs on its string from a branch above the picture",
 }
 # Objects drawn as a scene (a sleeve beside its record, a machine on its stand): there is no single
 # panel that holds everything, so the panel padding and centering checks don't apply. The rest does.
@@ -73,7 +74,14 @@ RESIZE_SOLID = {"button", "volume", "progress", "text", "lyrics", "cover", "visu
 
 
 def rect(e):
-    return (e["x"], e["y"], e["x"] + e["w"], e["y"] + e["h"])
+    """The box an element takes on screen. One turned a quarter (text running down a can or a
+    paper strip) takes its turned box: elements turn around their center. A slight tilt (a stamp
+    at an angle) keeps its own box, which is close enough."""
+    x, y, w, h = e["x"], e["y"], e["w"], e["h"]
+    if abs(math.sin(math.radians(e.get("rotation") or 0))) > 0.99:
+        cx, cy = x + w / 2, y + h / 2
+        return (cx - h / 2, cy - w / 2, cx + h / 2, cy + w / 2)
+    return (x, y, x + w, y + h)
 
 
 def overlap(a, b):

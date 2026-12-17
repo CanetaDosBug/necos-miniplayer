@@ -785,40 +785,82 @@ skin("pixel-retro", "Pixel Retro", "Stair-stepped corners, a monospaced font and
     viz("LEDs", 280, 92, 72, 26, style="dots", bands=12, color=P1, color2="#ffff6fae", gap=0.3, roundness=0),
 ])
 
-# 22 ─ RGB Gamer ────────────────────────────────────────────────────────────────────────────
-R1 = "#ff00ff9d"
-skin("rgb-gamer", "RGB Gamer", "Chamfered corners and an RGB border that cycles fast, like your keyboard.",
-     ["futuristic"], 388, 156, [
-    frame("Panel", 10, 10, 368, 136, shape="chamfer", radius=18, fillType="linear", angle=135, fill="#f50a0a10", fill2="#f5141422",
-          strokeType="conic", stroke="#ffff2e63", stroke2=R1, stroke3="#ff4d6bff", strokeWidth=2.5, strokeSpin=1.6,
-          fx={"glow": 0.5, "glowColor": "#8800ff9d"}),
-    cover("Album art", 30, 34, 88, 88, shape="rounded", radius=0, borderWidth=2, borderColor=R1, placeholder="#ff1c2a24"),
-    text("Title", 134, 32, 224, 22, "{title}", font=TECH, size=14, weight="800", uppercase=True, spacing=1, color="#ffffffff"),
-    text("Artist", 134, 54, 224, 18, "{artist}", font=MONO, size=12, color=R1),
-    progress("Progress", 134, 78, 224, 10, style="segments", thickness=8, color=R1, track="#2200ff9d"),
-    button("Previous", 134, 96, 26, "previous", style="outline", color="#ffffffff", activeColor=R1),
-    button("Play / pause", 166, 94, 30, "playpause", style="outline", color=R1, activeColor=R1, fx={"glow": 0.4, "glowColor": "#cc00ff9d"}),
-    button("Next", 202, 96, 26, "next", style="outline", color="#ffffffff", activeColor=R1),
-    viz("RGB bars", 240, 94, 80, 30, style="bars", bands=12, rainbow=True, gap=0.3, roundness=0.2),
-    volume("Volume", 330, 95, 28, style="bubble", direction="up", color="#ffffffff", bg="#26ffffff", fillColor=R1, track="#3300ff9d", length=110),
-])
+# 22 ─ Keycaps (a corner of a mechanical keyboard; id "rgb-gamer") ───────────────────────────
+# The controls are keycaps, each lit from underneath in its own color, swelling with the music. The
+# spacebar plays and pauses and carries the title, a little screen shows the artist and the time,
+# the knob is the volume and the light bar along the front fills in as the song goes.
+KEY_DARK = (dict(fillType="linear", angle=180, fill="#ff30333c", fill2="#ff15161b", strokeType="none"),
+            dict(fillType="linear", angle=180, fill="#ff40444f", fill2="#ff32353f", strokeType="none"))
+KEY_LIGHT = (dict(fillType="linear", angle=180, fill="#ffe4e2ec", fill2="#ffa9a6b8", strokeType="none"),
+             dict(fillType="linear", angle=180, fill="#fffdfdff", fill2="#ffe9e7f1", strokeType="none"))
+KEY_LEGEND = "#ffe9edf7"
 
-# 23 ─ Sakura ───────────────────────────────────────────────────────────────────────────────
-skin("sakura", "Sakura", "Cherry blossoms against a spring sky, behind a pane of frosted glass, with petals drifting down.",
-     ["cute", "chill"], 380, 164, [
-    frame("Blossoms", 10, 10, 360, 144, shape="rect", radius=26, fillType="image", fillImage="asset:sakura", fillBlur=0, fillDim=0,
-          stroke="#ccffffff", strokeWidth=1.5, fx={"glow": 0.3, "glowColor": "#66c25a7f", "blur": 14, "shadowY": 4}),
-    particles("Petals", 14, 14, 352, 136, kind="snow", color="#ffffc4d8", direction="down", rate=2, size=8, speed=14, beatBurst=False),
-    cover("Album art", 28, 38, 88, 88, shape="rounded", radius=18, borderWidth=3, borderColor="#ffffffff", placeholder="#ffffb3cc",
-          fx={"glow": 0.3, "glowColor": "#66803050", "blur": 10, "shadowY": 3}),
-    frame("Frosted pane", 132, 24, 222, 116, shape="rect", radius=18, fillType="linear", angle=180, fill="#d9fff7fa", fill2="#b3fff0f5",
-          stroke="#ccffffff", strokeWidth=1, gloss=0.12, glossSize=0.3, innerGlow=0.25),
-    text("Title", 148, 36, 192, 24, "{title}", font=SERIF, size=17, weight="700", color="#ff7a2e4f"),
-    text("Artist", 148, 60, 192, 18, "{artist}", font=SOFT, size=12, weight="600", color="#ffc0628a"),
-    progress("Progress", 148, 84, 192, 12, style="wave", thickness=5, color="#ffff6f9f", track="#33ff6f9f", knob=False),
-    *controls(148, 100, "#ffc0628a", play_bg="#ffff7aa8", play_color="#ffffffff", small=26, big=32, fx={"glow": 0.25, "glowColor": "#88ff8fb3"}),
-    button("Like", 314, 103, 26, "like", style="plain", color="#ffc0628a", activeColor="#ffff5c93"),
-], window={"songChange": "sparkles", "clickEffect": "hearts", "clickColor": "#ccff8fb3"}, assets={"sakura": photo("sakura.jpg")})
+
+RGB = ["#ffff3d7f", "#ffff8a3d", "#ffffd93d", "#ff3dff8a", "#ff3dd5ff", "#ff6a6bff", "#ffc23dff"]
+BANDS = ["bass", "mid", "treble", "level", "mid", "bass", "treble"]
+
+
+def keycap(name, x, y, w, h=40, light=False, k=0):
+    """A sculpted keycap seen from above: the skirt and, a little higher up, the dished top. The
+    light under it (one color of the rainbow per key) swells with its own part of the music."""
+    skirt, top = KEY_LIGHT if light else KEY_DARK
+    return [frame(name + " key", x, y, w, h, shape="rect", radius=7, **skirt,
+                  fx={"glow": 0.3, "glowColor": RGB[k % len(RGB)], "blur": 9}, react={"source": BANDS[k % len(BANDS)], "glow": 0.8}),
+            frame(name + " top", x + 4, y + 2, w - 8, h - 9, shape="rect", radius=5, **top)]
+
+
+KEYS = [("Previous", "previous"), ("Next", "next"), ("Back 10 seconds", "seekback"), ("Forward 10 seconds", "seekfwd"), ("Shuffle", "shuffle"),
+        ("Repeat", "repeat")]
+skin("rgb-gamer", "Keycaps", "A corner of a mechanical keyboard: the controls are keycaps with the RGB backlight dancing under them, the spacebar plays and carries the title and the knob is the volume.",
+     ["futuristic"], 388, 194, [
+    frame("Case", 10, 10, 368, 174, shape="rect", radius=14, fillType="linear", angle=180, fill="#ff24262d", fill2="#ff111216", stroke="#ff3a3d46",
+          strokeWidth=1, fx={"glow": 0.45, "glowColor": "#99000000", "blur": 14, "shadowY": 6}),
+    frame("Screen", 26, 26, 336, 26, shape="rect", radius=4, fillType="solid", fill="#ff050608", stroke="#1fffffff", strokeWidth=1),
+    text("Artist", 34, 27, 240, 23, "{artist}", font=PIXEL, size=18, color="#ffdbe6ff", transition="typewriter"),
+    text("Time", 286, 27, 68, 23, "{position}", font=PIXEL, size=18, align="right", color="#ffdbe6ff", transition="none"),
+    *[part for i, (name, action) in enumerate(KEYS) for part in keycap(name, 26 + i * 46, 60, 42, k=i)],
+    *[button(name, 29 + i * 46, 60, 36, action, style="plain", color=KEY_LEGEND, activeColor="#ff46e8ff", iconScale=0.46, press="squish",
+             hover="none", ripple=False) for i, (name, action) in enumerate(KEYS)],
+    volume("Volume", 314, 63, 34, style="knob", color="#ffd7dbe4", bg="#ff2b2e36", fillColor="#ff46e8ff", track="#33ffffff"),
+    *keycap("Spacebar", 26, 106, 272, light=True, k=4),
+    button("Play / pause", 36, 106, 36, "playpause", style="plain", color="#ff2a2838", iconScale=0.5, press="squish", hover="none", ripple=False),
+    text("Title", 76, 108, 212, 27, "{title}", font=GROTESK, size=15, weight="800", color="#ff2a2838", transition="slideleft", click="playpause"),
+    *keycap("Like", 310, 106, 42, k=0),
+    button("Like", 313, 106, 36, "like", style="plain", color=KEY_LEGEND, activeColor="#ffff3d7f", iconScale=0.46, press="bounce", hover="none",
+           ripple=False),
+    progress("Light bar", 26, 156, 336, 8, style="glow", thickness=3, color="#ffff3d7f", color2="#ff3dd5ff", track="#1fffffff", knob=False),
+], window={"songChange": "colorwave", "songChangeStrength": 0.5, "clickEffect": "none"})
+
+# 23 ─ Fortune Strip (a paper fortune tied to a cherry branch; id "sakura") ────────────────────
+# Cherry blossoms against the spring sky, petals drifting down, and a long paper fortune hanging
+# from the branch above: the song is written down it, the album art is its red seal, a red line
+# fills in down the paper as the song plays and the controls are printed at its foot.
+PETAL = ('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 20 20"><path d="M10 19 C3 14 3 6 7.5 1.5 '
+         'L10 4 L12.5 1.5 C17 6 17 14 10 19 Z" fill="#ffc3d4"/><path d="M10 18 C7 13 7.5 8 10 5" fill="none" stroke="#f59ab5" '
+         'stroke-width="0.8"/></svg>')
+SUMI, SEAL_RED, PAPER = "#ff3a2a2e", "#ffc8352b", "#fffbf6ea"
+skin("sakura", "Fortune Strip", "A paper fortune tied to a cherry branch: petals drift down, the song is written down the paper, the album art is its red seal and a red line fills in as the song plays.",
+     ["cute", "chill"], 360, 236, [
+    frame("Blossoms", 10, 10, 340, 216, shape="rect", radius=18, fillType="image", fillImage="asset:sakura", fillBlur=0, fillDim=0,
+          stroke="#99ffffff", strokeWidth=1, fx={"glow": 0.3, "glowColor": "#66803050", "blur": 14, "shadowY": 4}),
+    particles("Petals", 14, 14, 236, 208, kind="image", image="asset:petal", direction="down", rate=1.5, size=11, speed=16, beatBurst=True,
+              burstCount=2),
+    frame("String", 295, 10, 2, 20, shape="rect", radius=1, fillType="solid", fill="#e6c8352b", strokeType="none"),
+    frame("Paper", 258, 28, 76, 184, shape="rect", radius=2, fillType="linear", angle=90, fill="#fff3ecdc", fill2=PAPER, fill3="#ffefe6d2",
+          strokeType="none", fx={"glow": 0.35, "glowColor": "#59501a2a", "blur": 8, "shadowX": 2, "shadowY": 3}),
+    frame("Fold", 258, 28, 76, 14, shape="custom", path="M0 0 H76 V9 L38 14 L0 9 Z", viewBox="0 0 76 14", fillType="solid",
+          fill="#14501a2a", strokeType="none"),
+    text("Title", 262, 86, 92, 24, "{title}", font=SERIF, size=16, weight="700", color=SUMI, rotation=90, transition="fade"),
+    text("Artist", 242, 90, 92, 16, "{artist}", font=SOFT, size=11, weight="600", color="#ff7a5a5e", rotation=90, transition="fade"),
+    progress("Red line", 224, 94, 92, 8, style="line", thickness=2, color=SEAL_RED, color2=SEAL_RED, track="#24c8352b", knob=False,
+             rotation=90),
+    cover("Seal", 280, 150, 32, 32, shape="rounded", radius=3, borderWidth=2, borderColor=SEAL_RED, transition="fade",
+          **blank("neco", "#fff8ddd4", SEAL_RED, accent=SEAL_RED, base="#fffbece6")),
+    button("Previous", 262, 188, 20, "previous", style="plain", color=SUMI, iconScale=0.6),
+    button("Play / pause", 284, 186, 24, "playpause", style="outline", color=SUMI, iconScale=0.5),
+    button("Next", 310, 188, 20, "next", style="plain", color=SUMI, iconScale=0.6),
+], window={"songChange": "none", "clickEffect": "hearts", "clickColor": "#ccff8fb3"},
+     assets={"sakura": photo("sakura.jpg"), "petal": svg_uri(PETAL)})
 
 # 24 ─ Spooky ───────────────────────────────────────────────────────────────────────────────
 skin("spooky", "Spooky", "A friendly little ghost, pumpkin orange and fireflies.",
@@ -1117,23 +1159,49 @@ skin("kitty-window", "Kitty Window", "A kitty sits on the windowsill while the a
     volume("Volume", 181, 184, 26, style="bubble", direction="up", color="#ffe28aa2", bg="#1aff94bd", fillColor=PINK, track="#26ff94bd", length=90),
 ])
 
-# 35 ─ Pulse (square) ───────────────────────────────────────────────────────────────────────
-skin("pulse", "Pulse", "A neon shape that jumps to a new form on every beat around the album art. Made for dancing.",
-     ["futuristic"], 252, 252, [
-    frame("Stage", 10, 10, 232, 232, shape="rect", radius=44, fillType="linear", angle=160, fill="#f20b0816", fill2="#f21a0c2e",
-          strokeType="conic", stroke="#ffff3df0", stroke2="#ff3dd5ff", stroke3="#ff9b5cff", strokeWidth=2, strokeSpin=2.5,
-          fx={"glow": 0.45, "glowColor": "#88ff3df0"}),
-    frame("Pulse", 68, 24, 116, 116, shape="morph", morphForms="geometric", morphTrigger="beat", wobble=0.8, fillType="radial",
-          fill="#ffff3df0", fill2="#ff7c3aed", stroke="#ccffffff", strokeWidth=1.5, fx={"glow": 0.5, "glowColor": "#ccff3df0"}),
-    progress("Ring", 88, 44, 76, 76, style="ring", thickness=3, color="#ffffffff", track="#26ffffff", knob=False),
-    cover("Album art", 96, 52, 60, 60, shape="circle", placeholder="#ff3dd5ff"),
-    text("Title", 26, 148, 200, 22, "{title}", size=16, weight="700", align="center", color="#ffffffff",
-         fx={"glow": 0.3, "glowColor": "#99ff3df0"}),
-    text("Artist", 26, 170, 200, 17, "{artist}", size=12, align="center", color="#ffd6b8ff"),
-    button("Like", 36, 197, 26, "like", style="plain", color="#ffd6b8ff", activeColor="#ffff3df0"),
-    *controls(78, 194, "#ffe9dcff", play_bg="#ffff3df0", play_color="#ffffffff", small=26, big=32, fx={"glow": 0.4, "glowColor": "#ccff3df0"}),
-    volume("Volume", 188, 196, 28, style="bubble", direction="up", color="#ffe9dcff", bg="#26ffffff", fillColor="#ff3dd5ff", track="#26ffffff", length=110),
-])
+# 35 ─ Woofer (a speaker cabinet seen from the front; id "pulse") ───────────────────────────
+# The cone pumps with the bass and the album art is its dust cap. A brushed badge carries the
+# song, the power light blinks on the beat and the buttons sit beside the badge.
+WOOF_ORANGE, ALU_INK = "#ffff7a2f", "#ff23252b"
+PUMP = {"source": "bass", "scale": 0.07}
+WC = (126, 108)    # the woofer's center
+
+
+def woofer_ring(r, name, **p):
+    return frame(name, WC[0] - r, WC[1] - r, 2 * r, 2 * r, shape="circle", **p)
+
+
+def bolts(r, n=6, s=7):
+    import math
+    return [frame("Bolt", WC[0] + r * math.cos(2 * math.pi * (k + 0.5) / n) - s / 2, WC[1] + r * math.sin(2 * math.pi * (k + 0.5) / n) - s / 2,
+                  s, s, shape="circle", fillType="radial", fill="#ff5a5d66", fill2="#ff15161a", strokeType="none") for k in range(n)]
+
+
+skin("pulse", "Woofer", "A speaker cabinet from the front: the cone pumps with the bass, the album art is its dust cap and the power light blinks on the beat.",
+     ["retro", "futuristic"], 252, 264, [
+    frame("Cabinet", 10, 10, 232, 244, shape="rect", radius=14, fillType="linear", angle=160, fill="#ff2c2d32", fill2="#ff141417", stroke="#ff3a3b42",
+          strokeWidth=1, fx={"glow": 0.45, "glowColor": "#99000000", "blur": 14, "shadowY": 6}),
+    *[frame("Screw", x, y, 9, 9, shape="circle", fillType="radial", fill="#ff8d9099", fill2="#ff3a3c44", strokeType="none")
+      for x, y in ((20, 20), (223, 20), (20, 235), (223, 235))],
+    woofer_ring(82, "Basket", fillType="conic", fill="#ffd9dce2", fill2="#ff7d828c", fill3="#ffc3c7cf", strokeType="none", bevel=0.6, bevelSize=4),
+    *bolts(76),
+    woofer_ring(70, "Surround", fillType="radial", fill="#ff18181b", fill2="#ff3d3e45", strokeType="none", bevel=0.8, bevelSize=9,
+                react={"source": "bass", "scale": 0.03}),
+    woofer_ring(58, "Cone", fillType="radial", fill="#ff141417", fill2="#ff4a4c55", strokeType="none", react=PUMP),
+    woofer_ring(46, "Ridge", fillType="none", stroke="#26ffffff", strokeWidth=1, react=PUMP),
+    woofer_ring(36, "Ridge 2", fillType="none", stroke="#1fffffff", strokeWidth=1, react=PUMP),
+    cover("Dust cap", WC[0] - 27, WC[1] - 27, 54, 54, shape="circle", gloss=0.45, borderWidth=2, borderColor="#ff2a2b30", transition="zoom",
+          **blank("neco", "#ffff8a45", "#ff2a1206", accent="#ffffe2cc", base="#ffffb48a"), react=PUMP),
+    frame("Power light", 216, 190, 8, 8, shape="circle", fillType="radial", fill="#ffffc29a", fill2=WOOF_ORANGE, strokeType="none",
+          fx={"glow": 0.5, "glowColor": "#ccff7a2f", "blur": 6}, react={"source": "beat", "opacity": 0.6, "glow": 0.6}),
+    frame("Badge", 26, 204, 110, 32, shape="rect", radius=4, fillType="linear", angle=90, fill="#ffbfc3ca", fill2="#ffeef0f3", fill3="#ffb3b8c0",
+          strokeType="none", bevel=0.5, bevelSize=2),
+    text("Title", 32, 205, 98, 17, "{title}", font=GROTESK, size=12, weight="800", color=ALU_INK, transition="fade"),
+    text("Artist", 32, 221, 98, 13, "{artist}", font=GROTESK, size=9, weight="600", color="#ff5b606b", transition="fade"),
+    button("Previous", 146, 209, 22, "previous", style="circle", bg="#ff2e3036", color="#ffd9dce2", iconScale=0.5, bevel=0.5),
+    button("Play / pause", 172, 206, 28, "playpause", style="circle", bg=WOOF_ORANGE, color="#ff1a0d05", iconScale=0.5, bevel=0.5, press="pop"),
+    button("Next", 204, 209, 22, "next", style="circle", bg="#ff2e3036", color="#ffd9dce2", iconScale=0.5, bevel=0.5),
+], window={"songChange": "pulse", "clickEffect": "ring", "clickColor": "#99ff7a2f"})
 
 
 # =============================================================================================
@@ -1906,10 +1974,10 @@ def make_scale(id_, min_k=0.7, max_k=2.2):
 LEFT_TOP, RIGHT_TOP, STRETCH_TOP = {"h": "left", "v": "top"}, {"h": "right", "v": "top"}, {"h": "stretch", "v": "top"}
 # Cards and windows
 # The ones whose rows are already tight only grow; the rest can also get a bit narrower.
-for _id in ["fluffy-cloud", "neon-hud", "rgb-gamer", "aero-bubble", "lcd-deck", "lofi-cafe",
+for _id in ["fluffy-cloud", "neon-hud", "aero-bubble", "lcd-deck", "lofi-cafe",
             "spooky"]:
     make_free(_id)
-for _id in ["bass-orb", "neon-sign", "sakura", "strawberry-milk", "pixel-retro"]:
+for _id in ["bass-orb", "neon-sign", "strawberry-milk", "pixel-retro"]:
     make_free(_id, min_w=0.85)
 make_free("vinyl-deck", overrides={"Tonearm": {"h": "left", "v": "center"}, "Pivot": {"h": "left", "v": "center"}})
 make_free("synthwave", overrides={"Sun": {"h": "right", "v": "bottom"}, "Horizon": {"h": "stretch", "v": "bottom"},
@@ -1941,7 +2009,7 @@ for _id in ["living-cover", "frosted-glass"]:
     data = next(d for i, d in T if i == _id)
     data["window"]["minHeight"] = data["canvas"]["height"]
 # Objects: they scale as a whole
-for _id in ["matcha", "midnight", "night-drive", "ocean", "prism", "aero-glass", "album-card", "aurora", "bubblegum", "clean-card", "cyber-glitch", "glossy-blue", "lakeside", "cassette", "jelly", "lava-lamp", "polaroid", "kitty-window", "pulse", "retro-radio", "sky-gadget", "glossy-green",
+for _id in ["matcha", "midnight", "night-drive", "ocean", "prism", "rgb-gamer", "sakura", "aero-glass", "album-card", "aurora", "bubblegum", "clean-card", "cyber-glitch", "glossy-blue", "lakeside", "cassette", "jelly", "lava-lamp", "polaroid", "kitty-window", "pulse", "retro-radio", "sky-gadget", "glossy-green",
             "pocket-mp3", "cd-player", "chrome-y2k", "glitter-profile"]:
     make_scale(_id)
 
