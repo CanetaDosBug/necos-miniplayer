@@ -2,62 +2,232 @@
  "format": "necos-miniplayer-skin",
  "version": 2,
  "meta": {
-  "name": "Strawberry Milk",
+  "name": "Milk Carton",
   "author": "Neco's Miniplayer",
-  "description": "Creamy pink with a scalloped edge and a bow on top.",
+  "description": "A carton of strawberry milk: the album art is the picture on the front, the song is printed under it and the pink milk rises in the window on its side as the song plays.",
   "tags": [
    "cute"
   ]
  },
  "canvas": {
-  "width": 380,
-  "height": 168
+  "width": 200,
+  "height": 264
  },
  "assets": {
-  "blank-neco": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KPHBhdGggZD0iTTI3IDczIEMyMiA1OCAzMyA0MSA1MyAzOSBDNzIgMzcgODYgNDkgODUgNjMgQzg0IDcyIDc4IDc3IDY5IDc3IEwzNCA3NyBDMzAgNzcgMjggNzUuNSAyNyA3MyBaIiBmaWxsPSIjYjAzYTViIi8+CjxwYXRoIGQ9Ik0xNyA3NiBDMTMgNzAgMTQgNjIgMTggNTcgTDE3LjUgNDUuNSBDMTcuNCA0NCAxOC42IDQzLjQgMTkuNiA0NC4zIEwyNi41IDUwLjMgQzI5IDQ5LjYgMzIgNDkuNiAzNC42IDUwLjMgTDQxLjQgNDQuMyBDNDIuNCA0My40IDQzLjYgNDQgNDMuNSA0NS41IEw0My4yIDU3IEM0Ni42IDYxLjYgNDcuMyA2OSA0NCA3NSBDNDEuNiA3OC42IDM3IDgwIDMwLjUgODAgQzI0IDgwIDE5LjYgNzkgMTcgNzYgWiIgZmlsbD0iI2ZmZDNkZSIgc3Ryb2tlPSIjZmZkM2RlIiBzdHJva2Utd2lkdGg9IjQuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTcgNzYgQzEzIDcwIDE0IDYyIDE4IDU3IEwxNy41IDQ1LjUgQzE3LjQgNDQgMTguNiA0My40IDE5LjYgNDQuMyBMMjYuNSA1MC4zIEMyOSA0OS42IDMyIDQ5LjYgMzQuNiA1MC4zIEw0MS40IDQ0LjMgQzQyLjQgNDMuNCA0My42IDQ0IDQzLjUgNDUuNSBMNDMuMiA1NyBDNDYuNiA2MS42IDQ3LjMgNjkgNDQgNzUgQzQxLjYgNzguNiAzNyA4MCAzMC41IDgwIEMyNCA4MCAxOS42IDc5IDE3IDc2IFoiIGZpbGw9IiNiMDNhNWIiLz4KPHBhdGggZD0iTTg0IDY0IEM5MCA3NCA4NCA4NSA2OCA4NiBDNTUgODYuOCA0NCA4NS42IDM2IDgzIiBmaWxsPSJub25lIiBzdHJva2U9IiNiMDNhNWIiIHN0cm9rZS13aWR0aD0iNy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZkM2RlIiBzdHJva2Utd2lkdGg9IjEuOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KPHBhdGggZD0iTTIyLjYgNjYuMyBRMjUuNCA2OC42IDI4LjIgNjYuMyIvPgo8cGF0aCBkPSJNMzMuNCA2Ni4zIFEzNi4yIDY4LjYgMzkgNjYuMyIvPgo8L2c+CjxwYXRoIGQ9Ik0yOS42IDcxIEwzMS40IDcxIEwzMC41IDcyLjIgWiIgZmlsbD0iI2ZmZDNkZSIvPgo8ZyBmaWxsPSIjZmY4ZmFiIj4KPHBhdGggZD0iTTYwIDE4IEg2OSBMNjEuNiAyNi40IEg2OS40IFYyOSBINTggTDY1LjQgMjAuNiBINjAgWiIgb3BhY2l0eT0iMC43NSIvPgo8cGF0aCBkPSJNNzIgMTAgSDc4IEw3MyAxNS42IEg3OC40IFYxNy40IEg3MC44IEw3NS44IDExLjggSDcyIFoiIG9wYWNpdHk9IjAuNSIvPgo8L2c+Cjwvc3ZnPg=="
+  "blank-neco": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KPHBhdGggZD0iTTI3IDczIEMyMiA1OCAzMyA0MSA1MyAzOSBDNzIgMzcgODYgNDkgODUgNjMgQzg0IDcyIDc4IDc3IDY5IDc3IEwzNCA3NyBDMzAgNzcgMjggNzUuNSAyNyA3MyBaIiBmaWxsPSIjYTgzODVhIi8+CjxwYXRoIGQ9Ik0xNyA3NiBDMTMgNzAgMTQgNjIgMTggNTcgTDE3LjUgNDUuNSBDMTcuNCA0NCAxOC42IDQzLjQgMTkuNiA0NC4zIEwyNi41IDUwLjMgQzI5IDQ5LjYgMzIgNDkuNiAzNC42IDUwLjMgTDQxLjQgNDQuMyBDNDIuNCA0My40IDQzLjYgNDQgNDMuNSA0NS41IEw0My4yIDU3IEM0Ni42IDYxLjYgNDcuMyA2OSA0NCA3NSBDNDEuNiA3OC42IDM3IDgwIDMwLjUgODAgQzI0IDgwIDE5LjYgNzkgMTcgNzYgWiIgZmlsbD0iI2ZmZThlZSIgc3Ryb2tlPSIjZmZlOGVlIiBzdHJva2Utd2lkdGg9IjQuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTcgNzYgQzEzIDcwIDE0IDYyIDE4IDU3IEwxNy41IDQ1LjUgQzE3LjQgNDQgMTguNiA0My40IDE5LjYgNDQuMyBMMjYuNSA1MC4zIEMyOSA0OS42IDMyIDQ5LjYgMzQuNiA1MC4zIEw0MS40IDQ0LjMgQzQyLjQgNDMuNCA0My42IDQ0IDQzLjUgNDUuNSBMNDMuMiA1NyBDNDYuNiA2MS42IDQ3LjMgNjkgNDQgNzUgQzQxLjYgNzguNiAzNyA4MCAzMC41IDgwIEMyNCA4MCAxOS42IDc5IDE3IDc2IFoiIGZpbGw9IiNhODM4NWEiLz4KPHBhdGggZD0iTTg0IDY0IEM5MCA3NCA4NCA4NSA2OCA4NiBDNTUgODYuOCA0NCA4NS42IDM2IDgzIiBmaWxsPSJub25lIiBzdHJva2U9IiNhODM4NWEiIHN0cm9rZS13aWR0aD0iNy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZlOGVlIiBzdHJva2Utd2lkdGg9IjEuOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KPHBhdGggZD0iTTIyLjYgNjYuMyBRMjUuNCA2OC42IDI4LjIgNjYuMyIvPgo8cGF0aCBkPSJNMzMuNCA2Ni4zIFEzNi4yIDY4LjYgMzkgNjYuMyIvPgo8L2c+CjxwYXRoIGQ9Ik0yOS42IDcxIEwzMS40IDcxIEwzMC41IDcyLjIgWiIgZmlsbD0iI2ZmZThlZSIvPgo8ZyBmaWxsPSIjZmY4ZmFlIj4KPHBhdGggZD0iTTYwIDE4IEg2OSBMNjEuNiAyNi40IEg2OS40IFYyOSBINTggTDY1LjQgMjAuNiBINjAgWiIgb3BhY2l0eT0iMC43NSIvPgo8cGF0aCBkPSJNNzIgMTAgSDc4IEw3MyAxNS42IEg3OC40IFYxNy40IEg3MC44IEw3NS44IDExLjggSDcyIFoiIG9wYWNpdHk9IjAuNSIvPgo8L2c+Cjwvc3ZnPg=="
  },
  "elements": [
   {
    "type": "frame",
-   "name": "Milk",
-   "x": 10,
-   "y": 22,
-   "w": 360,
-   "h": 136,
+   "name": "Shadow",
+   "x": 36,
+   "y": 236,
+   "w": 150,
+   "h": 16,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "shape": "scallop",
-    "bump": 12,
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#4d5a2a3a",
+    "fill2": "#005a2a3a",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Side",
+   "x": 152,
+   "y": 76,
+   "w": 26,
+   "h": 168,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 0,
     "fillType": "linear",
-    "angle": 180,
-    "fill": "#fffff7f9",
-    "fill2": "#ffffe6ee",
-    "stroke": "#ffffa0b8",
-    "strokeWidth": 2.5
+    "angle": 90,
+    "fill": "#ffefe3e6",
+    "fill2": "#ffdcc9ce",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gable end",
+   "x": 152,
+   "y": 34,
+   "w": 26,
+   "h": 42,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "custom",
+    "path": "M0 0 L26 30 V42 H0 Z",
+    "viewBox": "0 0 26 42",
+    "fillType": "linear",
+    "angle": 90,
+    "fill": "#ffe8d9dd",
+    "fill2": "#ffd3bfc5",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Front",
+   "x": 46,
+   "y": 76,
+   "w": 106,
+   "h": 168,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "linear",
+    "angle": 90,
+    "fill": "#fff6f1ee",
+    "fill2": "#fffffdf9",
+    "strokeType": "none"
    },
    "fx": {
     "glow": 0.25,
-    "glowColor": "#66ff7f9f",
-    "shadowY": 3
+    "glowColor": "#335a2a3a",
+    "blur": 6,
+    "shadowY": 2
    },
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "stretch"
-   }
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Roof",
+   "x": 46,
+   "y": 34,
+   "w": 106,
+   "h": 42,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "custom",
+    "path": "M0 42 L8 0 H106 V42 Z",
+    "viewBox": "0 0 106 42",
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#ffffeef2",
+    "fill2": "#fffbe1e7",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Fin",
+   "x": 52,
+   "y": 24,
+   "w": 128,
+   "h": 11,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 2,
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#fffffdf9",
+    "fill2": "#ffe9dadf",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Straw",
+   "x": 140,
+   "y": 2,
+   "w": 8,
+   "h": 76,
+   "rotation": 24,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "custom",
+    "path": "M0 0 H8 V76 H0 Z",
+    "viewBox": "0 0 8 76",
+    "fillType": "solid",
+    "fill": "#fffffdf9",
+    "stroke": "#33a8385a",
+    "strokeWidth": 0.5
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Straw stripes",
+   "x": 140,
+   "y": 2,
+   "w": 8,
+   "h": 76,
+   "rotation": 24,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "custom",
+    "path": "M0 4 L8 -1 V5 L0 10 Z M0 16 L8 11 V17 L0 22 Z M0 28 L8 23 V29 L0 34 Z M0 40 L8 35 V41 L0 46 Z M0 52 L8 47 V53 L0 58 Z M0 64 L8 59 V65 L0 70 Z",
+    "viewBox": "0 0 8 76",
+    "fillType": "solid",
+    "fill": "#ffff6f91",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
   },
   {
    "type": "sticker",
    "name": "Bow",
-   "x": 166,
-   "y": 2,
-   "w": 48,
-   "h": 34,
+   "x": 88,
+   "y": 12,
+   "w": 36,
+   "h": 26,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -70,155 +240,185 @@
    "anim": {
     "type": "wiggle",
     "speed": 0.35,
-    "amount": 0.5
+    "amount": 0.4
    },
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "center",
-    "v": "top"
-   }
+   "click": "none"
   },
   {
-   "type": "cover",
-   "name": "Album art",
-   "x": 36,
+   "type": "frame",
+   "name": "Strawberry",
+   "x": 92,
    "y": 48,
-   "w": 84,
-   "h": 84,
+   "w": 16,
+   "h": 18,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "shape": "rounded",
-    "radius": 16,
+    "shape": "custom",
+    "path": "M8 18 C2 14 0 9 1.5 6 C3 4 6 4.5 8 5.5 C10 4.5 13 4 14.5 6 C16 9 14 14 8 18 Z",
+    "viewBox": "0 0 16 18",
+    "fillType": "solid",
+    "fill": "#ffff5577",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Leaves",
+   "x": 92,
+   "y": 44,
+   "w": 16,
+   "h": 10,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "custom",
+    "path": "M8 8 L3 4 L7 5 L8 0 L9 5 L13 4 Z",
+    "viewBox": "0 0 16 10",
+    "fillType": "solid",
+    "fill": "#ff6fbf6a",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Picture",
+   "x": 70,
+   "y": 86,
+   "w": 58,
+   "h": 58,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
     "borderWidth": 3,
-    "borderColor": "#ffffa0b8",
-    "placeholder": "#ffffd3de",
+    "borderColor": "#ffff8fae",
+    "transition": "zoom",
+    "placeholder": "#ffffd6e1",
     "placeholderImage": "asset:blank-neco"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
    "type": "text",
    "name": "Title",
-   "x": 136,
-   "y": 46,
-   "w": 210,
-   "h": 22,
+   "x": 52,
+   "y": 150,
+   "w": 94,
+   "h": 20,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "font": "Fredoka",
-    "size": 16,
+    "size": 15,
     "weight": "600",
-    "color": "#ffb03a5b",
+    "align": "center",
+    "color": "#ffa8385a",
+    "transition": "slide",
     "text": "{title}"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
    "type": "text",
    "name": "Artist",
-   "x": 136,
-   "y": 68,
-   "w": 210,
-   "h": 17,
+   "x": 52,
+   "y": 170,
+   "w": 94,
+   "h": 15,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "font": "Fredoka",
-    "size": 12,
-    "color": "#ffd77f98",
+    "size": 11,
+    "align": "center",
+    "color": "#ffd07d98",
+    "transition": "slide",
     "text": "{artist}"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
-   "type": "progress",
-   "name": "Progress",
-   "x": 136,
-   "y": 90,
-   "w": 210,
-   "h": 12,
+   "type": "frame",
+   "name": "Milk band",
+   "x": 46,
+   "y": 192,
+   "w": 106,
+   "h": 52,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "bar",
-    "thickness": 5,
-    "color": "#ffff6f91",
-    "color2": "#ffffa0b8",
-    "track": "#26ff6f91",
-    "knob": true,
-    "knobColor": "#ffffffff"
+    "shape": "custom",
+    "path": "M0 4 Q6.6 0 13.2 4 Q19.9 8 26.5 4 Q33.1 0 39.8 4 Q46.4 8 53.0 4 Q59.6 0 66.2 4 Q72.9 8 79.5 4 Q86.1 0 92.8 4 Q99.4 8 106.0 4 V52 H0 Z",
+    "viewBox": "0 0 106 52",
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#ffff8fae",
+    "fill2": "#fff26d92",
+    "strokeType": "none"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
    "type": "button",
    "name": "Previous",
-   "x": 136,
-   "y": 108,
-   "w": 24,
-   "h": 24,
+   "x": 57,
+   "y": 210,
+   "w": 22,
+   "h": 22,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#ffe28aa2",
+    "color": "#fffffdf9",
+    "iconScale": 0.6,
     "action": "previous"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 166,
-   "y": 106,
+   "x": 85,
+   "y": 207,
    "w": 28,
    "h": 28,
    "rotation": 0,
@@ -226,78 +426,96 @@
    "visible": true,
    "props": {
     "style": "circle",
-    "color": "#ffffffff",
-    "bg": "#ffff6f91",
+    "bg": "#fffffdf9",
+    "color": "#fff26d92",
+    "iconScale": 0.5,
+    "press": "bounce",
     "action": "playpause"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
    "type": "button",
    "name": "Next",
-   "x": 200,
-   "y": 108,
-   "w": 24,
-   "h": 24,
+   "x": 119,
+   "y": 210,
+   "w": 22,
+   "h": 22,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#ffe28aa2",
+    "color": "#fffffdf9",
+    "iconScale": 0.6,
     "action": "next"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
-   "type": "button",
-   "name": "Like",
-   "x": 318,
-   "y": 107,
-   "w": 26,
-   "h": 26,
+   "type": "frame",
+   "name": "Window",
+   "x": 158,
+   "y": 100,
+   "w": 14,
+   "h": 124,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "plain",
-    "color": "#ffe28aa2",
-    "activeColor": "#ffff6f91",
-    "action": "like"
+    "shape": "rect",
+    "radius": 7,
+    "fillType": "solid",
+    "fill": "#ffffffff",
+    "stroke": "#ffd3bfc5",
+    "strokeWidth": 1.5
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "right",
-    "v": "center"
-   }
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Milk level",
+   "x": 105,
+   "y": 156,
+   "w": 120,
+   "h": 12,
+   "rotation": -90,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "bar",
+    "thickness": 10,
+    "color": "#fff26d92",
+    "color2": "#ffff8fae",
+    "track": "#00000000",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
   }
  ],
  "window": {
-  "songChange": "pulse",
-  "resize": "free",
-  "minWidth": 323,
-  "maxWidth": 760,
-  "minHeight": 168,
-  "maxHeight": 218
+  "songChange": "jelly",
+  "songChangeStrength": 0.6,
+  "clickEffect": "hearts",
+  "clickColor": "#ccff8fae",
+  "resize": "scale",
+  "minWidth": 140,
+  "maxWidth": 440
  }
 }

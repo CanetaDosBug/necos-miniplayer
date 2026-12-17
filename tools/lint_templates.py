@@ -53,6 +53,7 @@ NOT_CENTERED = {
     "classic-98": "the title bar takes the top of the window",
     "luna": "the title bar takes the top of the window",
     "night-drive": "the road runs along the bottom of the night, under the sign",
+    "spooky": "the stone stands in the grass along the bottom of the night",
     "sakura": "the fortune hangs on its string from a branch above the picture",
 }
 # Objects drawn as a scene (a sleeve beside its record, a machine on its stand): there is no single
@@ -61,6 +62,7 @@ SCENES = {
     "album-card": "the sleeve and the record half out of it sit side by side",
     "bubblegum": "a glass globe on a stand: the controls are on the stand, the art inside the globe",
     "glossy-green": "a can standing up: the ring-pull is on its lid and the song is printed up its side",
+    "strawberry-milk": "a milk carton: the level window is on its side, the straw and the bow on its top",
     "midnight": "a building standing on its street: the door and the curb are at the bottom of the night",
     "ocean": "a porthole and a life ring on a ship's wall, the brass plate under them",
     "matcha": "a tea tin under its lid: the seam fills in as the song plays, the controls are printed on the label",

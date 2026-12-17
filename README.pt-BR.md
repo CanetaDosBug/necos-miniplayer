@@ -47,13 +47,13 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
   cor são escolha sua, e o **Testar troca de música** do editor mostra tudo enquanto você cria. Prefere
   tudo mais parado? **Reduzir movimento** (Configurações → Geral, já vem ligado se a sua área de
   trabalho desliga as animações) pula esses efeitos.
-- **54 modelos caprichados**, deitados, **quadrados e em pé**: fofos, futuristas, minimalistas,
+- **55 modelos caprichados**, deitados, **quadrados e em pé**: fofos, futuristas, minimalistas,
   um **Cartão de Letra** pra cantar junto, e uma leva direto dos anos 2000: vidro e brilho **Frutiger Aero**, uma janela do fim dos anos
-  90, uma barra de título azul do começo dos 2000, um som com LCD, um **MP3 de bolso** com click
-  pad, um **CD portátil**, um player **cromado Y2K** maximalista, a música de um perfil cheio de
-  glitter e uma página **webcore** com contador de visitas. Os modelos com foto usam fotos reais
-  de domínio público (cerejeiras, um lago estrelado, uma rua de neon, uma cidade à noite…), e 14
-  fontes vêm junto.
+  90, uma janela brilhante do começo dos 2000, um fichário transparente, um som com LCD, um
+  **MP3 de bolso** com click pad, um **CD portátil**, um player **cromado Y2K** maximalista, a
+  música de um perfil cheio de glitter e uma página **webcore** com contador de visitas. Os
+  modelos com foto usam fotos reais de domínio público (cerejeiras, o mar por uma escotilha, uma
+  rua de neon, um lago ao entardecer…), e 14 fontes vêm junto.
 - **Um editor visual de verdade** pra criar o seu, com o player no tamanho real sobre um tapete
   de corte com réguas em pixels: camadas, encaixe magnético,
   desfazer/refazer, copiar/colar, prévia ao vivo na tela, arrastar e soltar imagens, GIFs, SVGs
@@ -75,7 +75,7 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
 
 ## Players prontos
 
-![Os 54 modelos prontos](docs/templates.png)
+![Os 55 modelos prontos](docs/templates.png)
 
 | Players | Editor |
 |---|---|

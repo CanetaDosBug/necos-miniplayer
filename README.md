@@ -52,13 +52,14 @@ anyone as a single `.neco` file.
   **Try a song change** in the editor shows them while you design. Prefer things still?
   **Reduce motion** (Settings → General, on by itself if your desktop turns animations off)
   skips them.
-- **54 polished templates**, landscape, **square and portrait**: cute, futuristic, minimal, a
+- **55 polished templates**, landscape, **square and portrait**: cute, futuristic, minimal, a
   **Lyrics Card** to sing along to, and
-  a set straight out of the 2000s: **Frutiger Aero** glass and gloss, a late-90s window, an
-  early-2000s blue title bar, a hi-fi LCD, a pocket **MP3 player** with a click pad, a portable
-  **CD player**, a maximalist **Y2K chrome** player, the song on a glittery profile page and a
-  **webcore** homepage with a hit counter. The photo templates use real public-domain photos
-  (cherry blossoms, a starry lake, a neon street, a city at night…), and 14 fonts are bundled.
+  a set straight out of the 2000s: **Frutiger Aero** glass and gloss, a late-90s window, a
+  glossy early-2000s window, a see-through school binder, a hi-fi LCD, a pocket **MP3 player**
+  with a click pad, a portable **CD player**, a maximalist **Y2K chrome** player, the song on a
+  glittery profile page and a **webcore** homepage with a hit counter. The photo templates use
+  real public-domain photos (cherry blossoms, the sea through a porthole, a neon street, a lake
+  at dusk…), and 14 fonts are bundled.
 - **A real visual editor** to make your own, with the player at its real size on a cutting mat
   with pixel rulers: layers, snapping, undo/redo, copy/paste, live
   preview on screen, drag & drop of images, GIFs, SVGs and fonts, per-corner rounding, and
@@ -79,7 +80,7 @@ anyone as a single `.neco` file.
 
 ## Built-in players
 
-![All 54 built-in templates](docs/templates.png)
+![All 55 built-in templates](docs/templates.png)
 
 | Players | Editor |
 |---|---|

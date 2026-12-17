@@ -862,36 +862,120 @@ skin("sakura", "Fortune Strip", "A paper fortune tied to a cherry branch: petals
 ], window={"songChange": "none", "clickEffect": "hearts", "clickColor": "#ccff8fb3"},
      assets={"sakura": photo("sakura.jpg"), "petal": svg_uri(PETAL)})
 
-# 24 ─ Spooky ───────────────────────────────────────────────────────────────────────────────
-skin("spooky", "Spooky", "A friendly little ghost, pumpkin orange and fireflies.",
-     ["cute"], 380, 164, [
-    frame("Night", 10, 18, 360, 136, shape="rect", radius=24, fillType="linear", angle=160, fill="#ff1d1030", fill2="#ff2d1444",
-          stroke="#ffff8a3d", strokeWidth=2, fx={"glow": 0.35, "glowColor": "#99ff8a3d"}),
-    particles("Fireflies", 14, 22, 352, 128, kind="stars", color="#88ffcf7a", direction="up", rate=1.2, size=8, speed=10, beatBurst=True, burstCount=2),
-    sticker("Ghost", 318, 2, 44, 48, "builtin:ghost", color="#fff2ecff", react={"source": "bass", "scale": 0.12},
-            anim={"type": "float", "speed": 0.6, "amount": 1}, click="playpause"),
-    cover("Album art", 34, 42, 88, 88, shape="rounded", radius=16, borderWidth=2, borderColor="#ffff8a3d", placeholder="#ff4a2763"),
-    text("Title", 138, 38, 172, 22, "{title}", font=ROUND, size=16, weight="600", color="#ffffffff"),
-    text("Artist", 138, 60, 208, 18, "{artist}", font=ROUND, size=12, color="#ffb69bd6"),
-    progress("Progress", 138, 84, 208, 12, style="dots", thickness=7, color="#ffff8a3d", track="#33ff8a3d"),
-    *controls(138, 102, "#ffffb27a", play_bg="#ffff8a3d", play_color="#ff2d1444", small=26, big=32, fx={"glow": 0.3, "glowColor": "#99ff8a3d"}),
-    volume("Volume", 258, 104, 28, w=88, style="slider", direction="right", color="#ffffb27a", bg="#33000000", fillColor="#ffff8a3d", track="#33ff8a3d", length=100),
-])
+# 24 ─ Tombstone (an old stone in the grass under the moon; id "spooky") ─────────────────────
+# The song is carved in the stone under the album art's oval portrait, the time played and the
+# length are its dates, the controls are carved at its foot, little ghosts bob up on the beat and
+# the grass line along the ground fills in as the song goes.
+STONE_INK, STONE_LIGHT = "#ff34373f", "#8cd6dae2"
 
-# 25 ─ Strawberry Milk ──────────────────────────────────────────────────────────────────────
-skin("strawberry-milk", "Strawberry Milk", "Creamy pink with a scalloped edge and a bow on top.",
-     ["cute"], 380, 168, [
-    frame("Milk", 10, 22, 360, 136, shape="scallop", bump=12, fillType="linear", angle=180, fill="#fffff7f9", fill2="#ffffe6ee",
-          stroke="#ffffa0b8", strokeWidth=2.5, fx={"glow": 0.25, "glowColor": "#66ff7f9f", "shadowY": 3}),
-    sticker("Bow", 166, 2, 48, 34, "builtin:bow", color="#ffff6f91", anim={"type": "wiggle", "speed": 0.35, "amount": 0.5}),
-    cover("Album art", 36, 48, 84, 84, shape="rounded", radius=16, borderWidth=3, borderColor="#ffffa0b8", **blank("neco", "#ffffd3de", "#ffb03a5b", accent="#ffff8fab")),
-    text("Title", 136, 46, 210, 22, "{title}", font=ROUND, size=16, weight="600", color="#ffb03a5b"),
-    text("Artist", 136, 68, 210, 17, "{artist}", font=ROUND, size=12, color="#ffd77f98"),
-    progress("Progress", 136, 90, 210, 12, style="bar", thickness=5, color="#ffff6f91", color2="#ffffa0b8", track="#26ff6f91", knob=True,
-             knobColor="#ffffffff"),
-    *controls(136, 106, "#ffe28aa2", play_bg="#ffff6f91", play_color="#ffffffff", small=24, big=28),
-    button("Like", 318, 107, 26, "like", style="plain", color="#ffe28aa2", activeColor="#ffff6f91"),
-], window={"songChange": "pulse"})
+
+def tombstone(w, h, arch=0.42):
+    """A headstone with a round-arched top."""
+    a = w * arch
+    return "M0 %g V%g C0 %g %g 0 %g 0 C%g 0 %g %g %g %g V%g Z" % (h, a, a * 0.35, w * 0.2, w / 2, w * 0.8, w, a * 0.35, w, a, h)
+
+
+def grass(w, h, r, step=7):
+    """A strip of grass with tufts of blades along its top, its bottom corners rounded by r like the
+    night's."""
+    import random
+    rnd = random.Random(3)
+    d = "M0 %g" % (h * 0.55)
+    x = 0
+    while x < w:
+        d += " L%.1f %.1f L%.1f %.1f" % (x + step * 0.5, rnd.uniform(0, h * 0.45), min(w, x + step), h * 0.55)
+        x += step
+    return d + " L%g %g A%g %g 0 0 1 %g %g H%g A%g %g 0 0 1 0 %g Z" % (w, h - r, r, r, w - r, h, r, r, r, h - r)
+
+
+GHOST = {"type": "float", "speed": 0.5, "amount": 1}
+skin("spooky", "Tombstone", "An old tombstone in the grass under the moon: the song is carved under the album art's oval portrait, the time played and the length are its dates and little ghosts bob up on the beat.",
+     ["cute"], 280, 252, [
+    frame("Night", 10, 10, 260, 232, shape="rect", radius=18, fillType="linear", angle=180, fill="#ff0e1828", fill2="#ff1f2e3f", strokeType="none",
+          fx={"glow": 0.4, "glowColor": "#99000000", "blur": 14, "shadowY": 5}),
+    frame("Stars", 20, 18, 240, 60, shape="custom", path=star_dots(240, 60, 12, seed=11), viewBox="0 0 240 60", fillType="solid",
+          fill="#99e6ecff", strokeType="none"),
+    frame("Moon", 212, 24, 34, 34, shape="circle", fillType="radial", fill="#fff7eecb", fill2="#ffe3d39a", strokeType="none",
+          fx={"glow": 0.55, "glowColor": "#80f3e7bd", "blur": 16}),
+    frame("Fog", 10, 170, 260, 40, shape="rect", radius=0, fillType="linear", angle=180, fill="#00c8d4e6", fill2="#33c8d4e6", strokeType="none"),
+    frame("Stone", 72, 40, 136, 172, shape="custom", path=tombstone(136, 172), viewBox="0 0 136 172", fillType="linear", angle=160,
+          fill="#ff9aa1ab", fill2="#ff5f6570", strokeType="none", bevel=0.55, bevelSize=6,
+          fx={"glow": 0.35, "glowColor": "#99000000", "blur": 10, "shadowX": 3, "shadowY": 3}),
+    frame("Portrait rim", 113, 58, 54, 62, shape="circle", fillType="none", stroke="#ff4a4f58", strokeWidth=2, bevel=0.5, bevelStyle="sunken",
+          bevelSize=2),
+    cover("Portrait", 117, 62, 46, 54, shape="circle", transition="fade",
+          **blank("neco", "#ffd9d4c3", "#ff3a3530", accent="#ff6b665c", base="#ffece8db")),
+    text("Title", 86, 124, 108, 19, "{title}", font=SERIF, size=14, weight="700", align="center", color=STONE_INK, outline="sunken",
+         outlineColor=STONE_LIGHT, transition="fade"),
+    text("Artist", 86, 143, 108, 15, "{artist}", font=SERIF, size=10, italic=True, align="center", color=STONE_INK, outline="sunken",
+         outlineColor=STONE_LIGHT, transition="fade"),
+    text("Dates", 86, 158, 108, 14, "{position} – {duration}", font=SERIF, size=10, align="center", color=STONE_INK, outline="sunken",
+         outlineColor=STONE_LIGHT, transition="none"),
+    button("Previous", 108, 176, 20, "previous", style="plain", color=STONE_INK, iconScale=0.6),
+    button("Play / pause", 130, 174, 24, "playpause", style="plain", color=STONE_INK, iconScale=0.7),
+    button("Next", 156, 176, 20, "next", style="plain", color=STONE_INK, iconScale=0.6),
+    sticker("Ghost", 34, 112, 24, 26, "builtin:ghost", color="#d9eef2ff", opacity=0.85, anim=GHOST,
+            react={"source": "beat", "bounce": 10, "opacity": 0.3}),
+    sticker("Ghost 2", 222, 96, 20, 22, "builtin:ghost", color="#bfeef2ff", opacity=0.75, anim=dict(GHOST, speed=0.4),
+            react={"source": "beat", "bounce": 14, "opacity": 0.3}),
+    sticker("Ghost 3", 46, 64, 16, 18, "builtin:ghost", color="#99eef2ff", opacity=0.6, anim=dict(GHOST, speed=0.65),
+            react={"source": "bass", "bounce": 8}),
+    frame("Grass", 10, 196, 260, 46, shape="custom", path=grass(260, 46, 18), viewBox="0 0 260 46", fillType="linear", angle=180,
+          fill="#ff23402a", fill2="#ff142619", strokeType="none"),
+    progress("Grass line", 26, 214, 228, 12, style="wave", thickness=3, color="#ff8cc25e", track="#2e8cc25e", knob=False),
+], window={"songChange": "none", "clickEffect": "ring", "clickColor": "#99eef2ff"})
+
+# 25 ─ Milk Carton (a gable-top carton of strawberry milk; id "strawberry-milk") ───────────────
+# The album art is the round picture on the front, the song is printed under it, the pink milk
+# rises in the little window on the side as the song plays, and there's a striped straw with a bow.
+MILK_PINK, MILK_INK, CARTON = "#ffff8fae", "#ffa8385a", "#fffffdf9"
+STRAW = "M0 0 H8 V76 H0 Z"
+STRAW_STRIPES = " ".join("M0 %d L8 %d V%d L0 %d Z" % (y, y - 5, y + 1, y + 6) for y in range(4, 76, 12))
+
+
+def wave_top(w, h, n=4, a=4):
+    """A band whose top edge is a soft wave (milk), flat at the bottom."""
+    step = w / n
+    d = "M0 %g" % a
+    for i in range(n):
+        x = i * step
+        d += " Q%.1f %g %.1f %g Q%.1f %g %.1f %g" % (x + step / 4, 0, x + step / 2, a, x + step * 3 / 4, 2 * a, x + step, a)
+    return d + " V%g H0 Z" % h
+
+
+skin("strawberry-milk", "Milk Carton", "A carton of strawberry milk: the album art is the picture on the front, the song is printed under it and the pink milk rises in the window on its side as the song plays.",
+     ["cute"], 200, 264, [
+    frame("Shadow", 36, 236, 150, 16, shape="circle", fillType="radial", fill="#4d5a2a3a", fill2="#005a2a3a", strokeType="none"),
+    frame("Side", 152, 76, 26, 168, shape="rect", radius=0, fillType="linear", angle=90, fill="#ffefe3e6", fill2="#ffdcc9ce", strokeType="none"),
+    frame("Gable end", 152, 34, 26, 42, shape="custom", path="M0 0 L26 30 V42 H0 Z", viewBox="0 0 26 42", fillType="linear", angle=90,
+          fill="#ffe8d9dd", fill2="#ffd3bfc5", strokeType="none"),
+    frame("Front", 46, 76, 106, 168, shape="rect", radius=0, fillType="linear", angle=90, fill="#fff6f1ee", fill2=CARTON, strokeType="none",
+          fx={"glow": 0.25, "glowColor": "#335a2a3a", "blur": 6, "shadowY": 2}),
+    frame("Roof", 46, 34, 106, 42, shape="custom", path="M0 42 L8 0 H106 V42 Z", viewBox="0 0 106 42", fillType="linear", angle=180,
+          fill="#ffffeef2", fill2="#fffbe1e7", strokeType="none"),
+    frame("Fin", 52, 24, 128, 11, shape="rect", radius=2, fillType="linear", angle=180, fill=CARTON, fill2="#ffe9dadf", strokeType="none"),
+    frame("Straw", 140, 2, 8, 76, shape="custom", path=STRAW, viewBox="0 0 8 76", fillType="solid", fill=CARTON, stroke="#33a8385a",
+          strokeWidth=0.5, rotation=24),
+    frame("Straw stripes", 140, 2, 8, 76, shape="custom", path=STRAW_STRIPES, viewBox="0 0 8 76", fillType="solid", fill="#ffff6f91",
+          strokeType="none", rotation=24),
+    sticker("Bow", 88, 12, 36, 26, "builtin:bow", color="#ffff6f91", anim={"type": "wiggle", "speed": 0.35, "amount": 0.4}),
+    frame("Strawberry", 92, 48, 16, 18, shape="custom", path="M8 18 C2 14 0 9 1.5 6 C3 4 6 4.5 8 5.5 C10 4.5 13 4 14.5 6 C16 9 14 14 8 18 Z",
+          viewBox="0 0 16 18", fillType="solid", fill="#ffff5577", strokeType="none"),
+    frame("Leaves", 92, 44, 16, 10, shape="custom", path="M8 8 L3 4 L7 5 L8 0 L9 5 L13 4 Z", viewBox="0 0 16 10", fillType="solid",
+          fill="#ff6fbf6a", strokeType="none"),
+    cover("Picture", 70, 86, 58, 58, shape="circle", borderWidth=3, borderColor=MILK_PINK, transition="zoom",
+          **blank("neco", "#ffffd6e1", MILK_INK, accent="#ffff8fae", base="#ffffe8ee")),
+    text("Title", 52, 150, 94, 20, "{title}", font=ROUND, size=15, weight="600", align="center", color=MILK_INK, transition="slide"),
+    text("Artist", 52, 170, 94, 15, "{artist}", font=ROUND, size=11, align="center", color="#ffd07d98", transition="slide"),
+    frame("Milk band", 46, 192, 106, 52, shape="custom", path=wave_top(106, 52), viewBox="0 0 106 52", fillType="linear", angle=180,
+          fill=MILK_PINK, fill2="#fff26d92", strokeType="none"),
+    button("Previous", 57, 210, 22, "previous", style="plain", color=CARTON, iconScale=0.6),
+    button("Play / pause", 85, 207, 28, "playpause", style="circle", bg=CARTON, color="#fff26d92", iconScale=0.5, press="bounce"),
+    button("Next", 119, 210, 22, "next", style="plain", color=CARTON, iconScale=0.6),
+    frame("Window", 158, 100, 14, 124, shape="rect", radius=7, fillType="solid", fill="#ffffffff", stroke="#ffd3bfc5", strokeWidth=1.5),
+    progress("Milk level", 105, 156, 120, 12, style="bar", thickness=10, color="#fff26d92", color2=MILK_PINK, track="#00000000", knob=False,
+             rotation=-90),
+], window={"songChange": "jelly", "songChangeStrength": 0.6, "clickEffect": "hearts", "clickColor": "#ccff8fae"})
 
 # 26 ─ Terminal (its title-bar lights are the window buttons) ───────────────────────────────
 T1 = "#ff5fd35f"
@@ -1817,6 +1901,57 @@ skin("glitter-profile", "Glitter Profile", "The song on a 2000s profile page: gl
     sticker("Sparkle", 156, 162, 16, 16, "builtin:sparkle", color="#ffffffff", anim={"type": "blink", "speed": 0.8, "amount": 1}),
 ], window={"songChange": "hearts", "clickEffect": "hearts", "clickColor": GP_PINK})
 
+# 55 ─ School Binder (a see-through blue ring binder from the mid-2000s) ──────────────────────
+# Frosted blue plastic with the silver rings showing through at the spine, the album art stuck on
+# as a sticker, the song handwritten on the insert card in its clear pocket, stickers everywhere
+# and a clear plastic ruler along the bottom that a pink pen marks as the song plays.
+BINDER_BLUE, PEN_BLUE, GEL_PINK = "#ff4f9fe6", "#ff1f3f9a", "#ffff5fa2"
+
+
+def ruler_ticks(w, h, step=6):
+    """The marks along the top of a ruler: a long one every five."""
+    return " ".join("M%g 0 V%g" % (x, h if i % 5 == 0 else h * 0.55) for i, x in enumerate(range(3, int(w) - 2, step)))
+
+
+skin("school-binder", "School Binder", "A see-through blue ring binder from the mid-2000s: the album art is a sticker, the song is handwritten on the insert card, stickers all over and a ruler that a pink pen marks as the song plays.",
+     ["cute", "retro"], 388, 240, [
+    frame("Cover", 10, 10, 368, 220, shape="rect", radius=12, fillType="linear", angle=150, fill="#f27dbaf0", fill2="#f2468fdc", stroke="#ccb8deff",
+          strokeWidth=1.5, gloss=0.22, glossSize=0.35, innerGlow=0.3, innerGlowColor="#80d8eeff",
+          fx={"glow": 0.35, "glowColor": "#661a3a66", "blur": 14, "shadowY": 5}),
+    frame("Spine", 10, 10, 36, 220, shape="rect", radius=12, corners=[12, 0, 0, 12], fillType="linear", angle=90, fill="#cc2f73c4",
+          fill2="#992f73c4", strokeType="none"),
+    frame("Crease", 45, 14, 2, 212, shape="rect", radius=1, fillType="solid", fill="#66d8eeff", strokeType="none"),
+    *[frame("Ring", 20, y, 24, 30, shape="circle", fillType="none", stroke="#ffe9eef5", strokeWidth=4, opacity=0.55) for y in (40, 105, 170)],
+    frame("Insert card", 170, 28, 192, 104, shape="rect", radius=3, fillType="solid", fill="#fffdfdfb", strokeType="none", rotation=1,
+          fx={"glow": 0.25, "glowColor": "#4d0a2a5c", "blur": 6, "shadowY": 2}),
+    frame("Card lines", 170, 28, 192, 104, shape="custom", path="M0 34 H192 M0 60 H192 M0 84 H192", viewBox="0 0 192 104",
+          fillType="none", stroke="#59559de0", strokeWidth=1, rotation=1),
+    frame("Margin", 170, 28, 192, 104, shape="custom", path="M20 0 V104", viewBox="0 0 192 104", fillType="none", stroke="#80ff5f7a",
+          strokeWidth=1, rotation=1),
+    text("Title", 196, 30, 158, 30, "{title}", font=SCRIPT, size=17, color=PEN_BLUE, rotation=1, transition="typewriter"),
+    text("Artist", 196, 66, 158, 20, "{artist}", font=COMIC, size=13, weight="700", color="#ff3558c4", rotation=1, transition="typewriter"),
+    text("Album", 196, 90, 158, 18, "{album}", font=COMIC, size=11, weight="700", color="#ff6b86c9", rotation=1, transition="typewriter"),
+    cover("Sticker", 66, 40, 88, 88, shape="rounded", radius=8, borderWidth=4, borderColor="#ffffffff", rotation=-6, transition="flip",
+          **blank("neco", "#ffffd3e4", "#ff7a2347", accent=GEL_PINK, base="#ffffe6ef"),
+          fx={"glow": 0.3, "glowColor": "#590a2a5c", "blur": 5, "shadowY": 2}),
+    sticker("Star", 136, 112, 28, 28, "builtin:star", color="#ffffd93d", rotation=12, fx={"glow": 0.2, "glowColor": "#66000000", "blur": 3, "shadowY": 1}),
+    sticker("Heart", 62, 138, 24, 24, "builtin:heart", color=GEL_PINK, rotation=-10, fx={"glow": 0.2, "glowColor": "#66000000", "blur": 3, "shadowY": 1}),
+    sticker("Little star", 338, 140, 18, 18, "builtin:star", color="#ffb8f0ff", rotation=-14),
+    sticker("Sparkle", 98, 150, 16, 16, "builtin:sparkle", color="#ffffffff", anim={"type": "breathe", "speed": 0.5, "amount": 0.6}),
+    button("Previous", 196, 144, 28, "previous", style="circle", bg="#ffffffff", color=PEN_BLUE, iconScale=0.5,
+           fx={"glow": 0.25, "glowColor": "#4d0a2a5c", "blur": 3, "shadowY": 1}),
+    button("Play / pause", 230, 140, 36, "playpause", style="circle", bg=GEL_PINK, color="#ffffffff", iconScale=0.5, press="bounce",
+           fx={"glow": 0.25, "glowColor": "#4d0a2a5c", "blur": 3, "shadowY": 1}),
+    button("Next", 272, 144, 28, "next", style="circle", bg="#ffffffff", color=PEN_BLUE, iconScale=0.5,
+           fx={"glow": 0.25, "glowColor": "#4d0a2a5c", "blur": 3, "shadowY": 1}),
+    button("Like", 306, 144, 28, "like", style="plain", color="#ffffffff", activeColor=GEL_PINK, iconScale=0.6, press="bounce"),
+    frame("Ruler", 62, 186, 300, 28, shape="rect", radius=3, fillType="linear", angle=180, fill="#8cf4fbff", fill2="#59f4fbff",
+          stroke="#e6ffffff", strokeWidth=1, gloss=0.3, glossSize=0.4),
+    frame("Ruler marks", 62, 187, 300, 10, shape="custom", path=ruler_ticks(300, 10), viewBox="0 0 300 10", fillType="none",
+          stroke="#b31f3f9a", strokeWidth=1),
+    progress("Progress", 68, 200, 288, 10, style="bar", thickness=5, color="#d9ff5fa2", color2="#d9ff8fc0", track="#00000000", knob=False),
+], window={"songChange": "pop", "songChangeStrength": 0.6, "clickEffect": "stars", "clickColor": "#ffffd93d"})
+
 
 # =============================================================================================
 # Resizing. Windows and cards resize like real windows: the frame keeps its corners and border,
@@ -1974,10 +2109,9 @@ def make_scale(id_, min_k=0.7, max_k=2.2):
 LEFT_TOP, RIGHT_TOP, STRETCH_TOP = {"h": "left", "v": "top"}, {"h": "right", "v": "top"}, {"h": "stretch", "v": "top"}
 # Cards and windows
 # The ones whose rows are already tight only grow; the rest can also get a bit narrower.
-for _id in ["fluffy-cloud", "neon-hud", "aero-bubble", "lcd-deck", "lofi-cafe",
-            "spooky"]:
+for _id in ["fluffy-cloud", "neon-hud", "aero-bubble", "lcd-deck", "lofi-cafe"]:
     make_free(_id)
-for _id in ["bass-orb", "neon-sign", "strawberry-milk", "pixel-retro"]:
+for _id in ["bass-orb", "neon-sign", "pixel-retro"]:
     make_free(_id, min_w=0.85)
 make_free("vinyl-deck", overrides={"Tonearm": {"h": "left", "v": "center"}, "Pivot": {"h": "left", "v": "center"}})
 make_free("synthwave", overrides={"Sun": {"h": "right", "v": "bottom"}, "Horizon": {"h": "stretch", "v": "bottom"},
@@ -2009,7 +2143,7 @@ for _id in ["living-cover", "frosted-glass"]:
     data = next(d for i, d in T if i == _id)
     data["window"]["minHeight"] = data["canvas"]["height"]
 # Objects: they scale as a whole
-for _id in ["matcha", "midnight", "night-drive", "ocean", "prism", "rgb-gamer", "sakura", "aero-glass", "album-card", "aurora", "bubblegum", "clean-card", "cyber-glitch", "glossy-blue", "lakeside", "cassette", "jelly", "lava-lamp", "polaroid", "kitty-window", "pulse", "retro-radio", "sky-gadget", "glossy-green",
+for _id in ["matcha", "midnight", "night-drive", "ocean", "prism", "rgb-gamer", "sakura", "spooky", "strawberry-milk", "school-binder", "aero-glass", "album-card", "aurora", "bubblegum", "clean-card", "cyber-glitch", "glossy-blue", "lakeside", "cassette", "jelly", "lava-lamp", "polaroid", "kitty-window", "pulse", "retro-radio", "sky-gadget", "glossy-green",
             "pocket-mp3", "cd-player", "chrome-y2k", "glitter-profile"]:
     make_scale(_id)
 
@@ -2037,7 +2171,8 @@ ORDER = ["fluffy-cloud", "neon-hud", "living-cover", "album-card", "lyrics-card"
          "aurora", "cyber-glitch", "neon-sign", "bubblegum", "matcha", "spooky", "pixel-retro", "clean-card",
          "tiny-pill", "mini-bubble", "bare-text",
          "aero-bubble", "aero-glass", "sky-gadget", "aero-meadow", "glossy-green", "classic-98", "luna", "webcore", "lcd-deck",
-         "lakeside", "pocket-mp3", "cd-player", "chrome-y2k", "glossy-blue", "glitter-profile", "night-drive", "neon-alley", "swiss"]
+         "lakeside", "pocket-mp3", "cd-player", "chrome-y2k", "glossy-blue", "glitter-profile", "night-drive", "neon-alley", "swiss",
+         "school-binder"]
 
 
 def sync_cpp(skins_dir, cpp):
