@@ -173,6 +173,8 @@ signals:
     void preferredPlayerChanged();
     void metadataChanged();
     void positionChanged();
+    // The position jumped (a seek, a new song): what follows it closely (lyrics) jumps too.
+    void positionJumped();
     void statusChanged();
     void paletteChanged();
     void systemVolumeChanged();
@@ -191,6 +193,14 @@ private:
         PlayerFlags flags;
         qint64 positionMs = 0;
         QElapsedTimer positionClock;
+        // What the player reported is a little off from the local clock: the difference fades out
+        // over a moment instead of making the position jump (never backwards).
+        double skewMs = 0;
+        qint64 skewDurMs = 0;
+        // Where it is now: the last known position, the time since, and what is left of the skew.
+        qint64 extrapolated() const;
+        // Folds the current position into positionMs (before the clock or rate changes).
+        void settle();
         qint64 lastPlayingAt = 0;
         // A browser has one set of media controls for all its tabs: when it moves from your song
         // to a video the filter skips, the player keeps showing the song (paused) instead of

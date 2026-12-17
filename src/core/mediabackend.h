@@ -48,7 +48,11 @@ signals:
     void identityChanged(const QString &id, const QString &identity);
     void trackChanged(const QString &id, const TrackInfo &track);
     void statusChanged(const QString &id, const QString &status); // Playing / Paused / Stopped
+    // Where the player is: a seek or a new song (jumps there right away).
     void positionChanged(const QString &id, qint64 ms);
+    // Where the player said it was when asked (refreshPosition), `ageMs` ago (half the round
+    // trip): the extrapolated position eases toward it instead of jumping back and forth.
+    void positionReported(const QString &id, qint64 ms, qint64 ageMs);
     void flagsChanged(const QString &id, const PlayerFlags &flags);
     void processIdChanged(const QString &id); // processId() learned (looked up in the background)
 };

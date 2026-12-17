@@ -152,6 +152,87 @@ private slots:
         QVERIFY(Lyrics::parseLrc(QStringLiteral("just words\nno times")).isEmpty());
     }
 
+    // Enhanced LRC: word stamps are kept (both ways of writing them), with where each word is.
+    void wordStampsAreKept()
+    {
+        // "[t]<t>w <t>w <t>": a stamp before every word and one closing the line.
+        auto lines = Lyrics::parseLrc(QStringLiteral("[00:10.00]<00:10.00>Hello  <00:10.50>big <00:11.20>world <00:12.00>"));
+        QCOMPARE(lines.size(), 1);
+        QCOMPARE(lines[0].text, QStringLiteral("Hello big world"));
+        QCOMPARE(lines[0].words.size(), 3);
+        QCOMPARE(lines[0].words[0].start, 10000);
+        QCOMPARE(lines[0].words[1].start, 10500);
+        QCOMPARE(lines[0].words[1].charStart, 6);
+        QCOMPARE(lines[0].words[1].charLen, 3);
+        QCOMPARE(lines[0].words[2].charStart, 10);
+        QCOMPARE(lines[0].words[2].end, 12000);
+        QCOMPARE(lines[0].endMs, 12000);
+        // "[t]w <t>w": the first word starts with the line.
+        lines = Lyrics::parseLrc(QStringLiteral("[00:20.00]One <00:20.80>two"));
+        QCOMPARE(lines[0].text, QStringLiteral("One two"));
+        QCOMPARE(lines[0].words.size(), 2);
+        QCOMPARE(lines[0].words[0].start, 20000);
+        QCOMPARE(lines[0].words[0].charStart, 0);
+        QCOMPARE(lines[0].words[1].start, 20800);
+        QCOMPARE(lines[0].words[1].charStart, 4);
+        QCOMPARE(lines[0].endMs, -1);
+        // A chorus with two stamps: the second time, the words come later by as much.
+        lines = Lyrics::parseLrc(QStringLiteral("[00:10.00][01:10.00]<00:10.00>la <00:10.50>la"));
+        QCOMPARE(lines.size(), 2);
+        QCOMPARE(lines[1].ms, 70000);
+        QCOMPARE(lines[1].words[1].start, 70500);
+        // [offset:] counts wherever it is, word stamps included.
+        lines = Lyrics::parseLrc(QStringLiteral("[00:10.00]<00:10.00>a <00:11.00>b\n[offset:+1000]"));
+        QCOMPARE(lines[0].ms, 9000);
+        QCOMPARE(lines[0].words[1].start, 10000);
+    }
+
+    // When each line's light starts and ends.
+    void timelineEndsTheSweepWhereTheSingingEnds()
+    {
+        const auto lines = Lyrics::parseLrc(QStringLiteral(
+            "[00:10.00]Coffee's gone cold\n"           // 3 s until the next line: lit until it
+            "[00:13.00]but the screen is still warm\n" // 17 s (a solo after it): an estimate
+            "[00:30.00]Rain on the window\n"
+            "[00:33.00]\n"                             // an empty line: the singing ends here
+            "[00:40.00]Last line"));
+        const auto tl = Lyrics::buildTimeline(lines, 200000, 4000);
+        QCOMPARE(tl.size(), 7);
+        QCOMPARE(tl[0].gap, true); // 10 s before the first line
+        QCOMPARE(tl[0].start, 0);
+        QCOMPARE(tl[0].end, 10000);
+        QCOMPARE(tl[1].text, QStringLiteral("Coffee's gone cold"));
+        QCOMPARE(tl[1].sweepEnd, 13000);
+        QCOMPARE(tl[1].end, 13000);
+        QCOMPARE(tl[2].sweepEnd, 13000 + Lyrics::estimateMs(tl[2].text));
+        QVERIFY(tl[2].sweepEnd < 30000);
+        QCOMPARE(tl[3].gap, true); // the solo
+        QCOMPARE(tl[3].start, tl[2].sweepEnd + 1000);
+        QCOMPARE(tl[3].end, 30000);
+        QCOMPARE(tl[4].sweepEnd, 33000);
+        QCOMPARE(tl[4].end, 33000); // the break after the empty line is a gap item…
+        QCOMPARE(tl[5].gap, true);
+        QCOMPARE(tl[5].end, 40000);
+        QCOMPARE(tl[6].text, QStringLiteral("Last line"));
+        // …and the last line lights up for as long as singing it takes, not until the song ends.
+        const auto end = Lyrics::buildTimeline(Lyrics::parseLrc(QStringLiteral("[00:40.00]Last line")), 200000);
+        QCOMPARE(end.size(), 2);
+        QCOMPARE(end[1].sweepEnd, 40000 + Lyrics::estimateMs(QStringLiteral("Last line")));
+        QCOMPARE(end[1].end, 200000);
+        // Breaks shorter than asked for are not gap items.
+        QCOMPARE(Lyrics::buildTimeline(Lyrics::parseLrc(QStringLiteral("[00:03.00]a\n[00:05.00]b")), 0, 4000).size(), 2);
+        // Word stamps decide: each word ends where the next starts, the last at the closing stamp.
+        const auto words = Lyrics::buildTimeline(Lyrics::parseLrc(QStringLiteral(
+            "[00:01.00]<00:01.00>one <00:01.40>two <00:02.00>\n[00:09.00]next")), 0, 4000);
+        QCOMPARE(words[0].estimated, false);
+        QCOMPARE(words[0].sweepEnd, 2000);
+        QCOMPARE(words[0].words[0].end, 1400);
+        QCOMPARE(words[0].words[1].end, 2000);
+        QCOMPARE(words[1].gap, true);
+        QCOMPARE(words[1].start, 2000);
+        QCOMPARE(Lyrics::toVariant(words).first().toMap().value("words").toList().size(), 2);
+    }
+
     void lineFollowsThePosition()
     {
         const auto lines = Lyrics::parseLrc(QStringLiteral("[00:05.00]one\n[00:10.00]two\n[00:15.00]three"));
@@ -241,6 +322,26 @@ private slots:
         QVERIFY(lyrics.lines().isEmpty());
 
         // Nothing playing.
+        // The timing correction of a song is remembered for that song only.
+        lyrics.lookUp("Song", "Artist", "Album", 200000);
+        QCOMPARE(lyrics.songOffset(), 0);
+        lyrics.adjustSongOffset(250);
+        lyrics.adjustSongOffset(250);
+        QCOMPARE(lyrics.songOffset(), 500);
+        lyrics.setGlobalOffset(-100);
+        QCOMPARE(lyrics.offset(), 400);
+        lyrics.updatePosition(4100); // the lines come 0.4 s later: still the first one
+        QCOMPARE(lyrics.currentIndex(), 0);
+        QCOMPARE(QSettings().value("lyrics/offsets/" + Lyrics::cacheKey("Song", "Artist", "Album", 200000)).toInt(), 500);
+        lyrics.lookUp("Quiet", "Band", "", 90000);
+        QCOMPARE(lyrics.songOffset(), 0);
+        lyrics.lookUp("Song", "Artist", "Album", 200000);
+        QCOMPARE(lyrics.songOffset(), 500);
+        lyrics.resetSongOffset();
+        lyrics.setGlobalOffset(0);
+        QVERIFY(!QSettings().contains("lyrics/offsets/" + Lyrics::cacheKey("Song", "Artist", "Album", 200000)));
+        QVERIFY(lyrics.timeline().size() >= 3);
+
         lyrics.lookUp("", "", "", 0);
         QCOMPARE(lyrics.status(), QStringLiteral("idle"));
         lyrics.setOnline(false);

@@ -112,9 +112,7 @@ void MediaController::connectBackend()
         } else if (!it->holding && !it->track.title.isEmpty() && passes(id, it->track)
                    && m_filter.rule(SourceFilter::appKey(id)) == SourceFilter::MusicOnly) {
             // The source moved on from a song to something filtered: keep the song, paused where it was.
-            qint64 ms = it->positionMs;
-            if (it->status == QLatin1String("Playing") && it->positionClock.isValid())
-                ms += qint64(it->positionClock.elapsed() * it->flags.rate);
+            const qint64 ms = it->extrapolated();
             it->held = it->track;
             it->heldPositionMs = it->track.lengthMs > 0 ? qBound<qint64>(0, ms, it->track.lengthMs) : qMax<qint64>(0, ms);
             it->holding = true;
@@ -128,6 +126,7 @@ void MediaController::connectBackend()
             // A new song: the old position is meaningless until the player tells us otherwise.
             it->positionMs = 0;
             it->positionClock.restart();
+            it->skewMs = 0;
             if (m_backend)
                 m_backend->refreshPosition(id);
         }
@@ -136,6 +135,8 @@ void MediaController::connectBackend()
         if (id == m_active && before == m_active && !m_demoMode) {
             emit metadataChanged();
             emit positionChanged();
+            if (newTrack)
+                emit positionJumped();
         }
     });
     connect(m_backend, &MediaBackend::statusChanged, this, [this](const QString &id, const QString &status) {
@@ -145,9 +146,7 @@ void MediaController::connectBackend()
         if (it->status == status)
             return;
         // Freeze the extrapolated position at the moment the status changes.
-        if (it->status == QLatin1String("Playing") && it->positionClock.isValid())
-            it->positionMs += qint64(it->positionClock.elapsed() * it->flags.rate);
-        it->positionClock.restart();
+        it->settle();
         it->status = status;
         if (status == QLatin1String("Playing") && !it->holding)
             it->lastPlayingAt = QDateTime::currentMSecsSinceEpoch();
@@ -164,13 +163,40 @@ void MediaController::connectBackend()
             return;
         it->positionMs = qMax<qint64>(0, ms);
         it->positionClock.restart();
-        if (id == m_active && !m_demoMode)
+        it->skewMs = 0;
+        if (id == m_active && !m_demoMode) {
             emit positionChanged();
+            emit positionJumped();
+        }
+    });
+    connect(m_backend, &MediaBackend::positionReported, this, [this](const QString &id, qint64 ms, qint64 ageMs) {
+        auto it = m_players.find(id);
+        if (it == m_players.end())
+            return;
+        const bool playing = it->status == QLatin1String("Playing");
+        const qint64 reported = qMax<qint64>(0, ms + (playing ? qint64(qMax<qint64>(0, ageMs) * it->flags.rate) : 0));
+        const qint64 shown = it->extrapolated();
+        const qint64 diff = shown - reported;
+        const bool jump = !playing || std::abs(diff) >= 1000;
+        it->positionMs = reported;
+        it->positionClock.restart();
+        // Close enough: keep showing where we were and drift onto the player's clock. Fading over
+        // at least twice the difference keeps the position moving forward the whole time.
+        it->skewMs = jump ? 0 : double(diff);
+        it->skewDurMs = std::max<qint64>(500, 2 * std::abs(diff));
+        if (id == m_active && !m_demoMode) {
+            emit positionChanged();
+            if (jump && std::abs(diff) >= 1000)
+                emit positionJumped();
+        }
     });
     connect(m_backend, &MediaBackend::flagsChanged, this, [this](const QString &id, const PlayerFlags &flags) {
         auto it = m_players.find(id);
         if (it == m_players.end())
             return;
+        // A new speed counts from now: the time played so far was at the old one.
+        if (flags.rate != it->flags.rate)
+            it->settle();
         it->flags = flags;
         if (id == m_active && !m_demoMode)
             emit statusChanged();
@@ -233,6 +259,25 @@ QString MediaController::album() const { return cur() ? cur()->shownTrack().albu
 QString MediaController::artUrl() const { return cur() ? cur()->shownTrack().artUrl : QString(); }
 qint64 MediaController::length() const { return cur() ? cur()->shownTrack().lengthMs : 0; }
 
+qint64 MediaController::Player::extrapolated() const
+{
+    double ms = double(positionMs);
+    if (status == QLatin1String("Playing") && positionClock.isValid()) {
+        const double t = double(positionClock.elapsed());
+        ms += t * flags.rate;
+        if (skewMs != 0 && t < skewDurMs)
+            ms += skewMs * (1.0 - t / double(skewDurMs));
+    }
+    return qint64(std::llround(ms));
+}
+
+void MediaController::Player::settle()
+{
+    positionMs = qMax<qint64>(0, extrapolated());
+    positionClock.restart();
+    skewMs = 0;
+}
+
 qint64 MediaController::position() const
 {
     const auto *p = cur();
@@ -240,9 +285,7 @@ qint64 MediaController::position() const
         return 0;
     if (p->holding)
         return p->heldPositionMs;
-    qint64 ms = p->positionMs;
-    if (p->status == QLatin1String("Playing") && p->positionClock.isValid())
-        ms += qint64(p->positionClock.elapsed() * p->flags.rate);
+    const qint64 ms = p->extrapolated();
     const qint64 len = p->track.lengthMs;
     return len > 0 ? qBound<qint64>(0, ms, len) : qMax<qint64>(0, ms);
 }
@@ -280,7 +323,9 @@ void MediaController::seek(qint64 ms)
     m_backend->seek(m_active, ms, position(), p.track.trackId);
     p.positionMs = ms;
     p.positionClock.restart();
+    p.skewMs = 0;
     emit positionChanged();
+    emit positionJumped();
 }
 
 void MediaController::seekBy(qint64 deltaMs) { seek(position() + deltaMs); }

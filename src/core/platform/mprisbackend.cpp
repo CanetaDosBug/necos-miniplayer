@@ -8,6 +8,7 @@
 #include <QDBusMessage>
 #include <QDBusObjectPath>
 #include <QDBusPendingCallWatcher>
+#include <QElapsedTimer>
 #include <QDBusVariant>
 #include <QHash>
 #include <QStringList>
@@ -98,12 +99,15 @@ public:
     {
         auto msg = QDBusMessage::createMethodCall(id, kPath, kPropsIface, QStringLiteral("Get"));
         msg.setArguments({kPlayerIface, QStringLiteral("Position")});
+        QElapsedTimer asked;
+        asked.start();
         auto *w = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(msg), this);
-        connect(w, &QDBusPendingCallWatcher::finished, this, [this, id](QDBusPendingCallWatcher *w) {
+        connect(w, &QDBusPendingCallWatcher::finished, this, [this, id, asked](QDBusPendingCallWatcher *w) {
             w->deleteLater();
             const QDBusMessage reply = w->reply();
+            // The player read its position about halfway through the round trip.
             if (reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty() && m_owners.contains(id))
-                emit positionChanged(id, unwrap(reply.arguments().first()).toLongLong() / 1000);
+                emit positionReported(id, unwrap(reply.arguments().first()).toLongLong() / 1000, asked.elapsed() / 2);
         });
     }
 
@@ -225,7 +229,7 @@ private:
             } else if (k == QLatin1String("PlaybackStatus")) {
                 emit statusChanged(service, v.toString());
             } else if (k == QLatin1String("Position")) {
-                emit positionChanged(service, v.toLongLong() / 1000);
+                emit positionReported(service, v.toLongLong() / 1000, 0);
             } else if (k == QLatin1String("Rate")) {
                 flags.rate = v.toDouble() > 0 ? v.toDouble() : 1.0;
                 flagsTouched = true;

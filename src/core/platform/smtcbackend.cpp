@@ -258,7 +258,8 @@ private:
                     pos += ago;
             }
             m_lengths[id] = toMs(t.EndTime() - t.StartTime());
-            emit positionChanged(id, pos);
+            // Already brought up to now: a seek shows as a big difference and jumps.
+            emit positionReported(id, pos, 0);
         } catch (const winrt::hresult_error &) {
         }
     }

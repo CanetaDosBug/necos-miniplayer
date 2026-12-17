@@ -122,6 +122,23 @@ public:
     FakePlayer *player;
 };
 
+// A backend driven by the test itself (no D-Bus): what a player reports, exactly when.
+class ScriptedBackend : public MediaBackend
+{
+    Q_OBJECT
+public:
+    using MediaBackend::MediaBackend;
+    void playPause(const QString &) override {}
+    void next(const QString &) override {}
+    void previous(const QString &) override {}
+    void seek(const QString &, qint64, qint64, const QString &) override {}
+    void setShuffle(const QString &, bool) override {}
+    void setLoop(const QString &, const QString &) override {}
+    void setVolume(const QString &, double) override {}
+    void raise(const QString &) override {}
+    void refreshPosition(const QString &) override {}
+};
+
 class TstMedia : public QObject
 {
     Q_OBJECT
@@ -153,6 +170,62 @@ private slots:
         QVERIFY(mc.position() >= 30'000);
         QVERIFY(mc.players().contains(fake.service));
         mc.setPreferredPlayer({});
+    }
+
+    // The player's answers to "where are you?" arrive late and a bit off: the position shown
+    // drifts onto them without ever going backwards; a seek jumps; a new speed doesn't.
+    void positionStaysSmooth()
+    {
+        auto *backend = new ScriptedBackend(nullptr);
+        MediaController mc(nullptr, backend);
+        mc.setPreferredPlayer({});
+        const bool filtered = mc.filterSources();
+        mc.setFilterSources(false);
+        const QString id = QStringLiteral("org.mpris.MediaPlayer2.scripted");
+        emit backend->playerAdded(id, QStringLiteral("Scripted"));
+        TrackInfo t;
+        t.title = QStringLiteral("Song");
+        t.lengthMs = 300000;
+        emit backend->trackChanged(id, t);
+        emit backend->statusChanged(id, QStringLiteral("Playing"));
+        QVERIFY(mc.playing());
+        QSignalSpy jumps(&mc, &MediaController::positionJumped);
+        emit backend->positionChanged(id, 60000);
+        QCOMPARE(jumps.size(), 1);
+        QTest::qWait(300);
+        // The player says it is 80 ms behind what we show.
+        const qint64 before = mc.position();
+        emit backend->positionReported(id, before - 80, 0);
+        QCOMPARE(jumps.size(), 1);
+        qint64 last = mc.position();
+        QVERIFY(last >= before);
+        QElapsedTimer clock;
+        clock.start();
+        const qint64 reportedAt = before - 80;
+        while (clock.elapsed() < 700) {
+            const qint64 now = mc.position();
+            QVERIFY2(now >= last, qPrintable(QStringLiteral("went back from %1 to %2").arg(last).arg(now)));
+            last = now;
+            QTest::qWait(5);
+        }
+        // Converged: within a frame of the player's own clock.
+        QVERIFY(std::abs(mc.position() - (reportedAt + clock.elapsed())) < 30);
+
+        // A second off: that is a seek, not drift.
+        const qint64 far = mc.position() + 5000;
+        emit backend->positionReported(id, far, 0);
+        QCOMPARE(jumps.size(), 2);
+        QVERIFY(std::abs(mc.position() - far) < 30);
+
+        // Double speed counts from now on: no jump.
+        const qint64 atRate = mc.position();
+        PlayerFlags flags;
+        flags.rate = 2.0;
+        emit backend->flagsChanged(id, flags);
+        QVERIFY(std::abs(mc.position() - atRate) < 30);
+        QTest::qWait(200);
+        QVERIFY(mc.position() - atRate >= 380);
+        mc.setFilterSources(filtered);
     }
 
     void controlsReachThePlayer()

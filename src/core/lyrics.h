@@ -5,6 +5,7 @@
 #include <QPointer>
 #include <QStringList>
 #include <QTimer>
+#include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
 class QJSEngine;
@@ -37,12 +38,46 @@ class Lyrics : public QObject
     Q_PROPERTY(QString nextLine READ nextLine NOTIFY lineChanged)
     Q_PROPERTY(qint64 lineStart READ lineStart NOTIFY lineChanged)
     Q_PROPERTY(qint64 lineEnd READ lineEnd NOTIFY lineChanged)
+    // Every line of the song with its timing, for players that scroll through them:
+    // [{start, end, sweepEnd, text, words: [{s, e, i, n}], gap, estimated}] (ms, word i/n = the
+    // characters it covers). `gap` items are the long breaks between lines (start = end of the
+    // singing, end = the next line); plain lyrics have start = -1. See buildTimeline().
+    Q_PROPERTY(QVariantList timeline READ timeline NOTIFY linesChanged)
+    // Lyrics timing (ms, positive = the lyrics come later): the setting for every song, the
+    // correction of this song (remembered per song), and both together.
+    Q_PROPERTY(int globalOffset READ globalOffset WRITE setGlobalOffset NOTIFY offsetChanged)
+    Q_PROPERTY(int songOffset READ songOffset NOTIFY offsetChanged)
+    Q_PROPERTY(int offset READ offset NOTIFY offsetChanged)
+    // A song is known (its lyrics can be timed or searched again).
+    Q_PROPERTY(bool hasSong READ hasSong NOTIFY linesChanged)
 
 public:
+    // A timed piece of a line (enhanced LRC "<mm:ss.xx>"): when it starts and which characters of
+    // the line's text it covers. `end` is only known from a stamp that closes the line (else -1).
+    struct Word {
+        qint64 start = 0;
+        int charStart = 0;
+        int charLen = 0;
+        qint64 end = -1;
+    };
     struct Line {
         qint64 ms = 0;
         QString text;
+        QList<Word> words;
+        qint64 endMs = -1; // a closing word stamp ("… word <00:12.00>"): the singing ends there
     };
+    // One item of the timeline (see the property).
+    struct Entry {
+        qint64 start = 0;
+        qint64 end = 0;
+        qint64 sweepEnd = 0;
+        QString text;
+        QList<Word> words; // with their ends filled in
+        bool gap = false;
+        bool estimated = true; // no word timing: the sweep follows an estimate
+    };
+    // Shortest break that gets a gap item.
+    static constexpr qint64 kGapMinMs = 2000;
 
     // No default argument on purpose (see MediaController).
     explicit Lyrics(QObject *parent);
@@ -65,12 +100,30 @@ public:
     QString nextLine() const { return lineText(m_index + 1); }
     qint64 lineStart() const;
     qint64 lineEnd() const;
+    QVariantList timeline() const { return m_timeline; }
+    int globalOffset() const { return m_globalOffset; }
+    void setGlobalOffset(int ms);
+    int songOffset() const { return m_songOffset; }
+    int offset() const { return m_globalOffset + m_songOffset; }
+    bool hasSong() const { return !m_key.isEmpty(); }
+    // This song's lyrics a bit later (+) or earlier (-); reset forgets the correction.
+    Q_INVOKABLE void adjustSongOffset(int deltaMs);
+    Q_INVOKABLE void resetSongOffset();
+    // Forgets what was found for this song (the cache too) and asks lrclib.net again.
+    Q_INVOKABLE void searchAgain();
 
     // LRC text → timed lines, sorted (several stamps on one line, [offset:], metadata tags and
     // junk are all handled).
     static QList<Line> parseLrc(const QString &lrc);
     // The line playing at `ms` (-1 before the first one).
     static int lineAt(const QList<Line> &lines, qint64 ms);
+    // Timed lines → timeline: when each line's light starts and ends (word stamps when there are,
+    // else an estimate from its length, so a line followed by a guitar solo doesn't light up over
+    // the whole solo), and gap items for breaks of at least `gapMinMs`.
+    static QList<Entry> buildTimeline(const QList<Line> &lines, qint64 lengthMs, qint64 gapMinMs = kGapMinMs);
+    // How long singing a line takes, roughly (from its letters).
+    static qint64 estimateMs(const QString &text);
+    static QVariantList toVariant(const QList<Entry> &entries);
     // What LRCLIB answered (/api/get: one object, /api/search: a list): the synced lyrics if any,
     // else the plain ones. `kind` = "synced", "plain", "instrumental" or "" (nothing usable).
     static QString pickFromApi(const QByteArray &json, qint64 lengthMs, QString *kind);
@@ -89,6 +142,7 @@ signals:
     void statusChanged();
     void linesChanged();
     void lineChanged();
+    void offsetChanged();
 
 private:
     QString lineText(int i) const { return i >= 0 && i < m_lines.size() ? m_lines.at(i).text : QString(); }
@@ -107,8 +161,14 @@ private:
     QString m_status = QStringLiteral("off");
     QString m_cacheDir;
     QString m_api = QStringLiteral("https://lrclib.net");
+    void loadSongOffset();
+
     QList<Line> m_lines;
+    QVariantList m_timeline;
     int m_index = -1;
+    qint64 m_position = 0;
+    int m_globalOffset = 0;
+    int m_songOffset = 0;
     // The song being looked up / shown.
     QString m_title, m_artist, m_album, m_key;
     qint64 m_length = 0;
