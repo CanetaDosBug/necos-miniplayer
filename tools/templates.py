@@ -1072,25 +1072,48 @@ skin("aero-meadow", "Aero Meadow", "A silver media window looking out on a green
     volume("Volume", 250, 146, 26, w=112, style="slider", direction="right", color="#ff2a4a6a", bg="#00ffffff", fillColor="#ff2a7de0", track="#337a8aa6", length=120),
 ], window={"songChange": "shine", "clickEffect": "glow"}, assets={"meadow": photo("meadow.jpg")})
 
-# 40 ─ Glossy Green (portrait) ──────────────────────────────────────────────────────────────
-G_ON = "#ff4cd64c"
-skin("glossy-green", "Glossy Green", "Deep green and black, a thick green frame around the art and a glossy green control bar.",
-     ["aero", "futuristic"], 220, 264, [
-    frame("Panel", 10, 10, 200, 244, shape="rect", radius=22, fillType="linear", angle=180, fill="#ff0f5a1c", fill2="#ff04170a", fill3="#ff000000",
-          stroke="#ff2a8a3a", strokeWidth=1.5, fx={"glow": 0.35, "glowColor": "#994cd64c", "blur": 14}),
-    cover("Album art", 62, 28, 96, 96, shape="rounded", radius=3, borderWidth=4, borderColor=G_ON, placeholder="#ff1c5a24",
-          fx={"glow": 0.3, "glowColor": "#884cd64c"}),
-    button("Like", 172, 26, 20, "like", style="plain", color="#ccbfe8c6", activeColor=G_ON),
-    text("Title", 26, 134, 168, 22, "{title}", font=AERO, size=15, weight="700", align="center", color="#ffffffff"),
-    text("Artist", 26, 155, 168, 17, "{artist}", font=AERO, size=12, align="center", color="#ffbfe8c6"),
-    viz("Spectrum", 30, 176, 160, 14, style="bars", bands=26, color=G_ON, color2="#ff2a6a2a", gap=0.35, roundness=0.4),
-    progress("Progress", 30, 194, 160, 6, style="line", thickness=3, color=G_ON, color2=G_ON, track="#334cd64c", knob=False),
-    frame("Control bar", 22, 204, 176, 30, shape="rect", radius=9999, fillType="linear", angle=180, fill="#ff2f8f2f", fill2="#ff0d4a14",
-          stroke="#ff5fd65f", strokeWidth=1, gloss=0.55, glossSize=0.5, bevel=0.35, bevelSize=3),
-    button("Previous", 40, 208, 22, "previous", style="plain", color="#ffffffff"),
-    button("Play / pause", 91, 200, 38, "playpause", style="glossy", bg="#ff3ec43e", color="#ffffffff", iconScale=0.5, press="pop"),
-    button("Next", 158, 208, 22, "next", style="plain", color="#ffffffff"),
-], window={"songChange": "flash", "songChangeColor": "#ff4cd64c", "songChangeStrength": 0.6, "clickEffect": "ring"})
+# 40 ─ Soda Can (a lime soda standing upright; id "glossy-green") ───────────────────────────
+# Brushed aluminium top and bottom, a lime body with the song printed up its side, the album art
+# as the round badge, condensation on the outside, and the ring-pull plays and pauses. Fizz
+# escapes from the top on the beat.
+LIME, LIME_DARK = "#ff9be15d", "#ff2f5a12"
+ALU = dict(fillType="linear", angle=90, fill="#ff8d949c", fill2="#fff1f3f5", fill3="#ff7c838b", strokeType="none")
+
+
+def droplets(spots, color="#59ffffff"):
+    """Beads of condensation: little glossy ellipses, some drawn out as they run down."""
+    out = []
+    for x, y, w, h in spots:
+        out.append(frame("Drop", x, y, w, h, shape="circle", fillType="radial", fill=color, fill2="#1fffffff", strokeType="none", gloss=0.6,
+                         glossSize=0.5))
+    return out
+
+
+skin("glossy-green", "Soda Can", "A lime soda can standing upright: the album art is the badge, the song runs up its side, the ring-pull plays and pauses and it fizzes on the beat.",
+     ["cute", "retro"], 200, 264, [
+    particles("Fizz", 56, 0, 88, 34, kind="bubbles", color="#ccffffff", direction="up", rate=2, size=5, speed=16, beatBurst=True, burstCount=4),
+    frame("Can", 44, 40, 112, 202, shape="rect", radius=8, fillType="linear", angle=90, fill="#ff5c9a2c", fill2="#ffb8f07e", fill3="#ff4d8424",
+          strokeType="none", fx={"glow": 0.35, "glowColor": "#73000000", "blur": 12, "shadowY": 5}),
+    frame("Shine", 66, 54, 9, 174, shape="rect", radius=9999, fillType="linear", angle=90, fill="#00ffffff", fill2="#73ffffff",
+          fill3="#00ffffff", strokeType="none"),
+    frame("Top band", 44, 40, 112, 16, shape="rect", radius=8, corners=[8, 8, 0, 0], **ALU),
+    frame("Bottom band", 44, 226, 112, 16, shape="rect", radius=8, corners=[0, 0, 8, 8], **ALU),
+    frame("Bottom rim", 50, 236, 100, 14, shape="circle", fillType="linear", angle=180, fill="#ffc9ced4", fill2="#ff6f767e", strokeType="none"),
+    frame("Lid", 48, 30, 104, 20, shape="circle", **ALU),
+    frame("Lid well", 58, 33, 84, 13, shape="circle", fillType="linear", angle=180, fill="#ff9aa1a9", fill2="#ffdde1e5", strokeType="none"),
+    button("Play / pause", 88, 22, 24, "playpause", style="outline", color="#ff5f666e", activeColor="#ff5f666e", iconScale=0.5,
+           press="pop", hover="lift"),
+    cover("Badge", 72, 66, 56, 56, shape="circle", borderWidth=3, borderColor="#fff7fff0", transition="spin",
+          **blank("neco", "#ffd9f7b8", LIME_DARK, accent="#ff5c9a2c", base="#ffeafcd6")),
+    text("Title", 50, 157, 100, 34, "{title}", font=ROUND, size=24, weight="700", color="#fffbfff5", rotation=-90,
+         outline="outline", outlineColor="#cc2f5a12"),
+    text("Artist", 82, 165, 100, 18, "{artist}", font=ROUND, size=12, weight="600", color=LIME_DARK, rotation=-90),
+    button("Previous", 50, 130, 22, "previous", style="plain", color=LIME_DARK, iconScale=0.6),
+    button("Next", 50, 196, 22, "next", style="plain", color=LIME_DARK, iconScale=0.6),
+    progress("Progress", 54, 230, 92, 8, style="line", thickness=2, color="#ff3a4048", color2="#ff3a4048", track="#333a4048", knob=False),
+    *droplets([(132, 70, 5, 6), (138, 92, 4, 8), (60, 124, 4, 5), (142, 150, 5, 9), (128, 200, 4, 5), (64, 214, 5, 6), (140, 118, 3, 4),
+               (58, 176, 3, 4)]),
+], window={"songChange": "pulse", "clickEffect": "ring", "clickColor": "#ccffffff"})
 
 # 41 ─ Beige Box Window (a late-90s program window of our own; id "classic-98") ─────────────
 # Beige plastic and hard bevels, a flat teal title strip with embossed square buttons, a sunken
@@ -1333,29 +1356,43 @@ skin("chrome-y2k", "Chrome Y2K", "Maximalist 2000s: liquid chrome with a hologra
     sticker("Heart", 336, 186, 18, 18, "builtin:heart", color=Y2K_PINK, anim={"type": "heartbeat", "speed": 1}),
 ], window={"songChange": "sparkles", "clickEffect": "stars", "clickColor": Y2K_PINK})
 
-# 50 ─ Glossy Blue (an early smartphone's big glossy buttons) ───────────────────────────────
-GB_BLUE = "#ff1d8cf0"
-skin("glossy-blue", "Glossy Blue", "An early smartphone's music app: dark brushed glass and big glossy blue orbs to tap.",
-     ["aero", "retro"], 388, 210, [
-    frame("Phone glass", 10, 10, 368, 190, shape="rect", radius=20, fillType="linear", angle=180, fill="#ff30343c", fill2="#ff0c0d11",
-          stroke="#ff434a57", strokeWidth=1, gloss=0.18, glossSize=0.3, fx={"glow": 0.4, "glowColor": "#88000000", "blur": 14, "shadowY": 5}),
-    cover("Album art", 26, 26, 110, 110, shape="rounded", radius=6, borderWidth=1, borderColor="#40ffffff", gloss=0.35, placeholder="#ff2a4a6e"),
-    text("Title", 152, 28, 210, 24, "{title}", size=18, weight="700", color="#ffffffff"),
-    text("Artist", 152, 54, 210, 18, "{artist}", size=13, weight="500", color="#ff8fc9ff"),
-    text("Album", 152, 74, 210, 16, "{album}", size=11, color="#ff8b93a3", overflow="elide"),
-    progress("Progress", 152, 98, 210, 12, style="bar", thickness=4, color="#ff33b5ff", color2="#ff33b5ff", track="#2affffff", knob=True,
-             knobColor="#ffffffff", knobSize=0.9),
-    text("Elapsed", 152, 114, 60, 15, "{position}", size=10, color="#ff9aa3b5", transition="none", overflow="elide"),
-    text("Length", 302, 114, 60, 15, "{duration}", size=10, align="right", color="#ff9aa3b5", transition="none", overflow="elide"),
-    button("Like", 26, 152, 26, "like", style="plain", color="#ffaab3c2", activeColor="#ffff6f91", press="bounce"),
-    volume("Volume", 58, 153, 24, w=78, style="slider", direction="right", color="#ffaab3c2", fillColor="#ff33b5ff", track="#2affffff"),
-    button("Shuffle", 152, 149, 22, "shuffle", style="plain", color="#ff9aa3b5", activeColor="#ff33b5ff"),
-    button("Previous", 184, 138, 40, "previous", style="glossy", bg=GB_BLUE, color="#ffffffff", iconScale=0.46, press="pop"),
-    button("Play / pause", 232, 133, 50, "playpause", style="glossy", bg=GB_BLUE, color="#ffffffff", iconScale=0.46, press="pop",
-           fx={"glow": 0.35, "glowColor": "#881d8cf0", "blur": 10}),
-    button("Next", 290, 138, 40, "next", style="glossy", bg=GB_BLUE, color="#ffffffff", iconScale=0.46, press="pop"),
-    button("Repeat", 340, 149, 22, "repeat", style="plain", color="#ff9aa3b5", activeColor="#ff33b5ff"),
-], window={"songChange": "shine", "clickEffect": "ripple", "clickColor": "#9933b5ff"})
+# 50 ─ Car Stereo (a 2000s head unit; id "glossy-blue") ────────────────────────────────────
+# Gloss black faceplate, a CD slot, an ice-blue dot-matrix display, a big volume knob and six
+# numbered preset keys that play, skip, shuffle, repeat and like.
+ICE, ICE_DIM = "#ff6fd3ff", "#ff3a7c99"
+ICE_GLOW = {"glow": 0.45, "glowColor": "#aa2fa8ff", "blur": 6}
+PRESET = dict(style="rounded", radius=0.22, bg="#ff1e2128", color="#ffc4ccd6", activeColor=ICE, gloss=0.4, bevel=0.35, iconScale=0.5,
+              press="squish", hover="glow", ripple=False)
+PRESETS = [("Previous", "previous"), ("Play / pause", "playpause"), ("Next", "next"), ("Shuffle", "shuffle"), ("Repeat", "repeat"),
+           ("Like", "like")]
+
+
+def preset_row(x0, x1, y, s=28, label_h=12):
+    """Six square keys spread from x0 to x1, each with its number printed above it."""
+    gap = (x1 - x0 - s * len(PRESETS)) / (len(PRESETS) - 1)
+    out = []
+    for i, (name, action) in enumerate(PRESETS):
+        x = x0 + i * (s + gap)
+        out.append(text("Preset number", x, y - label_h - 1, s, label_h, str(i + 1), font=AERO, size=9, weight="700", align="center",
+                        color="#ff7d8794", transition="none"))
+        out.append(button(name, x, y, s, action, **PRESET))
+    return out
+
+
+skin("glossy-blue", "Car Stereo", "A 2000s car stereo: gloss black, an ice-blue dot-matrix display, a big volume knob and six numbered preset keys.",
+     ["retro"], 388, 160, [
+    frame("Faceplate", 10, 10, 368, 140, shape="rect", radius=14, fillType="linear", angle=180, fill="#ff2e3139", fill2="#ff0a0b0e",
+          fill3="#ff15171b", stroke="#ff3e434c", strokeWidth=1, gloss=0.3, glossSize=0.3,
+          fx={"glow": 0.4, "glowColor": "#99000000", "blur": 14, "shadowY": 5}),
+    frame("CD slot", 130, 20, 220, 4, shape="rect", radius=2, fillType="solid", fill="#ff000000", stroke="#26ffffff", strokeWidth=0.5),
+    volume("Volume", 28, 42, 76, style="knob", color="#ffd7dde4", bg="#ff22252c", fillColor=ICE, track="#33ffffff"),
+    frame("Display", 120, 28, 242, 60, shape="rect", radius=5, fillType="linear", angle=180, fill="#ff02121b", fill2="#ff052231",
+          strokeType="none", bevel=0.8, bevelStyle="sunken", bevelSize=3, gloss=0.12, glossSize=0.35),
+    text("Title", 130, 31, 222, 30, "{title}", font=PIXEL, size=24, color=ICE, fx=ICE_GLOW, transition="scramble"),
+    text("Artist", 130, 60, 156, 24, "{artist}", font=PIXEL, size=18, color=ICE_DIM, overflow="elide"),
+    text("Time", 288, 60, 64, 24, "{position}", font=PIXEL, size=18, align="right", color=ICE, fx=ICE_GLOW, transition="none"),
+    *preset_row(120, 362, 106),
+], window={"songChange": "flash", "songChangeColor": ICE, "songChangeStrength": 0.4, "clickEffect": "glow", "clickColor": "#996fd3ff"})
 
 # 51 ─ Night Drive (a city from above, at night) ───────────────────────────────────────────
 ND_CYAN, ND_PINK = "#ff46e8ff", "#ffff4fd8"
@@ -1631,7 +1668,6 @@ make_free("luna", title_bar=40, overrides={"Icon": LEFT_TOP, "Caption": STRETCH_
 make_free("aero-meadow", min_w=0.85, overrides={"Screen": {"h": "stretch", "v": "center"}, "Status bar": {"h": "stretch", "v": "center"},
                                     "Notes": {"h": "right", "v": "center"}})
 make_free("webcore")
-make_free("glossy-blue")
 make_free("night-drive")
 make_free("neon-alley")
 make_free("swiss")
@@ -1645,7 +1681,7 @@ for _id in ["living-cover", "prism", "frosted-glass"]:
     data = next(d for i, d in T if i == _id)
     data["window"]["minHeight"] = data["canvas"]["height"]
 # Objects: they scale as a whole
-for _id in ["aero-glass", "album-card", "aurora", "bubblegum", "clean-card", "cyber-glitch", "cassette", "jelly", "lava-lamp", "polaroid", "kitty-window", "pulse", "retro-radio", "sky-gadget", "glossy-green",
+for _id in ["aero-glass", "album-card", "aurora", "bubblegum", "clean-card", "cyber-glitch", "glossy-blue", "cassette", "jelly", "lava-lamp", "polaroid", "kitty-window", "pulse", "retro-radio", "sky-gadget", "glossy-green",
             "pocket-mp3", "cd-player", "chrome-y2k", "glitter-profile"]:
     make_scale(_id)
 

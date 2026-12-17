@@ -59,6 +59,7 @@ NOT_CENTERED = {
 SCENES = {
     "album-card": "the sleeve and the record half out of it sit side by side",
     "bubblegum": "a glass globe on a stand: the controls are on the stand, the art inside the globe",
+    "glossy-green": "a can standing up: the ring-pull is on its lid and the song is printed up its side",
 }
 # Compact players: an even ring of 8px around the content looks right at that size.
 COMPACT_PAD = {"tiny-pill": 8, "mini-bubble": 6}
