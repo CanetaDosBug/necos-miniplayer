@@ -51,7 +51,7 @@ ElementBase {
         const old = curStr;
         curStr = str;
         // Captured right here, before anything is drawn: the new line never flashes in first.
-        if (transition !== "none" && transitionable && !editMode && !preview && old !== "" && old !== str) {
+        if (transition !== "none" && transitionable && !editMode && !preview && !(now && now.reduceMotion) && old !== "" && old !== str) {
             leavingStr = old;
             enterT = 0;
             enter.restart();

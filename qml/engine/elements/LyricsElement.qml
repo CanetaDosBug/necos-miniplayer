@@ -38,7 +38,7 @@ ElementBase {
     readonly property real sweepSoftness: numSetting("sweepSoftness", 0, 4)
     readonly property real glow: numSetting("glow", 0, 1)
     readonly property bool stagger: !!raw("stagger")
-    readonly property bool smoothScroll: raw("scroll") !== "instant"
+    readonly property bool smoothScroll: raw("scroll") !== "instant" && !(now && now.reduceMotion)
     readonly property real scrollTime: numSetting("scrollTime", 0, 5000)
     readonly property string gapIndicator: String(raw("gapIndicator"))
     readonly property real gapMinMs: numSetting("gapMin", 0.5, 60) * 1000

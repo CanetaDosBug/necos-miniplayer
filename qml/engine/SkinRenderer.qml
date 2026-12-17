@@ -16,6 +16,7 @@ Item {
     property real pixelScale: 1  // outside zoom (editor/player scale/gallery), keeps textures sharp
     property bool hovered: false
     property bool preview: false // gallery thumbnail
+    property bool reduceMotion: false // no song-change or click effects, no text transitions
     // Resizable players: the size it is shown at (defaults to the designed size).
     property real viewWidth: designWidth
     property real viewHeight: designHeight
@@ -79,6 +80,7 @@ Item {
         demo: renderer.demo
         forceDemo: renderer.forceDemo
         running: renderer.active
+        reduceMotion: renderer.reduceMotion
         onGalleryRequested: renderer.galleryRequested()
         onHideRequested: renderer.hideRequested()
         onCollapseRequested: renderer.collapseRequested()
@@ -109,7 +111,7 @@ Item {
     readonly property var shaderModes: ({ glitch: 1, pixelate: 2, zoomblur: 3, flash: 4, colorwave: 5, shine: 6, wave: 7, split: 8 })
     readonly property var burstIcons: ({ sparkles: "sparkle", hearts: "heart", stars: "star", notes: "note" })
     function songFx(effect) {
-        if (editMode || preview || !visible || effect === "none")
+        if (editMode || preview || !visible || effect === "none" || reduceMotion)
             return;
         const tint = tintOf("songChangeColor", nowPlaying.main);
         const k = songStrength;
@@ -136,7 +138,7 @@ Item {
 
     // ---- click (buttons) ----
     function clickFx(scenePos, tint) {
-        if (editMode || preview || !visible || clickEffect === "none")
+        if (editMode || preview || !visible || clickEffect === "none" || reduceMotion)
             return;
         const p = renderer.mapFromItem(null, scenePos.x, scenePos.y);
         const c = tintOf("clickColor", tint);

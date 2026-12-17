@@ -6,6 +6,9 @@ QtObject {
     property bool demo: false
     property bool forceDemo: false
     property bool running: true
+    // "Reduce motion" (Settings): elements skip what only moves for show (text transitions,
+    // smooth lyric scrolling); what they mean stays.
+    property bool reduceMotion: false
 
     readonly property bool live: Media.available && Media.title !== ""
     readonly property bool useDemo: forceDemo || (demo && !live)

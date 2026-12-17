@@ -6,7 +6,12 @@
 #include <QFile>
 #include <QJSEngine>
 #include <QSettings>
+#include <QStandardPaths>
 #include <QUrl>
+
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
 
 AppInfo *AppInfo::s_instance = nullptr;
 
@@ -34,6 +39,8 @@ AppInfo::AppInfo(QObject *parent)
     QSettings s;
     m_welcomeStrip = s.value(QStringLiteral("app/welcomeStrip"), false).toBool();
     m_supportNudge = !supportUrl().isEmpty() && s.value(QStringLiteral("support/nudge"), false).toBool();
+    const QVariant motion = s.value(QStringLiteral("app/reduceMotion"));
+    m_reduceMotion = motion.isValid() ? motion.toBool() : systemReducesMotion();
 }
 
 AppInfo::~AppInfo()
@@ -94,6 +101,39 @@ void AppInfo::dismissSupportNudge()
         return;
     m_supportNudge = false;
     emit supportNudgeChanged();
+}
+
+void AppInfo::setReduceMotion(bool on)
+{
+    QSettings().setValue(QStringLiteral("app/reduceMotion"), on);
+    if (on == m_reduceMotion)
+        return;
+    m_reduceMotion = on;
+    emit reduceMotionChanged();
+}
+
+bool AppInfo::systemReducesMotion()
+{
+#ifdef Q_OS_WIN
+    BOOL animate = TRUE;
+    if (SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &animate, 0))
+        return !animate;
+    return false;
+#else
+    const QString config = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    // KDE Plasma: "Animation speed" all the way to "Instant".
+    const QSettings kde(config + QStringLiteral("/kdeglobals"), QSettings::IniFormat);
+    if (kde.value(QStringLiteral("KDE/AnimationDurationFactor"), 1.0).toDouble() <= 0.0)
+        return true;
+    // GNOME and other GTK desktops write their "Animations" switch here.
+    for (const char *ini : {"/gtk-4.0/settings.ini", "/gtk-3.0/settings.ini"}) {
+        const QSettings gtk(config + QLatin1String(ini), QSettings::IniFormat);
+        const QString v = gtk.value(QStringLiteral("Settings/gtk-enable-animations")).toString().toLower();
+        if (v == QLatin1String("false") || v == QLatin1String("0"))
+            return true;
+    }
+    return false;
+#endif
 }
 
 QString AppInfo::licenseText() const { return readResource(QStringLiteral(":/docs/LICENSE")); }

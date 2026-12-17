@@ -23,6 +23,9 @@ class AppInfo : public QObject
     Q_PROPERTY(bool welcomeStrip READ welcomeStrip NOTIFY welcomeStripChanged)
     // After your third own player: a one-time, gentle "you can support the app" note.
     Q_PROPERTY(bool supportNudge READ supportNudge NOTIFY supportNudgeChanged)
+    // Settings → General → "Reduce motion": the app's windows and the floating player keep still
+    // (no slides, zooms, song-change or click effects; fades stay). Starts as the desktop says.
+    Q_PROPERTY(bool reduceMotion READ reduceMotion WRITE setReduceMotion NOTIFY reduceMotionChanged)
 
 public:
     explicit AppInfo(QObject *parent);
@@ -47,6 +50,11 @@ public:
     Q_INVOKABLE void notePlayerCreated();
     Q_INVOKABLE void dismissSupportNudge();
 
+    bool reduceMotion() const { return m_reduceMotion; }
+    void setReduceMotion(bool on);
+    // The desktop's own "no animations" setting (KDE, GNOME/GTK, Windows), if any.
+    static bool systemReducesMotion();
+
     Q_INVOKABLE QString licenseText() const;    // LICENSE
     Q_INVOKABLE QString thirdPartyText() const; // THIRD-PARTY.md
     Q_INVOKABLE void openSupport() const;
@@ -54,9 +62,11 @@ public:
 signals:
     void welcomeStripChanged();
     void supportNudgeChanged();
+    void reduceMotionChanged();
 
 private:
     static AppInfo *s_instance;
     bool m_welcomeStrip = false;
     bool m_supportNudge = false;
+    bool m_reduceMotion = false;
 };
