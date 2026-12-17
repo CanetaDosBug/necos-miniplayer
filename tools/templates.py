@@ -567,33 +567,87 @@ skin("lofi-cafe", "Lofi Café", "A paper ticket in coffee tones, with a café ca
     sticker("Café cat", 298, 92, 56, 52, "builtin:cat", color="#ffc9a27e", color2="#fff2b8a0", speed=0.6, beatSync=True, click="playpause"),
 ])
 
-# 16 ─ Matcha ───────────────────────────────────────────────────────────────────────────────
-skin("matcha", "Matcha", "Soft green and cream, calm as a cup of matcha.",
-     ["chill", "cute"], 380, 160, [
-    frame("Card", 10, 10, 360, 140, shape="rect", radius=28, fillType="linear", angle=160, fill="#fff2f7ea", fill2="#ffdfeccd",
-          stroke="#ffbdd5a6", strokeWidth=1.5, fx={"glow": 0.25, "glowColor": "#557fa65a", "shadowY": 3}),
-    cover("Album art", 34, 34, 92, 92, shape="rounded", radius=24, placeholder="#ffb6cf98"),
-    text("Title", 144, 34, 202, 22, "{title}", font=SOFT, size=17, weight="700", color="#ff3f5a2d"),
-    text("Artist", 144, 56, 202, 18, "{artist}", font=SOFT, size=12, weight="600", color="#ff7a9466"),
-    progress("Progress", 144, 80, 202, 12, style="wave", thickness=5, color="#ff7fa65a", track="#2a7fa65a", knob=False),
-    *controls(144, 96, "#ff5f7f45", play_bg="#ff7fa65a", play_color="#fff2f7ea", small=26, big=30),
-    button("Like", 320, 98, 26, "like", style="plain", color="#ff9cc27a", activeColor="#ffef8fab"),
-])
+# 16 ─ Tea Tin (a tin of matcha with a paper label wrapped round it; id "matcha") ──────────────
+# Matcha-green metal with a washi label: the song is written down it in two columns, title on the
+# right like a tea's name, the album art is the round seal beside a leaf, the lid's seam fills in
+# gold as the song plays and the controls are printed on the label's green foot band.
+MATCHA, MATCHA_DEEP, MATCHA_INK, WASHI = "#ff8db360", "#ff5e8238", "#ff2f4a1e", "#fff6f0de"
+TIN = dict(fillType="linear", angle=90, fill="#ff668c3f", fill2="#ffa9cc80", fill3="#ff5a7f36", strokeType="none")
+LEAF = "M2 22 C3 10 13 2 30 2 C29 15 19 23 2 22 Z"
+skin("matcha", "Tea Tin", "A tin of matcha with a washi label wrapped round it: the song written down it in two columns, the album art as its round seal, and the lid's seam fills in gold as the song plays.",
+     ["chill", "cute"], 240, 264, [
+    frame("Shadow", 30, 238, 180, 18, shape="circle", fillType="radial", fill="#59243318", fill2="#00243318", strokeType="none"),
+    frame("Bottom rim", 44, 230, 152, 18, shape="circle", **dict(TIN, fill="#ff557a31", fill2="#ff95ba6a", fill3="#ff4c6f2b")),
+    frame("Tin", 44, 52, 152, 188, shape="rect", radius=0, **TIN),
+    frame("Lid", 40, 22, 160, 36, shape="rect", radius=6, corners=[4, 4, 3, 3], **dict(TIN, fill="#ff6f9648", fill2="#ffb4d68a", fill3="#ff628a3c"),
+          fx={"glow": 0.3, "glowColor": "#4d1c2a10", "blur": 4, "shadowY": 2}),
+    frame("Lid top", 40, 14, 160, 17, shape="circle", fillType="linear", angle=180, fill="#ffc6e0a2", fill2="#ff86ab5a", strokeType="none"),
+    frame("Seam", 44, 58, 152, 5, shape="rect", radius=0, fillType="linear", angle=180, fill="#6624380f", fill2="#0024380f", strokeType="none"),
+    progress("Progress", 44, 54, 152, 8, style="line", thickness=3, color="#fff3dc8c", color2="#fff3dc8c", track="#00000000", knob=False),
+    frame("Label", 44, 76, 152, 150, shape="rect", radius=0, fillType="linear", angle=90, fill="#ffe2d8bc", fill2=WASHI, fill3="#ffd9cdae",
+          strokeType="none"),
+    frame("Printed rule", 52, 84, 136, 108, shape="rect", radius=2, fillType="none", stroke="#995e8238", strokeWidth=1),
+    cover("Seal", 64, 100, 52, 52, shape="circle", borderWidth=2, borderColor=MATCHA, transition="fade",
+          **blank("neco", "#ffdcebc6", MATCHA_INK, accent=MATCHA_DEEP, base="#ffeaf3dc")),
+    frame("Leaf", 74, 160, 32, 24, shape="custom", path=LEAF, viewBox="0 0 32 24", fillType="solid", fill=MATCHA, strokeType="none", rotation=-8),
+    frame("Leaf vein", 74, 160, 32, 24, shape="custom", path="M4 21 C12 14 19 9 27 5", viewBox="0 0 32 24", fillType="none",
+          stroke="#ccf6f0de", strokeWidth=1.2, rotation=-8),
+    text("Title", 120, 125, 102, 26, "{title}", font=SERIF, size=17, weight="700", color=MATCHA_INK, rotation=90, transition="fade"),
+    text("Artist", 100, 129, 102, 18, "{artist}", font=SOFT, size=11, weight="600", color="#ff6b7f4f", rotation=90, transition="fade"),
+    frame("Foot band", 44, 198, 152, 28, shape="rect", radius=0, **dict(TIN, fill="#ff5d8137", fill2=MATCHA, fill3="#ff557a31")),
+    button("Previous", 62, 201, 22, "previous", style="plain", color=WASHI, iconScale=0.6),
+    button("Play / pause", 96, 199, 26, "playpause", style="outline", color=WASHI, iconScale=0.5),
+    button("Next", 134, 201, 22, "next", style="plain", color=WASHI, iconScale=0.6),
+    button("Like", 162, 201, 22, "like", style="plain", color="#ccf6f0de", activeColor="#fffff2c4", iconScale=0.6, press="bounce"),
+], window={"songChange": "none", "clickEffect": "ring", "clickColor": "#99f6f0de"})
 
-# 17 ─ Midnight ─────────────────────────────────────────────────────────────────────────────
-skin("midnight", "Midnight", "Stars over a still lake at night, a serif title and a slider for the volume.",
-     ["chill"], 380, 160, [
-    frame("Night", 10, 10, 360, 140, shape="rect", radius=24, fillType="image", fillImage="asset:stars", fillBlur=0, fillDim=0.12,
-          stroke="#ff2f3870", strokeWidth=1.5, fx={"glow": 0.35, "glowColor": "#882f3870", "shadowY": 4}),
-    particles("Stars", 14, 14, 352, 132, kind="sparkle", color="#ffd7deff", direction="up", rate=1, size=6, speed=4, beatBurst=True, burstCount=2),
-    cover("Album art", 34, 34, 92, 92, shape="circle", borderWidth=2, borderColor="#ff3a447a", placeholder="#ff2f3870"),
-    text("Title", 144, 34, 172, 24, "{title}", font=SERIF, size=18, weight="700", color="#fff4efde"),
-    text("Artist", 144, 58, 172, 18, "{artist}", font=SERIF, size=13, italic=True, color="#ff9aa3d1"),
-    progress("Progress", 144, 80, 156, 10, style="line", thickness=4, color="#fff8e7b0", color2="#ffffd98a", track="#22f8e7b0", knob=False),
-    text("Remaining", 306, 77, 40, 16, "{remaining}", font=SERIF, size=10, align="right", color="#889aa3d1", overflow="elide"),
-    *controls(144, 96, "#ffc9cff0", play_bg="#fff8e7b0", play_color="#ff10163a", small=26, big=30),
-    volume("Volume", 262, 97, 28, w=84, style="slider", direction="right", color="#ffc9cff0", bg="#26000000", fillColor="#fff8e7b0", track="#33c9cff0", length=100),
-], assets={"stars": photo("starry-lake.jpg")})
+# 17 ─ Night Building (an apartment block late at night; id "midnight") ─────────────────────
+# Each column of windows lights up floor by floor with its part of the music, the album art hangs
+# in the big top-floor window, the song is on the plaque over the door, the door plays and pauses
+# and the curb lights up along the street as the song goes.
+NB_SKY, NB_WALL, NB_LIGHT, NB_BRASS = "#ff0b1230", "#ff2a2335", "#ffffc65c", "#ffd9b26a"
+
+
+def crescent(s=24):
+    """A thin moon: a disc with a bite taken out of its right side."""
+    r = s / 2
+    return "M%g 0 A%g %g 0 1 0 %g %g A%g %g 0 0 1 %g 0 Z" % (r, r, r, r, s, r * 1.25, r * 1.25, r)
+
+
+skin("midnight", "Night Building", "An apartment block late at night: its windows light up floor by floor with the music, the album art hangs in the top-floor window, the song is on the door plaque and the door plays and pauses.",
+     ["chill"], 240, 264, [
+    frame("Sky", 10, 10, 220, 244, shape="rect", radius=18, fillType="linear", angle=180, fill=NB_SKY, fill2="#ff1e2752", strokeType="none",
+          fx={"glow": 0.4, "glowColor": "#99000000", "blur": 14, "shadowY": 5}),
+    frame("Stars", 20, 18, 200, 70, shape="custom", path=star_dots(200, 70, 16, seed=4), viewBox="0 0 200 70", fillType="solid",
+          fill="#b3e8ecff", strokeType="none"),
+    frame("Moon", 28, 26, 22, 22, shape="custom", path=crescent(22), viewBox="0 0 22 22", fillType="solid", fill="#fff4ead0", strokeType="none",
+          fx={"glow": 0.5, "glowColor": "#80f4ead0", "blur": 10}),
+    frame("Water tank", 152, 14, 22, 22, shape="custom", path="M2 0 H20 V13 H2 Z M4 13 L3 22 M18 13 L19 22 M11 13 V22", viewBox="0 0 22 22",
+          fillType="solid", fill="#ff1d1826", stroke="#ff1d1826", strokeWidth=1.5),
+    frame("Building", 52, 34, 136, 206, shape="rect", radius=0, fillType="linear", angle=90, fill="#ff241e2e", fill2=NB_WALL, fill3="#ff1f1a28",
+          strokeType="none"),
+    frame("Parapet", 48, 30, 144, 6, shape="rect", radius=1, fillType="solid", fill="#ff3a3147", strokeType="none"),
+    frame("Ledges", 52, 98, 136, 76, shape="custom", path="M0 1 H136 M0 26 H136 M0 48.5 H136 M0 71 H136", viewBox="0 0 136 76",
+          fillType="none", stroke="#ff3a3147", strokeWidth=2),
+    frame("Top window", 92, 42, 56, 52, shape="rect", radius=2, fillType="solid", fill="#ff3d2f22", stroke=NB_LIGHT, strokeWidth=2,
+          fx={"glow": 0.45, "glowColor": "#99ffb547", "blur": 12}),
+    cover("Album art", 96, 46, 48, 44, shape="rounded", radius=0, transition="fade",
+          **blank("neco", "#ffffd894", "#ff3d2a17", accent="#ff8a5a2b", base="#ffffe7b8")),
+    viz("Windows", 64, 102, 112, 68, style="dots", bands=5, color=NB_LIGHT, color2="#ffffe3a6", gap=0.42, roundness=0, gain=1.05,
+        addBars=False, fx={"glow": 0.3, "glowColor": "#66ffb547", "blur": 6}),
+    frame("Plaque", 70, 176, 100, 32, shape="rect", radius=3, fillType="linear", angle=180, fill="#ff3b2c1c", fill2="#ff2a1f14", stroke=NB_BRASS,
+          strokeWidth=1.5),
+    text("Title", 76, 177, 88, 17, "{title}", font=SERIF, size=12, weight="700", align="center", color="#fff6e6c2", transition="fade"),
+    text("Artist", 76, 193, 88, 14, "{artist}", font=SERIF, size=9, italic=True, align="center", color="#ffc9ab7a", transition="fade"),
+    frame("Door", 103, 209, 34, 31, shape="rect", radius=2, corners=[14, 14, 0, 0], fillType="linear", angle=180, fill="#ff5a3c25",
+          fill2="#ff3e2918", stroke="#ff1a120c", strokeWidth=1),
+    button("Play / pause", 107, 210, 26, "playpause", style="circle", bg="#ffffd58a", color="#ff3e2918", iconScale=0.5, hover="glow",
+           fx={"glow": 0.45, "glowColor": "#99ffb547", "blur": 8}),
+    button("Previous", 70, 212, 22, "previous", style="plain", color="#ffe8d2a4", iconScale=0.6),
+    button("Next", 148, 212, 22, "next", style="plain", color="#ffe8d2a4", iconScale=0.6),
+    frame("Street", 10, 240, 220, 14, shape="rect", radius=18, corners=[0, 0, 18, 18], fillType="solid", fill="#ff23222f", strokeType="none"),
+    progress("Curb", 28, 236, 184, 8, style="line", thickness=3, color=NB_LIGHT, color2=NB_LIGHT, track="#26ffc65c", knob=False),
+], window={"songChange": "none", "clickEffect": "glow", "clickColor": "#99ffc65c"})
 
 # 18 ─ Mini Bubble (scales as a whole) ──────────────────────────────────────────────────────
 skin("mini-bubble", "Mini Bubble", "A round mini player: album art and a progress ring. Hover it for the controls; drag the edge to scale it.",
@@ -1220,30 +1274,60 @@ skin("classic-98", "Beige Box Window", "A late-90s program window in beige plast
     frame("Grip", 352, 194, 14, 14, shape="custom", path=grip(), viewBox="0 0 14 14", fillType="none", stroke="#ff8a8270", strokeWidth=1.2),
 ], window={"chrome": "never", "songChange": "none", "clickEffect": "none"})
 
-# 42 ─ Luna (the blue-and-cream desktop of the early 2000s) ─────────────────────────────────
-skin("luna", "Luna", "A blue glossy title bar over a cream window, green-block progress and glossy buttons: the early-2000s desktop.",
-     ["retro", "aero"], 388, 190, [
-    frame("Window", 10, 10, 368, 170, shape="rect", radius=10, corners=[10, 10, 3, 3], fillType="solid", fill="#ffece9d8", stroke="#ff0831d9",
-          strokeWidth=2, fx={"glow": 0.35, "glowColor": "#88000000", "blur": 12, "shadowY": 5}),
-    frame("Title bar", 10, 10, 368, 30, shape="rect", radius=10, corners=[10, 10, 0, 0], fillType="linear", angle=180, fill="#ff3a8cf5",
-          fill2="#ff0846c8", fill3="#ff0a5fe0", strokeType="none", gloss=0.4, glossSize=0.45),
-    sticker("Icon", 18, 15, 18, 18, "builtin:note", color="#ffffffff"),
-    text("Caption", 40, 14, 230, 20, "{player}", font=AERO, size=13, weight="700", color="#ffffffff", overflow="elide",
-         fx={"glow": 0.35, "glowColor": "#aa001a66", "blur": 3, "shadowY": 1}),
-    button("Minimize", 298, 14, 22, "collapse", style="rounded", radius=0.18, bg="#ff2f7bf5", gloss=0.5, color="#ffffffff", iconScale=0.6, ripple=False),
-    button("Menu", 322, 14, 22, "menu", style="rounded", radius=0.18, bg="#ff2f7bf5", gloss=0.5, color="#ffffffff", iconScale=0.6, ripple=False),
-    button("Close", 346, 14, 22, "hide", icon="close", style="rounded", radius=0.18, bg="#ffe0482c", gloss=0.5, color="#ffffffff", iconScale=0.6,
-           ripple=False),
-    cover("Album art", 26, 56, 100, 100, shape="rounded", radius=2, borderWidth=1, borderColor="#ff7f9db9", placeholder="#ff5d8de0"),
-    text("Title", 142, 56, 220, 22, "{title}", font=AERO, size=15, weight="700", color="#ff1e3a8a"),
-    text("Artist", 142, 78, 220, 18, "{artist}", font=AERO, size=12, color="#ff4d6b9e"),
-    progress("Progress", 142, 104, 220, 14, style="segments", thickness=10, color="#ff33c433", track="#ffdfe8f5"),
-    button("Previous", 142, 128, 26, "previous", style="glossy", bg="#ff2f6fe0", color="#ffffffff", iconScale=0.5),
-    button("Play / pause", 174, 124, 34, "playpause", style="glossy", bg="#ff35b535", color="#ffffffff", iconScale=0.5, press="pop"),
-    button("Next", 214, 128, 26, "next", style="glossy", bg="#ff2f6fe0", color="#ffffffff", iconScale=0.5),
-    button("Like", 300, 130, 22, "like", style="plain", color="#ff4d6b9e", activeColor="#ffe0482c"),
-    volume("Volume", 330, 128, 26, style="bubble", direction="up", color="#ff1e3a8a", bg="#00ffffff", fillColor="#ff2f7bf5", track="#331e3a8a", length=120),
-], window={"chrome": "never", "songChange": "pulse", "clickEffect": "ring"})
+# 42 ─ Glossy Desk Window (an early-2000s media window of our own; id "luna") ─────────────────
+# A title bar that runs from sky blue into sea green under a glassy sheen, the window keys joined
+# in one glossy capsule, a dark screen with the art and a spectrum, a playlist with the song as
+# its selected row (its length in the duration column) and a transport capsule around a green orb.
+DESK_BAR = dict(fillType="linear", angle=90, fill="#ff1f5fc4", fill2="#ff3a8fe0", fill3="#ff2a9e86")
+DESK_INK, DESK_SOFT, DESK_GREEN = "#ff17355e", "#ff5d7594", "#ff3fae4a"
+DESK_KEY = dict(style="plain", color=DESK_INK, iconScale=0.62, ripple=False, hover="none", press="squish")
+skin("luna", "Glossy Desk Window", "An early-2000s media window: a glossy sky-to-sea title bar, the song as the selected row of a playlist, a dark screen with the art and a green orb to play. Resize it freely.",
+     ["retro", "aero"], 388, 212, [
+    frame("Window", 10, 10, 368, 192, shape="rect", radius=12, corners=[12, 12, 6, 6], strokeType="none", **DESK_BAR,
+          fx={"glow": 0.4, "glowColor": "#73001a40", "blur": 14, "shadowY": 5}),
+    frame("Title bar", 10, 10, 368, 32, shape="rect", radius=12, corners=[12, 12, 0, 0], stroke="#59ffffff", strokeWidth=1, gloss=0.55,
+          glossSize=0.5, **DESK_BAR),
+    frame("Body", 14, 42, 360, 156, shape="rect", radius=3, corners=[0, 0, 3, 3], fillType="linear", angle=180, fill="#fff5f8ef",
+          fill2="#ffe8eedf", strokeType="none"),
+    frame("Icon", 18, 17, 18, 18, shape="circle", fillType="radial", fill="#fff4fbff", fill2="#ff9cc8ee", stroke="#ccffffff", strokeWidth=1,
+          gloss=0.5, glossSize=0.5),
+    frame("Icon hole", 24, 23, 6, 6, shape="circle", fillType="solid", fill="#ff2a6fc8", strokeType="none"),
+    text("Caption", 42, 16, 230, 20, "{player}", font=AERO, size=13, weight="700", color="#ffffffff", overflow="elide", transition="none",
+         fx={"glow": 0.4, "glowColor": "#b30a2a5c", "blur": 3, "shadowY": 1}),
+    frame("Key capsule", 296, 15, 70, 22, shape="rect", radius=9999, fillType="linear", angle=180, fill="#fff2f9ff", fill2="#ffa9cdee",
+          stroke="#e6ffffff", strokeWidth=1, gloss=0.5, glossSize=0.5, fx={"glow": 0.3, "glowColor": "#660a2a5c", "blur": 3, "shadowY": 1}),
+    frame("Key dividers", 296, 19, 70, 14, shape="custom", path="M23.5 0 V14 M46.5 0 V14", viewBox="0 0 70 14", fillType="none",
+          stroke="#4d17355e", strokeWidth=1),
+    button("Minimize", 298, 15, 22, "collapse", icon="minus", **DESK_KEY),
+    button("Menu", 320, 15, 22, "menu", icon="more", **DESK_KEY),
+    button("Close", 343, 15, 22, "hide", icon="close", **dict(DESK_KEY, color="#ffd4521f")),
+    frame("Screen", 26, 54, 140, 72, shape="rect", radius=4, fillType="linear", angle=180, fill="#ff0c2340", fill2="#ff050f1f",
+          strokeType="none", bevel=0.7, bevelStyle="sunken", bevelSize=3, gloss=0.1, glossSize=0.4),
+    cover("Album art", 34, 62, 56, 56, shape="rounded", radius=2, gloss=0.35, borderWidth=1, borderColor="#80ffffff",
+          **blank("neco", "#ff6fb0ea", "#ff0e2a52", accent="#ffffffff", base="#ff9fcff5")),
+    viz("Spectrum", 98, 64, 60, 52, style="bars", bands=10, color=DESK_GREEN, color2="#ff9be8ff", gap=0.3, roundness=0.3, gain=1.1,
+        addBars=False),
+    frame("Playlist", 176, 54, 186, 72, shape="rect", radius=4, fillType="solid", fill="#ffffffff", stroke="#ff9fb4cc", strokeWidth=1,
+          bevel=0.4, bevelStyle="sunken", bevelSize=2),
+    frame("Row stripe", 180, 100, 178, 21, shape="rect", radius=3, fillType="solid", fill="#ffedf3fa", strokeType="none"),
+    frame("Selected row", 180, 58, 178, 21, shape="rect", radius=3, strokeType="none", gloss=0.35, glossSize=0.5, **DESK_BAR),
+    text("Title", 186, 58, 118, 21, "{title}", font=AERO, size=13, weight="700", color="#ffffffff", transition="fade"),
+    text("Length", 306, 58, 46, 21, "{duration}", font=AERO, size=12, weight="700", align="right", color="#e6ffffff", transition="none"),
+    text("Artist", 186, 81, 166, 19, "{artist}", font=AERO, size=12, color=DESK_INK, transition="fade"),
+    text("Album", 186, 101, 166, 19, "{album}", font=AERO, size=11, color=DESK_SOFT, transition="fade"),
+    progress("Seek", 26, 132, 336, 16, style="bar", thickness=6, color=DESK_GREEN, color2="#ff86d96a", track="#ffcdd8e4", knob=True,
+             knobColor="#ffffffff", knobSize=1.1),
+    frame("Transport", 26, 157, 100, 24, shape="rect", radius=9999, fillType="linear", angle=180, fill="#fff2f9ff", fill2="#ffa9cdee",
+          stroke="#ff7fa6cf", strokeWidth=1, gloss=0.5, glossSize=0.5),
+    button("Previous", 30, 157, 24, "previous", style="plain", color=DESK_INK, iconScale=0.6),
+    button("Play / pause", 59, 152, 34, "playpause", style="glossy", bg=DESK_GREEN, color="#ffffffff", iconScale=0.46, press="pop",
+           fx={"glow": 0.35, "glowColor": "#66105a20", "blur": 5, "shadowY": 2}),
+    button("Next", 98, 157, 24, "next", style="plain", color=DESK_INK, iconScale=0.6),
+    text("Time", 136, 160, 64, 18, "{position}", font=AERO, size=12, weight="700", color=DESK_SOFT, transition="none"),
+    button("Like", 262, 157, 24, "like", style="plain", color=DESK_SOFT, activeColor="#ffd4521f", iconScale=0.62, press="bounce"),
+    volume("Volume", 292, 157, 24, w=70, style="slider", direction="right", color=DESK_INK, bg="#00ffffff", fillColor="#ff2f7fd8",
+           track="#ffcdd8e4"),
+], window={"chrome": "never", "songChange": "shine", "clickEffect": "glow", "clickColor": "#99ffffff"})
 
 # 43 ─ Webcore ──────────────────────────────────────────────────────────────────────────────
 skin("webcore", "Webcore", "A personal homepage from the old web: twinkling night sky, scrolling title, a hit counter and an under-construction stripe.",
@@ -1741,9 +1825,9 @@ LEFT_TOP, RIGHT_TOP, STRETCH_TOP = {"h": "left", "v": "top"}, {"h": "right", "v"
 # Cards and windows
 # The ones whose rows are already tight only grow; the rest can also get a bit narrower.
 for _id in ["fluffy-cloud", "neon-hud", "rgb-gamer", "aero-bubble", "lcd-deck", "lofi-cafe",
-            "midnight", "ocean", "spooky"]:
+            "ocean", "spooky"]:
     make_free(_id)
-for _id in ["bass-orb", "neon-sign", "sakura", "strawberry-milk", "matcha", "pixel-retro"]:
+for _id in ["bass-orb", "neon-sign", "sakura", "strawberry-milk", "pixel-retro"]:
     make_free(_id, min_w=0.85)
 make_free("vinyl-deck", overrides={"Tonearm": {"h": "left", "v": "center"}, "Pivot": {"h": "left", "v": "center"}})
 make_free("synthwave", overrides={"Sun": {"h": "right", "v": "bottom"}, "Horizon": {"h": "stretch", "v": "bottom"},
@@ -1752,7 +1836,14 @@ make_free("terminal", min_w=0.85, title_bar=33, overrides={"Close": LEFT_TOP, "M
                                                 "Path": {"h": "center", "v": "top"}})
 make_free("classic-98", min_w=0.85, title_bar=34, overrides={"Caption": STRETCH_TOP, "Menu": LEFT_TOP,
                                                                 "Grip": {"h": "right", "v": "bottom"}})
-make_free("luna", title_bar=40, overrides={"Icon": LEFT_TOP, "Caption": STRETCH_TOP})
+# The screen and the playlist take the extra height; the rows stay at the top, the seek bar and
+# the transport along the bottom.
+_BOTTOM = lambda h: {"h": h, "v": "bottom"}
+make_free("luna", title_bar=42, overrides={
+    "Icon": LEFT_TOP, "Icon hole": LEFT_TOP, "Caption": STRETCH_TOP, **{n: RIGHT_TOP for n in ("Key capsule", "Key dividers", "Minimize", "Menu", "Close")},
+    "Screen": {"h": "left", "v": "stretch"}, "Playlist": STRETCH, **{n: STRETCH_TOP for n in ("Selected row", "Title", "Artist", "Album", "Row stripe")},
+    "Length": RIGHT_TOP, "Seek": _BOTTOM("stretch"), "Like": _BOTTOM("right"), "Volume": _BOTTOM("right"),
+    **{n: _BOTTOM("left") for n in ("Transport", "Previous", "Play / pause", "Next", "Time")}})
 make_free("aero-meadow", min_w=0.85, overrides={"Screen": {"h": "stretch", "v": "center"}, "Status bar": {"h": "stretch", "v": "center"},
                                     "Notes": {"h": "right", "v": "center"}})
 make_free("webcore")
@@ -1769,7 +1860,7 @@ for _id in ["living-cover", "prism", "frosted-glass"]:
     data = next(d for i, d in T if i == _id)
     data["window"]["minHeight"] = data["canvas"]["height"]
 # Objects: they scale as a whole
-for _id in ["aero-glass", "album-card", "aurora", "bubblegum", "clean-card", "cyber-glitch", "glossy-blue", "lakeside", "cassette", "jelly", "lava-lamp", "polaroid", "kitty-window", "pulse", "retro-radio", "sky-gadget", "glossy-green",
+for _id in ["matcha", "midnight", "aero-glass", "album-card", "aurora", "bubblegum", "clean-card", "cyber-glitch", "glossy-blue", "lakeside", "cassette", "jelly", "lava-lamp", "polaroid", "kitty-window", "pulse", "retro-radio", "sky-gadget", "glossy-green",
             "pocket-mp3", "cd-player", "chrome-y2k", "glitter-profile"]:
     make_scale(_id)
 

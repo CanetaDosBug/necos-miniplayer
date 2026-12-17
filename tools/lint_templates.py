@@ -61,6 +61,8 @@ SCENES = {
     "album-card": "the sleeve and the record half out of it sit side by side",
     "bubblegum": "a glass globe on a stand: the controls are on the stand, the art inside the globe",
     "glossy-green": "a can standing up: the ring-pull is on its lid and the song is printed up its side",
+    "midnight": "a building standing on its street: the door and the curb are at the bottom of the night",
+    "matcha": "a tea tin under its lid: the seam fills in as the song plays, the controls are printed on the label",
 }
 # Compact players: an even ring of 8px around the content looks right at that size.
 COMPACT_PAD = {"tiny-pill": 8, "mini-bubble": 6}
