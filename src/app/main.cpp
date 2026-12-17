@@ -233,7 +233,10 @@ int main(int argc, char *argv[])
     app.setApplicationDisplayName(QStringLiteral("Neco's Miniplayer"));
     app.setApplicationVersion(QStringLiteral(PROJECT_VERSION));
     app.setDesktopFileName(QStringLiteral("necos-miniplayer"));
-    app.setWindowIcon(QIcon(QStringLiteral(":/icons/necos-miniplayer.svg")));
+    QIcon appIcon;
+    for (int size : {16, 22, 24, 32, 48, 64, 128, 256, 512})
+        appIcon.addFile(QStringLiteral(":/icons/necos-miniplayer-%1.png").arg(size), QSize(size, size));
+    app.setWindowIcon(appIcon);
     app.setQuitOnLastWindowClosed(false);
     QQuickStyle::setStyle(QStringLiteral("Fusion"));
     loadBundledFonts();

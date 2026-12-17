@@ -441,8 +441,9 @@ Dialog {
                         Layout.fillWidth: true
                         spacing: 16
                         Image {
-                            source: "qrc:/icons/necos-miniplayer.svg"
-                            sourceSize: Qt.size(72, 72)
+                            source: "qrc:/icons/necos-miniplayer-256.png"
+                            fillMode: Image.PreserveAspectFit
+                            mipmap: true
                             Layout.preferredWidth: 72
                             Layout.preferredHeight: 72
                         }

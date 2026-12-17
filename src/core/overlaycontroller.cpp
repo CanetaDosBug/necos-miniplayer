@@ -837,7 +837,7 @@ void OverlayController::initTray()
 {
     if (m_tray || !QSystemTrayIcon::isSystemTrayAvailable())
         return;
-    m_tray = new QSystemTrayIcon(QIcon(QStringLiteral(":/icons/necos-miniplayer.svg")), this);
+    m_tray = new QSystemTrayIcon(QGuiApplication::windowIcon(), this);
     if (!m_menu)
         buildMenu();
     m_tray->setContextMenu(m_menu);

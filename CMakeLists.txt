@@ -137,10 +137,16 @@ qt_add_resources(necos_core "necos_assets"
     PREFIX /
     FILES ${BUILTIN_SKINS}
 )
+# The app icon, drawn at each size it is shown at (window, tray, gallery header, About).
+set(NECO_ICON_SIZES 16 22 24 32 48 64 128 256 512)
+set(NECO_ICON_FILES)
+foreach(_s IN LISTS NECO_ICON_SIZES)
+    list(APPEND NECO_ICON_FILES data/icons/necos-miniplayer-${_s}.png)
+endforeach()
 qt_add_resources(necos_core "necos_icons"
     PREFIX /icons
-    BASE data
-    FILES data/necos-miniplayer.svg
+    BASE data/icons
+    FILES ${NECO_ICON_FILES}
 )
 # The license texts, shown in Settings → About → Licenses.
 qt_add_resources(necos_core "necos_docs"
@@ -242,7 +248,10 @@ else()
     install(TARGETS necos-miniplayer RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     configure_file(data/necos-miniplayer.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/necos-miniplayer.desktop @ONLY)
     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/necos-miniplayer.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-    install(FILES data/necos-miniplayer.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+    foreach(_s IN LISTS NECO_ICON_SIZES)
+        install(FILES data/icons/necos-miniplayer-${_s}.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${_s}x${_s}/apps
+                RENAME necos-miniplayer.png)
+    endforeach()
     install(FILES data/necos-miniplayer-mime.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/mime/packages RENAME necos-miniplayer.xml)
     install(FILES data/necos-miniplayer.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo RENAME io.github.necos_miniplayer.metainfo.xml OPTIONAL)
 endif()
