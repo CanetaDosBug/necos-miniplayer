@@ -139,7 +139,6 @@ Rectangle {
             anchors.top: parent.top
             anchors.right: parent.right
             size: 28
-            hitSize: 36
             visible: card.favorite || card.lively
             iconName: card.favorite ? "star" : "starOutline"
             tint: Theme.matInk

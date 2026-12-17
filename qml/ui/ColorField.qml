@@ -89,11 +89,12 @@ RowLayout {
     }
 
     IconButton {
+        id: autoButton
         size: 28
         iconName: "sparkle"
         tip: qsTr("Automatic colors taken from the album art")
         checked: field.isAuto
-        onClicked: autoMenu.popup(this, 0, height)
+        onClicked: autoMenu.popup(autoButton, 0, autoButton.height)
         ThemeMenu {
             id: autoMenu
             ThemeMenuItem { text: qsTr("Main album-art color"); onTriggered: field.edited("auto:main") }
