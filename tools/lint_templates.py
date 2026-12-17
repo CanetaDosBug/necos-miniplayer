@@ -30,7 +30,8 @@ CENTER_SLACK = 6      # allowed difference between the space above and below the
 
 # Elements that are meant to go edge to edge (backgrounds, rays, decorations), by template.
 EXEMPT = {
-    "aurora": {"Aurora"},                       # the living blob behind the panel
+    "album-card": {"Progress"},                 # the ring goes around the label, the adapter sits inside it
+    "aurora": {"Aurora", "Aurora veil"},        # the northern lights fill the sky edge to edge
     "bass-orb": {"Rays"},                       # rays around the orb, reach the panel on purpose
     "neon-hud": {"Background spectrum"},
     "ocean": {"Swell"},
@@ -38,7 +39,6 @@ EXEMPT = {
     "mini-bubble": {"Ring", "Album art", "Hover veil"},
     "lava-lamp": {"Lava"},                      # blobs drift inside their box, never to its corners
     "terminal": {"Close", "Minimize", "Menu", "Path"},  # the title bar, like a real window's
-    "aero-glass": {"App", "Menu", "Minimize", "Close"},
     "classic-98": {"Caption", "Minimize", "Close", "Menu"},
     "luna": {"Caption", "Minimize", "Menu", "Close", "Icon"},
     "aero-bubble": {"Ring"},                    # the progress ring goes around the play orb
@@ -50,9 +50,15 @@ EXEMPT = {
 NOT_CENTERED = {
     "synthwave": "the ground under the horizon is scenery",
     "terminal": "the title bar takes the top of the window",
-    "aero-glass": "the title bar takes the top of the window",
+    "aurora": "the hills are ground along the bottom of the night sky",
     "classic-98": "the title bar takes the top of the window",
     "luna": "the title bar takes the top of the window",
+}
+# Objects drawn as a scene (a sleeve beside its record, a machine on its stand): there is no single
+# panel that holds everything, so the panel padding and centering checks don't apply. The rest does.
+SCENES = {
+    "album-card": "the sleeve and the record half out of it sit side by side",
+    "bubblegum": "a glass globe on a stand: the controls are on the stand, the art inside the globe",
 }
 # Compact players: an even ring of 8px around the content looks right at that size.
 COMPACT_PAD = {"tiny-pill": 8, "mini-bubble": 6}
@@ -270,7 +276,7 @@ def check(els, CW, CH, sid, skin, designed):
     frames = [e for e in els if e["type"] == "frame" and e["name"] not in exempt]
     panel_el = max(frames, key=lambda e: e["w"] * e["h"], default=None)
     content = [e for e in els if e["type"] in CONTENT and e["name"] not in exempt]
-    if panel_el:
+    if panel_el and sid not in SCENES:
         panel = rect(panel_el)
         outer = min(panel[0], panel[1], CW - panel[2], CH - panel[3])
         fx = panel_el.get("fx") or {}

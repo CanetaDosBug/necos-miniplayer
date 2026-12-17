@@ -2,392 +2,1086 @@
  "format": "necos-miniplayer-skin",
  "version": 2,
  "meta": {
-  "name": "Bubblegum",
+  "name": "Gumball Machine",
   "author": "Neco's Miniplayer",
-  "description": "Y2K bubble pop: a pink-to-lilac capsule, a gum bubble that wobbles with the bass, twinkling stars.",
+  "description": "A gumball machine: the album art is the prize gumball, the others jiggle with the music, and the coin knob plays and pauses.",
   "tags": [
    "cute",
    "retro"
   ]
  },
  "canvas": {
-  "width": 380,
-  "height": 168
+  "width": 230,
+  "height": 264
  },
- "assets": {},
+ "assets": {
+  "blank-neco": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KPHBhdGggZD0iTTI3IDczIEMyMiA1OCAzMyA0MSA1MyAzOSBDNzIgMzcgODYgNDkgODUgNjMgQzg0IDcyIDc4IDc3IDY5IDc3IEwzNCA3NyBDMzAgNzcgMjggNzUuNSAyNyA3MyBaIiBmaWxsPSIjOGExZDNhIi8+CjxwYXRoIGQ9Ik0xNyA3NiBDMTMgNzAgMTQgNjIgMTggNTcgTDE3LjUgNDUuNSBDMTcuNCA0NCAxOC42IDQzLjQgMTkuNiA0NC4zIEwyNi41IDUwLjMgQzI5IDQ5LjYgMzIgNDkuNiAzNC42IDUwLjMgTDQxLjQgNDQuMyBDNDIuNCA0My40IDQzLjYgNDQgNDMuNSA0NS41IEw0My4yIDU3IEM0Ni42IDYxLjYgNDcuMyA2OSA0NCA3NSBDNDEuNiA3OC42IDM3IDgwIDMwLjUgODAgQzI0IDgwIDE5LjYgNzkgMTcgNzYgWiIgZmlsbD0iI2ZmYzRkZCIgc3Ryb2tlPSIjZmZjNGRkIiBzdHJva2Utd2lkdGg9IjQuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTcgNzYgQzEzIDcwIDE0IDYyIDE4IDU3IEwxNy41IDQ1LjUgQzE3LjQgNDQgMTguNiA0My40IDE5LjYgNDQuMyBMMjYuNSA1MC4zIEMyOSA0OS42IDMyIDQ5LjYgMzQuNiA1MC4zIEw0MS40IDQ0LjMgQzQyLjQgNDMuNCA0My42IDQ0IDQzLjUgNDUuNSBMNDMuMiA1NyBDNDYuNiA2MS42IDQ3LjMgNjkgNDQgNzUgQzQxLjYgNzguNiAzNyA4MCAzMC41IDgwIEMyNCA4MCAxOS42IDc5IDE3IDc2IFoiIGZpbGw9IiM4YTFkM2EiLz4KPHBhdGggZD0iTTg0IDY0IEM5MCA3NCA4NCA4NSA2OCA4NiBDNTUgODYuOCA0NCA4NS42IDM2IDgzIiBmaWxsPSJub25lIiBzdHJva2U9IiM4YTFkM2EiIHN0cm9rZS13aWR0aD0iNy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZjNGRkIiBzdHJva2Utd2lkdGg9IjEuOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KPHBhdGggZD0iTTIyLjYgNjYuMyBRMjUuNCA2OC42IDI4LjIgNjYuMyIvPgo8cGF0aCBkPSJNMzMuNCA2Ni4zIFEzNi4yIDY4LjYgMzkgNjYuMyIvPgo8L2c+CjxwYXRoIGQ9Ik0yOS42IDcxIEwzMS40IDcxIEwzMC41IDcyLjIgWiIgZmlsbD0iI2ZmYzRkZCIvPgo8ZyBmaWxsPSIjZmZmZmZmIj4KPHBhdGggZD0iTTYwIDE4IEg2OSBMNjEuNiAyNi40IEg2OS40IFYyOSBINTggTDY1LjQgMjAuNiBINjAgWiIgb3BhY2l0eT0iMC43NSIvPgo8cGF0aCBkPSJNNzIgMTAgSDc4IEw3MyAxNS42IEg3OC40IFYxNy40IEg3MC44IEw3NS44IDExLjggSDcyIFoiIG9wYWNpdHk9IjAuNSIvPgo8L2c+Cjwvc3ZnPg=="
+ },
  "elements": [
   {
    "type": "frame",
-   "name": "Bubble",
-   "x": 10,
-   "y": 16,
-   "w": 360,
-   "h": 136,
+   "name": "Base",
+   "x": 46,
+   "y": 168,
+   "w": 138,
+   "h": 88,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "shape": "rect",
-    "radius": 9999,
+    "shape": "custom",
+    "path": "M10 0 H128 L138 80 Q138 88 130 88 H8 Q0 88 0 80 Z",
+    "viewBox": "0 0 138 88",
     "fillType": "linear",
-    "angle": 120,
-    "fill": "#ffff9ad5",
-    "fill2": "#ffa5b4fc",
-    "stroke": "#ffffffff",
-    "strokeWidth": 3
+    "angle": 90,
+    "fill": "#ffc72a1f",
+    "fill2": "#ffef4f3f",
+    "fill3": "#ffc72a1f",
+    "strokeType": "none",
+    "gloss": 0.25,
+    "glossSize": 0.3
    },
    "fx": {
-    "glow": 0.4,
-    "glowColor": "#88ff9ad5",
+    "glow": 0.35,
+    "glowColor": "#66000000",
+    "blur": 10,
     "shadowY": 4
    },
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "stretch"
-   }
+   "click": "none"
   },
   {
    "type": "frame",
-   "name": "Gum bubble",
-   "x": 24,
-   "y": 30,
-   "w": 108,
-   "h": 108,
+   "name": "Glass",
+   "x": 43,
+   "y": 22,
+   "w": 144,
+   "h": 144,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "shape": "morph",
-    "morphForms": "bubbly",
-    "morphTrigger": "beat",
-    "wobble": 0.45,
+    "shape": "circle",
     "fillType": "radial",
-    "fill": "#59ffffff",
-    "fill2": "#1fffffff",
-    "stroke": "#ccffffff",
+    "fill": "#1affffff",
+    "fill2": "#33dff3ff",
+    "stroke": "#b3ffffff",
     "strokeWidth": 2
+   },
+   "fx": {
+    "glow": 0.3,
+    "glowColor": "#40000000",
+    "blur": 10,
+    "shadowY": 3
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 101,
+   "y": 144,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ff4cc36a",
+    "fill2": "#ff4cc36a",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "bass",
+    "bounce": 1
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 72,
+   "y": 127,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#fff7efe2",
+    "fill2": "#fff7efe2",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "beat",
+    "bounce": 2
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 91,
+   "y": 127,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ffffc93a",
+    "fill2": "#ffffc93a",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "mid",
+    "bounce": 3
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 111,
+   "y": 127,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ff3b8ee6",
+    "fill2": "#ff3b8ee6",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "bass",
+    "bounce": 1
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 131,
+   "y": 127,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ffff8a3d",
+    "fill2": "#ffff8a3d",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "treble",
+    "bounce": 2
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 63,
+   "y": 111,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ffff8a3d",
+    "fill2": "#ffff8a3d",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "bass",
+    "bounce": 3
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 82,
+   "y": 111,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ffffc93a",
+    "fill2": "#ffffc93a",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "beat",
+    "bounce": 1
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 102,
+   "y": 111,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ffff8a3d",
+    "fill2": "#ffff8a3d",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "mid",
+    "bounce": 2
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 121,
+   "y": 111,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ff4cc36a",
+    "fill2": "#ff4cc36a",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "bass",
+    "bounce": 3
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 141,
+   "y": 111,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ff3b8ee6",
+    "fill2": "#ff3b8ee6",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "treble",
+    "bounce": 1
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 53,
+   "y": 94,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ffe63b2e",
+    "fill2": "#ffe63b2e",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "bass",
+    "bounce": 2
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 71,
+   "y": 94,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ffffc93a",
+    "fill2": "#ffffc93a",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "beat",
+    "bounce": 3
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 131,
+   "y": 94,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ffff8a3d",
+    "fill2": "#ffff8a3d",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "mid",
+    "bounce": 1
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 150,
+   "y": 94,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ffff8a3d",
+    "fill2": "#ffff8a3d",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "bass",
+    "bounce": 2
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 62,
+   "y": 78,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ffff6fae",
+    "fill2": "#ffff6fae",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "treble",
+    "bounce": 3
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 83,
+   "y": 78,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ffe63b2e",
+    "fill2": "#ffe63b2e",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "bass",
+    "bounce": 1
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 141,
+   "y": 78,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ffff8a3d",
+    "fill2": "#ffff8a3d",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "beat",
+    "bounce": 2
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 161,
+   "y": 78,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ffe63b2e",
+    "fill2": "#ffe63b2e",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "mid",
+    "bounce": 3
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 53,
+   "y": 61,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ff4cc36a",
+    "fill2": "#ff4cc36a",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "bass",
+    "bounce": 1
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 72,
+   "y": 61,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ffe63b2e",
+    "fill2": "#ffe63b2e",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "treble",
+    "bounce": 2
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 92,
+   "y": 61,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ffffc93a",
+    "fill2": "#ffffc93a",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "bass",
+    "bounce": 3
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 111,
+   "y": 61,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#fff7efe2",
+    "fill2": "#fff7efe2",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "beat",
+    "bounce": 1
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 131,
+   "y": 61,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ffff8a3d",
+    "fill2": "#ffff8a3d",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "mid",
+    "bounce": 2
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Gumball",
+   "x": 149,
+   "y": 61,
+   "w": 19,
+   "h": 19,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#fff7efe2",
+    "fill2": "#fff7efe2",
+    "strokeType": "none",
+    "gloss": 0.55,
+    "glossSize": 0.42,
+    "bevel": 0.35,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {
+    "source": "bass",
+    "bounce": 3
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Prize gumball",
+   "x": 84,
+   "y": 67,
+   "w": 62,
+   "h": 62,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "gloss": 0.5,
+    "borderWidth": 2,
+    "borderColor": "#e6ffffff",
+    "transition": "zoom",
+    "placeholder": "#ffff9ec8",
+    "placeholderImage": "asset:blank-neco"
+   },
+   "fx": {},
+   "react": {
+    "source": "bass",
+    "scale": 0.04
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Shine",
+   "x": 62,
+   "y": 36,
+   "w": 50,
+   "h": 34,
+   "rotation": -28,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "linear",
+    "angle": 160,
+    "fill": "#73ffffff",
+    "fill2": "#00ffffff",
+    "strokeType": "none"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
-   "type": "sticker",
-   "name": "Star",
-   "x": 24,
-   "y": 4,
+   "type": "frame",
+   "name": "Lid",
+   "x": 88,
+   "y": 10,
+   "w": 54,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "custom",
+    "path": "M0 18 C0 3.6 10.8 0 27 0 C43.2 0 54 3.6 54 18 Z",
+    "viewBox": "0 0 54 18",
+    "fillType": "linear",
+    "angle": 90,
+    "fill": "#ffc72a1f",
+    "fill2": "#ffef4f3f",
+    "fill3": "#ffc72a1f",
+    "strokeType": "none",
+    "gloss": 0.4,
+    "glossSize": 0.5
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Collar",
+   "x": 68,
+   "y": 162,
+   "w": 94,
+   "h": 12,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 5,
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#fff2f4f6",
+    "fill2": "#ff9aa2ab",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 62,
+   "y": 186,
    "w": 24,
    "h": 24,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "color": "#ffffffff",
-    "src": "builtin:sparkle"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {
-    "type": "pulse",
-    "speed": 0.7,
-    "amount": 2
-   },
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "top"
-   }
-  },
-  {
-   "type": "sticker",
-   "name": "Star 2",
-   "x": 340,
-   "y": 132,
-   "w": 20,
-   "h": 20,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "color": "#ffffffff",
-    "src": "builtin:sparkle"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {
-    "type": "pulse",
-    "speed": 0.9,
-    "amount": 2
-   },
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "right",
-    "v": "bottom"
-   }
-  },
-  {
-   "type": "sticker",
-   "name": "Star 3",
-   "x": 322,
-   "y": 8,
-   "w": 14,
-   "h": 14,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "color": "#fffff4b3",
-    "src": "builtin:sparkle"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {
-    "type": "pulse",
-    "speed": 1.1,
-    "amount": 2
-   },
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "right",
-    "v": "top"
-   }
-  },
-  {
-   "type": "cover",
-   "name": "Album art",
-   "x": 36,
-   "y": 42,
-   "w": 84,
-   "h": 84,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "shape": "circle",
-    "borderWidth": 3,
-    "borderColor": "#ffffffff",
-    "placeholder": "#ffffb3e0"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
-  },
-  {
-   "type": "text",
-   "name": "Title",
-   "x": 136,
-   "y": 35,
-   "w": 190,
-   "h": 24,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "font": "Fredoka",
-    "size": 18,
-    "weight": "600",
-    "color": "#ffffffff",
-    "text": "{title}"
-   },
-   "fx": {
-    "glow": 0.3,
-    "glowColor": "#88b03a7a"
-   },
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
-  },
-  {
-   "type": "text",
-   "name": "Artist",
-   "x": 136,
-   "y": 59,
-   "w": 190,
-   "h": 18,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "font": "Fredoka",
-    "size": 13,
-    "weight": "500",
-    "color": "#f2ffffff",
-    "text": "{artist}"
-   },
-   "fx": {
-    "glow": 0.25,
-    "glowColor": "#77b03a7a"
-   },
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
-  },
-  {
-   "type": "progress",
-   "name": "Progress",
-   "x": 136,
-   "y": 83,
-   "w": 190,
-   "h": 12,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "style": "bar",
-    "thickness": 6,
-    "color": "#ffffffff",
-    "color2": "#ffffffff",
-    "track": "#40ffffff",
-    "knob": false
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
-  },
-  {
-   "type": "button",
-   "name": "Previous",
-   "x": 136,
-   "y": 104,
-   "w": 26,
-   "h": 26,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
     "style": "plain",
-    "color": "#ffffffff",
+    "color": "#e6fff1e8",
+    "iconScale": 0.6,
     "action": "previous"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 168,
-   "y": 101,
-   "w": 32,
-   "h": 32,
+   "x": 95,
+   "y": 180,
+   "w": 40,
+   "h": 40,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "circle",
-    "color": "#ffff6fb5",
-    "bg": "#ffffffff",
+    "style": "glossy",
+    "bg": "#ffdfe4ea",
+    "color": "#ffa3261b",
+    "iconScale": 0.42,
+    "press": "spin",
     "action": "playpause"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
    "type": "button",
    "name": "Next",
-   "x": 206,
-   "y": 104,
-   "w": 26,
-   "h": 26,
+   "x": 144,
+   "y": 186,
+   "w": 24,
+   "h": 24,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#ffffffff",
+    "color": "#e6fff1e8",
+    "iconScale": 0.6,
     "action": "next"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
-   "type": "button",
-   "name": "Like",
-   "x": 306,
-   "y": 104,
-   "w": 26,
+   "type": "frame",
+   "name": "Price sticker",
+   "x": 62,
+   "y": 224,
+   "w": 106,
    "h": 26,
-   "rotation": 0,
+   "rotation": -2,
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "plain",
-    "color": "#ffffffff",
-    "activeColor": "#ffffffff",
-    "action": "like"
+    "shape": "rect",
+    "radius": 4,
+    "fillType": "solid",
+    "fill": "#fffff8ec",
+    "strokeType": "none"
+   },
+   "fx": {
+    "glow": 0.2,
+    "glowColor": "#4d000000",
+    "blur": 3,
+    "shadowY": 1
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 68,
+   "y": 224,
+   "w": 94,
+   "h": 16,
+   "rotation": -2,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Fredoka",
+    "size": 12,
+    "weight": "600",
+    "align": "center",
+    "color": "#ff6b1a14",
+    "text": "{title}"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "right",
-    "v": "center"
-   }
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 68,
+   "y": 238,
+   "w": 94,
+   "h": 12,
+   "rotation": -2,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Fredoka",
+    "size": 9,
+    "weight": "500",
+    "align": "center",
+    "color": "#ffa0665e",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
   }
  ],
  "window": {
   "songChange": "pulse",
-  "resize": "free",
-  "minWidth": 323,
-  "maxWidth": 760,
-  "minHeight": 168,
-  "maxHeight": 218
+  "clickEffect": "ring",
+  "clickColor": "#ccffffff",
+  "resize": "scale",
+  "minWidth": 161,
+  "maxWidth": 506
  }
 }
