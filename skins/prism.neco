@@ -2,299 +2,420 @@
  "format": "necos-miniplayer-skin",
  "version": 2,
  "meta": {
-  "name": "Prism",
+  "name": "Holo Card",
   "author": "Neco's Miniplayer",
-  "description": "A rainbow border that keeps turning, with a rainbow spectrum to match. Resize it freely.",
+  "description": "A holographic trading card: the foil turns slowly over its edge and its art, the song is the card's name, its length the stat in the corner and the time played the move's power.",
   "tags": [
-   "futuristic"
+   "futuristic",
+   "cute"
   ]
  },
  "canvas": {
-  "width": 388,
-  "height": 156
+  "width": 210,
+  "height": 264
  },
- "assets": {},
+ "assets": {
+  "blank-neco": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KPHBhdGggZD0iTTI3IDczIEMyMiA1OCAzMyA0MSA1MyAzOSBDNzIgMzcgODYgNDkgODUgNjMgQzg0IDcyIDc4IDc3IDY5IDc3IEwzNCA3NyBDMzAgNzcgMjggNzUuNSAyNyA3MyBaIiBmaWxsPSIjMWExZjNkIi8+CjxwYXRoIGQ9Ik0xNyA3NiBDMTMgNzAgMTQgNjIgMTggNTcgTDE3LjUgNDUuNSBDMTcuNCA0NCAxOC42IDQzLjQgMTkuNiA0NC4zIEwyNi41IDUwLjMgQzI5IDQ5LjYgMzIgNDkuNiAzNC42IDUwLjMgTDQxLjQgNDQuMyBDNDIuNCA0My40IDQzLjYgNDQgNDMuNSA0NS41IEw0My4yIDU3IEM0Ni42IDYxLjYgNDcuMyA2OSA0NCA3NSBDNDEuNiA3OC42IDM3IDgwIDMwLjUgODAgQzI0IDgwIDE5LjYgNzkgMTcgNzYgWiIgZmlsbD0iI2NiZDJmYSIgc3Ryb2tlPSIjY2JkMmZhIiBzdHJva2Utd2lkdGg9IjQuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTcgNzYgQzEzIDcwIDE0IDYyIDE4IDU3IEwxNy41IDQ1LjUgQzE3LjQgNDQgMTguNiA0My40IDE5LjYgNDQuMyBMMjYuNSA1MC4zIEMyOSA0OS42IDMyIDQ5LjYgMzQuNiA1MC4zIEw0MS40IDQ0LjMgQzQyLjQgNDMuNCA0My42IDQ0IDQzLjUgNDUuNSBMNDMuMiA1NyBDNDYuNiA2MS42IDQ3LjMgNjkgNDQgNzUgQzQxLjYgNzguNiAzNyA4MCAzMC41IDgwIEMyNCA4MCAxOS42IDc5IDE3IDc2IFoiIGZpbGw9IiMxYTFmM2QiLz4KPHBhdGggZD0iTTg0IDY0IEM5MCA3NCA4NCA4NSA2OCA4NiBDNTUgODYuOCA0NCA4NS42IDM2IDgzIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYTFmM2QiIHN0cm9rZS13aWR0aD0iNy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjY2JkMmZhIiBzdHJva2Utd2lkdGg9IjEuOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KPHBhdGggZD0iTTIyLjYgNjYuMyBRMjUuNCA2OC42IDI4LjIgNjYuMyIvPgo8cGF0aCBkPSJNMzMuNCA2Ni4zIFEzNi4yIDY4LjYgMzkgNjYuMyIvPgo8L2c+CjxwYXRoIGQ9Ik0yOS42IDcxIEwzMS40IDcxIEwzMC41IDcyLjIgWiIgZmlsbD0iI2NiZDJmYSIvPgo8ZyBmaWxsPSIjZmZmZmZmIj4KPHBhdGggZD0iTTYwIDE4IEg2OSBMNjEuNiAyNi40IEg2OS40IFYyOSBINTggTDY1LjQgMjAuNiBINjAgWiIgb3BhY2l0eT0iMC43NSIvPgo8cGF0aCBkPSJNNzIgMTAgSDc4IEw3MyAxNS42IEg3OC40IFYxNy40IEg3MC44IEw3NS44IDExLjggSDcyIFoiIG9wYWNpdHk9IjAuNSIvPgo8L2c+Cjwvc3ZnPg=="
+ },
  "elements": [
   {
    "type": "frame",
-   "name": "Panel",
+   "name": "Card",
    "x": 10,
    "y": 10,
-   "w": 368,
-   "h": 136,
+   "w": 190,
+   "h": 244,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "shape": "rect",
-    "radius": 26,
-    "fillType": "linear",
-    "angle": 160,
-    "fill": "#f5121019",
-    "fill2": "#f51b1726",
-    "strokeType": "conic",
-    "stroke": "#ffff5e7e",
-    "stroke2": "#ff5effc0",
-    "stroke3": "#ff6e7bff",
-    "strokeWidth": 3,
-    "strokeSpin": 3.5
+    "radius": 14,
+    "spin": 16,
+    "fillType": "conic",
+    "fill": "#ffffc2e0",
+    "fill2": "#ffb8f5e6",
+    "fill3": "#ffc9bcff",
+    "strokeType": "none",
+    "gloss": 0.2,
+    "glossSize": 0.4
    },
    "fx": {
-    "glow": 0.5,
-    "glowColor": "#77c08bff"
+    "glow": 0.4,
+    "glowColor": "#802a1f5c",
+    "blur": 12,
+    "shadowY": 5
    },
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "stretch"
-   }
+   "click": "none"
   },
   {
-   "type": "cover",
-   "name": "Album art",
-   "x": 32,
-   "y": 32,
-   "w": 92,
-   "h": 92,
+   "type": "frame",
+   "name": "Panel",
+   "x": 17,
+   "y": 17,
+   "w": 176,
+   "h": 230,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "shape": "rounded",
-    "radius": 18,
-    "placeholder": "#ff3a2f5a"
+    "shape": "rect",
+    "radius": 7,
+    "fillType": "linear",
+    "angle": 170,
+    "fill": "#ff222852",
+    "fill2": "#ff1a1f3d",
+    "strokeType": "none"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
    "type": "text",
-   "name": "Title",
-   "x": 140,
-   "y": 30,
-   "w": 216,
-   "h": 24,
+   "name": "Name",
+   "x": 27,
+   "y": 26,
+   "w": 116,
+   "h": 20,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "size": 17,
-    "weight": "700",
-    "color": "#ffffffff",
+    "font": "Manrope",
+    "size": 14,
+    "weight": "800",
+    "color": "#fff4f6ff",
+    "transition": "fade",
     "text": "{title}"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
-   "type": "text",
-   "name": "Artist",
-   "x": 140,
-   "y": 54,
-   "w": 216,
-   "h": 18,
+   "type": "sticker",
+   "name": "Stat note",
+   "x": 143,
+   "y": 30,
+   "w": 12,
+   "h": 13,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
+    "color": "#ffffc2e0",
+    "src": "builtin:note"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Stat",
+   "x": 155,
+   "y": 26,
+   "w": 29,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Manrope",
     "size": 12,
-    "color": "#ffbab4d6",
+    "weight": "800",
+    "align": "right",
+    "color": "#ffffc2e0",
+    "transition": "none",
+    "text": "{duration}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Art window",
+   "x": 25,
+   "y": 50,
+   "w": 160,
+   "h": 116,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 4,
+    "spin": 16,
+    "fillType": "conic",
+    "fill": "#ffffc2e0",
+    "fill2": "#ffb8f5e6",
+    "fill3": "#ffc9bcff",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Art",
+   "x": 28,
+   "y": 53,
+   "w": 154,
+   "h": 110,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 2,
+    "transition": "flip",
+    "placeholder": "#ffa9b4f0",
+    "placeholderImage": "asset:blank-neco"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Holo art",
+   "x": 28,
+   "y": 53,
+   "w": 154,
+   "h": 110,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 2,
+    "fillType": "conic",
+    "fill": "#33ffc2e0",
+    "fill2": "#26b8f5e6",
+    "fill3": "#33c9bcff",
+    "strokeType": "none",
+    "spin": 16
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Type line",
+   "x": 25,
+   "y": 170,
+   "w": 160,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 3,
+    "fillType": "linear",
+    "angle": 90,
+    "fill": "#40c9bcff",
+    "fill2": "#14ffc2e0",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Type",
+   "x": 31,
+   "y": 170,
+   "w": 130,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Manrope",
+    "size": 11,
+    "weight": "600",
+    "italic": true,
+    "color": "#ffb7bfe6",
+    "transition": "fade",
     "text": "{artist}"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
-   "type": "progress",
-   "name": "Progress",
-   "x": 140,
-   "y": 78,
-   "w": 216,
+   "type": "sticker",
+   "name": "Rarity",
+   "x": 167,
+   "y": 174,
+   "w": 12,
    "h": 12,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "bar",
-    "thickness": 5,
-    "color": "#ffff5e7e",
-    "color2": "#ff6e7bff",
-    "track": "#22ffffff",
-    "knob": true
+    "color": "#fff2c94c",
+    "src": "builtin:star"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
    "type": "button",
    "name": "Previous",
-   "x": 140,
-   "y": 97,
-   "w": 26,
-   "h": 26,
+   "x": 27,
+   "y": 200,
+   "w": 24,
+   "h": 24,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "plain",
-    "color": "#ffe8e4f5",
+    "style": "circle",
+    "bg": "#26f4f6ff",
+    "color": "#fff4f6ff",
+    "iconScale": 0.5,
     "action": "previous"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 172,
-   "y": 94,
-   "w": 32,
-   "h": 32,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "style": "circle",
-    "color": "#ff1b1726",
-    "bg": "#ffffffff",
-    "action": "playpause"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
-  },
-  {
-   "type": "button",
-   "name": "Next",
-   "x": 210,
-   "y": 97,
-   "w": 26,
-   "h": 26,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "style": "plain",
-    "color": "#ffe8e4f5",
-    "action": "next"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
-  },
-  {
-   "type": "visualizer",
-   "name": "Rainbow spectrum",
-   "x": 248,
-   "y": 96,
-   "w": 68,
-   "h": 28,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "style": "bars",
-    "bands": 10,
-    "rainbow": true,
-    "gap": 0.35,
-    "roundness": 1
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   },
-   "hideBelowW": 350
-  },
-  {
-   "type": "volume",
-   "name": "Volume",
-   "x": 328,
-   "y": 96,
+   "x": 55,
+   "y": 198,
    "w": 28,
    "h": 28,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "bubble",
-    "direction": "up",
-    "color": "#ffe8e4f5",
-    "bg": "#26ffffff",
-    "fillColor": "#ff5effc0",
-    "track": "#22ffffff",
-    "length": 72
+    "style": "circle",
+    "bg": "#ffff7ab3",
+    "color": "#ff1a1f3d",
+    "iconScale": 0.5,
+    "press": "pop",
+    "action": "playpause"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "right",
-    "v": "center"
-   }
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 87,
+   "y": 200,
+   "w": 24,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "bg": "#26f4f6ff",
+    "color": "#fff4f6ff",
+    "iconScale": 0.5,
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Power",
+   "x": 116,
+   "y": 196,
+   "w": 68,
+   "h": 32,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Manrope",
+    "size": 22,
+    "weight": "800",
+    "align": "right",
+    "color": "#fff4f6ff",
+    "transition": "none",
+    "text": "{position}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 27,
+   "y": 230,
+   "w": 156,
+   "h": 8,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "line",
+    "thickness": 2,
+    "color": "#ffffc2e0",
+    "color2": "#ffb8f5e6",
+    "track": "#26f4f6ff",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
   }
  ],
  "window": {
-  "resize": "free",
-  "minWidth": 330,
-  "maxWidth": 700,
-  "minHeight": 156,
-  "maxHeight": 200
+  "songChange": "shine",
+  "clickEffect": "sparkles",
+  "clickColor": "#ccffc2e0",
+  "resize": "scale",
+  "minWidth": 147,
+  "maxWidth": 462
  }
 }

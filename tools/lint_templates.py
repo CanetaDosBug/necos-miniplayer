@@ -34,7 +34,6 @@ EXEMPT = {
     "aurora": {"Aurora", "Aurora veil"},        # the northern lights fill the sky edge to edge
     "bass-orb": {"Rays"},                       # rays around the orb, reach the panel on purpose
     "neon-hud": {"Background spectrum"},
-    "ocean": {"Swell"},
     "cyber-glitch": {"Tracking noise"},           # the noise band runs across the whole screen
     "mini-bubble": {"Ring", "Album art", "Hover veil"},
     "jelly": {"Shimmer"},                       # the spectrum shimmers inside the jelly, over its layers
@@ -45,7 +44,6 @@ EXEMPT = {
     "aero-bubble": {"Ring"},                    # the progress ring goes around the play orb
     "chrome-y2k": {"Holo aura"},                # the liquid glow around the chrome body
     "neon-alley": {"Night"},                    # the shade over the photo, as big as it
-    "night-drive": {"Shade"},
 }
 # Content that is meant to sit lower or higher than the middle (scenery takes part of the panel).
 NOT_CENTERED = {
@@ -54,6 +52,7 @@ NOT_CENTERED = {
     "aurora": "the hills are ground along the bottom of the night sky",
     "classic-98": "the title bar takes the top of the window",
     "luna": "the title bar takes the top of the window",
+    "night-drive": "the road runs along the bottom of the night, under the sign",
 }
 # Objects drawn as a scene (a sleeve beside its record, a machine on its stand): there is no single
 # panel that holds everything, so the panel padding and centering checks don't apply. The rest does.
@@ -62,6 +61,7 @@ SCENES = {
     "bubblegum": "a glass globe on a stand: the controls are on the stand, the art inside the globe",
     "glossy-green": "a can standing up: the ring-pull is on its lid and the song is printed up its side",
     "midnight": "a building standing on its street: the door and the curb are at the bottom of the night",
+    "ocean": "a porthole and a life ring on a ship's wall, the brass plate under them",
     "matcha": "a tea tin under its lid: the seam fills in as the song plays, the controls are printed on the label",
 }
 # Compact players: an even ring of 8px around the content looks right at that size.

@@ -23,6 +23,14 @@ def photo(name):
     import base64
     with open(os.path.join(ASSETS, name), "rb") as f:
         return "data:image/jpeg;base64," + base64.b64encode(f.read()).decode()
+
+
+def svg_uri(svg):
+    """A small drawing (an arrow, a petal…) as the data: URI a player stores its images in."""
+    import base64
+    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
+
+
 AUTHOR = "Neco's Miniplayer"
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -225,20 +233,35 @@ skin("bass-orb", "Bass Orb", "A ball that pulses with the bass and sends out a w
     *controls(227, 116, "#ffd9ccff", play_bg="#ff7c3aed", play_color="#ffffffff", fx={"glow": 0.35, "glowColor": "#cc8b5cf6"}),
 ])
 
-# 5 ─ Prism (free resize) ───────────────────────────────────────────────────────────────────
-skin("prism", "Prism", "A rainbow border that keeps turning, with a rainbow spectrum to match. Resize it freely.",
-     ["futuristic"], 388, 156, [
-    frame("Panel", 10, 10, 368, 136, shape="rect", radius=26, fillType="linear", angle=160, fill="#f5121019", fill2="#f51b1726",
-          strokeType="conic", stroke="#ffff5e7e", stroke2="#ff5effc0", stroke3="#ff6e7bff", strokeWidth=3, strokeSpin=3.5,
-          fx={"glow": 0.5, "glowColor": "#77c08bff"}, pin=STRETCH),
-    cover("Album art", 32, 32, 92, 92, shape="rounded", radius=18, placeholder="#ff3a2f5a", pin=LEFT_MID),
-    text("Title", 140, 30, 216, 24, "{title}", size=17, weight="700", color="#ffffffff", pin=FILL_X),
-    text("Artist", 140, 54, 216, 18, "{artist}", size=12, color="#ffbab4d6", pin=FILL_X),
-    progress("Progress", 140, 78, 216, 12, style="bar", thickness=5, color="#ffff5e7e", color2="#ff6e7bff", track="#22ffffff", knob=True, pin=FILL_X),
-    *controls(140, 94, "#ffe8e4f5", play_bg="#ffffffff", play_color="#ff1b1726", small=26, big=32, pin=LEFT_MID),
-    viz("Rainbow spectrum", 248, 96, 68, 28, style="bars", bands=10, rainbow=True, gap=0.35, roundness=1, pin=FILL_X, hideBelowW=350),
-    volume("Volume", 328, 96, 28, style="bubble", direction="up", color="#ffe8e4f5", bg="#26ffffff", fillColor="#ff5effc0", track="#22ffffff", length=110, pin=RIGHT_MID),
-], window={"resize": "free", "minWidth": 330, "maxWidth": 700, "minHeight": 136, "maxHeight": 200})
+# 5 ─ Holo Card (a holographic trading card; id "prism") ─────────────────────────────────────
+# The foil turns slowly over the card's edge and its art; the song is the card's name, its length
+# the stat in the corner, the artist the type line and the time played the move's power. The art
+# window's corners follow the card's.
+HOLO = dict(fillType="conic", fill="#ffffc2e0", fill2="#ffb8f5e6", fill3="#ffc9bcff", strokeType="none")
+CARD_INK, CARD_SOFT, CARD_PANEL = "#fff4f6ff", "#ffb7bfe6", "#ff1a1f3d"
+skin("prism", "Holo Card", "A holographic trading card: the foil turns slowly over its edge and its art, the song is the card's name, its length the stat in the corner and the time played the move's power.",
+     ["futuristic", "cute"], 210, 264, [
+    frame("Card", 10, 10, 190, 244, shape="rect", radius=14, spin=16, **HOLO, gloss=0.2, glossSize=0.4,
+          fx={"glow": 0.4, "glowColor": "#802a1f5c", "blur": 12, "shadowY": 5}),
+    frame("Panel", 17, 17, 176, 230, shape="rect", radius=7, fillType="linear", angle=170, fill="#ff222852", fill2=CARD_PANEL, strokeType="none"),
+    text("Name", 27, 26, 116, 20, "{title}", font=GROTESK, size=14, weight="800", color=CARD_INK, transition="fade"),
+    sticker("Stat note", 143, 30, 12, 13, "builtin:note", color="#ffffc2e0"),
+    text("Stat", 155, 26, 29, 20, "{duration}", font=GROTESK, size=12, weight="800", align="right", color="#ffffc2e0", transition="none"),
+    frame("Art window", 25, 50, 160, 116, shape="rect", radius=4, spin=16, **HOLO),
+    cover("Art", 28, 53, 154, 110, shape="rounded", radius=2, transition="flip",
+          **blank("neco", "#ffa9b4f0", "#ff1a1f3d", accent="#ffffffff", base="#ffcbd2fa")),
+    frame("Holo art", 28, 53, 154, 110, shape="rect", radius=2, fillType="conic", fill="#33ffc2e0", fill2="#26b8f5e6", fill3="#33c9bcff",
+          strokeType="none", spin=16),
+    frame("Type line", 25, 170, 160, 20, shape="rect", radius=3, fillType="linear", angle=90, fill="#40c9bcff", fill2="#14ffc2e0",
+          strokeType="none"),
+    text("Type", 31, 170, 130, 20, "{artist}", font=GROTESK, size=11, weight="600", italic=True, color=CARD_SOFT, transition="fade"),
+    sticker("Rarity", 167, 174, 12, 12, "builtin:star", color="#fff2c94c"),
+    button("Previous", 27, 200, 24, "previous", style="circle", bg="#26f4f6ff", color=CARD_INK, iconScale=0.5),
+    button("Play / pause", 55, 198, 28, "playpause", style="circle", bg="#ffff7ab3", color="#ff1a1f3d", iconScale=0.5, press="pop"),
+    button("Next", 87, 200, 24, "next", style="circle", bg="#26f4f6ff", color=CARD_INK, iconScale=0.5),
+    text("Power", 116, 196, 68, 32, "{position}", font=GROTESK, size=22, weight="800", align="right", color=CARD_INK, transition="none"),
+    progress("Progress", 27, 230, 156, 8, style="line", thickness=2, color="#ffffc2e0", color2="#ffb8f5e6", track="#26f4f6ff", knob=False),
+], window={"songChange": "shine", "clickEffect": "sparkles", "clickColor": "#ccffc2e0"})
 
 # 6 ─ Frosted Glass (free resize) ───────────────────────────────────────────────────────────
 skin("frosted-glass", "Frosted Glass", "Real frosted glass on KDE Plasma. It doesn't listen to the audio, so it barely uses any CPU.",
@@ -678,20 +701,71 @@ skin("neon-sign", "Neon Sign", "A glowing neon tube sign that flickers ever so s
     button("Next", 211, 98, 26, "next", style="plain", color="#ffffffff", show="hover"),
 ])
 
-# 20 ─ Ocean ────────────────────────────────────────────────────────────────────────────────
-skin("ocean", "Ocean", "Waves at dusk inside a wavy frame, with bubbles rising to the surface.",
-     ["chill"], 380, 164, [
-    frame("Sea", 10, 10, 360, 144, shape="wave", bump=12, fillType="image", fillImage="asset:sea", fillBlur=0, fillDim=0.2,
-          stroke="#ff2f8bb5", strokeWidth=2, fx={"glow": 0.35, "glowColor": "#882f8bb5", "shadowY": 3}),
-    viz("Swell", 26, 114, 328, 26, style="wave", bands=36, color="#2260d0ff", color2="#1a60a0ff", lineWidth=1.5, fill=True),
-    particles("Bubbles", 20, 24, 340, 116, kind="bubbles", color="#aa9fe8ff", direction="up", rate=2, size=9, speed=20, beatBurst=True, burstCount=3),
-    cover("Album art", 30, 38, 88, 88, shape="circle", borderWidth=2, borderColor="#ff7fdcff", placeholder="#ff1f6f99"),
-    text("Title", 134, 34, 216, 22, "{title}", size=16, weight="700", color="#ffffffff", fx={"glow": 0.3, "glowColor": "#99001a2e", "blur": 6}),
-    text("Artist", 134, 56, 216, 18, "{artist}", size=12, color="#ff9fdcf0"),
-    progress("Progress", 134, 80, 216, 12, style="wave", thickness=5, color="#ff7fdcff", track="#267fdcff", knob=False),
-    *controls(134, 98, "#ffbfeeff", play_bg="#ff1f9fd0", play_color="#ffffffff", small=26, big=32, fx={"glow": 0.3, "glowColor": "#887fdcff"}),
-    volume("Volume", 254, 100, 28, w=96, style="slider", direction="right", color="#ffbfeeff", bg="#33000000", fillColor="#ff7fdcff", track="#337fdcff", length=110),
-], assets={"sea": photo("ocean-dusk.jpg")})
+# 20 ─ Porthole (a brass porthole in a ship's cabin; id "ocean") ────────────────────────────
+# The sea at dusk through a riveted brass porthole, bubbles rising past the glass and the waterline
+# filling in as the song plays. The album art is in the middle of the life ring hanging beside it,
+# three brass push buttons sit under the ring and the song is engraved on the brass plate.
+BRASS = dict(fillType="linear", angle=135, fill="#fff6dc94", fill2="#ffc0913f", fill3="#ff7d5622")
+BRASS_INK, BUOY_RED, BUOY_WHITE = "#ff4a3410", "#ffd8432f", "#fff6f1e6"
+
+
+def ring_rivets(cx, cy, r, n=12, s=7):
+    """Brass rivet heads spaced evenly round a circle."""
+    import math
+    return [frame("Rivet", cx + r * math.cos(2 * math.pi * k / n) - s / 2, cy + r * math.sin(2 * math.pi * k / n) - s / 2, s, s,
+                  shape="circle", fillType="radial", fill="#fffff0c0", fill2="#ff8a6326", strokeType="none") for k in range(n)]
+
+
+def arcs(r, c, spans, w):
+    """Arcs of a circle (radius r around c, c) between the given angles, in degrees."""
+    import math
+    d = []
+    for a0, a1 in spans:
+        p0 = (c + r * math.cos(math.radians(a0)), c + r * math.sin(math.radians(a0)))
+        p1 = (c + r * math.cos(math.radians(a1)), c + r * math.sin(math.radians(a1)))
+        d.append("M%.2f %.2f A%g %g 0 0 1 %.2f %.2f" % (p0[0], p0[1], r, r, p1[0], p1[1]))
+    return " ".join(d)
+
+
+PH = (110, 104, 80)     # the porthole's center and outer radius
+BUOY = (250, 84, 42)    # the life ring's
+skin("ocean", "Porthole", "The sea at dusk through a riveted brass porthole: bubbles rise past the glass, the waterline fills in as the song plays, and the album art hangs beside it in a life ring.",
+     ["chill"], 320, 264, [
+    frame("Hull", 10, 10, 300, 244, shape="rect", radius=16, fillType="linear", angle=160, fill="#ff2a5466", fill2="#ff1a3644", strokeType="none",
+          fx={"glow": 0.4, "glowColor": "#99000000", "blur": 14, "shadowY": 5}),
+    frame("Seams", 10, 10, 300, 244, shape="custom", path="M0 60 H300 M0 186 H300 M200 0 V60 M120 186 V244", viewBox="0 0 300 244",
+          fillType="none", stroke="#1f000000", strokeWidth=1.5),
+    frame("Porthole", PH[0] - PH[2], PH[1] - PH[2], PH[2] * 2, PH[2] * 2, shape="circle", strokeType="none", bevel=0.8, bevelSize=8, **BRASS,
+          fx={"glow": 0.4, "glowColor": "#99000000", "blur": 10, "shadowY": 4}),
+    frame("Inner ring", PH[0] - 64, PH[1] - 64, 128, 128, shape="circle", fillType="linear", angle=315, fill="#fff2d48a", fill2="#ff9a7030",
+          strokeType="none", bevel=0.7, bevelStyle="sunken", bevelSize=5),
+    frame("Sea", PH[0] - 57, PH[1] - 57, 114, 114, shape="circle", fillType="image", fillImage="asset:sea", fillBlur=0, fillDim=0.05,
+          stroke="#ff3a2a10", strokeWidth=2),
+    particles("Bubbles", PH[0] - 34, PH[1] - 40, 68, 88, kind="bubbles", color="#b3d8f4ff", direction="up", rate=2, size=7, speed=16,
+              beatBurst=True, burstCount=3),
+    progress("Waterline", PH[0] - 48, PH[1] + 8, 96, 14, style="wave", thickness=4, color="#ffe8f7ff", track="#59e8f7ff", knob=False),
+    frame("Glare", PH[0] - 46, PH[1] - 50, 60, 40, shape="circle", fillType="linear", angle=160, fill="#40ffffff", fill2="#00ffffff",
+          strokeType="none", rotation=-30),
+    *ring_rivets(PH[0], PH[1], 72),
+    frame("Peg", BUOY[0] - 5, 22, 10, 10, shape="circle", **dict(BRASS, strokeType="none")),
+    frame("Rope", BUOY[0] - 1, 30, 2, 14, shape="rect", radius=1, fillType="solid", fill="#ffd9c49a", strokeType="none"),
+    frame("Life ring", BUOY[0] - BUOY[2], BUOY[1] - BUOY[2], BUOY[2] * 2, BUOY[2] * 2, shape="circle", fillType="none", stroke=BUOY_WHITE,
+          strokeWidth=16, fx={"glow": 0.35, "glowColor": "#80000000", "blur": 8, "shadowY": 3}),
+    frame("Red bands", BUOY[0] - BUOY[2], BUOY[1] - BUOY[2], BUOY[2] * 2, BUOY[2] * 2, shape="custom",
+          path=arcs(34, 42, [(-70, -20), (20, 70), (110, 160), (200, 250)], 16), viewBox="0 0 84 84", fillType="none", stroke=BUOY_RED,
+          strokeWidth=16),
+    cover("Album art", BUOY[0] - 26, BUOY[1] - 26, 52, 52, shape="circle", transition="spin",
+          **blank("neco", "#ff9cc6dc", "#ff16354a", accent="#ffffffff", base="#ffc4dfec")),
+    button("Previous", 207, 141, 24, "previous", style="glossy", bg="#ffc9a04a", color=BRASS_INK, iconScale=0.46),
+    button("Play / pause", 235, 138, 30, "playpause", style="glossy", bg="#ffd9b25a", color=BRASS_INK, iconScale=0.46, press="pop"),
+    button("Next", 269, 141, 24, "next", style="glossy", bg="#ffc9a04a", color=BRASS_INK, iconScale=0.46),
+    frame("Name plate", 34, 198, 252, 40, shape="rect", radius=4, strokeType="none", bevel=0.6, bevelSize=3, **BRASS,
+          fx={"glow": 0.3, "glowColor": "#80000000", "blur": 6, "shadowY": 2}),
+    *[frame("Screw", x, 214, 8, 8, shape="circle", fillType="radial", fill="#ffe8c77a", fill2="#ff7d5622", strokeType="none") for x in (40, 272)],
+    text("Title", 50, 200, 220, 20, "{title}", font=SERIF, size=14, weight="700", align="center", color=BRASS_INK, outline="sunken",
+         outlineColor="#99fff3cf", transition="fade"),
+    text("Artist", 50, 219, 220, 16, "{artist}", font=SERIF, size=11, italic=True, align="center", color="#ff6e5020", transition="fade"),
+], window={"songChange": "wave", "songChangeStrength": 0.5, "clickEffect": "ring", "clickColor": "#99f6dc94"}, assets={"sea": photo("ocean-dusk.jpg")})
 
 # 21 ─ Pixel Retro ──────────────────────────────────────────────────────────────────────────
 P1, P2 = "#ff7cf3c9", "#ffff9ecb"
@@ -1566,30 +1640,38 @@ skin("glossy-blue", "Car Stereo", "A 2000s car stereo: gloss black, an ice-blue 
     *preset_row(120, 362, 106),
 ], window={"songChange": "flash", "songChangeColor": ICE, "songChangeStrength": 0.4, "clickEffect": "glow", "clickColor": "#996fd3ff"})
 
-# 51 ─ Night Drive (a city from above, at night) ───────────────────────────────────────────
-ND_CYAN, ND_PINK = "#ff46e8ff", "#ffff4fd8"
-skin("night-drive", "Night Drive", "A city seen from above at night, with neon type and a clock on the dash. For late drives and late songs.",
-     ["chill", "futuristic"], 388, 176, [
-    frame("City", 10, 10, 368, 156, shape="rect", radius=22, fillType="image", fillImage="asset:city", fillBlur=0, fillDim=0.2,
-          stroke="#5546e8ff", strokeWidth=1, fx={"glow": 0.4, "glowColor": "#6646e8ff", "blur": 16, "shadowY": 4}),
-    frame("Shade", 10, 10, 368, 156, shape="rect", radius=22, fillType="linear", angle=90, fill="#f0040610", fill2="#30040610",
-          strokeType="none"),
-    cover("Album art", 30, 34, 84, 84, shape="rounded", radius=10, borderWidth=1, borderColor="#8846e8ff", placeholder="#ff1a2340",
-          fx={"glow": 0.4, "glowColor": "#8846e8ff", "blur": 10}),
-    text("Label", 132, 30, 150, 13, "NOW CRUISING", font=TECH, size=9, weight="600", spacing=3, color=ND_CYAN, transition="none"),
-    text("Clock", 286, 28, 72, 17, "{time}", font=TECH, size=12, weight="600", align="right", color=ND_PINK, transition="none", overflow="elide",
-         fx={"glow": 0.5, "glowColor": "#99ff4fd8", "blur": 6}),
-    text("Title", 132, 46, 226, 24, "{title}", font=TECH, size=16, weight="700", color="#ffffffff", transition="scramble",
-         fx={"glow": 0.3, "glowColor": "#8846e8ff", "blur": 6}),
-    text("Artist", 132, 70, 226, 18, "{artist}", size=12, weight="500", color="#ffb9c6e6"),
-    progress("Progress", 132, 96, 226, 10, style="glow", thickness=3, color=ND_CYAN, color2=ND_PINK, track="#22ffffff", knob=False),
-    button("Previous", 132, 118, 26, "previous", style="plain", color="#ffe6f3ff", hover="glow"),
-    button("Play / pause", 164, 114, 34, "playpause", style="outline", color=ND_CYAN, iconScale=0.5, hover="glow",
-           fx={"glow": 0.5, "glowColor": "#9946e8ff", "blur": 8}),
-    button("Next", 204, 118, 26, "next", style="plain", color="#ffe6f3ff", hover="glow"),
-    volume("Volume", 252, 119, 24, w=72, style="slider", direction="right", color="#ffe6f3ff", fillColor=ND_CYAN, track="#33ffffff"),
-    button("Like", 334, 119, 24, "like", style="plain", color="#ccffffff", activeColor=ND_PINK),
-], window={"songChange": "split", "clickEffect": "ring", "clickColor": "#9946e8ff"}, assets={"city": photo("city-night.jpg")})
+# 51 ─ Highway Exit (an overhead exit sign at night; id "night-drive") ──────────────────────
+# The song is the destination, the artist the town after it, the exit number is the song's length
+# and the distance left is the time left. The arrow takes the exit (next song); under the sign
+# the lane dashes run and the shoulder line fills in as the song goes.
+EXIT_GREEN, EXIT_WHITE = "#ff0b6e3a", "#fffdfdf8"
+EXIT_ARROW = '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 48 48"><path transform="rotate(45 24 24)" d="M24 3 L41 21 H30.5 V45 H17.5 V21 H7 Z" fill="#fdfdf8"/></svg>'
+skin("night-drive", "Highway Exit", "An exit sign over the highway at night: the song is the destination, its length the exit number and the time left the distance. The arrow takes the exit to the next song.",
+     ["chill", "retro"], 388, 208, [
+    frame("Night", 10, 10, 368, 188, shape="rect", radius=20, fillType="linear", angle=180, fill="#ff070b17", fill2="#ff141c30", strokeType="none",
+          fx={"glow": 0.4, "glowColor": "#99000000", "blur": 14, "shadowY": 5}),
+    frame("Gantry", 10, 64, 368, 8, shape="custom", path="M0 1 H368 M0 7 H368 " + " ".join("M%d 1 L%d 7" % (x, x + 6) for x in range(0, 362, 12)),
+          viewBox="0 0 368 8", fillType="none", stroke="#ff3b4252", strokeWidth=1.2),
+    frame("Tab", 254, 28, 94, 27, shape="rect", radius=6, corners=[6, 6, 0, 0], fillType="solid", fill=EXIT_GREEN, stroke=EXIT_WHITE,
+          strokeWidth=2),
+    text("Exit number", 258, 30, 86, 22, "EXIT {duration}", font=GROTESK, size=13, weight="800", align="center", color=EXIT_WHITE,
+         transition="none"),
+    frame("Sign", 26, 50, 336, 106, shape="rect", radius=10, fillType="linear", angle=180, fill="#ff0e7a42", fill2="#ff0a6233",
+          strokeType="none", fx={"glow": 0.35, "glowColor": "#80000000", "blur": 10, "shadowY": 4}),
+    frame("Border", 30, 54, 328, 98, shape="rect", radius=7, fillType="none", stroke=EXIT_WHITE, strokeWidth=2.5),
+    text("Title", 46, 63, 232, 30, "{title}", font=GROTESK, size=22, weight="700", color=EXIT_WHITE, transition="slideleft"),
+    text("Artist", 46, 93, 232, 20, "{artist}", font=GROTESK, size=14, weight="600", color="#ffd4ecdc", transition="slideleft"),
+    button("Previous", 44, 121, 24, "previous", style="plain", color=EXIT_WHITE, iconScale=0.6),
+    button("Play / pause", 72, 119, 28, "playpause", style="outline", color=EXIT_WHITE, iconScale=0.5),
+    text("Distance", 110, 122, 90, 22, "{remaining}", font=GROTESK, size=14, weight="700", color=EXIT_WHITE, transition="none"),
+    button("Next", 288, 75, 56, "next", image="asset:exit-arrow", style="plain", iconScale=0.82, hover="lift", press="squish"),
+    frame("Road", 10, 160, 368, 38, shape="rect", radius=20, corners=[0, 0, 20, 20], fillType="linear", angle=180, fill="#ff22252d",
+          fill2="#ff15171d", strokeType="none"),
+    progress("Shoulder line", 26, 160, 336, 8, style="line", thickness=2, color="#fff2c230", color2="#fff2c230", track="#26f2c230", knob=False),
+    frame("Lane dashes", 26, 178, 336, 4, shape="custom", path="M0 2 H336", viewBox="0 0 336 4", fillType="none", stroke="#d9fdfdf8",
+          strokeWidth=3, dash="dashed", dashLength=5, dashGap=4, dashSpeed=1.5, react={"source": "beat", "opacity": 0.35}),
+], window={"songChange": "none", "clickEffect": "ring", "clickColor": "#99fdfdf8"},
+     assets={"exit-arrow": svg_uri(EXIT_ARROW)})
 
 # 52 ─ Neon Alley (a street of neon signs) ─────────────────────────────────────────────────
 NA_PINK = "#ffff3d8f"
@@ -1825,7 +1907,7 @@ LEFT_TOP, RIGHT_TOP, STRETCH_TOP = {"h": "left", "v": "top"}, {"h": "right", "v"
 # Cards and windows
 # The ones whose rows are already tight only grow; the rest can also get a bit narrower.
 for _id in ["fluffy-cloud", "neon-hud", "rgb-gamer", "aero-bubble", "lcd-deck", "lofi-cafe",
-            "ocean", "spooky"]:
+            "spooky"]:
     make_free(_id)
 for _id in ["bass-orb", "neon-sign", "sakura", "strawberry-milk", "pixel-retro"]:
     make_free(_id, min_w=0.85)
@@ -1847,7 +1929,6 @@ make_free("luna", title_bar=42, overrides={
 make_free("aero-meadow", min_w=0.85, overrides={"Screen": {"h": "stretch", "v": "center"}, "Status bar": {"h": "stretch", "v": "center"},
                                     "Notes": {"h": "right", "v": "center"}})
 make_free("webcore")
-make_free("night-drive")
 make_free("neon-alley")
 make_free("swiss")
 # Taller, the lyrics get the room: the song stays at the top and the progress at the bottom.
@@ -1856,11 +1937,11 @@ make_free("lyrics-card", min_w=0.85, max_w=1.8, max_h=1.5,
                      "Lyrics": STRETCH, "Progress": {"h": "stretch", "v": "bottom"}})
 # The players that were already resizable keep their own constraints; they only never get
 # shorter than designed (their rows would not fit).
-for _id in ["living-cover", "prism", "frosted-glass"]:
+for _id in ["living-cover", "frosted-glass"]:
     data = next(d for i, d in T if i == _id)
     data["window"]["minHeight"] = data["canvas"]["height"]
 # Objects: they scale as a whole
-for _id in ["matcha", "midnight", "aero-glass", "album-card", "aurora", "bubblegum", "clean-card", "cyber-glitch", "glossy-blue", "lakeside", "cassette", "jelly", "lava-lamp", "polaroid", "kitty-window", "pulse", "retro-radio", "sky-gadget", "glossy-green",
+for _id in ["matcha", "midnight", "night-drive", "ocean", "prism", "aero-glass", "album-card", "aurora", "bubblegum", "clean-card", "cyber-glitch", "glossy-blue", "lakeside", "cassette", "jelly", "lava-lamp", "polaroid", "kitty-window", "pulse", "retro-radio", "sky-gadget", "glossy-green",
             "pocket-mp3", "cd-player", "chrome-y2k", "glitter-profile"]:
     make_scale(_id)
 
