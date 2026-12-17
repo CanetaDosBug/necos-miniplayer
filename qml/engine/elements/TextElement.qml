@@ -124,7 +124,8 @@ ElementBase {
         ]
         // Layers only while needed: blurring in, or scrolling (the faded edges). Textures as sharp as
         // the screen shows them.
-        layer.enabled: root.inBlur > 0.01 || root.scrolling
+        // (not with the software renderer: it can't run the effects, and the text would vanish)
+        layer.enabled: (root.inBlur > 0.01 || root.scrolling) && lane.GraphicsInfo.api !== GraphicsInfo.Software
         layer.textureSize: Qt.size(Math.ceil(lane.width * root.texScale), Math.ceil(lane.height * root.texScale))
         layer.effect: root.inBlur > 0.01 ? blurEffect : fadeEffect
     Text {
