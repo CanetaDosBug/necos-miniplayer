@@ -37,6 +37,7 @@ EXEMPT = {
     "ocean": {"Swell"},
     "cyber-glitch": {"Tracking noise"},           # the noise band runs across the whole screen
     "mini-bubble": {"Ring", "Album art", "Hover veil"},
+    "jelly": {"Shimmer"},                       # the spectrum shimmers inside the jelly, over its layers
     "lava-lamp": {"Lava"},                      # blobs drift inside their box, never to its corners
     "terminal": {"Close", "Minimize", "Menu", "Path"},  # the title bar, like a real window's
     "classic-98": {"Caption", "Minimize", "Close", "Menu"},

@@ -833,21 +833,81 @@ skin("lava-lamp", "Lava Lamp", "Warm lava blobs drift around the album art, melt
     *controls(55, 208, "#ffffd2bd", play_bg="#ffff7a3d", play_color="#ff2a0b14", small=24, big=30, fx={"glow": 0.35, "glowColor": "#aaff7a3d"}),
 ])
 
-# 30 ─ Jelly (square-ish) ───────────────────────────────────────────────────────────────────
-skin("jelly", "Jelly", "A wobbly jelly around the album art that changes form on every beat: circle, flower, star.",
-     ["cute"], 240, 260, [
-    frame("Card", 10, 10, 220, 240, shape="rect", radius=40, fillType="linear", angle=160, fill="#ffeafff6", fill2="#fff3e8ff",
-          stroke="#ffd9c9ff", strokeWidth=2, fx={"glow": 0.3, "glowColor": "#55a37cff", "shadowY": 4}),
-    frame("Jelly", 66, 24, 108, 108, shape="morph", morphForms="floral", morphTrigger="beat", wobble=0.7, fillType="radial",
-          fill="#ffffc4e6", fill2="#ffff86c8", stroke="#ffffffff", strokeWidth=3, fx={"glow": 0.4, "glowColor": "#88ff86c8"}),
-    cover("Album art", 87, 45, 66, 66, shape="circle", borderWidth=3, borderColor="#ffffffff", placeholder="#ffc49bff"),
-    text("Title", 26, 142, 188, 22, "{title}", font=ROUND, size=16, weight="600", align="center", color="#ff5a3f73"),
-    text("Artist", 26, 164, 188, 17, "{artist}", font=ROUND, size=12, align="center", color="#ff9a83b0"),
-    progress("Progress", 60, 189, 120, 8, style="dots", thickness=6, color="#ffff86c8", track="#33a37cff"),
-    button("Like", 26, 206, 26, "like", style="plain", color="#ffb59bd6", activeColor="#ffff5ca8"),
-    *controls(73, 204, "#ff9a83b0", play_bg="#ffff86c8", play_color="#ffffffff", small=26, big=30),
-    volume("Volume", 186, 205, 28, style="bubble", direction="up", color="#ffb59bd6", bg="#1aa37cff", fillColor="#ffff86c8", track="#26a37cff", length=100),
-], window={"songChange": "pulse"})
+# 30 ─ Jelly (a layered jelly on a plate; id "jelly") ──────────────────────────────────────
+# Lemon, lime and strawberry layers turned out of a fluted mould. The whole jelly wobbles with
+# the bass (every layer shares one box, so they sway as one), the album art is the cherry on
+# top, and a soft spectrum shimmers through the middle layer.
+JELLY_W, JELLY_H = 124, 92
+
+
+def jelly_outline_x(y, w=JELLY_W, h=JELLY_H, top=14):
+    """Left edge of the mould's sides at height y (the sides lean in towards the top)."""
+    return top * (1 - y / h)
+
+
+def jelly_band(y0, y1, w=JELLY_W, h=JELLY_H, dome=10):
+    """One layer of the jelly between heights y0 and y1, with a rounded top when it starts at 0."""
+    l0, l1 = jelly_outline_x(max(y0, dome)), jelly_outline_x(y1)
+    if y0 == 0:
+        start = "M%g %g Q%g 0 %g 0 H%g Q%g 0 %g %g" % (l0, dome, l0, l0 + dome * 1.6, w - l0 - dome * 1.6, w - l0, w - l0, dome)
+    else:
+        start = "M%g %g H%g" % (l0, y0, w - l0)
+    bottom = "Q%g %g %g %g H%g Q%g %g %g %g" % (w, y1, w - 6, y1, 6, 0, y1, l1, y1 - 6) if y1 == h else "L%g %g H%g" % (w - l1, y1, l1)
+    if y1 == h:
+        return start + " L%g %g %s Z" % (w - l1, y1 - 6, bottom)
+    return start + " %s Z" % bottom
+
+
+def jelly_flutes(w=JELLY_W, h=JELLY_H):
+    """Highlights down the ridges the mould left."""
+    d = []
+    for f in (0.2, 0.4, 0.6, 0.8):
+        xt, xb = jelly_outline_x(14) + (w - 2 * jelly_outline_x(14)) * f, w * f
+        d.append("M%.1f 16 L%.1f %g" % (xt, xb, h - 8))
+    return " ".join(d)
+
+
+def gingham(w, h, step=20, across=False):
+    """Bands of a gingham cloth, down (or across) a w × h box; drawn both ways the crossings come
+    out darker, like woven checks."""
+    if across:
+        return " ".join("M0 %g H%g v%g H0 Z" % (y, w, step / 2) for y in range(4, int(h) - 4, step))
+    return " ".join("M%g 0 h%g V%g h-%g Z" % (x, step / 2, h, step / 2) for x in range(4, int(w) - 4, step))
+
+
+WOBBLE = {"type": "sway", "speed": 0.9, "amount": 0.5, "beatSync": True}
+JBOX = (58, 56, JELLY_W, JELLY_H)
+skin("jelly", "Jelly", "A layered jelly on a plate: lemon, lime and strawberry. It wobbles with the bass, and the album art is the cherry on top.",
+     ["cute"], 240, 264, [
+    frame("Placemat", 10, 10, 220, 244, shape="rect", radius=14, fillType="solid", fill="#fffff4f6", stroke="#fff3cfd9", strokeWidth=1,
+          fx={"glow": 0.3, "glowColor": "#4d5a2f4a", "blur": 12, "shadowY": 4}),
+    frame("Gingham", 20, 20, 200, 224, shape="custom", path=gingham(200, 224), viewBox="0 0 200 224", fillType="solid", fill="#14e8344e",
+          strokeType="none"),
+    frame("Gingham across", 20, 20, 200, 224, shape="custom", path=gingham(200, 224, across=True), viewBox="0 0 200 224",
+          fillType="solid", fill="#14e8344e", strokeType="none"),
+    frame("Plate", 22, 132, 196, 36, shape="circle", fillType="radial", fill="#fffdfcff", fill2="#ffe3dff0", stroke="#ffd2cce3", strokeWidth=1,
+          fx={"glow": 0.3, "glowColor": "#4d3a2a66", "blur": 10, "shadowY": 4}),
+    frame("Plate well", 44, 138, 152, 24, shape="circle", fillType="none", stroke="#ffe9e5f3", strokeWidth=1.5),
+    frame("Strawberry", *JBOX, shape="custom", path=jelly_band(60, JELLY_H), viewBox="0 0 %d %d" % (JELLY_W, JELLY_H), fillType="linear",
+          angle=180, fill="#f2f0566a", fill2="#f2c8304a", strokeType="none", anim=WOBBLE),
+    frame("Lime", *JBOX, shape="custom", path=jelly_band(30, 60), viewBox="0 0 %d %d" % (JELLY_W, JELLY_H), fillType="linear", angle=180,
+          fill="#e6a8e070", fill2="#e670c046", strokeType="none", anim=WOBBLE),
+    frame("Lemon", *JBOX, shape="custom", path=jelly_band(0, 30), viewBox="0 0 %d %d" % (JELLY_W, JELLY_H), fillType="linear", angle=180,
+          fill="#e6fff19a", fill2="#e6ffd84a", strokeType="none", anim=WOBBLE),
+    viz("Shimmer", JBOX[0] + 22, JBOX[1], JELLY_W - 44, JELLY_H, style="mirror", bands=12, color="#59ffffff", color2="#1affffff", gap=0.55, roundness=1, gain=0.45, anim=WOBBLE),
+    frame("Flutes", *JBOX, shape="custom", path=jelly_flutes(), viewBox="0 0 %d %d" % (JELLY_W, JELLY_H), fillType="none",
+          stroke="#47ffffff", strokeWidth=2, anim=WOBBLE),
+    frame("Stem", 118, 16, 22, 20, shape="custom", path="M2 20 C4 11 10 5 20 2", viewBox="0 0 22 20", fillType="none", stroke="#ff4d7a2a",
+          strokeWidth=2.5, anim=dict(WOBBLE, amount=0.9)),
+    cover("Cherry", 100, 26, 38, 38, shape="circle", gloss=0.55, borderWidth=2, borderColor="#ffc81e3c", transition="zoom",
+          **blank("neco", "#ffe8344e", "#ff5c0716", accent="#ffffffff", base="#ffff6b80"), anim=dict(WOBBLE, amount=0.9)),
+    text("Title", 26, 172, 188, 22, "{title}", font=ROUND, size=16, weight="600", align="center", color="#ff5a2f4a"),
+    text("Artist", 26, 193, 188, 17, "{artist}", font=ROUND, size=12, align="center", color="#ffa07a92"),
+    button("Like", 26, 212, 24, "like", style="plain", color="#ffc79bb3", activeColor="#ffe8344e", iconScale=0.6, press="bounce"),
+    *controls(74, 210, "#ffa07a92", play_bg="#ffe8344e", play_color="#ffffffff", small=24, big=28, gap=8),
+    volume("Volume", 190, 212, 24, style="bubble", direction="up", color="#ffc79bb3", bg="#1ae8344e", fillColor="#ffe8344e",
+           track="#26e8344e", length=110),
+], window={"songChange": "jelly"})
 
 # 31 ─ Polaroid (portrait) ──────────────────────────────────────────────────────────────────
 skin("polaroid", "Polaroid", "An instant photo of the album with a handwritten caption. Hover the photo for the controls.",
@@ -1235,26 +1295,53 @@ skin("lcd-deck", "LCD Deck", "A hi-fi stereo faceplate: brushed metal, an amber 
     button("Like", 300, 100, 22, "like", style="plain", color="#ff8a8f96", activeColor=AMBER),
 ], window={"songChange": "glitch", "songChangeStrength": 0.5, "clickEffect": "glow", "clickColor": AMBER})
 
-# 45 ─ Lakeside ─────────────────────────────────────────────────────────────────────────────
-skin("lakeside", "Lakeside", "Dusk over a still lake behind a pane of frosted glass. Quiet, for slow songs.",
-     ["chill", "minimal"], 388, 176, [
-    frame("Lake", 10, 10, 368, 156, shape="rect", radius=26, fillType="image", fillImage="asset:lake", fillBlur=0, fillDim=0.12,
-          stroke="#66ffffff", strokeWidth=1, fx={"glow": 0.4, "glowColor": "#99000000", "blur": 18, "shadowY": 6}),
-    frame("Glass", 26, 26, 336, 124, shape="rect", radius=18, fillType="linear", angle=180, fill="#40ffffff", fill2="#1affffff",
-          stroke="#66ffffff", strokeWidth=1, gloss=0.16, glossSize=0.3, innerGlow=0.2),
-    cover("Album art", 42, 42, 92, 92, shape="rounded", radius=14, gloss=0.2, placeholder="#ff8f9fbf",
-          fx={"glow": 0.3, "glowColor": "#66000000", "blur": 12, "shadowY": 3}),
-    text("Title", 150, 44, 196, 24, "{title}", font=AERO, size=17, weight="600", color="#ffffffff", transition="blur",
-         fx={"glow": 0.3, "glowColor": "#66000000", "blur": 6}),
-    text("Artist", 150, 68, 196, 18, "{artist}", font=AERO, size=12, color="#e6ffffff", transition="fade"),
-    progress("Progress", 150, 94, 196, 10, style="line", thickness=3, color="#ffffffff", color2="#ffffffff", track="#40ffffff", knob=False),
-    button("Previous", 150, 110, 24, "previous", style="plain", color="#e6ffffff"),
-    button("Play / pause", 180, 108, 28, "playpause", style="circle", bg="#40ffffff", color="#ffffffff", iconScale=0.5, hover="glow"),
-    button("Next", 214, 110, 24, "next", style="plain", color="#e6ffffff"),
-    button("Like", 290, 111, 22, "like", style="plain", color="#ccffffff", activeColor="#ffffb3c7"),
-    volume("Volume", 320, 108, 26, style="bubble", direction="up", color="#e6ffffff", bg="#26ffffff", fillColor="#ffffffff", track="#40ffffff", length=110),
-], window={"songChange": "colorwave", "songChangeStrength": 0.6, "clickEffect": "glow", "clickColor": "#ccffffff"},
-   assets={"lake": photo("lake-dusk.jpg")})
+# 45 ─ Lakeside (a postcard from the lake; id "lakeside") ─────────────────────────────────
+# The photo on the left, the writing side on the right: the album art is the stamp, the time is
+# the round postmark over it, and the song is written on the lines in pen.
+PEN, POST_GREY = "#ff27467f", "#b3394a63"
+
+
+def cancel_waves(w, h, n=4):
+    """The wavy lines a postmark machine prints beside the date ring."""
+    d = []
+    for i in range(n):
+        y = 4 + i * (h - 8) / (n - 1)
+        d.append("M0 %.1f " % y + " ".join("Q%.1f %.1f %.1f %.1f" % (x + 5, y - 3 if (x // 10) % 2 == 0 else y + 3, x + 10, y)
+                                           for x in range(0, int(w) - 9, 10)))
+    return " ".join(d)
+
+
+def ruled(w, ys):
+    return " ".join("M0 %g H%g" % (y, w) for y in ys)
+
+
+skin("lakeside", "Lakeside Postcard", "A postcard from the lake at dusk: the album art is the stamp, the time is the postmark, and the song is written on the lines in pen.",
+     ["chill", "cute"], 388, 232, [
+    frame("Card", 10, 10, 368, 212, shape="rect", radius=6, fillType="linear", angle=170, fill="#fff7f4ec", fill2="#ffece6d8",
+          stroke="#ffdcd3c0", strokeWidth=1, fx={"glow": 0.35, "glowColor": "#66000000", "blur": 12, "shadowY": 5}),
+    frame("Photo", 26, 26, 164, 180, shape="rect", radius=3, fillType="image", fillImage="asset:lake", fillBlur=0, fillDim=0,
+          stroke="#33000000", strokeWidth=0.5),
+    frame("Divider", 205, 34, 2, 164, shape="custom", path="M1 0 V164", viewBox="0 0 2 164", fillType="none", stroke="#40394a63",
+          strokeWidth=1),
+    frame("Perforations", 296, 26, 66, 78, shape="scallop", bump=5, fillType="solid", fill="#fffdfcf8", stroke="#1f000000", strokeWidth=0.5,
+          fx={"glow": 0.15, "glowColor": "#33000000", "blur": 3, "shadowY": 1}),
+    cover("Stamp", 303, 33, 52, 64, shape="rounded", radius=0, transition="fade",
+          **blank("neco", "#ff9fc3dc", "#ff22406e", accent="#fffdfcf8", base="#ffc2dcec")),
+    frame("Cancel lines", 216, 46, 56, 24, shape="custom", path=cancel_waves(56, 24), viewBox="0 0 56 24", fillType="none", stroke=POST_GREY,
+          strokeWidth=1.2),
+    frame("Postmark", 262, 30, 56, 56, shape="circle", fillType="none", stroke=POST_GREY, strokeWidth=1.5, rotation=-12),
+    text("Postmark time", 266, 46, 48, 24, "{position}", font=MONO, size=13, weight="700", align="center", color=POST_GREY, rotation=-12,
+         transition="none"),
+    text("Title", 218, 104, 144, 27, "{title}", font=SCRIPT, size=17, color=PEN),
+    text("Artist", 218, 134, 144, 20, "{artist}", font=COMIC, size=14, weight="700", color=PEN),
+    frame("Lines", 216, 130, 146, 60, shape="custom", path=ruled(146, (1, 28, 58)), viewBox="0 0 146 60", fillType="none",
+          stroke="#33394a63", strokeWidth=1),
+    button("Previous", 218, 160, 24, "previous", style="plain", color=PEN, iconScale=0.6),
+    button("Play / pause", 246, 158, 28, "playpause", style="outline", color=PEN, iconScale=0.5),
+    button("Next", 278, 160, 24, "next", style="plain", color=PEN, iconScale=0.6),
+    button("Like", 338, 160, 24, "like", style="plain", color=PEN, activeColor="#ffd8435a", iconScale=0.6, press="bounce"),
+    progress("Progress", 216, 186, 146, 8, style="line", thickness=2, color=PEN, color2=PEN, track="#00000000", knob=False),
+], window={"songChange": "none", "clickEffect": "none"}, assets={"lake": photo("lake-dusk.jpg")})
 
 # =============================================================================================
 # 2000s devices and the old web, and the themes that had few players
@@ -1652,7 +1739,7 @@ def make_scale(id_, min_k=0.7, max_k=2.2):
 LEFT_TOP, RIGHT_TOP, STRETCH_TOP = {"h": "left", "v": "top"}, {"h": "right", "v": "top"}, {"h": "stretch", "v": "top"}
 # Cards and windows
 # The ones whose rows are already tight only grow; the rest can also get a bit narrower.
-for _id in ["fluffy-cloud", "neon-hud", "rgb-gamer", "lakeside", "aero-bubble", "lcd-deck", "lofi-cafe",
+for _id in ["fluffy-cloud", "neon-hud", "rgb-gamer", "aero-bubble", "lcd-deck", "lofi-cafe",
             "midnight", "ocean", "spooky"]:
     make_free(_id)
 for _id in ["bass-orb", "neon-sign", "sakura", "strawberry-milk", "matcha", "pixel-retro"]:
@@ -1681,7 +1768,7 @@ for _id in ["living-cover", "prism", "frosted-glass"]:
     data = next(d for i, d in T if i == _id)
     data["window"]["minHeight"] = data["canvas"]["height"]
 # Objects: they scale as a whole
-for _id in ["aero-glass", "album-card", "aurora", "bubblegum", "clean-card", "cyber-glitch", "glossy-blue", "cassette", "jelly", "lava-lamp", "polaroid", "kitty-window", "pulse", "retro-radio", "sky-gadget", "glossy-green",
+for _id in ["aero-glass", "album-card", "aurora", "bubblegum", "clean-card", "cyber-glitch", "glossy-blue", "lakeside", "cassette", "jelly", "lava-lamp", "polaroid", "kitty-window", "pulse", "retro-radio", "sky-gadget", "glossy-green",
             "pocket-mp3", "cd-player", "chrome-y2k", "glitter-profile"]:
     make_scale(_id)
 
