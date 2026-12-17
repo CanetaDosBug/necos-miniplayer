@@ -2408,6 +2408,26 @@ Clique em Adicionar ✨</translation>
         <translation>Procurar no YouTube</translation>
     </message>
     <message>
+        <source>Lyrics</source>
+        <translation>Letra</translation>
+    </message>
+    <message>
+        <source>Show them 0.25 s earlier</source>
+        <translation>Mostrar 0,25 s antes</translation>
+    </message>
+    <message>
+        <source>Show them 0.25 s later</source>
+        <translation>Mostrar 0,25 s depois</translation>
+    </message>
+    <message>
+        <source>Original timing</source>
+        <translation>Tempo original</translation>
+    </message>
+    <message>
+        <source>Search for them again</source>
+        <translation>Buscar a letra de novo</translation>
+    </message>
+    <message>
         <source>Sleep timer</source>
         <translation>Timer pra dormir</translation>
     </message>
@@ -2458,6 +2478,14 @@ Clique em Adicionar ✨</translation>
     <message>
         <source>Quit</source>
         <translation>Sair</translation>
+    </message>
+    <message>
+        <source>Original timing (now %1 s later)</source>
+        <translation>Tempo original (agora %1 s depois)</translation>
+    </message>
+    <message>
+        <source>Original timing (now %1 s earlier)</source>
+        <translation>Tempo original (agora %1 s antes)</translation>
     </message>
     <message numerus="yes">
         <source>Off (%n min left)</source>
@@ -3949,20 +3977,8 @@ Clique em Adicionar ✨</translation>
         <translation>A letra da música, linha por linha, no tempo certo. Ligue em Configurações → Música.</translation>
     </message>
     <message>
-        <source>Only the line being sung</source>
-        <translation>Só a linha que está sendo cantada</translation>
-    </message>
-    <message>
-        <source>The line before, the one being sung and the next</source>
-        <translation>A linha anterior, a que está sendo cantada e a próxima</translation>
-    </message>
-    <message>
         <source>Color of the line being sung</source>
         <translation>Cor da linha cantada</translation>
-    </message>
-    <message>
-        <source>Color of the other lines</source>
-        <translation>Cor das outras linhas</translation>
     </message>
     <message>
         <source>Size of the other lines</source>
@@ -3971,10 +3987,6 @@ Clique em Adicionar ✨</translation>
     <message>
         <source>When a line does not fit</source>
         <translation>Se uma linha não couber</translation>
-    </message>
-    <message>
-        <source>Light up the words as they are sung</source>
-        <translation>Acender as palavras conforme são cantadas</translation>
     </message>
     <message>
         <source>Color of the words already sung</source>
@@ -4031,6 +4043,158 @@ Clique em Adicionar ✨</translation>
     <message>
         <source>Play the player&apos;s click effect</source>
         <translation>Tocar o efeito de clique do player</translation>
+    </message>
+    <message>
+        <source>Lines shown before the one being sung</source>
+        <translation>Linhas antes da que está sendo cantada</translation>
+    </message>
+    <message>
+        <source>Lines shown after it</source>
+        <translation>Linhas depois dela</translation>
+    </message>
+    <message>
+        <source>0 and 0: only the line being sung, changing with a transition</source>
+        <translation>0 e 0: só a linha cantada, trocando com uma transição</translation>
+    </message>
+    <message>
+        <source>Lyrics without timing</source>
+        <translation>Letras sem tempo marcado</translation>
+    </message>
+    <message>
+        <source>Scroll slowly with the song</source>
+        <translation>Rolar devagar junto com a música</translation>
+    </message>
+    <message>
+        <source>Show the first lines</source>
+        <translation>Mostrar as primeiras linhas</translation>
+    </message>
+    <message>
+        <source>Don&apos;t show them</source>
+        <translation>Não mostrar</translation>
+    </message>
+    <message>
+        <source>All caps</source>
+        <translation>Tudo em maiúsculas</translation>
+    </message>
+    <message>
+        <source>Color of the lines to come</source>
+        <translation>Cor das próximas linhas</translation>
+    </message>
+    <message>
+        <source>Color of the lines already sung (optional)</source>
+        <translation>Cor das linhas já cantadas (opcional)</translation>
+    </message>
+    <message>
+        <source>Continue on the next line</source>
+        <translation>Continuar na linha de baixo</translation>
+    </message>
+    <message>
+        <source>Space between lines</source>
+        <translation>Espaço entre as linhas</translation>
+    </message>
+    <message>
+        <source>Line being sung sits</source>
+        <translation>A linha cantada fica</translation>
+    </message>
+    <message>
+        <source>In the middle</source>
+        <translation>No meio</translation>
+    </message>
+    <message>
+        <source>In the upper third</source>
+        <translation>No terço de cima</translation>
+    </message>
+    <message>
+        <source>Fade the lines at the edges</source>
+        <translation>Esmaecer as linhas nas bordas</translation>
+    </message>
+    <message>
+        <source>Lines further away fade</source>
+        <translation>Linhas mais distantes esmaecem</translation>
+    </message>
+    <message>
+        <source>Light up the words</source>
+        <translation>Acender as palavras</translation>
+    </message>
+    <message>
+        <source>As they are sung (word by word when the lyrics know)</source>
+        <translation>Conforme são cantadas (palavra por palavra quando a letra sabe)</translation>
+    </message>
+    <message>
+        <source>A smooth sweep along the line</source>
+        <translation>Uma varredura suave pela linha</translation>
+    </message>
+    <message>
+        <source>One word at a time</source>
+        <translation>Uma palavra de cada vez</translation>
+    </message>
+    <message>
+        <source>The whole line at once</source>
+        <translation>A linha inteira de uma vez</translation>
+    </message>
+    <message>
+        <source>Don&apos;t light up</source>
+        <translation>Não acender</translation>
+    </message>
+    <message>
+        <source>Softness of the light&apos;s edge</source>
+        <translation>Suavidade da borda da luz</translation>
+    </message>
+    <message>
+        <source>Glow of the sung words</source>
+        <translation>Brilho das palavras cantadas</translation>
+    </message>
+    <message>
+        <source>Blur the other lines</source>
+        <translation>Desfocar as outras linhas</translation>
+    </message>
+    <message>
+        <source>Scroll smoothly</source>
+        <translation>Rolar suavemente</translation>
+    </message>
+    <message>
+        <source>Jump</source>
+        <translation>Pular</translation>
+    </message>
+    <message>
+        <source>Scroll length (ms)</source>
+        <translation>Duração da rolagem (ms)</translation>
+    </message>
+    <message>
+        <source>Scroll motion</source>
+        <translation>Movimento da rolagem</translation>
+    </message>
+    <message>
+        <source>Smooth</source>
+        <translation>Suave</translation>
+    </message>
+    <message>
+        <source>Gentle bounce</source>
+        <translation>Quique leve</translation>
+    </message>
+    <message>
+        <source>Steady</source>
+        <translation>Constante</translation>
+    </message>
+    <message>
+        <source>Lines follow one another (ripple)</source>
+        <translation>Linhas seguem uma à outra (ondinha)</translation>
+    </message>
+    <message>
+        <source>During long breaks</source>
+        <translation>Nas pausas longas</translation>
+    </message>
+    <message>
+        <source>Three dots fill up</source>
+        <translation>Três pontinhos se enchem</translation>
+    </message>
+    <message>
+        <source>A music note</source>
+        <translation>Uma nota musical</translation>
+    </message>
+    <message>
+        <source>A break is long from (seconds)</source>
+        <translation>Pausa longa a partir de (segundos)</translation>
     </message>
     <message>
         <source>Sway (fixed base)</source>
@@ -4370,6 +4534,22 @@ Clique em Adicionar ✨</translation>
     <message>
         <source>Apps show up here as soon as they play something.</source>
         <translation>Os apps aparecem aqui assim que tocam alguma coisa.</translation>
+    </message>
+    <message>
+        <source>Lyrics timing: on time</source>
+        <translation>Tempo da letra: no ritmo certo</translation>
+    </message>
+    <message>
+        <source>Lyrics timing: %1 s later</source>
+        <translation>Tempo da letra: %1 s depois</translation>
+    </message>
+    <message>
+        <source>Lyrics timing: %1 s earlier</source>
+        <translation>Tempo da letra: %1 s antes</translation>
+    </message>
+    <message>
+        <source>If the lyrics always run ahead of the singing (or behind it), move them here. A single song can be fixed from the player&apos;s menu: This song → Lyrics.</source>
+        <translation>Se a letra sempre vem antes do canto (ou depois), ajuste aqui. Pra acertar só uma música, use o menu do player: Esta música → Letra.</translation>
     </message>
     <message>
         <source>Platform: %1</source>
