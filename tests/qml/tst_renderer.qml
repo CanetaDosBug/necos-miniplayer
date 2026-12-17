@@ -67,7 +67,8 @@ TestCase {
                 lyr = r.hostAt(i).content;
         verify(lyr, "the lyrics element");
         tryCompare(lyr, "currentLine", n.demoLines[1]);
-        compare(lyr.previousLine, n.demoLines[0]);
+        compare(lyr.items[lyr.focusIndex - 1].text, n.demoLines[0]);
+        compare(lyr.items[lyr.focusIndex + 1].text, n.demoLines[2]);
         compare(lyr.hint, ""); // the player itself never explains
         verify(!lyr.offHint);
     }

@@ -236,7 +236,10 @@ ElementBase {
         styleColor: label.styleColor
         verticalAlignment: label.verticalAlignment
         horizontalAlignment: root.v("align") === "center" ? Text.AlignHCenter : root.v("align") === "right" ? Text.AlignRight : Text.AlignLeft
-        elide: Text.ElideRight
+        // Leaves looking like it did: shrunk if it was shrunk, never cut when it wasn't.
+        elide: root.overflowMode === "marquee" || root.overflowMode === "elide" ? Text.ElideRight : Text.ElideNone
+        fontSizeMode: label.fontSizeMode
+        minimumPixelSize: label.minimumPixelSize
         wrapMode: label.wrapMode
         maximumLineCount: label.maximumLineCount
         lineHeight: label.lineHeight

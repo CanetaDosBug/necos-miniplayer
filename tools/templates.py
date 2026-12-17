@@ -634,7 +634,7 @@ skin("album-card", "Album Card", "A portrait card: big album art over its own bl
 ], window={"resize": "scale", "minWidth": 170, "maxWidth": 400})
 
 # Lyrics Card (resizes freely) ─────────────────────────────────────────────────────────────
-# Sing along: three lines of synced lyrics over the blurred album art; the line being sung
+# Sing along: synced lyrics scrolling over the blurred album art; the line being sung
 # lights up word by word. The song itself is a small header, the controls a single button.
 skin("lyrics-card", "Lyrics Card", "Sing along: the lyrics of the song over its blurred album art, lighting up as they are sung. Turn lyrics on in Settings → Music.",
      ["chill", "minimal"], 380, 240, [
@@ -645,8 +645,9 @@ skin("lyrics-card", "Lyrics Card", "Sing along: the lyrics of the song over its 
     text("Artist", 84, 50, 206, 18, "{artist}", size=12, font=GROTESK, color="auto:light/75"),
     button("Play / pause", 318, 31, 36, "playpause", style="circle", bg="#ffffffff", color="auto:dark",
            fx={"glow": 0.3, "glowColor": "#66000000"}),
-    lyrics("Lyrics", 26, 84, 328, 104, lines="3", font=GROTESK, size=20, weight="700", color="#a6ffffff", otherColor="#59ffffff",
-           otherScale=0.7, align="center", karaoke=True, karaokeColor="#ffffffff", transition="slide", transitionTime=360),
+    lyrics("Lyrics", 26, 84, 328, 104, linesBefore=1, linesAfter=2, font=GROTESK, size=20, weight="700", color="#a6ffffff",
+           otherColor="#59ffffff", otherScale=0.7, align="center", overflow="wrap", focus="upper", lineSpacing=0.3,
+           highlight="auto", karaokeColor="#ffffffff"),
     progress("Progress", 32, 200, 316, 14, style="line", thickness=3, color="auto:light", color2="auto:light", track="auto:light/20",
              knob=True, knobColor="#ffffffff", knobSize=1.2),
 ], window={"songChange": "pulse", "songChangeStrength": 0.6})

@@ -321,12 +321,13 @@ def check(els, CW, CH, sid, skin, designed):
             if not designed and e["w"] < e.get("designedW", e["w"]) - 0.5 and e["w"] < size * 2.5 and pr.get("overflow", "marquee") != "elide":
                 problems.append(f"text '{e['name']}' is only {e['w']:g}px wide (hide it below a width, or keep it wider)")
         if e["type"] == "lyrics":
-            # The line being sung, and (3 lines) the smaller ones around it, as LyricsElement lays them out.
+            # The line being sung, and at least one smaller line on each side that shows any, as
+            # LyricsElement lays them out (more lines fade out at the edges).
             size = pr.get("size", 18)
             other = max(1, size * pr.get("otherScale", 0.78))
             need = math.ceil(size * 1.4)
-            if str(pr.get("lines", "3")) == "3":
-                need += 2 * (math.ceil(other * 1.4) + round(size * 0.25))
+            around = min(1, pr.get("linesBefore", 1)) + min(1, pr.get("linesAfter", 1))
+            need += around * (math.ceil(other * 1.4) + round(size * pr.get("lineSpacing", 0.35)))
             if e["h"] + 0.5 < need:
                 problems.append(f"lyrics '{e['name']}' is {e['h']:g}px tall but its lines need {need}px")
             font = pr.get("font", "")

@@ -60,6 +60,36 @@ void migrateFromV1(QJsonObject &el)
     el[QStringLiteral("props")] = props;
 }
 
+// Lyrics before 1.4: "lines" ("1" or "3") became how many lines before/after, and the
+// "karaoke" switch the kind of highlight.
+void migrateLyrics(QJsonObject &el)
+{
+    if (el.value(QStringLiteral("type")).toString() != QLatin1String("lyrics"))
+        return;
+    QJsonObject props = el.value(QStringLiteral("props")).toObject();
+    if (!props.contains(QStringLiteral("lines")) && !props.contains(QStringLiteral("karaoke")))
+        return;
+    // Those players cut or shrank long lines: they keep doing so.
+    if (!props.contains(QStringLiteral("overflow")))
+        props[QStringLiteral("overflow")] = QStringLiteral("shrink");
+    if (props.contains(QStringLiteral("lines"))) {
+        const int around = props.value(QStringLiteral("lines")).toString() == QLatin1String("1") ? 0 : 1;
+        if (!props.contains(QStringLiteral("linesBefore")))
+            props[QStringLiteral("linesBefore")] = around;
+        if (!props.contains(QStringLiteral("linesAfter")))
+            props[QStringLiteral("linesAfter")] = around;
+        props.remove(QStringLiteral("lines"));
+    }
+    if (props.contains(QStringLiteral("karaoke"))) {
+        if (!props.contains(QStringLiteral("highlight")))
+            props[QStringLiteral("highlight")] = props.value(QStringLiteral("karaoke")).toBool() ? QStringLiteral("auto") : QStringLiteral("none");
+        props.remove(QStringLiteral("karaoke"));
+    } else if (!props.contains(QStringLiteral("highlight"))) {
+        props[QStringLiteral("highlight")] = QStringLiteral("none"); // it was off unless turned on
+    }
+    el[QStringLiteral("props")] = props;
+}
+
 // Order in which the built-in templates appear in the gallery.
 const QStringList kBuiltinOrder = {
     QStringLiteral("fluffy-cloud"), QStringLiteral("neon-hud"), QStringLiteral("living-cover"), QStringLiteral("album-card"),
@@ -473,7 +503,12 @@ const QHash<QString, Ranges> &numberRanges()
             {QStringLiteral("iconScale"), {0, 3}}}},
         {QStringLiteral("lyrics"), {
             {QStringLiteral("size"), {1, 400}}, {QStringLiteral("otherScale"), {0.1, 2}},
-            {QStringLiteral("transitionTime"), {0, 10000}}}},
+            {QStringLiteral("transitionTime"), {0, 10000}}, {QStringLiteral("linesBefore"), {0, 10}},
+            {QStringLiteral("linesAfter"), {0, 10}}, {QStringLiteral("spacing"), {-50, 200}},
+            {QStringLiteral("lineSpacing"), {0, 5}}, {QStringLiteral("distanceDim"), {0, 1}},
+            {QStringLiteral("sweepSoftness"), {0, 4}}, {QStringLiteral("glow"), {0, 1}},
+            {QStringLiteral("distanceBlur"), {0, 1}}, {QStringLiteral("scrollTime"), {0, 5000}},
+            {QStringLiteral("gapMin"), {0.5, 60}}}},
         {QStringLiteral("fx"), {
             {QStringLiteral("glow"), {0, 1}}, {QStringLiteral("blur"), {0, 80}}, {QStringLiteral("spread"), {0, 1}},
             {QStringLiteral("shadowX"), {-400, 400}}, {QStringLiteral("shadowY"), {-400, 400}}}},
@@ -1030,6 +1065,7 @@ QString SkinManager::validate(QJsonObject &skin)
         }
         if (version < 2)
             migrateFromV1(el);
+        migrateLyrics(el);
         // The numbers inside: props by element type, the others by their own table.
         el[QStringLiteral("props")] = clampNumbers(el.value(QStringLiteral("props")).toObject(), el.value(QStringLiteral("type")).toString());
         for (const auto &k : {QStringLiteral("fx"), QStringLiteral("react"), QStringLiteral("anim")})

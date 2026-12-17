@@ -1,24 +1,83 @@
 import QtQuick
+import "Schema.js" as Schema
 
-// Lyrics: the line being sung (alone, or between the one before and the next), following the
-// song. Every line is a regular text element, so it changes with the same transitions texts
-// have; "light up the words" paints the sung part of the line in another color as it goes.
+// Lyrics, following the song. With lines around the one being sung, they scroll like a list: every
+// line keeps its own place, glides up as the song goes on, grows when it is sung and lights up
+// word by word (or with an estimate of the singing when the lyrics have no word timing). With only
+// the line being sung, it changes with the text transitions instead.
 ElementBase {
     id: root
 
-    readonly property bool three: String(raw("lines")) === "3"
+    // ---- settings (players made before 1.4 say "lines": "1"/"3" and "karaoke": true/false) ----
+    function intSetting(key, legacy, lo, hi) {
+        const x = p[key];
+        const n = x === undefined || x === null ? legacy : Number(x);
+        return Math.max(lo, Math.min(hi, Math.round(isFinite(n) ? n : legacy)));
+    }
+    function numSetting(key, lo, hi) {
+        const n = Number(raw(key));
+        return Math.max(lo, Math.min(hi, isFinite(n) ? n : Number(Schema.def("lyrics", key))));
+    }
+    readonly property int linesBefore: intSetting("linesBefore", p.lines === "1" ? 0 : 1, 0, 10)
+    readonly property int linesAfter: intSetting("linesAfter", p.lines === "1" ? 0 : 1, 0, 10)
+    readonly property bool oneLine: linesBefore === 0 && linesAfter === 0
+    readonly property string highlight: p.highlight !== undefined && p.highlight !== null ? String(p.highlight)
+                                      : p.karaoke === true ? "auto" : p.karaoke === false ? "none" : String(raw("highlight"))
+    readonly property string overflowMode: String(raw("overflow"))
+    readonly property string align: String(raw("align"))
+    readonly property real mainSize: Math.max(1, Math.min(400, v("size")))
+    readonly property real otherScale: Math.max(0.1, Math.min(2, v("otherScale")))
+    readonly property color mainColor: v("color")
+    readonly property color otherColor: v("otherColor")
+    readonly property color pastColor: { const c = v("pastColor"); return c ? c : otherColor; }
+    readonly property color litColor: v("karaokeColor")
+    readonly property real lineSpacing: numSetting("lineSpacing", 0, 5) * mainSize
+    readonly property bool upperFocus: raw("focus") === "upper"
+    readonly property real distanceDim: numSetting("distanceDim", 0, 1)
+    readonly property real distanceBlur: numSetting("distanceBlur", 0, 1)
+    readonly property real sweepSoftness: numSetting("sweepSoftness", 0, 4)
+    readonly property real glow: numSetting("glow", 0, 1)
+    readonly property bool stagger: !!raw("stagger")
+    readonly property bool smoothScroll: raw("scroll") !== "instant"
+    readonly property real scrollTime: numSetting("scrollTime", 0, 5000)
+    readonly property string gapIndicator: String(raw("gapIndicator"))
+    readonly property real gapMinMs: numSetting("gapMin", 0.5, 60) * 1000
+    readonly property bool uppercase: !!raw("uppercase")
+    readonly property real letterSpacing: numSetting("spacing", -50, 200)
+    readonly property bool italic: !!raw("italic")
+    readonly property int fontWeight: Number(raw("weight"))
+    readonly property int outlineStyle: raw("outline") === "outline" ? Text.Outline : raw("outline") === "raised" ? Text.Raised
+                                      : raw("outline") === "sunken" ? Text.Sunken : Text.Normal
+    readonly property color outlineColor: v("outlineColor")
+    readonly property string fontRef: String(raw("font"))
+    readonly property string fontFamily: fontRef.startsWith("asset:") ? (fontLoader.status === FontLoader.Ready ? fontLoader.font.family : appFont.font.family)
+                                                                      : (fontRef || appFont.font.family)
+    TextMetrics { id: appFont }
+    FontLoader { id: fontLoader; source: root.fontRef.startsWith("asset:") ? root.assetUrl(root.fontRef) : "" }
+
+    // ---- what there is to show ----
     readonly property bool realLyrics: !!now && now.lyricsAvailable
     // A gallery card has no lyrics to show without music: it shows the sample lines.
     readonly property bool sample: preview && !realLyrics && !!now
-    readonly property bool showing: realLyrics || sample
-    readonly property string previousLine: !showing ? "" : sample ? now.demoLyricPrevious : now.lyricPrevious
-    readonly property string nextLine: !showing ? "" : sample ? now.demoLyricNext : now.lyricNext
-    // An instrumental part (or the intro) shows a note instead of nothing.
-    readonly property string currentLine: !showing ? "" : (sample ? now.demoLyricCurrent : now.lyricCurrent) || "♪"
+    readonly property bool plain: !!now && !realLyrics && !sample && now.lyricsPlain && raw("plainLyrics") !== "hide"
+    readonly property bool showing: realLyrics || sample || plain
+    readonly property var timeline: !showing ? [] : sample ? now.demoTimeline : now.lyricTimeline
+    // The items in the view: the lines, and the breaks long enough to show (as the player asks).
+    readonly property var items: {
+        const out = [];
+        const t = timeline || [];
+        for (let i = 0; i < t.length; ++i) {
+            const e = t[i];
+            if (e.gap && (oneLine || gapIndicator === "none" || e.end - e.start < gapMinMs))
+                continue;
+            out.push(e);
+        }
+        return out;
+    }
 
     // Only in the editor: why it is empty. The player itself stays quiet.
     readonly property string hint: {
-        if (!editMode || realLyrics || !now)
+        if (!editMode || realLyrics || plain || !now)
             return "";
         if (!Lyrics.online)
             return qsTr("Lyrics are off. Turn on “Fetch lyrics online” in Settings → Music.");
@@ -39,22 +98,257 @@ ElementBase {
     // of an empty space.
     readonly property bool offHint: !editMode && !preview && !realLyrics && !!now && Lyrics.status === "off"
 
-    // ---- sizes: the line being sung, and smaller ones around it ----
-    readonly property real mainSize: Math.max(1, Math.min(400, v("size")))
-    readonly property real otherSize: Math.max(1, mainSize * Math.max(0.1, Math.min(2, v("otherScale"))))
-    readonly property real mainH: Math.ceil(mainSize * 1.4)
-    readonly property real otherH: Math.ceil(otherSize * 1.4)
-    readonly property real gap: Math.round(mainSize * 0.25)
-    readonly property real blockH: three ? mainH + 2 * (otherH + gap) : mainH
-    readonly property real blockTop: Math.round((height - blockH) / 2)
+    // ---- the clock: where the lyrics are, to the millisecond, read on every frame ----
+    // Lines move up a moment before they are sung (the eye needs it); the light follows the song.
+    readonly property int leadMs: 200
+    property real clock: 0
+    readonly property bool flowing: live && visible && !preview && !!now && now.playing && showing && width > 0
+    function timeNow() {
+        if (!now)
+            return 0;
+        if (preview && (sample || now.useDemo)) {
+            // A still picture: the sample line half sung.
+            const i = indexAt(now.demoPos);
+            const e = items[Math.max(0, i)];
+            return e ? e.start + 0.45 * Math.max(0, e.sweepEnd - e.start) : 0;
+        }
+        return now.positionNow() - now.lyricsOffset;
+    }
+    FrameAnimation {
+        running: root.flowing
+        onTriggered: root.tick()
+    }
+    Connections {
+        target: root.now
+        function onPositionChanged() { root.tick(); }
+        function onPlayingChanged() { root.tick(); }
+        function onPositionJumped() { root.jumpNext = true; root.tick(); }
+    }
 
-    // Each line is a text element: these are their settings.
+    // ---- which line is being sung ----
+    property int focusIndex: 0
+    property bool waiting: true // before the first line: it waits, dimmed, where it will be sung
+    property bool jumpNext: true
+    property int direction: 1
+    function indexAt(ms) {
+        let lo = 0, hi = items.length - 1, found = -1;
+        while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            if (items[mid].start <= ms) {
+                found = mid;
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        return found;
+    }
+    function tick() {
+        if (!now || !showing)
+            return;
+        clock = timeNow();
+        if (plain) {
+            plainOffset = raw("plainLyrics") === "scroll" && now.length > 0
+                        ? Math.max(0, Math.min(1, clock / now.length)) * Math.max(0, contentHeight - height) : 0;
+            return;
+        }
+        const i = indexAt(clock + leadMs);
+        setFocus(Math.max(0, i), i < 0);
+    }
+    function setFocus(i, wait) {
+        if (i === focusIndex && wait === waiting && !jumpNext)
+            return;
+        const step = i - focusIndex;
+        // A seek, a jump of more than one line, or the first time: straight there.
+        const jump = jumpNext || Math.abs(step) > 1 || !smoothScroll;
+        jumpNext = false;
+        if (step !== 0)
+            direction = step > 0 ? 1 : -1;
+        // Never longer than most of the time until the next change.
+        const prev = items[Math.min(i, focusIndex)], next = items[Math.max(i, focusIndex)];
+        const span = prev && next && next !== prev ? next.start - prev.start : scrollTime / 0.8;
+        moveDur = Math.round(Math.max(0, Math.min(scrollTime, 0.8 * span)));
+        focusIndex = i;
+        waiting = wait;
+        relayout(jump);
+        if (jump && step !== 0 && smoothScroll && placed)
+            stackFade.restart();
+        placed = true;
+    }
+
+    // ---- the layout: every item stacked, the one being sung at the focus point ----
+    readonly property real focusY: height / 2
+    property var layoutY: []
+    property var layoutS: []
+    property bool animated: true
+    property bool placed: false
+    property int moveDur: 480
+    readonly property var smoothCurve: [0.32, 0.72, 0, 1, 1, 1]
+    readonly property string easingName: String(raw("scrollEasing"))
+    readonly property int easingType: easingName === "bounce" ? Easing.OutBack : easingName === "linear" ? Easing.Linear : Easing.BezierSpline
+    readonly property var bezier: smoothCurve
+    property real contentHeight: 0
+    property real plainOffset: 0
+    property bool relayoutPending: false
+    function relayoutSoon() {
+        if (!relayoutPending) {
+            relayoutPending = true;
+            Qt.callLater(() => {
+                relayoutPending = false;
+                if (!placed) { // new lyrics: everything straight in place
+                    jumpNext = true;
+                    tick();
+                }
+                relayout(!placed);
+            });
+        }
+    }
+    function relayout(instant) {
+        const n = items.length;
+        if (!n || oneLine && !plain) {
+            layoutY = []; layoutS = [];
+            return;
+        }
+        const f = Math.max(0, Math.min(n - 1, focusIndex));
+        const hs = new Array(n), ss = new Array(n), ys = new Array(n);
+        for (let j = 0; j < n; ++j) {
+            const it = rep.itemAt(j);
+            let h = it ? it.layoutH : Math.ceil(mainSize * 1.4);
+            const s = plain || (j === f && !waiting) ? 1 : j === f && waiting ? 1 : otherScale;
+            if (items[j].gap && (j !== f || waiting))
+                h = 0; // a break takes room only while it is on
+            hs[j] = h * s;
+            ss[j] = s;
+        }
+        if (plain) {
+            let y = 0;
+            for (let j = 0; j < n; ++j) {
+                ys[j] = y;
+                y += hs[j] + lineSpacing;
+            }
+            contentHeight = y - lineSpacing;
+        } else {
+            // Upper third: the line being sung starts right under room for the lines before it
+            // (one text line each); in the middle: centered.
+            ys[f] = upperFocus ? Math.min(height * 0.45, linesBefore * (Math.ceil(mainSize * 1.4) * otherScale + lineSpacing))
+                               : focusY - hs[f] / 2;
+            for (let j = f + 1; j < n; ++j)
+                ys[j] = ys[j - 1] + hs[j - 1] + (hs[j - 1] > 0 ? lineSpacing : 0);
+            for (let j = f - 1; j >= 0; --j)
+                ys[j] = ys[j + 1] - hs[j] - (hs[j] > 0 ? lineSpacing : 0);
+        }
+        animated = !instant && moveDur > 0;
+        layoutS = ss;
+        layoutY = ys;
+        animated = true;
+    }
+    onItemsChanged: { placed = false; relayoutSoon(); }
+    onWidthChanged: relayoutSoon()
+    onHeightChanged: relayoutSoon()
+    onOneLineChanged: relayoutSoon()
+    onLineSpacingChanged: relayoutSoon()
+    onOtherScaleChanged: relayoutSoon()
+    onUpperFocusChanged: relayoutSoon()
+    Component.onCompleted: relayoutSoon()
+
+    // ---- how far the light is, as a letter position in the line (fractions = part of a letter) ----
+    function litPosition(e, t, len) {
+        if (!e || e.start < 0 || t < e.start || !len)
+            return 0;
+        if (t >= e.sweepEnd)
+            return len;
+        if (highlight === "line")
+            return len;
+        let words = e.words || [];
+        const timed = words.length > 0;
+        if (highlight === "word" && !timed)
+            words = estimatedWords(e);
+        if ((highlight === "auto" && timed) || highlight === "word") {
+            let at = 0;
+            for (let k = 0; k < words.length; ++k) {
+                const w = words[k];
+                if (t < w.s)
+                    break;
+                // Word by word: each lights up quickly when its time comes.
+                const dur = highlight === "word" ? Math.min(140, Math.max(1, w.e - w.s)) : Math.max(1, w.e - w.s);
+                at = w.i + w.n * Math.max(0, Math.min(1, (t - w.s) / dur));
+            }
+            return at;
+        }
+        return len * Math.max(0, Math.min(1, (t - e.start) / Math.max(1, e.sweepEnd - e.start)));
+    }
+    // Words of a line without word timing, each getting time for its letters.
+    function estimatedWords(e) {
+        const out = [], re = /\S+/g, text = String(e.text);
+        let m, total = 0;
+        while ((m = re.exec(text)) !== null)
+            total += m[0].length + 1;
+        let at = e.start;
+        re.lastIndex = 0;
+        while ((m = re.exec(text)) !== null) {
+            const len = (e.sweepEnd - e.start) * (m[0].length + 1) / Math.max(1, total);
+            out.push({ s: at, e: at + len, i: m.index, n: m[0].length });
+            at += len;
+        }
+        return out;
+    }
+
+    // ---- the scrolling view ----
+    Item {
+        id: view
+        anchors.fill: parent
+        visible: root.showing && (!root.oneLine || root.plain)
+        // A seek: the lines are put in place at once and the whole view comes back in softly.
+        NumberAnimation { id: stackFade; target: view; property: "opacity"; from: 0.4; to: 1; duration: 150; easing.type: Easing.OutCubic }
+        // Lines fade out toward the edges of the box instead of being cut.
+        readonly property bool faded: !!root.raw("fadeEdges")
+        layer.enabled: faded && visible
+        layer.textureSize: Qt.size(Math.ceil(width * root.texScale), Math.ceil(height * root.texScale))
+        layer.effect: ShaderEffect {
+            readonly property var maskSource: edgeMask
+            fragmentShader: "qrc:/shaders/alphamask.frag.qsb"
+        }
+        Item {
+            id: content
+            width: parent.width
+            height: parent.height
+            y: root.plain ? -root.plainOffset : 0
+            Repeater {
+                id: rep
+                model: root.showing && (!root.oneLine || root.plain) ? root.items.length : 0
+                LyricLine { lyr: root }
+                onItemAdded: root.relayoutSoon()
+            }
+        }
+    }
+    Rectangle {
+        id: edgeMask
+        visible: false
+        width: view.width
+        height: view.height
+        readonly property real fade: Math.min(height * 0.2, root.mainSize * 1.1) / Math.max(1, height)
+        layer.enabled: view.layer.enabled
+        layer.textureSize: Qt.size(2, Math.max(16, Math.ceil(height * root.texScale)))
+        gradient: Gradient {
+            GradientStop { position: 0; color: "transparent" }
+            GradientStop { position: edgeMask.fade; color: "white" }
+            GradientStop { position: 1 - edgeMask.fade; color: "white" }
+            GradientStop { position: 1; color: "transparent" }
+        }
+    }
+
+    // ---- only the line being sung: a text element with its transitions ----
+    readonly property var focusItem: items[focusIndex]
+    readonly property string currentLine: !showing ? "" : waiting || !focusItem || focusItem.gap ? "♪" : String(focusItem.text) || "♪"
+    readonly property real mainH: Math.ceil(mainSize * 1.4)
+
     function line(text, size, color, transition) {
         return { type: "text", props: {
             text: text.replace(/\{/g, "{​"), // a line is never a {token}
             font: raw("font"), size: size, color: color, weight: raw("weight"), italic: raw("italic"),
-            align: raw("align"), overflow: raw("overflow"), transition: transition, transitionTime: raw("transitionTime"),
-            outline: raw("outline"), outlineColor: raw("outlineColor")
+            uppercase: raw("uppercase"), spacing: raw("spacing"),
+            align: raw("align"), overflow: overflowMode === "wrap" ? "shrink" : overflowMode, transition: transition,
+            transitionTime: raw("transitionTime"), outline: raw("outline"), outlineColor: raw("outlineColor")
         } };
     }
 
@@ -70,54 +364,22 @@ ElementBase {
     }
 
     Line {
-        visible: root.three
-        y: root.blockTop
-        height: root.otherH
-        el: root.line(root.previousLine, root.otherSize, root.raw("otherColor"), root.raw("transition"))
-    }
-    Line {
         id: current
-        y: root.three ? root.blockTop + root.otherH + root.gap : root.blockTop
+        visible: root.oneLine && !root.plain
+        y: Math.round((root.height - root.mainH) / 2)
         height: root.mainH
-        el: root.line(root.currentLine, root.mainSize, root.raw("color"), root.raw("transition"))
+        el: root.line(visible ? root.currentLine : "", root.mainSize, root.raw("color"), root.raw("transition"))
     }
-    Line {
-        visible: root.three
-        y: root.blockTop + root.otherH + root.gap + root.mainH + root.gap
-        height: root.otherH
-        el: root.line(root.nextLine, root.otherSize, root.raw("otherColor"), root.raw("transition"))
-    }
-
-    // ---- "light up the words": the sung part of the line, in its own color ----
-    readonly property bool karaoke: !!raw("karaoke") && showing && currentLine !== "♪"
-    readonly property real goal: {
-        if (!karaoke || !now || sample)
-            return sample ? 0.45 : 0;
-        const span = Math.max(1, now.lyricEnd - now.lyricStart);
-        return Math.max(0, Math.min(1, (now.position - now.lyricStart) / span));
-    }
-    // Position updates come a few times a second: the light glides between them.
-    property real progress: 0
-    onGoalChanged: {
-        if (goal < progress || !live) {
-            sweep.stop();
-            progress = goal;
-        } else {
-            sweep.to = goal;
-            sweep.restart();
-        }
-    }
-    NumberAnimation { id: sweep; target: root; property: "progress"; duration: 260 }
+    readonly property real oneLineLit: !oneLine || !focusItem || waiting || highlight === "none" || focusItem.gap ? 0
+                                     : litPosition(focusItem, clock, String(focusItem.text).length) / Math.max(1, String(focusItem.text).length)
     readonly property real textLeft: {
         const free = Math.max(0, width - current.textWidth);
-        const a = raw("align");
-        return a === "center" ? free / 2 : a === "right" ? free : 0;
+        return align === "center" ? free / 2 : align === "right" ? free : 0;
     }
     Item {
-        visible: root.karaoke && !current.moving
-        x: 0
+        visible: root.oneLine && !root.plain && root.oneLineLit > 0 && !current.moving
         y: current.y
-        width: Math.max(0, root.textLeft + current.textWidth * root.progress)
+        width: Math.max(0, root.textLeft + current.textWidth * root.oneLineLit)
         height: current.height
         clip: true
         Line {

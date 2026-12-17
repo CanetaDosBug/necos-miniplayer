@@ -171,7 +171,8 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "lines": "3",
+    "linesBefore": 1,
+    "linesAfter": 2,
     "font": "Manrope",
     "size": 20,
     "weight": "700",
@@ -179,10 +180,11 @@
     "otherColor": "#59ffffff",
     "otherScale": 0.7,
     "align": "center",
-    "karaoke": true,
-    "karaokeColor": "#ffffffff",
-    "transition": "slide",
-    "transitionTime": 360
+    "overflow": "wrap",
+    "focus": "upper",
+    "lineSpacing": 0.3,
+    "highlight": "auto",
+    "karaokeColor": "#ffffffff"
    },
    "fx": {},
    "react": {},

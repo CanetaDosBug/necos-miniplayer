@@ -119,6 +119,54 @@ QtObject {
     readonly property real lyricStart: useDemo ? 2600 + demoLyricStep * demoLyricMs : Lyrics.lineStart
     readonly property real lyricEnd: useDemo ? lyricStart + demoLyricMs : Lyrics.lineEnd
 
+    // Every line with its timing (see Lyrics.timeline); the sample songs have word timing too.
+    readonly property bool lyricsPlain: !useDemo && Lyrics.status === "plain"
+    readonly property var lyricTimeline: useDemo ? demoTimeline : Lyrics.timeline
+    // ms the lyrics come later (the Lyrics timing setting + this song's correction).
+    readonly property int lyricsOffset: useDemo ? 0 : Lyrics.offset
+    readonly property var demoTimeline: {
+        const out = [{ start: 0, end: 2600, sweepEnd: 2200, text: "", words: [], gap: true, estimated: true }];
+        for (let k = 0, t = 2600; t < demoLength; ++k, t += demoLyricMs) {
+            const text = demoLines[k % demoLines.length];
+            const sung = Math.min(demoLyricMs - 700, Math.max(1800, text.length * 80));
+            const words = [];
+            const re = /\S+/g;
+            let m, letters = 0;
+            while ((m = re.exec(text)) !== null)
+                letters += m[0].length + 1;
+            let at = t;
+            re.lastIndex = 0;
+            while ((m = re.exec(text)) !== null) {
+                const len = sung * (m[0].length + 1) / letters;
+                words.push({ s: Math.round(at), e: Math.round(at + len), i: m.index, n: m[0].length });
+                at += len;
+            }
+            const next = Math.min(demoLength, t + demoLyricMs);
+            out.push({ start: t, end: next, sweepEnd: t + sung, text: text, words: words, gap: false, estimated: false });
+        }
+        return out;
+    }
+
+    // Where the song is right now, to the millisecond: lyrics read it on every frame. (Media
+    // extrapolates its own clock; the sample songs count from their last step.)
+    property double demoStamp: Date.now()
+    onDemoPosChanged: demoStamp = Date.now()
+    onDemoPlayingChanged: demoStamp = Date.now()
+    onRunningChanged: demoStamp = Date.now()
+    function positionNow() {
+        if (!useDemo)
+            return Media.position;
+        if (!demoPlaying || !running)
+            return demoPos;
+        return Math.min(demoLength, demoPos + Math.max(0, Math.min(1000, Date.now() - demoStamp)));
+    }
+    // A seek or a new song: lyrics jump there instead of scrolling through everything between.
+    signal positionJumped()
+    property Connections mediaJumps: Connections {
+        target: Media
+        function onPositionJumped() { if (!now.useDemo) now.positionJumped(); }
+    }
+
     readonly property var locale: Qt.locale(Lang.language === "en" ? "en_US" : Lang.language)
     property date clock: new Date()
     property Timer clockTimer: Timer {
@@ -132,7 +180,8 @@ QtObject {
         interval: 250
         repeat: true
         running: now.running && now.useDemo && now.demoPlaying
-        onTriggered: now.demoPos = (now.demoPos + 250) % now.demoLength
+        // Real time since the last step (a late timer doesn't slow the sample song down).
+        onTriggered: now.demoPos = (now.demoPos + Math.max(0, Math.min(1000, Date.now() - now.demoStamp))) % now.demoLength
     }
 
     function time(ms) {
@@ -164,7 +213,7 @@ QtObject {
     }
 
     function seek(ms) {
-        if (useDemo) demoPos = Math.max(0, Math.min(demoLength, ms)); else Media.seek(ms);
+        if (useDemo) { demoPos = Math.max(0, Math.min(demoLength, ms)); positionJumped(); } else Media.seek(ms);
     }
 
     signal galleryRequested()
