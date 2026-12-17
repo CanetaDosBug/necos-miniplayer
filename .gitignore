@@ -4,3 +4,4 @@ build-*/
 *.qm
 .vscode/
 .idea/
+__pycache__/

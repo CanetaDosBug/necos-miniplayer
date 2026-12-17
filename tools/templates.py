@@ -25,6 +25,25 @@ def photo(name):
         return "data:image/jpeg;base64," + base64.b64encode(f.read()).decode()
 AUTHOR = "Neco's Miniplayer"
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import placeholder_art  # noqa: E402
+
+_BLANKS = {}
+
+
+def blank(kind, bg, ink, accent=None, base=None):
+    """Album-art props for when there is no art: the template's color underneath and one of the
+    pictures in placeholder_art.py on top (neco, vinyl, tape, instant, pixel), drawn in the
+    template's colors. `base` is the color the picture cuts into (default: bg). The picture goes
+    into the assets of the template being defined."""
+    uri = placeholder_art.data_uri(kind, ink, base or bg, accent)
+    name, n = "blank-" + kind, 1
+    while _BLANKS.get(name, uri) != uri:
+        n += 1
+        name = "blank-%s-%d" % (kind, n)
+    _BLANKS[name] = uri
+    return {"placeholder": bg, "placeholderImage": "asset:" + name}
+
 META = ("fx", "react", "anim", "show", "click", "rotation", "opacity", "pin", "hideBelowW", "hideBelowH")
 
 
@@ -91,9 +110,13 @@ T = []
 
 
 def skin(id_, name, desc, tags, w, h, els, window=None, assets=None):
+    assets = dict(assets or {})
+    used = json.dumps(els)
+    assets.update({k: v for k, v in _BLANKS.items() if '"asset:%s"' % k in used})
+    _BLANKS.clear()
     data = {"format": "necos-miniplayer-skin", "version": 2,
             "meta": {"name": name, "author": AUTHOR, "description": desc, "tags": tags},
-            "canvas": {"width": w, "height": h}, "assets": assets or {}, "elements": els}
+            "canvas": {"width": w, "height": h}, "assets": assets, "elements": els}
     if window:
         data["window"] = window
     T.append((id_, data))
@@ -137,7 +160,7 @@ skin("fluffy-cloud", "Fluffy Cloud", "A pink cloud with a kitty wagging its tail
           stroke="#ffffb3d1", strokeWidth=3, fx={"glow": 0.35, "glowColor": "#66ff9ec7", "shadowY": 4}),
     particles("Hearts", 30, 22, 320, 160, kind="hearts", color="#ffff9ec7", direction="up", rate=1, size=11, speed=22, beatBurst=True, burstCount=2),
     cover("Album art", 40, 80, 84, 84, shape="circle", spin=True, spinSeconds=9, hole=True, holeSize=0.14, holeColor="#fffff8fc",
-          placeholder="#ffffa8cc", borderWidth=3, borderColor="#ffffffff", react={"source": "bass", "scale": 0.05}),
+          **blank("vinyl", "#ffffa8cc", "#ff7a3e63", accent="#ffffc4dd"), borderWidth=3, borderColor="#ffffffff", react={"source": "bass", "scale": 0.05}),
     text("Title", 140, 79, 200, 21, "{title}", font=ROUND, size=16, weight="600", color="#ff5b4167"),
     text("Artist", 140, 100, 200, 17, "{artist}", font=ROUND, size=12, color="#ffae7f9c"),
     progress("Progress", 140, 122, 200, 11, style="bar", thickness=5, color="#ffff8fc7", color2="#ffc49bff", track="#30ff8fc7", knob=True,
