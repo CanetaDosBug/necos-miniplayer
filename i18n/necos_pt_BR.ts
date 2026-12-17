@@ -4,6 +4,22 @@
 <context>
     <name>AddElementPopup</name>
     <message>
+        <source>Basics</source>
+        <translation>Básicos</translation>
+    </message>
+    <message>
+        <source>Shapes and images</source>
+        <translation>Formas e imagens</translation>
+    </message>
+    <message>
+        <source>Motion and sound</source>
+        <translation>Movimento e som</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Avançado</translation>
+    </message>
+    <message>
         <source>Add to the player</source>
         <translation>Adicionar ao player</translation>
     </message>
@@ -14,21 +30,6 @@
 </context>
 <context>
     <name>AppWindow</name>
-    <message numerus="yes">
-        <source>Pack &quot;%1&quot;: %n player(s) imported 🎉</source>
-        <translation>
-            <numerusform>Pacote &quot;%1&quot;: %n player importado 🎉</numerusform>
-            <numerusform>Pacote &quot;%1&quot;: %n players importados 🎉</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Imported: %1 🎉</source>
-        <translation>Importado: %1 🎉</translation>
-    </message>
-    <message>
-        <source>Could not import it</source>
-        <translation>Não deu pra importar</translation>
-    </message>
     <message>
         <source>Save the changes to &quot;%1&quot; before closing?</source>
         <translation>Salvar as alterações em &quot;%1&quot; antes de fechar?</translation>
@@ -40,14 +41,6 @@
     <message>
         <source>Discard</source>
         <translation>Descartar</translation>
-    </message>
-    <message>
-        <source>your player, your way</source>
-        <translation>seu player, do seu jeito</translation>
-    </message>
-    <message>
-        <source>My players</source>
-        <translation>Meus players</translation>
     </message>
     <message>
         <source>Editor</source>
@@ -70,26 +63,6 @@
         <translation>Ver na tela</translation>
     </message>
     <message>
-        <source>Shows what you are editing on the floating player, live</source>
-        <translation>Mostra o que você está editando no player flutuante, ao vivo</translation>
-    </message>
-    <message>
-        <source>Simulate music</source>
-        <translation>Simular música</translation>
-    </message>
-    <message>
-        <source>Visualizers dance to a pretend beat (with no music on, the player shows a sample song)</source>
-        <translation>Os visualizadores dançam numa batida de mentirinha (sem música tocando, o player mostra uma música de exemplo)</translation>
-    </message>
-    <message>
-        <source>Visualizers react to your computer&apos;s real sound</source>
-        <translation>Visualizadores reagindo ao som de verdade do computador</translation>
-    </message>
-    <message>
-        <source>Support Neco&apos;s Miniplayer ♥</source>
-        <translation>Apoie o Neco&apos;s Miniplayer ♥</translation>
-    </message>
-    <message>
         <source>Keyboard shortcuts (F1)</source>
         <translation>Atalhos de teclado (F1)</translation>
     </message>
@@ -100,6 +73,45 @@
     <message>
         <source>Use this player</source>
         <translation>Usar este player</translation>
+    </message>
+    <message numerus="yes">
+        <source>Imported %n player(s) from “%1”</source>
+        <translation>
+            <numerusform>%n player importado de “%1”</numerusform>
+            <numerusform>%n players importados de “%1”</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Imported “%1”</source>
+        <translation>“%1” importado</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t import it</source>
+        <translation>Não deu pra importar</translation>
+    </message>
+    <message>
+        <source>Players</source>
+        <translation>Players</translation>
+    </message>
+    <message>
+        <source>Shows what you are editing on the floating player, live (Ctrl+P)</source>
+        <translation>Mostra o que você está editando no player flutuante, ao vivo (Ctrl+P)</translation>
+    </message>
+    <message>
+        <source>Saves it and puts it on your screen (Ctrl+Enter)</source>
+        <translation>Salva e coloca na sua tela (Ctrl+Enter)</translation>
+    </message>
+    <message>
+        <source>Sample song</source>
+        <translation>Música de exemplo</translation>
+    </message>
+    <message>
+        <source>With no music on, the player shows a sample song, and visualizers dance to a pretend beat</source>
+        <translation>Sem música tocando, o player mostra uma música de exemplo, e os visualizadores dançam numa batida de mentirinha</translation>
+    </message>
+    <message>
+        <source>Support Neco&apos;s Miniplayer</source>
+        <translation>Apoie o Neco&apos;s Miniplayer</translation>
     </message>
     <message>
         <source>Everywhere</source>
@@ -242,8 +254,12 @@
         <translation>Ver na tela (liga/desliga)</translation>
     </message>
     <message>
-        <source>Three players of your own!</source>
-        <translation>Três players feitos por você!</translation>
+        <source>You&apos;ve made three players</source>
+        <translation>Você já fez três players</translation>
+    </message>
+    <message>
+        <source>Support Neco</source>
+        <translation>Apoiar o Neco</translation>
     </message>
     <message>
         <source>Neco&apos;s Miniplayer is free and made in spare time. If you enjoy it, a small tip helps it grow. You won&apos;t see this again.</source>
@@ -252,10 +268,6 @@
     <message>
         <source>Not now</source>
         <translation>Agora não</translation>
-    </message>
-    <message>
-        <source>Support Neco ♥</source>
-        <translation>Apoie o Neco ♥</translation>
     </message>
 </context>
 <context>
@@ -295,6 +307,10 @@
     <message>
         <source>Night ends at</source>
         <translation>A noite acaba às</translation>
+    </message>
+    <message>
+        <source>Player for the night</source>
+        <translation>Player da noite</translation>
     </message>
 </context>
 <context>
@@ -360,11 +376,14 @@
     </message>
 </context>
 <context>
-    <name>EditorPage</name>
+    <name>DialogTitle</name>
     <message>
-        <source>The HTML/CSS element uses the Chromium engine: it needs more memory than the others.</source>
-        <translation>O elemento HTML/CSS usa o motor do Chromium: gasta mais memória que os outros.</translation>
+        <source>Close (Esc)</source>
+        <translation>Fechar (Esc)</translation>
     </message>
+</context>
+<context>
+    <name>EditorPage</name>
     <message>
         <source>%1 copy</source>
         <translation>%1 (cópia)</translation>
@@ -372,10 +391,6 @@
     <message>
         <source>Copied</source>
         <translation>Copiado</translation>
-    </message>
-    <message>
-        <source>Could not open this player</source>
-        <translation>Não consegui abrir esse player</translation>
     </message>
     <message>
         <source>My player</source>
@@ -388,22 +403,6 @@
     <message>
         <source>%1 (mine)</source>
         <translation>%1 (meu)</translation>
-    </message>
-    <message>
-        <source>Could not save 😿</source>
-        <translation>Não consegui salvar 😿</translation>
-    </message>
-    <message>
-        <source>Saved!</source>
-        <translation>Salvo!</translation>
-    </message>
-    <message>
-        <source>Applied to the floating player ✨</source>
-        <translation>Aplicado no player flutuante ✨</translation>
-    </message>
-    <message>
-        <source>You have unsaved changes in &quot;%1&quot;. What now?</source>
-        <translation>Você tem alterações não salvas em &quot;%1&quot;. O que fazer?</translation>
     </message>
     <message>
         <source>Save and continue</source>
@@ -422,10 +421,6 @@
         <translation>Fonte guardada no player: escolha ela no campo Fonte de um texto</translation>
     </message>
     <message>
-        <source>Shape imported from the SVG ✨</source>
-        <translation>Forma importada do SVG ✨</translation>
-    </message>
-    <message>
         <source>Choose an image or GIF</source>
         <translation>Escolher imagem ou GIF</translation>
     </message>
@@ -436,6 +431,42 @@
     <message>
         <source>All files (*)</source>
         <translation>Todos os arquivos (*)</translation>
+    </message>
+    <message>
+        <source>Choose a picture for behind the player</source>
+        <translation>Escolha uma imagem pra ficar atrás do player</translation>
+    </message>
+    <message>
+        <source>Images (*.png *.jpg *.jpeg *.webp *.bmp)</source>
+        <translation>Imagens (*.png *.jpg *.jpeg *.webp *.bmp)</translation>
+    </message>
+    <message>
+        <source>The HTML and CSS element runs on Chromium: it needs more memory than the others.</source>
+        <translation>O elemento HTML e CSS roda no Chromium: gasta mais memória que os outros.</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t open this player</source>
+        <translation>Não deu pra abrir este player</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t save the player. Is the players folder writable?</source>
+        <translation>Não deu pra salvar o player. A pasta dos players aceita gravação?</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>Salvo</translation>
+    </message>
+    <message>
+        <source>Using “%1” now</source>
+        <translation>Usando “%1” agora</translation>
+    </message>
+    <message>
+        <source>“%1” has unsaved changes. Save them first?</source>
+        <translation>“%1” tem alterações não salvas. Salvar antes?</translation>
+    </message>
+    <message>
+        <source>Shape imported from the SVG</source>
+        <translation>Forma importada do SVG</translation>
     </message>
     <message>
         <source>Import a shape from an SVG</source>
@@ -458,16 +489,52 @@
         <translation>Players do Neco (*.neco)</translation>
     </message>
     <message>
-        <source>Exported! Now just send the file to whoever you like 💌</source>
-        <translation>Exportado! Agora é só mandar o arquivo pra quem quiser 💌</translation>
+        <source>Exported. Send the file to share the player.</source>
+        <translation>Exportado. Mande o arquivo pra compartilhar o player.</translation>
+    </message>
+    <message>
+        <source>Trying %1 × %2 (made at %3 × %4)</source>
+        <translation>Testando em %1 × %2 (feito em %3 × %4)</translation>
+    </message>
+    <message>
+        <source>Add image or GIF…</source>
+        <translation>Adicionar imagem ou GIF…</translation>
+    </message>
+    <message>
+        <source>Imported “%1”: it&apos;s in Players</source>
+        <translation>“%1” importado: está em Players</translation>
+    </message>
+    <message>
+        <source>Stage</source>
+        <translation>Palco</translation>
+    </message>
+    <message>
+        <source>Mat</source>
+        <translation>Tapete</translation>
+    </message>
+    <message>
+        <source>Checker</source>
+        <translation>Xadrez</translation>
+    </message>
+    <message>
+        <source>Picture…</source>
+        <translation>Imagem…</translation>
+    </message>
+    <message>
+        <source>Zoom out (Ctrl+-)</source>
+        <translation>Diminuir o zoom (Ctrl+-)</translation>
+    </message>
+    <message>
+        <source>Zoom in (Ctrl+=)</source>
+        <translation>Aumentar o zoom (Ctrl+=)</translation>
+    </message>
+    <message>
+        <source>Like button added. Drag it where you want it, then save.</source>
+        <translation>Botão de curtir adicionado. Arraste pra onde quiser e depois salve.</translation>
     </message>
     <message>
         <source>Drag to change the canvas size (Shift keeps the proportions)</source>
         <translation>Arraste pra mudar o tamanho do canvas (Shift mantém a proporção)</translation>
-    </message>
-    <message>
-        <source>Previewing %1 × %2 (designed at %3 × %4)</source>
-        <translation>Prévia em %1 × %2 (feito em %3 × %4)</translation>
     </message>
     <message>
         <source>Drag to try other sizes (double click to go back)</source>
@@ -476,10 +543,6 @@
     <message>
         <source>Add element…</source>
         <translation>Adicionar elemento…</translation>
-    </message>
-    <message>
-        <source>Add image/GIF…</source>
-        <translation>Adicionar imagem/GIF…</translation>
     </message>
     <message>
         <source>Cut</source>
@@ -526,40 +589,12 @@
         <translation>Excluir</translation>
     </message>
     <message>
-        <source>Imported: %1 (it is in the gallery)</source>
-        <translation>Importado: %1 (está na galeria)</translation>
-    </message>
-    <message>
-        <source>Drag to move · F1: all shortcuts</source>
-        <translation>Arraste pra mover · F1: todos os atalhos</translation>
-    </message>
-    <message>
         <source>Like</source>
         <translation>Curtir</translation>
     </message>
     <message>
-        <source>Here is your ♥ button: drag it where you like, then save.</source>
-        <translation>Aqui está seu botão ♥: arraste pra onde quiser e depois salve.</translation>
-    </message>
-    <message>
-        <source>Wallpaper</source>
-        <translation>Papel de parede</translation>
-    </message>
-    <message>
-        <source>Checkerboard</source>
-        <translation>Xadrez</translation>
-    </message>
-    <message>
-        <source>Dark</source>
-        <translation>Escuro</translation>
-    </message>
-    <message>
         <source>Light</source>
         <translation>Claro</translation>
-    </message>
-    <message>
-        <source>Zoom</source>
-        <translation>Zoom</translation>
     </message>
     <message>
         <source>Fit</source>
@@ -581,12 +616,20 @@
 <context>
     <name>FieldRow</name>
     <message>
-        <source>(app font: Adwaita Sans)</source>
-        <translation>(fonte do app: Adwaita Sans)</translation>
+        <source>App font (Adwaita Sans)</source>
+        <translation>Fonte do app (Adwaita Sans)</translation>
     </message>
     <message>
-        <source>Import a font (.ttf/.otf)…</source>
-        <translation>Importar fonte (.ttf/.otf)…</translation>
+        <source>%1 (built in)</source>
+        <translation>%1 (incluída)</translation>
+    </message>
+    <message>
+        <source>%1 (in this player)</source>
+        <translation>%1 (neste player)</translation>
+    </message>
+    <message>
+        <source>Import a font…</source>
+        <translation>Importar fonte…</translation>
     </message>
     <message>
         <source>Round each corner on its own</source>
@@ -625,8 +668,8 @@
         <translation>(nenhuma)</translation>
     </message>
     <message>
-        <source>Choose an image/GIF from your computer…</source>
-        <translation>Escolher imagem/GIF do computador…</translation>
+        <source>Choose an image or GIF…</source>
+        <translation>Escolher imagem ou GIF…</translation>
     </message>
 </context>
 <context>
@@ -636,8 +679,8 @@
         <translation>Todos</translation>
     </message>
     <message>
-        <source>★ Favorites</source>
-        <translation>★ Favoritos</translation>
+        <source>Favorites</source>
+        <translation>Favoritos</translation>
     </message>
     <message>
         <source>Mine</source>
@@ -672,15 +715,66 @@
         <translation>Quadrados e em pé</translation>
     </message>
     <message>
-        <source>&quot;%1&quot; is your player now ✨</source>
-        <translation>&quot;%1&quot; agora é o seu player ✨</translation>
+        <source>Using “%1” now. Its lyrics need “Fetch lyrics online”.</source>
+        <translation>Usando “%1” agora. As letras dele precisam de “Buscar letras na internet”.</translation>
+    </message>
+    <message>
+        <source>Turn it on…</source>
+        <translation>Ligar…</translation>
+    </message>
+    <message>
+        <source>Using “%1” now</source>
+        <translation>Usando “%1” agora</translation>
     </message>
     <message numerus="yes">
-        <source>Pack &quot;%1&quot;: %n player(s) imported 🎉</source>
+        <source>Imported %n player(s) from “%1”</source>
         <translation>
-            <numerusform>Pacote &quot;%1&quot;: %n player importado 🎉</numerusform>
-            <numerusform>Pacote &quot;%1&quot;: %n players importados 🎉</numerusform>
+            <numerusform>%n player importado de “%1”</numerusform>
+            <numerusform>%n players importados de “%1”</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Imported “%1”</source>
+        <translation>“%1” importado</translation>
+    </message>
+    <message numerus="yes">
+        <source>Imported %n player(s)</source>
+        <translation>
+            <numerusform>%n player importado</numerusform>
+            <numerusform>%n players importados</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Nothing here yet</source>
+        <translation>Nada por aqui ainda</translation>
+    </message>
+    <message>
+        <source>No player matches “%1”.</source>
+        <translation>Nenhum player combina com “%1”.</translation>
+    </message>
+    <message>
+        <source>Try another filter, or make a player of your own.</source>
+        <translation>Tente outro filtro ou faça um player seu.</translation>
+    </message>
+    <message>
+        <source>Players you drop here, or put in the players folder, show up on their own.</source>
+        <translation>Players que você solta aqui ou põe na pasta dos players aparecem sozinhos.</translation>
+    </message>
+    <message>
+        <source>Duplicated “%1”</source>
+        <translation>“%1” duplicado</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t duplicate it</source>
+        <translation>Não deu pra duplicar</translation>
+    </message>
+    <message>
+        <source>Move “%1” to the trash?</source>
+        <translation>Mover “%1” pra lixeira?</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t move it to the trash</source>
+        <translation>Não deu pra mover pra lixeira</translation>
     </message>
     <message>
         <source>Import players</source>
@@ -695,84 +789,64 @@
         <translation>Players do Neco (*.neco)</translation>
     </message>
     <message>
-        <source>Import</source>
-        <translation>Importar</translation>
+        <source>Exported. Send the file to share the player.</source>
+        <translation>Exportado. Mande o arquivo pra compartilhar o player.</translation>
     </message>
     <message>
-        <source>.neco players and .necopack template packs</source>
-        <translation>Players .neco e pacotes de modelos .necopack</translation>
+        <source>Three things to get you going</source>
+        <translation>Três coisas pra começar</translation>
+    </message>
+    <message>
+        <source>Your player floats on your desktop, above your windows.</source>
+        <translation>Seu player flutua na sua área de trabalho, acima das janelas.</translation>
+    </message>
+    <message>
+        <source>Show me where</source>
+        <translation>Me mostra onde</translation>
+    </message>
+    <message>
+        <source>Right-click it for everything else: players, monitor, sleep timer.</source>
+        <translation>Clique com o botão direito nele pro resto: players, monitor, timer pra dormir.</translation>
+    </message>
+    <message>
+        <source>Pick a look below and press Use.</source>
+        <translation>Escolha um visual aqui embaixo e clique em Usar.</translation>
+    </message>
+    <message>
+        <source>Pick a look below. No music on? Turn on Sample song, top right.</source>
+        <translation>Escolha um visual aqui embaixo. Sem música? Ligue Música de exemplo, lá em cima à direita.</translation>
+    </message>
+    <message>
+        <source>No music playing. Open Spotify, YouTube, VLC… and the player finds it on its own.</source>
+        <translation>Nenhuma música tocando. Abra o Spotify, o YouTube, o VLC… e o player acha sozinho.</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>Pausado</translation>
+    </message>
+    <message>
+        <source>on %1</source>
+        <translation>no %1</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Importar</translation>
     </message>
     <message>
         <source>All files (*)</source>
         <translation>Todos os arquivos (*)</translation>
     </message>
     <message>
-        <source>&quot;%1&quot; is your player now. Its lyrics need “Fetch lyrics online”.</source>
-        <translation>&quot;%1&quot; agora é o seu player. Pra ver a letra, ligue “Buscar letras na internet”.</translation>
-    </message>
-    <message>
-        <source>Turn on…</source>
-        <translation>Ligar…</translation>
-    </message>
-    <message>
-        <source>Imported: %1 🎉</source>
-        <translation>Importado: %1 🎉</translation>
-    </message>
-    <message>
-        <source>%1 players imported 🎉</source>
-        <translation>%1 players importados 🎉</translation>
-    </message>
-    <message>
         <source>Export player</source>
         <translation>Exportar player</translation>
-    </message>
-    <message>
-        <source>Exported! Now just send the file to whoever you like 💌</source>
-        <translation>Exportado! Agora é só mandar o arquivo pra quem quiser 💌</translation>
     </message>
     <message>
         <source>Drop to import</source>
         <translation>Solte pra importar</translation>
     </message>
     <message>
-        <source>My players</source>
-        <translation>Meus players</translation>
-    </message>
-    <message>
-        <source>Pick the look of your floating player, customize one, or build your own from scratch.</source>
-        <translation>Escolha o visual do seu player flutuante, personalize um ou crie o seu do zero.</translation>
-    </message>
-    <message>
         <source>Open folder</source>
         <translation>Abrir pasta</translation>
-    </message>
-    <message>
-        <source>Create from scratch</source>
-        <translation>Criar do zero</translation>
-    </message>
-    <message>
-        <source>Your player is floating on your screen.</source>
-        <translation>Seu player está flutuando na sua tela.</translation>
-    </message>
-    <message>
-        <source>Show me</source>
-        <translation>Me mostra</translation>
-    </message>
-    <message>
-        <source>Right-click it for everything: players, monitor, sleep timer…</source>
-        <translation>Clique com o botão direito nele pra tudo: players, monitor, timer pra dormir…</translation>
-    </message>
-    <message>
-        <source>Music found! Try another look below.</source>
-        <translation>Achei música! Experimente outro visual aqui embaixo.</translation>
-    </message>
-    <message>
-        <source>No music playing? Try it with a sample song.</source>
-        <translation>Nenhuma música tocando? Teste com uma música de exemplo.</translation>
-    </message>
-    <message>
-        <source>Simulate music</source>
-        <translation>Simular música</translation>
     </message>
     <message>
         <source>Got it, hide this</source>
@@ -791,24 +865,20 @@
         <translation>Agora não</translation>
     </message>
     <message>
-        <source>Now playing: %1</source>
-        <translation>Tocando agora: %1</translation>
-    </message>
-    <message>
-        <source>Paused: %1</source>
-        <translation>Pausado: %1</translation>
-    </message>
-    <message>
-        <source>No music playing. Open Spotify, YouTube, YouTube Music, VLC… and the player finds it by itself.</source>
-        <translation>Nenhuma música tocando. Abra o Spotify, YouTube, YouTube Music, VLC… que o player encontra sozinho.</translation>
-    </message>
-    <message>
-        <source>The floating player shows a sample song and dances to a pretend beat</source>
-        <translation>O player flutuante mostra uma música de exemplo e dança numa batida de mentirinha</translation>
-    </message>
-    <message>
         <source>Choose source…</source>
         <translation>Escolher a fonte…</translation>
+    </message>
+    <message>
+        <source>.neco players and .necopack template packs (Ctrl+O)</source>
+        <translation>Players .neco e pacotes de modelos .necopack (Ctrl+O)</translation>
+    </message>
+    <message>
+        <source>New player</source>
+        <translation>Novo player</translation>
+    </message>
+    <message>
+        <source>Start from an empty canvas (Ctrl+N)</source>
+        <translation>Começar de uma área vazia (Ctrl+N)</translation>
     </message>
     <message>
         <source>Search players…</source>
@@ -819,14 +889,6 @@
         <translation>Buscar players</translation>
     </message>
     <message>
-        <source>Nothing here yet. Try another category, or create your own player ✨</source>
-        <translation>Nada por aqui ainda. Tente outra categoria ou crie o seu próprio player ✨</translation>
-    </message>
-    <message>
-        <source>Tip: .neco files you drop here or in the players folder show up by themselves.</source>
-        <translation>Dica: arquivos .neco que você solta aqui ou na pasta dos players aparecem sozinhos.</translation>
-    </message>
-    <message>
         <source>Yours</source>
         <translation>Seus</translation>
     </message>
@@ -835,36 +897,12 @@
         <translation>Modelos</translation>
     </message>
     <message>
-        <source>in use, made by you and your favorites</source>
-        <translation>em uso, feitos por você e seus favoritos</translation>
-    </message>
-    <message>
-        <source>start from one and make it yours</source>
-        <translation>comece de um e deixe com a sua cara</translation>
-    </message>
-    <message>
-        <source>Move &quot;%1&quot; to the trash?</source>
-        <translation>Mover &quot;%1&quot; pra lixeira?</translation>
-    </message>
-    <message>
         <source>Move to trash</source>
         <translation>Mover pra lixeira</translation>
     </message>
     <message>
         <source>Moved to trash</source>
         <translation>Movido pra lixeira</translation>
-    </message>
-    <message>
-        <source>Could not delete it</source>
-        <translation>Não deu pra excluir</translation>
-    </message>
-    <message>
-        <source>Copy created</source>
-        <translation>Cópia criada</translation>
-    </message>
-    <message>
-        <source>Could not duplicate it</source>
-        <translation>Não consegui duplicar</translation>
     </message>
     <message>
         <source>Deleted</source>
@@ -885,10 +923,6 @@
         <translation>Seu player</translation>
     </message>
     <message>
-        <source>Click an element on the stage (or in the layer list) to edit it. The player&apos;s name and size are below.</source>
-        <translation>Clique num elemento no palco (ou na lista de camadas) pra editar. O nome e o tamanho do player ficam aqui embaixo.</translation>
-    </message>
-    <message>
         <source>Name</source>
         <translation>Nome</translation>
     </message>
@@ -897,16 +931,8 @@
         <translation>Autor(a)</translation>
     </message>
     <message>
-        <source>your @, for whoever gets this player</source>
-        <translation>seu @, pra quem receber este player</translation>
-    </message>
-    <message>
         <source>Description</source>
         <translation>Descrição</translation>
-    </message>
-    <message>
-        <source>Canvas size (width × height)</source>
-        <translation>Tamanho da área (largura × altura)</translation>
     </message>
     <message>
         <source>The whole canvas becomes the floating window. Leave some room at the edges for glows, waves and stickers that stick out.</source>
@@ -964,20 +990,12 @@
         <translation>Livre: defina as restrições de cada elemento em Posição e tamanho. Dá pra redimensionar pela alça do canto ou com Ctrl + rodinha do mouse.</translation>
     </message>
     <message>
-        <source>Min. width</source>
-        <translation>Largura mín.</translation>
+        <source>min</source>
+        <translation>mín</translation>
     </message>
     <message>
-        <source>Max. width</source>
-        <translation>Largura máx.</translation>
-    </message>
-    <message>
-        <source>Min. height</source>
-        <translation>Altura mín.</translation>
-    </message>
-    <message>
-        <source>Max. height</source>
-        <translation>Altura máx.</translation>
+        <source>max</source>
+        <translation>máx</translation>
     </message>
     <message>
         <source>Tint with album colors</source>
@@ -1140,16 +1158,68 @@
         <translation>Posição e tamanho</translation>
     </message>
     <message>
+        <source>Position</source>
+        <translation>Posição</translation>
+    </message>
+    <message>
+        <source>Align</source>
+        <translation>Alinhar</translation>
+    </message>
+    <message>
+        <source>When the player is resized</source>
+        <translation>Quando o player é redimensionado</translation>
+    </message>
+    <message>
+        <source>Horizontally</source>
+        <translation>Na horizontal</translation>
+    </message>
+    <message>
+        <source>Vertically</source>
+        <translation>Na vertical</translation>
+    </message>
+    <message>
+        <source>Hide when smaller than</source>
+        <translation>Esconder quando menor que</translation>
+    </message>
+    <message>
+        <source>Hide when narrower than</source>
+        <translation>Esconder quando mais estreito que</translation>
+    </message>
+    <message>
+        <source>Hide when shorter than</source>
+        <translation>Esconder quando mais baixo que</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Ligado</translation>
+    </message>
+    <message>
         <source>Width</source>
         <translation>Largura</translation>
     </message>
     <message>
-        <source>Height</source>
-        <translation>Altura</translation>
+        <source>Click an element on the stage or in the layer list to edit it.</source>
+        <translation>Clique num elemento no palco ou na lista de camadas pra editar.</translation>
     </message>
     <message>
-        <source>Align on the canvas</source>
-        <translation>Alinhar na área</translation>
+        <source>Your @, for whoever gets it</source>
+        <translation>Seu @, pra quem receber</translation>
+    </message>
+    <message>
+        <source>Canvas size</source>
+        <translation>Tamanho da área</translation>
+    </message>
+    <message>
+        <source>Canvas width</source>
+        <translation>Largura da área</translation>
+    </message>
+    <message>
+        <source>Canvas height</source>
+        <translation>Altura da área</translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation>Altura</translation>
     </message>
     <message>
         <source>Align left</source>
@@ -1176,10 +1246,6 @@
         <translation>Encostar embaixo</translation>
     </message>
     <message>
-        <source>When resized, horizontally</source>
-        <translation>Ao redimensionar, na horizontal</translation>
-    </message>
-    <message>
         <source>Stay on the left</source>
         <translation>Fica à esquerda</translation>
     </message>
@@ -1200,24 +1266,12 @@
         <translation>Cresce junto (proporcional)</translation>
     </message>
     <message>
-        <source>…and vertically</source>
-        <translation>…e na vertical</translation>
-    </message>
-    <message>
         <source>Stay at the top</source>
         <translation>Fica em cima</translation>
     </message>
     <message>
         <source>Follow the bottom edge</source>
         <translation>Acompanha a borda de baixo</translation>
-    </message>
-    <message>
-        <source>Hide if narrower than</source>
-        <translation>Esconder se ficar mais estreito que</translation>
-    </message>
-    <message>
-        <source>…or shorter than</source>
-        <translation>…ou mais baixo que</translation>
     </message>
     <message>
         <source>Rotation (degrees)</source>
@@ -1230,10 +1284,6 @@
     <message>
         <source>Animation</source>
         <translation>Animação</translation>
-    </message>
-    <message>
-        <source>on</source>
-        <translation>ligado</translation>
     </message>
     <message>
         <source>React to sound</source>
@@ -1265,7 +1315,26 @@
     </message>
 </context>
 <context>
+    <name>InspectorSection</name>
+    <message>
+        <source>Expanded</source>
+        <translation>Aberta</translation>
+    </message>
+    <message>
+        <source>Collapsed</source>
+        <translation>Fechada</translation>
+    </message>
+</context>
+<context>
     <name>KeyRecorder</name>
+    <message>
+        <source>Shortcut: %1</source>
+        <translation>Atalho: %1</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>nenhum</translation>
+    </message>
     <message>
         <source>Press the keys…</source>
         <translation>Aperte as teclas…</translation>
@@ -1286,6 +1355,10 @@
         <translation>Adicionar</translation>
     </message>
     <message>
+        <source>Add an element (A)</source>
+        <translation>Adicionar um elemento (A)</translation>
+    </message>
+    <message>
         <source>Unlock (clickable on the stage again)</source>
         <translation>Destravar (volta a ser clicável no palco)</translation>
     </message>
@@ -1302,10 +1375,20 @@
         <translation>Esconder</translation>
     </message>
     <message>
-        <source>No layers yet.
-Click Add ✨</source>
-        <translation>Nenhuma camada ainda.
-Clique em Adicionar ✨</translation>
+        <source>An empty canvas</source>
+        <translation>Uma área vazia</translation>
+    </message>
+    <message>
+        <source>Press Add (or A) to put a shape, a title or a button on it.</source>
+        <translation>Clique em Adicionar (ou A) pra colocar uma forma, um título ou um botão.</translation>
+    </message>
+    <message>
+        <source>Export .neco…</source>
+        <translation>Exportar .neco…</translation>
+    </message>
+    <message>
+        <source>Save this player as a file to share it (Ctrl+E)</source>
+        <translation>Salvar este player num arquivo pra compartilhar (Ctrl+E)</translation>
     </message>
     <message>
         <source>Bring forward (Ctrl+])</source>
@@ -1322,10 +1405,6 @@ Clique em Adicionar ✨</translation>
     <message>
         <source>Delete (Del)</source>
         <translation>Apagar (Del)</translation>
-    </message>
-    <message>
-        <source>Export .neco</source>
-        <translation>Exportar .neco</translation>
     </message>
 </context>
 <context>
@@ -2078,28 +2157,24 @@ Clique em Adicionar ✨</translation>
         <translation>Planilha (*.csv)</translation>
     </message>
     <message>
-        <source>Exported!</source>
-        <translation>Exportado!</translation>
-    </message>
-    <message>
         <source>Liked songs</source>
         <translation>Músicas curtidas</translation>
-    </message>
-    <message>
-        <source>Songs you liked with the ♥ button on the player, from any app.</source>
-        <translation>Músicas que você curtiu com o botão ♥ do player, de qualquer app.</translation>
     </message>
     <message>
         <source>Search liked songs…</source>
         <translation>Buscar nas curtidas…</translation>
     </message>
     <message>
-        <source>Export .csv</source>
-        <translation>Exportar .csv</translation>
+        <source>Exported</source>
+        <translation>Exportado</translation>
     </message>
     <message>
-        <source>Spotify, YouTube Music and the others don&apos;t let other apps like songs in your account, so your likes are kept here, from every app together. Add a ♥ button to your player in the editor (Button → Action: Like).</source>
-        <translation>O Spotify, o YouTube Music e os outros não deixam outros apps curtirem músicas na sua conta, então suas curtidas ficam guardadas aqui, de todos os apps juntos. Coloque um botão ♥ no seu player pelo editor (Botão → Ação: Curtir).</translation>
+        <source>Search liked songs</source>
+        <translation>Buscar nas curtidas</translation>
+    </message>
+    <message>
+        <source>Export .csv…</source>
+        <translation>Exportar .csv…</translation>
     </message>
     <message>
         <source>Find it on Spotify</source>
@@ -2118,16 +2193,24 @@ Clique em Adicionar ✨</translation>
         <translation>Tirar das curtidas</translation>
     </message>
     <message>
-        <source>No liked song matches your search.</source>
-        <translation>Nenhuma música curtida combina com a busca.</translation>
+        <source>No liked song matches “%1”</source>
+        <translation>Nenhuma curtida combina com “%1”</translation>
     </message>
     <message>
-        <source>Tap ♥ on your player while a song plays, and it lands here.</source>
-        <translation>Toque no ♥ do seu player enquanto uma música toca, e ela vem parar aqui.</translation>
+        <source>Search by title, artist, album or app.</source>
+        <translation>Busque por título, artista, álbum ou app.</translation>
     </message>
     <message>
-        <source>Add a ♥ button to my player</source>
-        <translation>Colocar um botão ♥ no meu player</translation>
+        <source>Songs you like land here</source>
+        <translation>As músicas que você curte vêm parar aqui</translation>
+    </message>
+    <message>
+        <source>Press the like button on your player while a song plays. Music apps keep their likes to themselves, so yours are kept here, from every app.</source>
+        <translation>Aperte o botão de curtir do seu player enquanto uma música toca. Os apps de música não deixam outros apps curtirem, então as suas curtidas ficam aqui, de todos os apps.</translation>
+    </message>
+    <message>
+        <source>Add a like button to my player</source>
+        <translation>Colocar um botão de curtir no meu player</translation>
     </message>
 </context>
 <context>
@@ -2695,10 +2778,6 @@ Clique em Adicionar ✨</translation>
     <message>
         <source>Glass &amp; depth</source>
         <translation>Vidro e profundidade</translation>
-    </message>
-    <message>
-        <source>Shape / frame</source>
-        <translation>Forma / moldura</translation>
     </message>
     <message>
         <source>Background, border or any shape: cloud, HUD, pixel, heart, your own SVG…</source>
@@ -3357,6 +3436,26 @@ Clique em Adicionar ✨</translation>
         <translation>Letras entram em onda</translation>
     </message>
     <message>
+        <source>Backgrounds, borders, clouds, SVG</source>
+        <translation>Fundos, bordas, nuvens, SVG</translation>
+    </message>
+    <message>
+        <source>Square, round or spinning like vinyl</source>
+        <translation>Quadrada, redonda ou girando como vinil</translation>
+    </message>
+    <message>
+        <source>Title, artist, time, clock or your words</source>
+        <translation>Título, artista, relógio ou o que quiser</translation>
+    </message>
+    <message>
+        <source>Same width for every digit</source>
+        <translation>Mesma largura pra todo dígito</translation>
+    </message>
+    <message>
+        <source>Times stop shifting as they count. On by itself for {position}, {duration}, {remaining} and {time}.</source>
+        <translation>Os tempos param de pular enquanto contam. Liga sozinho com {position}, {duration}, {remaining} e {time}.</translation>
+    </message>
+    <message>
         <source>Raised</source>
         <translation>Relevo</translation>
     </message>
@@ -3371,6 +3470,10 @@ Clique em Adicionar ✨</translation>
     <message>
         <source>Progress bar</source>
         <translation>Barra de progresso</translation>
+    </message>
+    <message>
+        <source>Song time or volume as a bar, ring, wave</source>
+        <translation>Tempo ou volume em barra, anel, onda</translation>
     </message>
     <message>
         <source>Song time or volume: bar, wave, ring, dots…</source>
@@ -3457,6 +3560,10 @@ Clique em Adicionar ✨</translation>
         <translation>Botão</translation>
     </message>
     <message>
+        <source>Play, skip, like, shuffle, menu…</source>
+        <translation>Tocar, pular, curtir, aleatório, menu…</translation>
+    </message>
+    <message>
         <source>Play, skip, shuffle, volume… with an icon or your own image.</source>
         <translation>Tocar, pular, aleatório, volume… com ícone ou imagem sua.</translation>
     </message>
@@ -3515,6 +3622,10 @@ Clique em Adicionar ✨</translation>
     <message>
         <source>Sound visualizer</source>
         <translation>Visualizador de som</translation>
+    </message>
+    <message>
+        <source>Bars, waves and rings that dance</source>
+        <translation>Barras, ondas e anéis que dançam</translation>
     </message>
     <message>
         <source>Bars, waves, rays and rings that dance to the music.</source>
@@ -3597,6 +3708,10 @@ Clique em Adicionar ✨</translation>
         <translation>Orbe do grave</translation>
     </message>
     <message>
+        <source>A ball that pulses with the bass</source>
+        <translation>Uma bola que pulsa com o grave</translation>
+    </message>
+    <message>
         <source>The ball that pulses with the bass and sends out waves on every beat.</source>
         <translation>A bola que pulsa no grave e solta ondas a cada batida.</translation>
     </message>
@@ -3639,10 +3754,6 @@ Clique em Adicionar ✨</translation>
     <message>
         <source>Art size</source>
         <translation>Tamanho da capa</translation>
-    </message>
-    <message>
-        <source>Image / GIF / sticker</source>
-        <translation>Imagem / GIF / adesivo</translation>
     </message>
     <message>
         <source>Your GIFs and PNGs (with removable background) or built-in stickers like the kitty.</source>
@@ -3833,10 +3944,6 @@ Clique em Adicionar ✨</translation>
         <translation>Partículas por batida</translation>
     </message>
     <message>
-        <source>HTML/CSS (uiverse and friends)</source>
-        <translation>HTML/CSS (uiverse e afins)</translation>
-    </message>
-    <message>
         <source>Paste HTML + CSS from sites like uiverse.io: borders, cards, loaders… Endless possibilities.</source>
         <translation>Cole HTML + CSS de sites como o uiverse.io: bordas, cards, loaders… Possibilidades infinitas.</translation>
     </message>
@@ -3851,10 +3958,6 @@ Clique em Adicionar ✨</translation>
     <message>
         <source>Receive the mouse (:hover effects)</source>
         <translation>Receber o mouse (efeitos :hover)</translation>
-    </message>
-    <message>
-        <source>Liquid / lava</source>
-        <translation>Líquido / lava</translation>
     </message>
     <message>
         <source>Soft blobs that drift, swell with the music and melt into each other, like a lava lamp.</source>
@@ -4043,6 +4146,42 @@ Clique em Adicionar ✨</translation>
     <message>
         <source>Play the player&apos;s click effect</source>
         <translation>Tocar o efeito de clique do player</translation>
+    </message>
+    <message>
+        <source>Image or GIF</source>
+        <translation>Imagem ou GIF</translation>
+    </message>
+    <message>
+        <source>Your GIFs and PNGs, or a built-in sticker</source>
+        <translation>Seus GIFs e PNGs, ou um adesivo incluído</translation>
+    </message>
+    <message>
+        <source>Sparkles, snow, hearts on the beat</source>
+        <translation>Brilhos, neve, corações na batida</translation>
+    </message>
+    <message>
+        <source>HTML and CSS</source>
+        <translation>HTML e CSS</translation>
+    </message>
+    <message>
+        <source>Paste a design from uiverse.io and friends</source>
+        <translation>Cole um design do uiverse.io e afins</translation>
+    </message>
+    <message>
+        <source>Lava</source>
+        <translation>Lava</translation>
+    </message>
+    <message>
+        <source>Soft blobs that swell with the music</source>
+        <translation>Bolhas macias que crescem com a música</translation>
+    </message>
+    <message>
+        <source>A speaker that opens a volume slider</source>
+        <translation>Um alto-falante que abre o volume</translation>
+    </message>
+    <message>
+        <source>The words of the song, right on time</source>
+        <translation>A letra da música, no tempo certo</translation>
     </message>
     <message>
         <source>Lines shown before the one being sung</source>
@@ -4336,24 +4475,12 @@ Clique em Adicionar ✨</translation>
         <translation>Configurações</translation>
     </message>
     <message>
-        <source>Close (Esc)</source>
-        <translation>Fechar (Esc)</translation>
-    </message>
-    <message>
         <source>Language</source>
         <translation>Idioma</translation>
     </message>
     <message>
         <source>Floating player</source>
         <translation>Player flutuante</translation>
-    </message>
-    <message>
-        <source>Size: %1%</source>
-        <translation>Tamanho: %1%</translation>
-    </message>
-    <message>
-        <source>Opacity: %1%</source>
-        <translation>Opacidade: %1%</translation>
     </message>
     <message>
         <source>Monitor</source>
@@ -4436,16 +4563,8 @@ Clique em Adicionar ✨</translation>
         <translation>Procurar atualizações</translation>
     </message>
     <message>
-        <source>Once a day the app asks GitHub which version is the newest, and says so in My players when there is a new one. Nothing is downloaded or installed by itself.</source>
-        <translation>Uma vez por dia o app pergunta pro GitHub qual é a versão mais nova e avisa em Meus players quando tiver uma. Nada é baixado nem instalado sozinho.</translation>
-    </message>
-    <message>
         <source>Getting started</source>
         <translation>Primeiros passos</translation>
-    </message>
-    <message>
-        <source>Where is my player?</source>
-        <translation>Cadê meu player?</translation>
     </message>
     <message>
         <source>Show the welcome tips again</source>
@@ -4468,10 +4587,6 @@ Clique em Adicionar ✨</translation>
         <translation>Também esconder alguns segundos depois que a música pausar</translation>
     </message>
     <message>
-        <source>Show/hide from anywhere</source>
-        <translation>Mostrar/esconder de qualquer lugar</translation>
-    </message>
-    <message>
         <source>Click the box and press a new combination. Esc cancels, Backspace removes it.</source>
         <translation>Clique na caixa e aperte uma nova combinação. Esc cancela, Backspace remove.</translation>
     </message>
@@ -4490,10 +4605,6 @@ Clique em Adicionar ✨</translation>
     <message>
         <source>Music sources</source>
         <translation>Fontes de música</translation>
-    </message>
-    <message>
-        <source>Playing now in: %1</source>
-        <translation>Tocando agora em: %1</translation>
     </message>
     <message>
         <source>Filter what shows up on the player</source>
@@ -4536,20 +4647,28 @@ Clique em Adicionar ✨</translation>
         <translation>Os apps aparecem aqui assim que tocam alguma coisa.</translation>
     </message>
     <message>
-        <source>Lyrics timing: on time</source>
-        <translation>Tempo da letra: no ritmo certo</translation>
-    </message>
-    <message>
-        <source>Lyrics timing: %1 s later</source>
-        <translation>Tempo da letra: %1 s depois</translation>
-    </message>
-    <message>
-        <source>Lyrics timing: %1 s earlier</source>
-        <translation>Tempo da letra: %1 s antes</translation>
-    </message>
-    <message>
         <source>If the lyrics always run ahead of the singing (or behind it), move them here. A single song can be fixed from the player&apos;s menu: This song → Lyrics.</source>
         <translation>Se a letra sempre vem antes do canto (ou depois), ajuste aqui. Pra acertar só uma música, use o menu do player: Esta música → Letra.</translation>
+    </message>
+    <message>
+        <source>Sound sensitivity</source>
+        <translation>Sensibilidade ao som</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t capture the system audio, so visualizers dance to a pretend beat.</source>
+        <translation>Não deu pra capturar o áudio do sistema, então os visualizadores dançam numa batida de mentirinha.</translation>
+    </message>
+    <message>
+        <source>Free and open source (MIT license), made by CanetaDosBug and contributors. Built with Qt.</source>
+        <translation>Livre e de código aberto (licença MIT), feito por CanetaDosBug e colaboradores. Feito com Qt.</translation>
+    </message>
+    <message>
+        <source>Website</source>
+        <translation>Site</translation>
+    </message>
+    <message>
+        <source>Support Neco</source>
+        <translation>Apoiar o Neco</translation>
     </message>
     <message>
         <source>Platform: %1</source>
@@ -4582,6 +4701,54 @@ Clique em Adicionar ✨</translation>
     <message>
         <source>Visualizer</source>
         <translation>Visualizador</translation>
+    </message>
+    <message>
+        <source>Language and system</source>
+        <translation>Idioma e sistema</translation>
+    </message>
+    <message>
+        <source>Once a day the app asks GitHub which version is the newest, and says so in Players when there is a new one. Nothing is downloaded or installed by itself.</source>
+        <translation>Uma vez por dia o app pergunta pro GitHub qual é a versão mais nova e avisa em Players quando tiver uma. Nada é baixado nem instalado sozinho.</translation>
+    </message>
+    <message>
+        <source>Reduce motion</source>
+        <translation>Reduzir movimento</translation>
+    </message>
+    <message>
+        <source>Keeps things still: no zooms or slides in this window, no song-change or click effects on the floating player, and lyrics jump to the next line instead of scrolling. Fades stay.</source>
+        <translation>Deixa tudo mais parado: sem zoom nem deslizar nesta janela, sem efeitos de troca de música ou de clique no player flutuante, e a letra pula pra próxima linha em vez de rolar. Os esmaecimentos continuam.</translation>
+    </message>
+    <message>
+        <source>Show me my player</source>
+        <translation>Mostrar meu player</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Tamanho</translation>
+    </message>
+    <message>
+        <source>Opacity</source>
+        <translation>Opacidade</translation>
+    </message>
+    <message>
+        <source>Window buttons</source>
+        <translation>Botões da janela</translation>
+    </message>
+    <message>
+        <source>Show or hide from anywhere</source>
+        <translation>Mostrar ou esconder de qualquer lugar</translation>
+    </message>
+    <message>
+        <source>Use the tray icon</source>
+        <translation>Use o ícone da bandeja</translation>
+    </message>
+    <message>
+        <source>Playing now in %1.</source>
+        <translation>Tocando agora no %1.</translation>
+    </message>
+    <message>
+        <source>an unnamed app</source>
+        <translation>um app sem nome</translation>
     </message>
     <message>
         <source>Lyrics</source>
@@ -4624,6 +4791,22 @@ Clique em Adicionar ✨</translation>
         <translation>Coloque um elemento Letra num player pelo editor pra ver as letras.</translation>
     </message>
     <message>
+        <source>Lyrics timing</source>
+        <translation>Tempo da letra</translation>
+    </message>
+    <message>
+        <source>on time</source>
+        <translation>no tempo certo</translation>
+    </message>
+    <message>
+        <source>%1 s later</source>
+        <translation>%1 s depois</translation>
+    </message>
+    <message>
+        <source>%1 s earlier</source>
+        <translation>%1 s antes</translation>
+    </message>
+    <message>
         <source>Streaming</source>
         <translation>Transmissões</translation>
     </message>
@@ -4656,18 +4839,6 @@ Clique em Adicionar ✨</translation>
         <translation>30 quadros por segundo gasta menos CPU; 60 é mais lisinho.</translation>
     </message>
     <message>
-        <source>Sound sensitivity: %1×</source>
-        <translation>Sensibilidade ao som: %1×</translation>
-    </message>
-    <message>
-        <source>Could not capture the system audio: visualizers are in demo mode.</source>
-        <translation>Não consegui capturar o áudio do sistema: os visualizadores estão em modo de demonstração.</translation>
-    </message>
-    <message>
-        <source>System</source>
-        <translation>Sistema</translation>
-    </message>
-    <message>
         <source>Start with the computer</source>
         <translation>Abrir junto com o computador</translation>
     </message>
@@ -4676,28 +4847,12 @@ Clique em Adicionar ✨</translation>
         <translation>Versão %1</translation>
     </message>
     <message>
-        <source>your player, your way</source>
-        <translation>seu player, do seu jeito</translation>
-    </message>
-    <message>
-        <source>Free and open source (MIT license), made with ♥ by CanetaDosBug and contributors. Built with Qt.</source>
-        <translation>Livre e de código aberto (licença MIT), feito com ♥ por CanetaDosBug e colaboradores. Feito com Qt.</translation>
-    </message>
-    <message>
-        <source>Website / source code</source>
-        <translation>Site / código-fonte</translation>
-    </message>
-    <message>
         <source>Report a problem</source>
         <translation>Relatar um problema</translation>
     </message>
     <message>
         <source>Licenses</source>
         <translation>Licenças</translation>
-    </message>
-    <message>
-        <source>Support Neco ♥</source>
-        <translation>Apoie o Neco ♥</translation>
     </message>
     <message>
         <source>always-on-top overlay (layer-shell)</source>
@@ -4711,12 +4866,56 @@ Clique em Adicionar ✨</translation>
 <context>
     <name>ShortcutsDialog</name>
     <message>
-        <source>Keyboard shortcuts</source>
-        <translation>Atalhos de teclado</translation>
+        <source>Drag</source>
+        <translation>Arrastar</translation>
     </message>
     <message>
-        <source>Close (Esc)</source>
-        <translation>Fechar (Esc)</translation>
+        <source>Move it (even to another monitor)</source>
+        <translation>Mover (até pra outro monitor)</translation>
+    </message>
+    <message>
+        <source>Right click</source>
+        <translation>Clique direito</translation>
+    </message>
+    <message>
+        <source>Open the menu</source>
+        <translation>Abrir o menu</translation>
+    </message>
+    <message>
+        <source>Middle click</source>
+        <translation>Clique do meio</translation>
+    </message>
+    <message>
+        <source>Play or pause</source>
+        <translation>Tocar ou pausar</translation>
+    </message>
+    <message>
+        <source>Wheel</source>
+        <translation>Rodinha</translation>
+    </message>
+    <message>
+        <source>Change the volume</source>
+        <translation>Mudar o volume</translation>
+    </message>
+    <message>
+        <source>Resize it</source>
+        <translation>Mudar o tamanho</translation>
+    </message>
+    <message>
+        <source>Double click</source>
+        <translation>Clique duplo</translation>
+    </message>
+    <message>
+        <source>Show its window buttons</source>
+        <translation>Mostrar os botões da janela</translation>
+    </message>
+    <message>
+        <source>Show or hide it from anywhere</source>
+        <translation>Mostrar ou esconder de qualquer lugar</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcuts</source>
+        <translation>Atalhos de teclado</translation>
     </message>
     <message>
         <source>or</source>
@@ -4725,14 +4924,6 @@ Clique em Adicionar ✨</translation>
     <message>
         <source>On the floating player</source>
         <translation>No player flutuante</translation>
-    </message>
-    <message>
-        <source>Drag to move it (even to another monitor) · right click for the menu · middle click plays/pauses · mouse wheel changes the volume · double click opens the music app.</source>
-        <translation>Arraste pra mover (até pra outro monitor) · clique direito abre o menu · clique do meio toca/pausa · a rodinha do mouse muda o volume · clique duplo abre o app de música.</translation>
-    </message>
-    <message>
-        <source>%1 shows or hides it from anywhere (change it in Settings).</source>
-        <translation>%1 mostra ou esconde de qualquer lugar (troque nas Configurações).</translation>
     </message>
 </context>
 <context>
@@ -4746,16 +4937,8 @@ Clique em Adicionar ✨</translation>
         <translation>Adicionar aos favoritos (aparecem no menu do player)</translation>
     </message>
     <message>
-        <source>✓ In use</source>
-        <translation>✓ Em uso</translation>
-    </message>
-    <message>
         <source>in use</source>
         <translation>em uso</translation>
-    </message>
-    <message>
-        <source>Yours</source>
-        <translation>Seu</translation>
     </message>
     <message>
         <source>by %1</source>
@@ -4790,8 +4973,8 @@ Clique em Adicionar ✨</translation>
         <translation>Exportar .neco…</translation>
     </message>
     <message>
-        <source>Delete</source>
-        <translation>Excluir</translation>
+        <source>Move to trash</source>
+        <translation>Mover pra lixeira</translation>
     </message>
 </context>
 <context>
@@ -5306,13 +5489,6 @@ Clique em Adicionar ✨</translation>
     <message>
         <source>Mini Bubble</source>
         <translation>Mini Bolha</translation>
-    </message>
-</context>
-<context>
-    <name>TextDialog</name>
-    <message>
-        <source>Close (Esc)</source>
-        <translation>Fechar (Esc)</translation>
     </message>
 </context>
 </TS>
