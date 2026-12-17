@@ -4,12 +4,33 @@ import QtQuick.Layouts
 import "Schema.js" as Schema
 import "Layout.js" as Sizing
 
-// Right panel: properties of the selected element (or of the player, when nothing is selected).
+// Right panel: properties of the selected element (or of the player, when nothing is selected),
+// one "label | control" row per setting.
 Rectangle {
     id: insp
     property var editor
+    readonly property int labelWidth: 112
     color: Theme.panel
-    Rectangle { width: 1; height: parent.height; color: Theme.border }
+    Rectangle { width: 1; height: parent.height; color: Theme.ring }
+
+    // A row of the panel for controls that aren't a Schema field: the label, then the control.
+    component LabeledRow: RowLayout {
+        id: lrow
+        property string label
+        default property alias content: lrowBody.data
+        Layout.fillWidth: true
+        spacing: 8
+        Label {
+            Layout.preferredWidth: insp.labelWidth
+            Layout.maximumWidth: insp.labelWidth
+            Layout.alignment: Qt.AlignTop
+            Layout.topMargin: 8
+            text: lrow.label
+            color: Theme.dim
+            wrapMode: Text.Wrap
+        }
+        RowLayout { id: lrowBody; Layout.fillWidth: true; spacing: 6 }
+    }
 
     readonly property var el: editor.selEl
     readonly property var type: el ? Schema.types[el.type] : null
@@ -46,71 +67,92 @@ Rectangle {
             ColumnLayout {
                 visible: !insp.el && !!insp.editor.skin
                 Layout.fillWidth: true
-                spacing: 10
+                spacing: 6
 
-                Label { text: qsTr("Your player"); color: Theme.text; font.pixelSize: 18; font.weight: Font.Bold }
+                Label { text: qsTr("Your player"); color: Theme.text; font.pixelSize: Theme.title; font.weight: Font.DemiBold; Layout.topMargin: 6 }
                 Label {
                     Layout.fillWidth: true
+                    Layout.bottomMargin: 6
                     wrapMode: Text.Wrap
                     color: Theme.dim
-                    font.pixelSize: 12
-                    text: qsTr("Click an element on the stage (or in the layer list) to edit it. The player's name and size are below.")
+                    text: qsTr("Click an element on the stage or in the layer list to edit it.")
                 }
-                Label { text: qsTr("Name"); color: Theme.dim; font.pixelSize: 12 }
-                ThemeTextField {
-                    Layout.fillWidth: true
-                    text: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.meta.name : ""; }
-                    onTextEdited: insp.editor.setMeta("name", text)
+                LabeledRow {
+                    label: qsTr("Name")
+                    ThemeTextField {
+                        Layout.fillWidth: true
+                        Accessible.name: qsTr("Name")
+                        text: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.meta.name : ""; }
+                        onTextEdited: insp.editor.setMeta("name", text)
+                    }
                 }
-                Label { text: qsTr("Author"); color: Theme.dim; font.pixelSize: 12 }
-                ThemeTextField {
-                    Layout.fillWidth: true
-                    placeholderText: qsTr("your @, for whoever gets this player")
-                    text: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.meta.author || "" : ""; }
-                    onTextEdited: insp.editor.setMeta("author", text)
+                LabeledRow {
+                    label: qsTr("Author")
+                    ThemeTextField {
+                        Layout.fillWidth: true
+                        Accessible.name: qsTr("Author")
+                        placeholderText: qsTr("Your @, for whoever gets it")
+                        text: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.meta.author || "" : ""; }
+                        onTextEdited: insp.editor.setMeta("author", text)
+                    }
                 }
-                Label { text: qsTr("Description"); color: Theme.dim; font.pixelSize: 12 }
-                TextArea {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 64
-                    wrapMode: TextEdit.Wrap
-                    text: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.meta.description || "" : ""; }
-                    onTextChanged: if (activeFocus) insp.editor.setMeta("description", text)
+                LabeledRow {
+                    label: qsTr("Description")
+                    TextArea {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 72
+                        wrapMode: TextEdit.Wrap
+                        color: Theme.text
+                        selectionColor: Theme.accent
+                        selectedTextColor: Theme.accentInk
+                        Accessible.name: qsTr("Description")
+                        background: Rectangle { radius: Theme.radius; color: Theme.field; border.width: parent.activeFocus ? 2 : 1; border.color: parent.activeFocus ? Theme.accent : Theme.ring }
+                        text: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.meta.description || "" : ""; }
+                        onTextChanged: if (activeFocus) insp.editor.setMeta("description", text)
+                    }
                 }
-                Label { text: qsTr("Canvas size (width × height)"); color: Theme.dim; font.pixelSize: 12 }
-                RowLayout {
+                LabeledRow {
+                    label: qsTr("Canvas size")
                     ThemeSpinBox {
+                        Layout.fillWidth: true
+                        prefix: "W"
                         from: 40; to: 2000; editable: true
+                        Accessible.name: qsTr("Canvas width")
                         value: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.canvas.width : 0; }
                         onValueModified: insp.editor.setCanvas(value, insp.editor.skin.canvas.height)
                     }
-                    Label { text: "×"; color: Theme.dim }
                     ThemeSpinBox {
+                        Layout.fillWidth: true
+                        prefix: "H"
                         from: 40; to: 2000; editable: true
+                        Accessible.name: qsTr("Canvas height")
                         value: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.canvas.height : 0; }
                         onValueModified: insp.editor.setCanvas(insp.editor.skin.canvas.width, value)
                     }
                 }
                 Label {
                     Layout.fillWidth: true
+                    Layout.leftMargin: insp.labelWidth + 8
                     wrapMode: Text.Wrap
-                    color: Theme.faint
-                    font.pixelSize: 11
+                    color: Theme.dim
+                    font.pixelSize: Theme.small
                     text: qsTr("The whole canvas becomes the floating window. Leave some room at the edges for glows, waves and stickers that stick out.")
                 }
                 Label {
                     readonly property int count: Object.keys(insp.assets).length
                     visible: count > 0
+                    Layout.leftMargin: insp.labelWidth + 8
                     text: qsTr("%n image(s)/font(s) stored inside the player", "", count)
                     color: Theme.dim
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.small
+                    font.features: { "tnum": 1 }
                 }
+                Item { Layout.preferredHeight: 6 }
 
                 // ---- how the player behaves on screen ----
                 InspectorSection {
                     id: onScreen
                     title: qsTr("On screen")
-                    iconName: "monitor"
                     readonly property var win: { insp.editor.rev; return insp.editor.skin && insp.editor.skin.window ? insp.editor.skin.window : ({}); }
                     FieldRow {
                         Layout.fillWidth: true
@@ -132,28 +174,30 @@ Rectangle {
                         value: onScreen.win.resize || "fixed"
                         onEdited: (v) => insp.editor.setWindow("resize", v === "fixed" ? "" : v)
                     }
-                    GridLayout {
-                        visible: insp.editor.resizeMode !== "fixed"
-                        Layout.fillWidth: true
-                        columns: 2
-                        columnSpacing: 8
-                        rowSpacing: 4
-                        Repeater {
-                            model: insp.editor.resizeMode === "free"
-                                   ? [["minWidth", qsTr("Min. width")], ["maxWidth", qsTr("Max. width")], ["minHeight", qsTr("Min. height")], ["maxHeight", qsTr("Max. height")]]
-                                   : [["minWidth", qsTr("Min. width")], ["maxWidth", qsTr("Max. width")]]
-                            delegate: ColumnLayout {
-                                required property var modelData
-                                spacing: 1
+                    Repeater {
+                        model: insp.editor.resizeMode === "fixed" ? []
+                             : insp.editor.resizeMode === "free" ? [[qsTr("Width"), "minWidth", "maxWidth"], [qsTr("Height"), "minHeight", "maxHeight"]]
+                             : [[qsTr("Width"), "minWidth", "maxWidth"]]
+                        delegate: LabeledRow {
+                            id: limits
+                            required property var modelData
+                            label: modelData[0]
+                            readonly property var info: { insp.editor.rev; return Sizing.resizeInfo(insp.editor.skin); }
+                            ThemeSpinBox {
                                 Layout.fillWidth: true
-                                Label { text: modelData[1]; color: Theme.dim; font.pixelSize: 12 }
-                                ThemeSpinBox {
-                                    Layout.fillWidth: true
-                                    from: 40; to: 4000; editable: true
-                                    readonly property var info: { insp.editor.rev; return Sizing.resizeInfo(insp.editor.skin); }
-                                    value: info[modelData[0]]
-                                    onValueModified: insp.editor.setWindow(modelData[0], value)
-                                }
+                                prefix: qsTr("min")
+                                from: 40; to: 4000; editable: true
+                                Accessible.name: limits.modelData[0] + " " + qsTr("min")
+                                value: limits.info[limits.modelData[1]]
+                                onValueModified: insp.editor.setWindow(limits.modelData[1], value)
+                            }
+                            ThemeSpinBox {
+                                Layout.fillWidth: true
+                                prefix: qsTr("max")
+                                from: 40; to: 4000; editable: true
+                                Accessible.name: limits.modelData[0] + " " + qsTr("max")
+                                value: limits.info[limits.modelData[2]]
+                                onValueModified: insp.editor.setWindow(limits.modelData[2], value)
                             }
                         }
                     }
@@ -239,63 +283,74 @@ Rectangle {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 10
-                    Rectangle {
-                        Layout.preferredWidth: 38; Layout.preferredHeight: 38
-                        radius: 11
-                        gradient: Gradient {
-                            GradientStop { position: 0; color: "#33ff8fc7" }
-                            GradientStop { position: 1; color: "#33b07cff" }
-                        }
-                        Icon { anchors.centerIn: parent; width: 20; height: 20; name: insp.type ? insp.type.icon : "frame"; color: Theme.accent }
-                    }
-                    ColumnLayout {
-                        spacing: 0
-                        Layout.fillWidth: true
-                        Label { text: insp.type ? qsTranslate("Schema", insp.type.label) : ""; color: Theme.text; font.pixelSize: 15; font.weight: Font.Bold }
-                        Label { text: insp.type ? qsTranslate("Schema", insp.type.description) : ""; color: Theme.faint; font.pixelSize: 11; Layout.fillWidth: true; elide: Text.ElideRight }
-                    }
-                }
-                ThemeTextField {
-                    objectName: "layerNameField"
-                    Layout.fillWidth: true
                     Layout.topMargin: 6
-                    placeholderText: qsTr("Layer name")
-                    text: insp.el ? insp.el.name || "" : ""
-                    onTextEdited: insp.editor.mutate(e => e.name = text, "name")
+                    spacing: 8
+                    Icon { Layout.preferredWidth: 16; Layout.preferredHeight: 16; name: insp.type ? insp.type.icon : "frame"; color: Theme.accent }
+                    Label {
+                        text: insp.type ? qsTranslate("Schema", insp.type.label) : ""
+                        color: Theme.text
+                        font.pixelSize: Theme.title
+                        font.weight: Font.DemiBold
+                    }
                 }
-                Item { Layout.preferredHeight: 4 }
+                Label {
+                    Layout.fillWidth: true
+                    text: insp.type ? qsTranslate("Schema", insp.type.description) : ""
+                    color: Theme.dim
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                    elide: Text.ElideRight
+                }
+                LabeledRow {
+                    Layout.topMargin: 6
+                    Layout.bottomMargin: 6
+                    label: qsTr("Layer name")
+                    ThemeTextField {
+                        objectName: "layerNameField"
+                        Layout.fillWidth: true
+                        Accessible.name: qsTr("Layer name")
+                        text: insp.el ? insp.el.name || "" : ""
+                        onTextEdited: insp.editor.mutate(e => e.name = text, "name")
+                    }
+                }
 
                 InspectorSection {
                     title: qsTr("Position and size")
-                    iconName: "frame"
-                    GridLayout {
-                        columns: 2
-                        columnSpacing: 8
-                        rowSpacing: 6
-                        Layout.fillWidth: true
+                    LabeledRow {
+                        label: qsTr("Position")
                         Repeater {
-                            model: [["x", "X"], ["y", "Y"], ["w", qsTr("Width")], ["h", qsTr("Height")]]
-                            delegate: ColumnLayout {
+                            model: [["x", "X"], ["y", "Y"]]
+                            delegate: ThemeSpinBox {
                                 required property var modelData
-                                spacing: 2
                                 Layout.fillWidth: true
-                                Label { text: modelData[1]; color: Theme.dim; font.pixelSize: 12 }
-                                ThemeSpinBox {
-                                    Layout.fillWidth: true
-                                    from: modelData[0] === "w" || modelData[0] === "h" ? 1 : -4000
-                                    to: 4000
-                                    editable: true
-                                    value: insp.el ? insp.el[modelData[0]] : 0
-                                    onValueModified: { const k = modelData[0], v = value; insp.editor.mutate(e => e[k] = v, k); }
-                                }
+                                prefix: modelData[1]
+                                from: -4000; to: 4000; editable: true
+                                Accessible.name: modelData[1]
+                                value: insp.el ? insp.el[modelData[0]] : 0
+                                onValueModified: { const k = modelData[0], v = value; insp.editor.mutate(e => e[k] = v, k); }
                             }
                         }
                     }
-                    RowLayout {
+                    LabeledRow {
+                        label: qsTr("Size")
+                        Repeater {
+                            model: [["w", "W", qsTr("Width")], ["h", "H", qsTr("Height")]]
+                            delegate: ThemeSpinBox {
+                                required property var modelData
+                                Layout.fillWidth: true
+                                prefix: modelData[1]
+                                from: 1; to: 4000; editable: true
+                                Accessible.name: modelData[2]
+                                value: insp.el ? insp.el[modelData[0]] : 0
+                                onValueModified: { const k = modelData[0], v = value; insp.editor.mutate(e => e[k] = v, k); }
+                            }
+                        }
+                    }
+                    RowLayout { // align on the canvas: a toolbar row
                         Layout.fillWidth: true
-                        spacing: 2
-                        Label { text: qsTr("Align on the canvas"); color: Theme.dim; font.pixelSize: 11; Layout.fillWidth: true }
+                        spacing: 0
+                        Label { text: qsTr("Align"); color: Theme.dim }
+                        Item { Layout.fillWidth: true }
                         IconButton { size: 28; iconName: "alignLeft"; tip: qsTr("Align left"); onClicked: insp.editor.align("left") }
                         IconButton { size: 28; iconName: "alignHCenter"; tip: qsTr("Center horizontally"); onClicked: insp.editor.align("hcenter") }
                         IconButton { size: 28; iconName: "alignRight"; tip: qsTr("Align right"); onClicked: insp.editor.align("right") }
@@ -304,41 +359,51 @@ Rectangle {
                         IconButton { size: 28; iconName: "alignBottom"; tip: qsTr("Align bottom"); onClicked: insp.editor.align("bottom") }
                     }
                     // Constraints (free resizing): where this element goes when the player is resized.
-                    GridLayout {
+                    Label {
                         visible: insp.editor.resizeMode === "free"
-                        Layout.fillWidth: true
-                        columns: 2
-                        columnSpacing: 8
-                        rowSpacing: 2
-                        Label { text: qsTr("When resized, horizontally"); color: Theme.dim; font.pixelSize: 11; Layout.columnSpan: 2 }
+                        Layout.topMargin: 6
+                        text: qsTr("When the player is resized")
+                        color: Theme.text
+                        font.weight: Font.DemiBold
+                    }
+                    LabeledRow {
+                        visible: insp.editor.resizeMode === "free"
+                        label: qsTr("Horizontally")
                         ThemeComboBox {
                             Layout.fillWidth: true
-                            Layout.columnSpan: 2
                             readonly property var modes: ["left", "right", "center", "stretch", "scale"]
                             model: [qsTr("Stay on the left"), qsTr("Follow the right edge"), qsTr("Stay centered"), qsTr("Stretch with it"), qsTr("Scale with it")]
                             currentIndex: Math.max(0, modes.indexOf(insp.el && insp.el.pin ? insp.el.pin.h || "left" : "left"))
                             onActivated: (i) => { const m = modes[i]; insp.editor.mutate(e => e.pin = Object.assign({}, e.pin || {}, { h: m }), "pin.h"); }
                         }
-                        Label { text: qsTr("…and vertically"); color: Theme.dim; font.pixelSize: 11; Layout.columnSpan: 2 }
+                    }
+                    LabeledRow {
+                        visible: insp.editor.resizeMode === "free"
+                        label: qsTr("Vertically")
                         ThemeComboBox {
                             Layout.fillWidth: true
-                            Layout.columnSpan: 2
                             readonly property var modes: ["top", "bottom", "center", "stretch", "scale"]
                             model: [qsTr("Stay at the top"), qsTr("Follow the bottom edge"), qsTr("Stay centered"), qsTr("Stretch with it"), qsTr("Scale with it")]
                             currentIndex: Math.max(0, modes.indexOf(insp.el && insp.el.pin ? insp.el.pin.v || "top" : "top"))
                             onActivated: (i) => { const m = modes[i]; insp.editor.mutate(e => e.pin = Object.assign({}, e.pin || {}, { v: m }), "pin.v"); }
                         }
-                        Label { text: qsTr("Hide if narrower than"); color: Theme.dim; font.pixelSize: 12 }
-                        Label { text: qsTr("…or shorter than"); color: Theme.dim; font.pixelSize: 12 }
+                    }
+                    LabeledRow {
+                        visible: insp.editor.resizeMode === "free"
+                        label: qsTr("Hide when smaller than")
                         ThemeSpinBox {
                             Layout.fillWidth: true
+                            prefix: "W"
                             from: 0; to: 4000; editable: true
+                            Accessible.name: qsTr("Hide when narrower than")
                             value: insp.el ? insp.el.hideBelowW || 0 : 0
                             onValueModified: { const v = value; insp.editor.mutate(e => e.hideBelowW = v, "hideBelowW"); }
                         }
                         ThemeSpinBox {
                             Layout.fillWidth: true
+                            prefix: "H"
                             from: 0; to: 4000; editable: true
+                            Accessible.name: qsTr("Hide when shorter than")
                             value: insp.el ? insp.el.hideBelowH || 0 : 0
                             onValueModified: { const v = value; insp.editor.mutate(e => e.hideBelowH = v, "hideBelowH"); }
                         }
@@ -368,10 +433,6 @@ Rectangle {
                         readonly property bool anyVisible: { insp.editor.rev; return groupFields.some(f => !f.when || !!f.when(insp.propsFull)); }
                         visible: anyVisible
                         title: qsTranslate("Schema", Schema.groups[modelData] || modelData)
-                        iconName: ({ shape: "frame", fill: "brush", border: "frame", effects: "sparkle", record: "album", empty: "image",
-                                     content: "text", typography: "text", layout: "alignLeft", outline: "text", look: "brush",
-                                     knob: "progress", behavior: "touch", details: "tune", motion: "sparkle", sound: "bars",
-                                     options: "tune", slider: "volup" })[modelData] || "tune"
                         Repeater {
                             model: groupSection.groupFields
                             delegate: FieldRow {
@@ -392,9 +453,8 @@ Rectangle {
 
                 InspectorSection {
                     title: qsTr("Animation")
-                    iconName: "sparkle"
                     open: false
-                    badge: insp.animFull.type && insp.animFull.type !== "none" ? qsTr("on") : ""
+                    badge: insp.animFull.type && insp.animFull.type !== "none" ? qsTr("On") : ""
                     Repeater {
                         model: Schema.animFields
                         delegate: FieldRow {
@@ -410,14 +470,13 @@ Rectangle {
 
                 InspectorSection {
                     title: qsTr("React to sound")
-                    iconName: "bars"
                     open: false
-                    badge: insp.reactFull.source && insp.reactFull.source !== "none" ? qsTr("on") : ""
+                    badge: insp.reactFull.source && insp.reactFull.source !== "none" ? qsTr("On") : ""
                     Label {
                         Layout.fillWidth: true
                         wrapMode: Text.Wrap
-                        color: Theme.faint
-                        font.pixelSize: 11
+                        color: Theme.dim
+                        font.pixelSize: Theme.small
                         text: qsTr("Makes any element dance to the music: grow on the bass, flash on the treble, jump on the beats…")
                     }
                     Repeater {
@@ -435,9 +494,8 @@ Rectangle {
 
                 InspectorSection {
                     title: qsTr("Visibility and clicks")
-                    iconName: "eye"
                     open: false
-                    badge: insp.el && ((insp.el.show && insp.el.show !== "always") || (insp.el.click && insp.el.click !== "none")) ? qsTr("on") : ""
+                    badge: insp.el && ((insp.el.show && insp.el.show !== "always") || (insp.el.click && insp.el.click !== "none")) ? qsTr("On") : ""
                     FieldRow {
                         Layout.fillWidth: true
                         field: ({ k: "show", l: QT_TR_NOOP("Shows up"), t: "enum", opts: Schema.showOptions, ctx: "Inspector" })
@@ -456,9 +514,8 @@ Rectangle {
 
                 InspectorSection {
                     title: qsTr("Glow and shadow")
-                    iconName: "moon"
                     open: false
-                    badge: insp.fxFull.glow > 0 || insp.fxFull.shadowY > 0 ? qsTr("on") : ""
+                    badge: insp.fxFull.glow > 0 || insp.fxFull.shadowY > 0 ? qsTr("On") : ""
                     Repeater {
                         model: Schema.fxFields
                         delegate: FieldRow {

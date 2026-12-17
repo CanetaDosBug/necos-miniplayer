@@ -2,8 +2,11 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// One player in the gallery: a live preview (still at rest, animated while hovered) + actions.
-// Keyboard: Tab reaches the card, Enter uses the player, Space customizes it.
+// One player in the gallery, sitting at its real size on the cutting mat (big players at 3/4),
+// with its size in pixels and ruler marks on the mat's edges. Still at rest, alive under the
+// mouse. Below: its name and description, which give way to the actions on hover or focus.
+// Keyboard: Tab reaches the tile, Enter uses the player, Space customizes it, the menu key (or
+// Shift+F10) opens "More".
 Rectangle {
     id: card
     property string skinId
@@ -13,14 +16,24 @@ Rectangle {
     property bool builtin
     property bool active
     property bool favorite
+    property real skinWidth: 0
+    property real skinHeight: 0
+    property real k: 1            // 1 = true size
+    property real matHeight: 200  // the same for the whole row
     property var skinData: null
+    property bool showActions: false // as if the mouse were over it (pictures for the docs)
     signal use()
     signal edit()
     signal duplicate()
     signal exportSkin()
     signal remove()
 
-    readonly property bool lively: hh.hovered || activeFocus
+    // Mat margins: the ruler marks above and left, the size tag below.
+    readonly property int padTop: 18
+    readonly property int padBottom: 22
+    readonly property bool focusInside: activeFocus || useButton.activeFocus || editButton.activeFocus
+                                        || moreButton.activeFocus || starButton.activeFocus
+    readonly property bool lively: hh.hovered || focusInside || showActions
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: card.name + (card.active ? ", " + qsTr("in use") : "")
@@ -28,19 +41,21 @@ Rectangle {
     Keys.onReturnPressed: if (!card.active) card.use()
     Keys.onEnterPressed: if (!card.active) card.use()
     Keys.onSpacePressed: card.edit()
+    Keys.onMenuPressed: moreButton.openMenu()
+    Keys.onPressed: (e) => { if (e.key === Qt.Key_F10 && (e.modifiers & Qt.ShiftModifier)) { moreButton.openMenu(); e.accepted = true; } }
 
-    radius: Theme.radius
-    color: card.lively ? Theme.panel2 : Theme.panel
-    border.color: active ? Theme.accent : hh.hovered ? Theme.borderStrong : Theme.border
-    border.width: active ? 2 : 1
-    Behavior on color { ColorAnimation { duration: 120 } }
+    radius: Theme.radiusTile
+    color: card.lively ? "#313236" : Theme.panel
+    Behavior on color { EaseColor {} }
+    scale: matMouse.pressed ? Theme.pressScale : 1
+    Behavior on scale { Ease { duration: Theme.pressTime } }
 
-    Rectangle { // keyboard focus ring, just outside the card
+    Rectangle { // keyboard focus: a pink ring just outside the tile
         anchors.fill: parent
-        anchors.margins: -4
-        radius: card.radius + 4
+        anchors.margins: -3
+        radius: card.radius + 3
         color: "transparent"
-        border.color: Theme.selection
+        border.color: Theme.accent
         border.width: 2
         visible: card.activeFocus
     }
@@ -57,132 +72,169 @@ Rectangle {
 
     HoverHandler { id: hh }
 
-    ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: 10
-        spacing: 8
+    // ---- the mat, with the player on it ----
+    Mat {
+        id: mat
+        x: 6
+        y: 6
+        width: parent.width - 12
+        height: card.matHeight
+        radius: Theme.radiusTile - 6
+        ticks: true
+        unit: card.k
+        originX: fit.x
+        originY: fit.y
 
-        Rectangle { // preview
-            id: previewBox
-            Layout.fillWidth: true
-            Layout.preferredHeight: 276
-            radius: 10
-            clip: true
-            gradient: Gradient {
-                GradientStop { position: 0; color: "#2c3554" }
-                GradientStop { position: 0.55; color: "#3b2f52" }
-                GradientStop { position: 1; color: "#5b3550" }
-            }
-            Item {
-                id: fit
-                anchors.centerIn: parent
-                // 1:1 whenever it fits: pixel-exact and sharp. Only big players get shrunk.
-                readonly property real k: Math.min(1, (parent.width - 16) / Math.max(1, preview.width),
-                                                   (parent.height - 16) / Math.max(1, preview.height))
-                width: Math.round(preview.width * k)
-                height: Math.round(preview.height * k)
-                SkinRenderer {
-                    id: preview
-                    skin: card.skinData
-                    demo: true
-                    preview: true
-                    // Still at rest; comes alive (from where it was) while the mouse is over it.
-                    running: card.lively && card.visible
-                    active: card.visible
-                    hovered: card.lively
-                    pixelScale: fit.k
-                    scale: fit.k
-                    transformOrigin: Item.TopLeft
-                }
-            }
-            // Star: starred players are the ones listed in the floating player's menu.
-            IconButton {
-                anchors.top: parent.top
-                anchors.right: parent.right
-                anchors.margins: 6
-                size: 30
-                z: 2
-                iconName: card.favorite ? "star" : "starOutline"
-                tint: card.favorite ? "#ffd166" : "#ccffffff"
-                tip: card.favorite ? qsTr("Remove from favorites") : qsTr("Add to favorites (listed in the player's menu)")
-                onClicked: Skins.setFavorite(card.skinId, !card.favorite)
-                opacity: card.favorite || card.lively ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 120 } }
-            }
-            MouseArea { // clicking the preview uses the player; double click edits it
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: if (!card.active) card.use()
-                onDoubleClicked: card.edit()
-            }
-            Rectangle { // only what matters: the one in use, and the ones you made
-                visible: card.active || !card.builtin
-                anchors.left: parent.left
-                anchors.top: parent.top
-                anchors.margins: 8
-                height: 22
-                width: badge.implicitWidth + 16
-                radius: 11
-                color: card.active ? Theme.accent : "#b3141019"
-                Label {
-                    id: badge
-                    anchors.centerIn: parent
-                    text: card.active ? qsTr("✓ In use") : qsTr("Yours")
-                    color: card.active ? Theme.accentInk : Theme.text
-                    font.pixelSize: 11
-                    font.weight: Font.DemiBold
-                }
+        Item {
+            id: fit
+            width: Math.round(preview.width * card.k)
+            height: Math.round(preview.height * card.k)
+            x: Math.round((mat.width - width) / 2)
+            y: Math.round(card.padTop + (mat.height - card.padTop - card.padBottom - height) / 2)
+            SkinRenderer {
+                id: preview
+                skin: card.skinData
+                demo: true
+                preview: true
+                // Still at rest; comes alive (from where it was) while the mouse is over it.
+                running: card.lively && card.visible
+                active: card.visible
+                hovered: card.lively
+                pixelScale: card.k
+                scale: card.k
+                transformOrigin: Item.TopLeft
             }
         }
 
-        ColumnLayout {
-            spacing: 1
+        // Its size, like a label on the mat's edge (tabular figures).
+        Rectangle {
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: 4
+            width: sizeLabel.implicitWidth + 10
+            height: 16
+            radius: Theme.radiusTag
+            color: "#1c3832"
+            Text {
+                id: sizeLabel
+                anchors.centerIn: parent
+                text: Math.round(card.skinWidth) + " × " + Math.round(card.skinHeight)
+                color: Theme.matInk
+                font.family: Theme.font
+                font.pixelSize: Theme.small
+                font.features: { "tnum": 1 }
+            }
+        }
+
+        MouseArea { // clicking the player uses it; double click opens it in the editor
+            id: matMouse
+            anchors.fill: parent
+            cursorShape: card.active ? Qt.ArrowCursor : Qt.PointingHandCursor
+            onClicked: if (!card.active) card.use()
+            onDoubleClicked: card.edit()
+        }
+        // Star: starred players are the ones listed in the floating player's menu.
+        IconButton {
+            id: starButton
+            anchors.top: parent.top
+            anchors.right: parent.right
+            size: 28
+            hitSize: 36
+            visible: card.favorite || card.lively
+            iconName: card.favorite ? "star" : "starOutline"
+            tint: Theme.matInk
+            tip: card.favorite ? qsTr("Remove from favorites") : qsTr("Add to favorites (listed in the player's menu)")
+            onClicked: Skins.setFavorite(card.skinId, !card.favorite)
+        }
+    }
+
+    // ---- name, then the description or (hover, focus) the actions ----
+    ColumnLayout {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: mat.bottom
+        anchors.leftMargin: 12
+        anchors.rightMargin: 6
+        anchors.topMargin: 8
+        spacing: 0
+
+        RowLayout {
             Layout.fillWidth: true
+            Layout.rightMargin: 6
+            spacing: 8
             Label {
                 Layout.fillWidth: true
                 text: card.name
                 color: Theme.text
-                font.pixelSize: 15
+                font.pixelSize: Theme.title
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
+            Rectangle {
+                visible: card.active
+                Layout.preferredWidth: 8
+                Layout.preferredHeight: 8
+                radius: 4
+                color: Theme.accent
+            }
             Label {
-                Layout.fillWidth: true
-                text: card.description || (card.author ? qsTr("by %1").arg(card.author) : " ")
-                color: Theme.dim
-                font.pixelSize: 12
-                elide: Text.ElideRight
+                visible: card.active
+                text: qsTr("In use")
+                color: Theme.accent
+                font.pixelSize: Theme.body
             }
         }
-
-        RowLayout {
+        Item {
             Layout.fillWidth: true
-            spacing: 6
-            PillButton {
-                compact: true
-                primary: !card.active
-                enabled: !card.active
-                text: card.active ? qsTr("In use") : qsTr("Use")
-                iconName: card.active ? "check" : "play"
-                onClicked: card.use()
+            Layout.preferredHeight: Theme.hit
+            Label {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.rightMargin: 6
+                anchors.verticalCenter: parent.verticalCenter
+                text: card.description || (card.author ? qsTr("by %1").arg(card.author) : "")
+                color: Theme.dim
+                elide: Text.ElideRight
+                opacity: card.lively ? 0 : 1
+                visible: opacity > 0
+                Behavior on opacity { Ease { duration: Theme.hoverTime } }
             }
-            PillButton {
-                compact: true
-                text: card.builtin ? qsTr("Customize") : qsTr("Edit")
-                iconName: "brush"
-                onClicked: card.edit()
-            }
-            Item { Layout.fillWidth: true }
-            IconButton {
-                iconName: "more"
-                tip: qsTr("More options")
-                onClicked: menu.popup()
-                Menu {
-                    id: menu
-                    MenuItem { text: qsTr("Duplicate"); onTriggered: card.duplicate() }
-                    MenuItem { text: qsTr("Export .neco…"); onTriggered: card.exportSkin() }
-                    MenuSeparator { visible: !card.builtin }
-                    MenuItem { text: qsTr("Delete"); visible: !card.builtin; height: visible ? implicitHeight : 0; onTriggered: card.remove() }
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: -6
+                spacing: 4
+                opacity: card.lively ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity { Ease { duration: Theme.hoverTime } }
+                ThemeButton {
+                    id: useButton
+                    visible: !card.active
+                    compact: true
+                    primary: true
+                    text: qsTr("Use")
+                    onClicked: card.use()
+                }
+                ThemeButton {
+                    id: editButton
+                    compact: true
+                    quiet: true
+                    text: card.builtin ? qsTr("Customize") : qsTr("Edit")
+                    onClicked: card.edit()
+                }
+                Item { Layout.fillWidth: true }
+                IconButton {
+                    id: moreButton
+                    iconName: "more"
+                    tip: qsTr("More options")
+                    function openMenu() { menu.popup(moreButton, 0, moreButton.height); }
+                    onClicked: openMenu()
+                    ThemeMenu {
+                        id: menu
+                        ThemeMenuItem { text: qsTr("Duplicate"); onTriggered: card.duplicate() }
+                        ThemeMenuItem { text: qsTr("Export .neco…"); onTriggered: card.exportSkin() }
+                        ThemeMenuSeparator { visible: !card.builtin }
+                        ThemeMenuItem { text: qsTr("Move to trash"); danger: true; visible: !card.builtin; onTriggered: card.remove() }
+                    }
                 }
             }
         }

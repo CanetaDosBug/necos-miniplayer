@@ -9,25 +9,32 @@ AbstractButton {
     property bool listening: false
 
     implicitWidth: Math.max(150, label.implicitWidth + 28)
-    implicitHeight: 34
+    implicitHeight: Theme.hit
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
+    Accessible.name: qsTr("Shortcut: %1").arg(rec.sequence || qsTr("none"))
     onClicked: { listening = true; forceActiveFocus(); }
     onActiveFocusChanged: if (!activeFocus) listening = false
 
-    background: Rectangle {
-        radius: 9
-        color: rec.listening ? "#33ff8fc7" : rec.hovered ? Theme.hover : Theme.panel2
-        border.color: rec.listening ? Theme.accent : Theme.border
-        border.width: rec.listening ? 2 : 1
+    background: Item {
+        Rectangle {
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width
+            height: 32
+            radius: Theme.radius
+            color: rec.listening ? Theme.accentSoft : Theme.field
+            border.width: rec.listening || rec.visualFocus ? 2 : 1
+            border.color: rec.listening || rec.visualFocus ? Theme.accent : rec.hovered ? Theme.ringStrong : Theme.ring
+        }
     }
     contentItem: Label {
         id: label
         text: rec.listening ? qsTr("Press the keys…") : (rec.sequence || qsTr("(none)"))
         color: rec.listening ? Theme.accent : Theme.text
-        font.family: rec.listening ? Theme.font : Theme.mono
-        font.pixelSize: 13
+        font.family: Theme.font
+        font.pixelSize: Theme.body
         font.weight: Font.DemiBold
+        font.features: { "tnum": 1 }
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }

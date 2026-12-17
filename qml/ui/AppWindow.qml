@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// Main window: "My players" (gallery) + Editor.
+// Main window: Players (gallery), Editor and Liked songs.
 ApplicationWindow {
     id: win
     property var host
@@ -19,26 +19,27 @@ ApplicationWindow {
     visible: !(host && host.snapshotMode)
     color: Theme.bg
     font.family: Theme.font
+    font.pixelSize: Theme.body
 
     palette.window: Theme.bg
     palette.windowText: Theme.text
-    palette.base: "#120f19"
-    palette.alternateBase: Theme.panel2
+    palette.base: Theme.field
+    palette.alternateBase: Theme.panel
     palette.text: Theme.text
-    palette.button: Theme.panel2
+    palette.button: Theme.panel
     palette.buttonText: Theme.text
     palette.brightText: "white"
     palette.highlight: Theme.accent
     palette.highlightedText: Theme.accentInk
     palette.accent: Theme.accent
     palette.link: Theme.accent
-    palette.placeholderText: Theme.faint
-    palette.toolTipBase: Theme.panel3
+    palette.placeholderText: Theme.dim
+    palette.toolTipBase: "#3a3b3f"
     palette.toolTipText: Theme.text
-    palette.light: "#453f57"
-    palette.midlight: "#2e293b"
-    palette.mid: "#3a344a"
-    palette.dark: "#0e0c14"
+    palette.light: "#4a4b50"
+    palette.midlight: "#36373b"
+    palette.mid: "#2f3033"
+    palette.dark: "#141516"
     palette.shadow: "black"
     title: { editor.rev; return page === "editor" && editor.skin
         ? editor.skin.meta.name + (editor.dirty ? " •" : "") + " — Neco's Miniplayer"
@@ -61,7 +62,7 @@ ApplicationWindow {
             showPage("editor");
         });
     }
-    // From Liked songs: the player in use opens in the editor with a ♥ button added.
+    // From Liked songs: the player in use opens in the editor with a like button added.
     function addLikeButton() {
         editor.guard(() => {
             editor.openSkin(Skins.activeSkinId);
@@ -81,8 +82,10 @@ ApplicationWindow {
         shortcutsHelp.close();
         editor.closeAddPopup();
         gallery.forceWelcome = false;
+        gallery.showActionsOf = "";
         if (step === "gallery") {
             showPage("gallery");
+            gallery.showActionsOf = Skins.activeSkinId;
         } else if (step === "editor") {
             editor.openSkin(Skins.activeSkinId);
             page = "editor";
@@ -110,11 +113,11 @@ ApplicationWindow {
     }
     function importFinished(r) {
         if (r.ok && r.count > 1)
-            toast.show(qsTr("Pack \"%1\": %n player(s) imported 🎉", "", r.count).arg(r.pack));
+            toast.show(qsTr("Imported %n player(s) from “%1”", "", r.count).arg(r.pack));
         else if (r.ok)
-            toast.show(qsTr("Imported: %1 🎉").arg(r.name));
+            toast.show(qsTr("Imported “%1”").arg(r.name));
         else
-            toast.show(r.error || qsTr("Could not import it"), true);
+            toast.show(r.error || qsTr("Couldn't import it"), true);
     }
 
     Component.onCompleted: {
@@ -138,74 +141,100 @@ ApplicationWindow {
     }
 
     // ------------------------------------------------------------------ header
+    // A tab of the header: plain text, a pink line under the page you are on. Switching is
+    // instant (no animation): it happens dozens of times a day.
+    component PageTab: AbstractButton {
+        id: tab
+        property string shortcut
+        implicitHeight: 56
+        implicitWidth: tabLabel.implicitWidth + 24
+        checkable: true
+        hoverEnabled: true
+        focusPolicy: Qt.TabFocus
+        Accessible.role: Accessible.PageTab
+        Accessible.name: text
+        ToolTip.visible: hovered && !pressed
+        ToolTip.delay: 700
+        ToolTip.text: shortcut
+        background: Item {
+            Rectangle {
+                anchors.centerIn: parent
+                width: parent.width
+                height: 32
+                radius: Theme.radius
+                color: tab.hovered && !tab.checked ? Theme.hover : "transparent"
+                border.width: tab.visualFocus ? 2 : 0
+                border.color: Theme.accent
+            }
+            Rectangle {
+                visible: tab.checked
+                anchors.bottom: parent.bottom
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: tabLabel.implicitWidth
+                height: 2
+                radius: 1
+                color: Theme.accent
+            }
+        }
+        contentItem: Label {
+            id: tabLabel
+            text: tab.text
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            font.pixelSize: Theme.body
+            font.weight: Font.DemiBold
+            color: tab.checked || tab.hovered ? Theme.text : Theme.dim
+        }
+    }
+
     header: Rectangle {
-        height: 64
+        height: 56
         color: Theme.panel
-        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.border }
+        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.ring }
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 18
-            anchors.rightMargin: 14
-            spacing: 10
+            anchors.leftMargin: 16
+            anchors.rightMargin: 12
+            spacing: 8
 
             Image {
                 source: "qrc:/icons/necos-miniplayer-128.png"
                 fillMode: Image.PreserveAspectFit
                 mipmap: true
-                Layout.preferredWidth: 36
-                Layout.preferredHeight: 36
+                Layout.preferredWidth: 28
+                Layout.preferredHeight: 28
+                Accessible.ignored: true
             }
-            ColumnLayout {
-                spacing: 0
-                Label { text: "Neco's Miniplayer"; color: Theme.text; font.pixelSize: 16; font.weight: Font.Bold }
-                Label { text: qsTr("your player, your way"); color: Theme.dim; font.pixelSize: 12 }
+            Label {
+                visible: win.width >= 1240 || win.page !== "editor" // the editor needs the room
+                text: "Neco's Miniplayer"
+                color: Theme.text
+                font.pixelSize: Theme.title
+                font.weight: Font.DemiBold
             }
-            Item { Layout.preferredWidth: 18 }
+            Item { Layout.preferredWidth: 20 }
 
-            Rectangle { // tabs
-                radius: 20
-                color: Theme.bg
-                border.color: Theme.border
-                Layout.preferredHeight: 40
-                Layout.preferredWidth: tabs.implicitWidth + 8
-                RowLayout {
-                    id: tabs
-                    anchors.centerIn: parent
-                    spacing: 4
-                    PillButton {
-                        text: qsTr("My players")
-                        iconName: "gallery"
-                        compact: true
-                        checkable: true
-                        checked: win.page === "gallery"
-                        onClicked: win.showPage("gallery")
-                        ToolTip.visible: hovered
-                        ToolTip.delay: 600
-                        ToolTip.text: "Ctrl+1"
-                    }
-                    PillButton {
-                        text: qsTr("Editor")
-                        iconName: "brush"
-                        compact: true
-                        checkable: true
-                        checked: win.page === "editor"
-                        onClicked: win.showPage("editor")
-                        ToolTip.visible: hovered
-                        ToolTip.delay: 600
-                        ToolTip.text: "Ctrl+2"
-                    }
-                    PillButton {
-                        text: qsTr("Liked songs")
-                        iconName: "heart"
-                        compact: true
-                        checkable: true
-                        checked: win.page === "liked"
-                        onClicked: win.showPage("liked")
-                        ToolTip.visible: hovered
-                        ToolTip.delay: 600
-                        ToolTip.text: "Ctrl+3"
-                    }
+            RowLayout {
+                spacing: 4
+                Layout.fillHeight: true
+                PageTab {
+                    text: qsTr("Players")
+                    shortcut: "Ctrl+1"
+                    checked: win.page === "gallery"
+                    onClicked: win.showPage("gallery")
+                }
+                PageTab {
+                    text: qsTr("Editor")
+                    shortcut: "Ctrl+2"
+                    checked: win.page === "editor"
+                    onClicked: win.showPage("editor")
+                }
+                PageTab {
+                    text: qsTr("Liked songs")
+                    shortcut: "Ctrl+3"
+                    checked: win.page === "liked"
+                    onClicked: win.showPage("liked")
                 }
             }
 
@@ -213,56 +242,59 @@ ApplicationWindow {
 
             RowLayout {
                 visible: win.page === "editor"
-                spacing: 4
+                spacing: 0
                 IconButton { iconName: "undo"; tip: qsTr("Undo (Ctrl+Z)"); enabled: editor.canUndo; onClicked: editor.undo() }
                 IconButton { iconName: "redo"; tip: qsTr("Redo (Ctrl+Shift+Z)"); enabled: editor.canRedo; onClicked: editor.redo() }
-                Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 26; color: Theme.border; Layout.leftMargin: 6; Layout.rightMargin: 6 }
-                PillButton {
+                Item { Layout.preferredWidth: 8 }
+                ThemeButton {
                     text: qsTr("Preview on screen")
                     iconName: "monitor"
-                    compact: true
+                    quiet: true
                     checkable: true
                     checked: editor.livePreview
                     onToggled: editor.livePreview = checked
                     ToolTip.visible: hovered
-                    ToolTip.delay: 400
-                    ToolTip.text: qsTr("Shows what you are editing on the floating player, live")
+                    ToolTip.delay: 500
+                    ToolTip.text: qsTr("Shows what you are editing on the floating player, live (Ctrl+P)")
                 }
+                Item { Layout.preferredWidth: 4 }
+                ThemeButton {
+                    text: qsTr("Save")
+                    onClicked: editor.save()
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 700
+                    ToolTip.text: "Ctrl+S"
+                }
+                Item { Layout.preferredWidth: 8 }
+                ThemeButton {
+                    text: qsTr("Use this player")
+                    iconName: "check"
+                    primary: true
+                    onClicked: editor.apply()
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 700
+                    ToolTip.text: qsTr("Saves it and puts it on your screen (Ctrl+Enter)")
+                }
+                Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 24; color: Theme.ring; Layout.leftMargin: 12; Layout.rightMargin: 4 }
             }
-            PillButton {
-                text: qsTr("Simulate music")
-                iconName: "notes"
-                compact: true
-                checkable: true
+            ToggleSwitch {
+                text: qsTr("Sample song")
                 checked: Audio.simulate
                 onToggled: Audio.simulate = checked
                 ToolTip.visible: hovered
-                ToolTip.delay: 400
-                ToolTip.text: Audio.simulate ? qsTr("Visualizers dance to a pretend beat (with no music on, the player shows a sample song)")
-                                             : qsTr("Visualizers react to your computer's real sound")
+                ToolTip.delay: 500
+                ToolTip.text: qsTr("With no music on, the player shows a sample song, and visualizers dance to a pretend beat")
             }
+            Item { Layout.preferredWidth: 4 }
             IconButton {
                 visible: AppInfo.supportUrl !== ""
                 iconName: "heart"
                 tint: Theme.accent
-                tip: qsTr("Support Neco's Miniplayer ♥")
+                tip: qsTr("Support Neco's Miniplayer")
                 onClicked: AppInfo.openSupport()
             }
             IconButton { iconName: "keyboard"; tip: qsTr("Keyboard shortcuts (F1)"); onClicked: shortcutsHelp.open() }
             IconButton { iconName: "settings"; tip: qsTr("Settings (Ctrl+,)"); onClicked: settings.open() }
-            PillButton {
-                visible: win.page === "editor"
-                text: qsTr("Save")
-                compact: true
-                onClicked: editor.save()
-            }
-            PillButton {
-                visible: win.page === "editor"
-                text: qsTr("Use this player")
-                iconName: "check"
-                primary: true
-                onClicked: editor.apply()
-            }
         }
     }
 
@@ -311,7 +343,7 @@ ApplicationWindow {
     readonly property var shortcutGroups: [
         { title: qsTr("Everywhere"), items: [
             { keys: ["F1"], label: qsTr("Show keyboard shortcuts"), run: () => shortcutsHelp.open(), when: () => !shortcutsHelp.opened },
-            { keys: ["Ctrl+1"], label: qsTr("My players"), run: () => win.showPage("gallery") },
+            { keys: ["Ctrl+1"], label: qsTr("Players"), run: () => win.showPage("gallery") },
             { keys: ["Ctrl+2"], label: qsTr("Editor"), run: () => win.showPage("editor") },
             { keys: ["Ctrl+3"], label: qsTr("Liked songs"), run: () => win.showPage("liked") },
             { keys: ["Ctrl+,"], label: qsTr("Settings"), run: () => settings.open() },
@@ -389,44 +421,44 @@ ApplicationWindow {
     SettingsDialog { id: settings; host: win.host }
 
     // After your third own player, once ever (and only in builds with a support link).
-    Rectangle {
+    Surface {
         id: nudge
         visible: AppInfo.supportNudge && AppInfo.supportUrl !== ""
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: 20
+        anchors.margins: 24
         width: 340
-        height: nudgeColumn.implicitHeight + 32
-        radius: Theme.radius
-        color: Theme.panel2
-        border.color: Theme.accent2
+        height: nudgeColumn.implicitHeight + 40
         z: 900
         ColumnLayout {
             id: nudgeColumn
             anchors.fill: parent
-            anchors.margins: 16
-            spacing: 10
-            RowLayout {
-                spacing: 10
-                Icon { Layout.preferredWidth: 22; Layout.preferredHeight: 22; name: "heart"; color: Theme.accent }
-                Label { text: qsTr("Three players of your own!"); color: Theme.text; font.pixelSize: 15; font.weight: Font.Bold; Layout.fillWidth: true }
+            anchors.margins: 20
+            spacing: 8
+            Label {
+                Layout.fillWidth: true
+                text: qsTr("You've made three players")
+                color: Theme.text
+                font.family: Theme.voice
+                font.pixelSize: Theme.heading
+                font.weight: Font.DemiBold
+                wrapMode: Text.Wrap
             }
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 color: Theme.dim
-                font.pixelSize: 13
                 text: qsTr("Neco's Miniplayer is free and made in spare time. If you enjoy it, a small tip helps it grow. You won't see this again.")
             }
             RowLayout {
                 Layout.alignment: Qt.AlignRight
+                Layout.topMargin: 4
                 spacing: 8
-                PillButton { compact: true; text: qsTr("Not now"); onClicked: AppInfo.dismissSupportNudge() }
-                PillButton {
-                    compact: true
+                ThemeButton { quiet: true; text: qsTr("Not now"); onClicked: AppInfo.dismissSupportNudge() }
+                ThemeButton {
                     primary: true
                     iconName: "heart"
-                    text: qsTr("Support Neco ♥")
+                    text: qsTr("Support Neco")
                     onClicked: { AppInfo.openSupport(); AppInfo.dismissSupportNudge(); }
                 }
             }

@@ -1,12 +1,12 @@
 import QtQuick
 import QtQuick.Controls
 
-// The app's slider: a thin track that fills with the accent gradient and a round knob that
-// grows a little under the mouse.
+// The app's slider: a thin track that fills with solid paw pink and a chalk knob. The whole
+// 24 px band answers the mouse, not only the knob.
 Slider {
     id: control
     hoverEnabled: true
-    implicitHeight: 24
+    implicitHeight: 28
 
     background: Rectangle {
         x: control.leftPadding
@@ -16,33 +16,25 @@ Slider {
         width: control.availableWidth
         height: implicitHeight
         radius: 2
-        color: Theme.panel3
-        opacity: control.enabled ? 1 : 0.45
-
+        color: Theme.ringStrong
         Rectangle {
             width: Math.max(height, control.visualPosition * parent.width)
             height: parent.height
             radius: 2
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: Theme.accent2 }
-                GradientStop { position: 1; color: Theme.accent }
-            }
+            color: control.enabled ? Theme.accent : Theme.disabled
         }
     }
 
     handle: Rectangle {
-        property real size: control.pressed ? 18 : control.hovered || control.visualFocus ? 16 : 14
         x: control.leftPadding + control.visualPosition * (control.availableWidth - width)
         y: control.topPadding + control.availableHeight / 2 - height / 2
-        implicitWidth: 14
-        implicitHeight: 14
-        width: size
-        height: size
-        radius: size / 2
-        color: control.enabled ? Theme.text : Theme.faint
-        border.width: 3
-        border.color: control.enabled ? Theme.accent : Theme.panel3
-        Behavior on size { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+        implicitWidth: 16
+        implicitHeight: 16
+        radius: 8
+        color: control.enabled ? Theme.text : Theme.disabled
+        border.width: control.visualFocus ? 2 : 0
+        border.color: Theme.accent
+        scale: control.pressed ? 1.12 : 1
+        Behavior on scale { Ease { duration: Theme.pressTime } }
     }
 }

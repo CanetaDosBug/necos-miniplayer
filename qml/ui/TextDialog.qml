@@ -17,33 +17,34 @@ Dialog {
     height: Math.min(parent ? parent.height - 80 : 640, 640)
     padding: 0
     header: null
-    background: Rectangle { radius: Theme.radius + 4; color: Theme.panel; border.color: Theme.borderStrong }
-    Overlay.modal: Rectangle { color: "#a60a0810" }
+    background: Surface {}
+    Overlay.modal: ModalShade {}
+    enter: DialogEnter {}
+    exit: DialogExit {}
     onOpened: page = 0
 
     contentItem: ColumnLayout {
         spacing: 0
-        RowLayout {
+        DialogTitle {
             Layout.fillWidth: true
-            Layout.margins: 18
-            spacing: 10
-            Icon { Layout.preferredWidth: 22; Layout.preferredHeight: 22; name: "doc"; color: Theme.accent }
-            Label { text: dlg.heading; color: Theme.text; font.pixelSize: 18; font.weight: Font.Bold; Layout.fillWidth: true }
+            Layout.leftMargin: 24
+            Layout.rightMargin: 12
+            Layout.topMargin: 12
+            Layout.bottomMargin: 8
+            text: dlg.heading
+            dialog: dlg
             Repeater {
                 model: dlg.pages.length > 1 ? dlg.pages : []
-                delegate: PillButton {
+                delegate: Chip {
                     required property var modelData
                     required property int index
-                    compact: true
-                    checkable: true
                     checked: dlg.page === index
                     text: modelData.title
                     onClicked: dlg.page = index
                 }
             }
-            IconButton { iconName: "close"; tip: qsTr("Close (Esc)"); onClicked: dlg.close() }
         }
-        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
+        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.ring }
         ScrollView {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -55,10 +56,12 @@ Dialog {
                 textFormat: TextEdit.PlainText
                 text: dlg.pages.length ? dlg.pages[Math.min(dlg.page, dlg.pages.length - 1)].text : ""
                 color: Theme.text
-                font.family: Theme.mono
-                font.pixelSize: 12
-                leftPadding: 22
-                rightPadding: 22
+                selectionColor: Theme.accent
+                selectedTextColor: Theme.accentInk
+                font.family: Theme.mono // license texts are laid out for a fixed-width font
+                font.pixelSize: Theme.body
+                leftPadding: 24
+                rightPadding: 24
                 topPadding: 16
                 bottomPadding: 16
                 background: null

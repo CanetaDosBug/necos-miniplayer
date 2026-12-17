@@ -36,27 +36,36 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        ToggleSwitch {
+        Layout.minimumHeight: Theme.hit
+        spacing: 8
+        Label {
             Layout.fillWidth: true
             text: qsTr("Switch player automatically")
+            color: Theme.text
+            wrapMode: Text.Wrap
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: AutoSwitch.enabled = !AutoSwitch.enabled }
+        }
+        HelpTip { tip: qsTr("Rules act when the music app changes or the night begins and ends. A player you pick by hand stays until then; when no rule applies any more, your own pick comes back.") }
+        ToggleSwitch {
+            Accessible.name: qsTr("Switch player automatically")
             checked: AutoSwitch.enabled
             onToggled: AutoSwitch.enabled = checked
         }
-        HelpTip { tip: qsTr("Rules act when the music app changes or the night begins and ends. A player you pick by hand stays until then; when no rule applies any more, your own pick comes back.") }
     }
 
     ColumnLayout {
         visible: AutoSwitch.enabled
         Layout.fillWidth: true
-        Layout.leftMargin: 4
-        spacing: 6
+        Layout.leftMargin: 12
+        spacing: 4
 
-        Label { text: qsTr("When the music comes from…"); color: Theme.dim; font.pixelSize: 12 }
+        Label { text: qsTr("When the music comes from…"); color: Theme.dim; Layout.topMargin: 4 }
         Repeater {
             model: Media.sources
             delegate: RowLayout {
                 required property var modelData
                 Layout.fillWidth: true
+                Layout.minimumHeight: Theme.hit
                 spacing: 10
                 Label {
                     text: modelData.name
@@ -64,9 +73,10 @@ ColumnLayout {
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                 }
-                Icon { Layout.preferredWidth: 16; Layout.preferredHeight: 16; name: "chevron"; rotation: -90; color: Theme.faint }
+                Icon { Layout.preferredWidth: 16; Layout.preferredHeight: 16; name: "chevron"; rotation: -90; color: Theme.dim }
                 PlayerPicker {
-                    Layout.preferredWidth: 220
+                    Layout.preferredWidth: 240
+                    Accessible.name: modelData.name
                     skin: editor.skinFor(modelData.key)
                     onPicked: (id) => AutoSwitch.setRule(modelData.key, id)
                 }
@@ -76,12 +86,11 @@ ColumnLayout {
             visible: Media.sources.length === 0
             Layout.fillWidth: true
             wrapMode: Text.Wrap
-            color: Theme.faint
-            font.pixelSize: 12
+            color: Theme.dim
             text: qsTr("Music apps show up here as soon as they play something.")
         }
 
-        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; Layout.topMargin: 4; Layout.bottomMargin: 4; color: Theme.border }
+        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; Layout.topMargin: 6; Layout.bottomMargin: 6; color: Theme.ring }
 
         RowLayout {
             Layout.fillWidth: true
@@ -92,22 +101,25 @@ ColumnLayout {
                 checked: !!AutoSwitch.night.on
                 onToggled: editor.saveNight()
             }
+
             ThemeTextField {
                 id: fromField
                 Layout.preferredWidth: 64
                 enabled: nightOn.checked
                 horizontalAlignment: Text.AlignHCenter
+                tabular: true
                 text: AutoSwitch.night.from || "22:00"
                 validator: RegularExpressionValidator { regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/ }
                 Accessible.name: qsTr("Night starts at")
                 onEditingFinished: editor.saveNight()
             }
-            Label { text: qsTr("to"); color: Theme.text; font.pixelSize: 13; opacity: nightOn.checked ? 1 : 0.5 }
+            Label { text: qsTr("to"); color: nightOn.checked ? Theme.text : Theme.disabled }
             ThemeTextField {
                 id: toField
                 Layout.preferredWidth: 64
                 enabled: nightOn.checked
                 horizontalAlignment: Text.AlignHCenter
+                tabular: true
                 text: AutoSwitch.night.to || "07:00"
                 validator: RegularExpressionValidator { regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/ }
                 Accessible.name: qsTr("Night ends at")
@@ -118,6 +130,7 @@ ColumnLayout {
         PlayerPicker {
             id: nightSkin
             Layout.fillWidth: true
+            Accessible.name: qsTr("Player for the night")
             enabled: nightOn.checked
             skin: AutoSwitch.night.skin || ""
             onPicked: editor.saveNight()

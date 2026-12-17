@@ -4,8 +4,8 @@ import QtQuick.Layouts
 import QtQuick.Dialogs
 import "Schema.js" as Schema
 
-// "My players": every look, with live previews. Hover a card to see it move. Yours (the one in
-// use, the ones you made and your favorites) come first, the templates after.
+// Players: every look, each at its real size on the cutting mat, in rows that fill the window.
+// Yours (the one in use, the ones you made and your favorites) come first, the templates after.
 Item {
     id: gallery
     property var toast
@@ -13,14 +13,15 @@ Item {
     property var skins: []
     property string filter: "all"
     property string search: ""
-    property bool forceWelcome: false // `--snapshot` shows the first-run strip
+    property bool forceWelcome: false // `--snapshot` shows the first-run welcome
+    property string showActionsOf: ""  // `--snapshot`: this tile shows its actions, as under the mouse
     signal editRequested(string id)
     signal newRequested(string templateId)
     signal settingsRequested(string section)
 
     readonly property var categories: [
         { id: "all", label: qsTr("All") },
-        { id: "favorites", label: qsTr("★ Favorites") },
+        { id: "favorites", label: qsTr("Favorites"), icon: "star" },
         { id: "mine", label: qsTr("Mine") },
         { id: "cute", label: qsTr("Cute") },
         { id: "futuristic", label: qsTr("Futuristic") },
@@ -46,19 +47,57 @@ Item {
         });
     }
     function isYours(s) { return s.id === Skins.activeSkinId || !s.builtin || s.favorite; }
-    // Wide cards, so most players preview at 1:1 (pixel-exact).
-    readonly property int columns: Math.max(1, Math.floor((list.width - 16) / 420))
-    readonly property real cellWidth: Math.floor((list.width - 16) / columns)
-    readonly property int cellHeight: 402
-    // The list is made of rows: a section title, then that section's cards, a row at a time.
+
+    // ---- tiles in justified rows ----
+    // Each tile is as wide as its player (true size; big ones at 3/4) plus the mat around it; a
+    // row takes as many as fit, then the leftover width is shared out so the row fills the window.
+    readonly property int gap: 12
+    readonly property int matSide: 16      // mat on each side of the player
+    readonly property int matTopBottom: 40 // ruler marks above + size tag below
+    readonly property int infoHeight: 70   // name + description/actions under the mat
+    readonly property real rowWidth: list.width - 16
+    function scaleFor(s) { return s.width > 480 || s.height > 360 ? 0.75 : 1; }
+    function naturalWidth(s) { return Math.round(Math.max(120, s.width || 200) * scaleFor(s)) + 2 * matSide + 12; }
+    function layoutRows(items) {
+        const rows = [];
+        let row = [], used = 0;
+        const flush = (last) => {
+            if (!row.length)
+                return;
+            const extra = Math.max(0, rowWidth - used - gap * 0);
+            // The last row keeps its natural widths unless it is nearly full.
+            const share = last && extra > rowWidth * 0.25 ? 0 : extra / (used - gap * (row.length - 1));
+            let matH = 0;
+            const tiles = row.map(s => {
+                const k = scaleFor(s);
+                matH = Math.max(matH, Math.round((s.height || 100) * k) + matTopBottom);
+                return { skin: s, k: k, width: Math.floor(naturalWidth(s) * (1 + share)) };
+            });
+            rows.push({ tiles: tiles, matHeight: matH });
+            row = [];
+            used = 0;
+        };
+        for (const s of items) {
+            const w = naturalWidth(s);
+            if (row.length && used + gap + w > rowWidth)
+                flush(false);
+            used += (row.length ? gap : 0) + w;
+            row.push(s);
+        }
+        flush(true);
+        return rows;
+    }
+    // The list is made of rows: a section label, then that section's tiles, a row at a time.
     readonly property var rows: {
         const out = [];
+        if (rowWidth < 100)
+            return out;
         const add = (kind, items) => {
             if (!items.length)
                 return;
             out.push({ kind: kind, count: items.length });
-            for (let i = 0; i < items.length; i += columns)
-                out.push({ cards: items.slice(i, i + columns) });
+            for (const r of layoutRows(items))
+                out.push(r);
         };
         add("yours", shown.filter(s => isYours(s)));
         add("templates", shown.filter(s => !isYours(s)));
@@ -83,10 +122,10 @@ Item {
         // A player that sings along stays empty until lyrics are turned on: say where.
         const txt = Lyrics.online ? "" : Skins.loadSkin(id);
         if (txt && Schema.usesLyrics(JSON.parse(txt)))
-            toast.show(qsTr("\"%1\" is your player now. Its lyrics need “Fetch lyrics online”.").arg(name), false,
-                       qsTr("Turn on…"), () => gallery.settingsRequested("music"));
+            toast.show(qsTr("Using “%1” now. Its lyrics need “Fetch lyrics online”.").arg(name), false,
+                       qsTr("Turn it on…"), () => gallery.settingsRequested("music"));
         else
-            toast.show(qsTr("\"%1\" is your player now ✨").arg(name));
+            toast.show(qsTr("Using “%1” now").arg(name));
     }
     function openImport() { importDialog.open(); }
     // One message for whatever came in: a player, several, a template pack.
@@ -101,12 +140,12 @@ Item {
             players += r.count || 1;
             last = r.count > 1 ? r.pack : r.name;
             if (r.count > 1)
-                gallery.toast.show(qsTr("Pack \"%1\": %n player(s) imported 🎉", "", r.count).arg(r.pack));
+                gallery.toast.show(qsTr("Imported %n player(s) from “%1”", "", r.count).arg(r.pack));
         }
         if (players === 1)
-            gallery.toast.show(qsTr("Imported: %1 🎉").arg(last));
+            gallery.toast.show(qsTr("Imported “%1”").arg(last));
         else if (players > 1 && urls.length > 1)
-            gallery.toast.show(qsTr("%1 players imported 🎉").arg(players));
+            gallery.toast.show(qsTr("Imported %n player(s)", "", players));
     }
 
     FileDialog {
@@ -125,7 +164,7 @@ Item {
         nameFilters: [qsTr("Neco players (*.neco)")]
         onAccepted: {
             const err = Skins.exportSkin(Skins.loadSkin(skinId), selectedFile);
-            gallery.toast.show(err ? err : qsTr("Exported! Now just send the file to whoever you like 💌"), !!err);
+            gallery.toast.show(err ? err : qsTr("Exported. Send the file to share the player."), !!err);
         }
     }
 
@@ -142,10 +181,10 @@ Item {
     }
     Rectangle { // the drop target, while something is dragged over
         anchors.fill: parent
-        anchors.margins: 10
+        anchors.margins: 12
         z: 10
-        radius: Theme.radius + 6
-        color: "#1aff8fc7"
+        radius: Theme.radiusDialog
+        color: "#e01e1f21"
         border.color: Theme.accent
         border.width: 2
         visible: drop.containsDrag
@@ -153,48 +192,52 @@ Item {
             anchors.centerIn: parent
             text: qsTr("Drop to import")
             color: Theme.text
-            font.pixelSize: 20
+            font.family: Theme.voice
+            font.pixelSize: Theme.heading
             font.weight: Font.DemiBold
         }
     }
 
-    // A small numbered step of the welcome strip.
-    component Step: RowLayout {
+    // One step of the first-run welcome: a real sequence, so it is numbered.
+    component Step: ColumnLayout {
         id: step
         property int number
         property alias text: stepLabel.text
         default property alias actions: stepActions.data
-        spacing: 10
-        Rectangle {
-            Layout.preferredWidth: 24
-            Layout.preferredHeight: 24
-            Layout.alignment: Qt.AlignVCenter
-            radius: 12
-            color: "#33ff8fc7"
-            border.color: Theme.accent
-            Label { anchors.centerIn: parent; text: step.number; color: Theme.accent; font.pixelSize: 12; font.weight: Font.Bold }
-        }
-        Label {
-            id: stepLabel
+        spacing: 6
+        RowLayout {
+            spacing: 10
             Layout.fillWidth: true
-            Layout.alignment: Qt.AlignVCenter
-            color: Theme.text
-            font.pixelSize: 13
-            wrapMode: Text.Wrap
+            Label {
+                Layout.alignment: Qt.AlignTop
+                text: step.number
+                color: Theme.accent
+                font.family: Theme.voice
+                font.pixelSize: Theme.heading
+                font.weight: Font.DemiBold
+            }
+            Label {
+                id: stepLabel
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignTop
+                Layout.topMargin: 5
+                color: Theme.text
+                wrapMode: Text.Wrap
+            }
         }
-        RowLayout { id: stepActions; spacing: 6 }
+        RowLayout { id: stepActions; spacing: 6; Layout.leftMargin: 20; Layout.preferredHeight: children.length ? implicitHeight : 0 }
     }
 
     ListView {
         id: list
         anchors.fill: parent
-        anchors.leftMargin: 28
-        anchors.rightMargin: 12
+        anchors.leftMargin: 24
+        anchors.rightMargin: 8
         clip: true
         model: gallery.rows
         boundsBehavior: Flickable.StopAtBounds
-        cacheBuffer: gallery.cellHeight
-        // Keyboard: Tab goes from card to card; the list follows the focused one.
+        cacheBuffer: 400
+        // Keyboard: Tab goes from tile to tile; the list follows the focused one.
         keyNavigationEnabled: false
         ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
         // A strip that comes or goes at the top (welcome, a new version) doesn't scroll the page
@@ -208,82 +251,69 @@ Item {
         }
 
         header: ColumnLayout {
-            width: list.width - 16
-            spacing: 14
-            Item { Layout.preferredHeight: 10 }
-            RowLayout {
-                Layout.fillWidth: true
-                ColumnLayout {
-                    spacing: 4
-                    Label { text: qsTr("My players"); color: Theme.text; font.pixelSize: 28; font.weight: Font.Bold }
-                    Label {
-                        text: qsTr("Pick the look of your floating player, customize one, or build your own from scratch.")
-                        color: Theme.dim
-                        font.pixelSize: 13
-                    }
-                }
-                Item { Layout.fillWidth: true }
-                PillButton { text: qsTr("Import"); iconName: "download"; onClicked: importDialog.open()
-                    ToolTip.visible: hovered; ToolTip.delay: 500; ToolTip.text: qsTr(".neco players and .necopack template packs") }
-                PillButton { text: qsTr("Open folder"); iconName: "folder"; onClicked: Skins.openSkinsFolder() }
-                PillButton { text: qsTr("Create from scratch"); iconName: "plus"; primary: true; onClicked: gallery.newRequested("") }
-            }
+            width: gallery.rowWidth
+            spacing: 0
+            Item { Layout.preferredHeight: 16 }
 
-            // ---- first run: how it works, in three steps ----
+            // ---- first run: how it works, in three steps (Neco's voice) ----
             Rectangle {
                 id: welcomeStrip
                 visible: AppInfo.welcomeStrip || gallery.forceWelcome
                 Layout.fillWidth: true
-                Layout.preferredHeight: welcomeRow.implicitHeight + 28
-                radius: Theme.radius
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: "#2a2036" }
-                    GradientStop { position: 1; color: "#231d33" }
-                }
-                border.color: Theme.borderStrong
-                RowLayout {
-                    id: welcomeRow
+                Layout.bottomMargin: 16
+                Layout.preferredHeight: welcomeColumn.implicitHeight + 40
+                radius: Theme.radiusTile
+                color: Theme.panel
+                ColumnLayout {
+                    id: welcomeColumn
                     anchors.fill: parent
-                    anchors.leftMargin: 18
-                    anchors.rightMargin: 10
+                    anchors.margins: 20
+                    anchors.rightMargin: 8
                     anchors.topMargin: 14
-                    anchors.bottomMargin: 14
-                    spacing: 22
-                    Step {
-                        number: 1
+                    spacing: 10
+                    RowLayout {
                         Layout.fillWidth: true
-                        Layout.preferredWidth: 3
-                        text: qsTr("Your player is floating on your screen.")
-                        PillButton { compact: true; text: qsTr("Show me"); iconName: "eye"; onClicked: Floating.flash() }
-                    }
-                    Step {
-                        number: 2
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 2
-                        text: qsTr("Right-click it for everything: players, monitor, sleep timer…")
-                    }
-                    Step {
-                        number: 3
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 3
-                        text: Media.available ? qsTr("Music found! Try another look below.") : qsTr("No music playing? Try it with a sample song.")
-                        PillButton {
-                            visible: !Media.available
-                            compact: true
-                            checkable: true
-                            checked: Audio.simulate
-                            text: qsTr("Simulate music")
-                            iconName: "notes"
-                            onToggled: { Audio.simulate = checked; if (checked) Floating.flash(); }
+                        Label {
+                            Layout.fillWidth: true
+                            text: qsTr("Three things to get you going")
+                            color: Theme.text
+                            font.family: Theme.voice
+                            font.pixelSize: Theme.heading
+                            font.weight: Font.DemiBold
+                        }
+                        IconButton {
+                            iconName: "close"
+                            tip: qsTr("Got it, hide this")
+                            onClicked: { AppInfo.dismissWelcomeStrip(); gallery.forceWelcome = false; }
                         }
                     }
-                    IconButton {
-                        Layout.alignment: Qt.AlignTop
-                        size: 28
-                        iconName: "close"
-                        tip: qsTr("Got it, hide this")
-                        onClicked: { AppInfo.dismissWelcomeStrip(); gallery.forceWelcome = false; }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.rightMargin: 12
+                        spacing: 32
+                        Step {
+                            number: 1
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            Layout.alignment: Qt.AlignTop
+                            text: qsTr("Your player floats on your desktop, above your windows.")
+                            ThemeButton { compact: true; text: qsTr("Show me where"); onClicked: Floating.flash() }
+                        }
+                        Step {
+                            number: 2
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            Layout.alignment: Qt.AlignTop
+                            text: qsTr("Right-click it for everything else: players, monitor, sleep timer.")
+                        }
+                        Step {
+                            number: 3
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            Layout.alignment: Qt.AlignTop
+                            text: Media.available ? qsTr("Pick a look below and press Use.")
+                                                  : qsTr("Pick a look below. No music on? Turn on Sample song, top right.")
+                        }
                     }
                 }
             }
@@ -292,221 +322,254 @@ Item {
             Rectangle {
                 visible: Updates.available
                 Layout.fillWidth: true
-                Layout.preferredHeight: 44
-                radius: 22
-                color: "#1f2a24"
-                border.color: "#3c6b52"
+                Layout.bottomMargin: 12
+                Layout.preferredHeight: 48
+                radius: Theme.radiusTile
+                color: Theme.panel
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: 16
-                    anchors.rightMargin: 6
+                    anchors.rightMargin: 4
                     spacing: 10
-                    Icon { Layout.preferredWidth: 18; Layout.preferredHeight: 18; name: "download"; color: Theme.ok }
+                    Icon { Layout.preferredWidth: 18; Layout.preferredHeight: 18; name: "download"; color: Theme.accent }
                     Label {
                         Layout.fillWidth: true
                         text: qsTr("Neco's Miniplayer %1 is out (you have %2).").arg(Updates.latestVersion).arg(AppInfo.version)
                         color: Theme.text
-                        font.pixelSize: 13
+                        font.features: { "tnum": 1 }
                         elide: Text.ElideRight
                     }
-                    PillButton { compact: true; text: qsTr("What's new"); onClicked: Updates.openRelease() }
-                    IconButton { size: 28; iconName: "close"; tip: qsTr("Not now"); onClicked: Updates.dismiss() }
+                    ThemeButton { compact: true; text: qsTr("What's new"); onClicked: Updates.openRelease() }
+                    IconButton { iconName: "close"; tip: qsTr("Not now"); onClicked: Updates.dismiss() }
                 }
             }
 
-            Rectangle { // what is playing
+            // ---- what is playing, and the page's own actions ----
+            RowLayout {
+                Layout.fillWidth: true
                 Layout.preferredHeight: 44
-                Layout.preferredWidth: Math.min(list.width - 16, nowRow.implicitWidth + 28)
-                radius: 22
-                color: Theme.panel
-                border.color: Theme.border
-                RowLayout {
-                    id: nowRow
-                    anchors.left: parent.left
-                    anchors.leftMargin: 14
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(implicitWidth, parent.width - 20)
-                    spacing: 10
-                    Rectangle {
-                        Layout.preferredWidth: 10; Layout.preferredHeight: 10; radius: 5
-                        color: Media.playing ? Theme.ok : Media.available ? "#f2c66d" : Theme.faint
-                    }
-                    Label {
-                        color: Theme.text
-                        font.pixelSize: 13
-                        text: Media.available && Media.title
-                            ? (Media.playing ? qsTr("Now playing: %1") : qsTr("Paused: %1")).arg(Media.title + (Media.artist ? " — " + Media.artist : ""))
-                            : qsTr("No music playing. Open Spotify, YouTube, YouTube Music, VLC… and the player finds it by itself.")
-                        elide: Text.ElideRight
-                        Layout.fillWidth: true
-                        Layout.maximumWidth: list.width - (Media.available ? 220 : 420)
-                    }
-                    Label {
-                        visible: Media.available && Media.playerName !== ""
-                        text: "· " + Media.playerName
-                        color: Theme.dim
-                        font.pixelSize: 12
-                    }
-                    // Nothing found: two ways forward, right here (the welcome strip already
-                    // offers the sample song while it is there).
-                    PillButton {
-                        visible: !Media.available && !welcomeStrip.visible
-                        compact: true
-                        checkable: true
-                        checked: Audio.simulate
-                        text: qsTr("Simulate music")
-                        iconName: "notes"
-                        onToggled: Audio.simulate = checked
-                        ToolTip.visible: hovered
-                        ToolTip.delay: 400
-                        ToolTip.text: qsTr("The floating player shows a sample song and dances to a pretend beat")
-                    }
-                    PillButton {
-                        visible: !Media.available
-                        compact: true
-                        text: qsTr("Choose source…")
-                        iconName: "tune"
-                        onClicked: gallery.settingsRequested("music")
-                    }
+                spacing: 8
+                Icon {
+                    Layout.preferredWidth: 16
+                    Layout.preferredHeight: 16
+                    name: "note"
+                    color: Media.playing ? Theme.accent : Theme.dim
+                }
+                Label { // nothing found
+                    visible: !(Media.available && Media.title)
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: implicitWidth
+                    text: qsTr("No music playing. Open Spotify, YouTube, VLC… and the player finds it on its own.")
+                    color: Theme.dim
+                    elide: Text.ElideRight
+                }
+                Label {
+                    visible: Media.available && !!Media.title && !Media.playing
+                    text: qsTr("Paused")
+                    color: Theme.dim
+                }
+                Label {
+                    visible: Media.available && !!Media.title
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: implicitWidth
+                    text: Media.title
+                    color: Theme.text
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                }
+                Label {
+                    visible: Media.available && !!Media.artist
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: implicitWidth
+                    text: Media.artist
+                    color: Theme.dim
+                    elide: Text.ElideRight
+                }
+                Label {
+                    visible: Media.available && Media.playerName !== ""
+                    text: qsTr("on %1").arg(Media.playerName)
+                    color: Theme.dim
+                }
+                ThemeButton {
+                    quiet: true
+                    compact: true
+                    text: qsTr("Choose source…")
+                    onClicked: gallery.settingsRequested("music")
+                }
+                Item { Layout.fillWidth: true }
+                ThemeButton {
+                    text: qsTr("Import")
+                    iconName: "download"
+                    onClicked: importDialog.open()
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 500
+                    ToolTip.text: qsTr(".neco players and .necopack template packs (Ctrl+O)")
+                }
+                ThemeButton { text: qsTr("Open folder"); iconName: "folder"; onClicked: Skins.openSkinsFolder() }
+                ThemeButton {
+                    text: qsTr("New player")
+                    iconName: "plus"
+                    primary: true
+                    onClicked: gallery.newRequested("")
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 500
+                    ToolTip.text: qsTr("Start from an empty canvas (Ctrl+N)")
                 }
             }
-            RowLayout { // categories + search
+
+            RowLayout { // filters + search
                 Layout.fillWidth: true
+                Layout.topMargin: 4
                 spacing: 12
-                // The categories wrap onto a second line when the window is narrow.
+                // The filters wrap onto a second line when the window is narrow.
                 Flow {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 100 // takes what is left, then wraps
                     spacing: 6
                     Repeater {
                         model: gallery.categories
-                        delegate: PillButton {
+                        delegate: Chip {
                             required property var modelData
-                            compact: true
-                            checkable: true
                             checked: gallery.filter === modelData.id
                             text: modelData.label
+                            iconName: modelData.icon || ""
                             onClicked: gallery.filter = modelData.id
                         }
                     }
                 }
-                TextField {
+                ThemeTextField {
                     id: searchField
                     Layout.preferredWidth: 240
-                    Layout.preferredHeight: 34
                     leftPadding: 34
                     placeholderText: qsTr("Search players…")
-                    placeholderTextColor: Theme.faint
-                    color: Theme.text
                     Accessible.name: qsTr("Search players")
-                    background: Rectangle {
-                        radius: 17
-                        color: Theme.panel
-                        border.color: searchField.activeFocus ? Theme.accent2 : Theme.border
-                        Icon {
-                            x: 11
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 16
-                            height: 16
-                            name: "search"
-                            color: Theme.dim
-                        }
-                    }
                     text: gallery.search
                     onTextEdited: gallery.search = text
                     Keys.onEscapePressed: { text = ""; gallery.search = ""; focus = false; }
+                    Icon {
+                        x: 11
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 16
+                        height: 16
+                        name: "search"
+                        color: Theme.dim
+                    }
                 }
             }
-            Item { Layout.preferredHeight: 2 }
+            Item { Layout.preferredHeight: 4 }
         }
 
         footer: Item {
-            width: list.width - 16
-            height: 70
-            Label {
+            width: gallery.rowWidth
+            height: gallery.shown.length === 0 ? 260 : 64
+            // Nothing matches: say so, and offer the way forward.
+            ColumnLayout {
+                visible: gallery.shown.length === 0
                 anchors.centerIn: parent
-                text: gallery.shown.length === 0
-                    ? qsTr("Nothing here yet. Try another category, or create your own player ✨")
-                    : qsTr("Tip: .neco files you drop here or in the players folder show up by themselves.")
-                color: Theme.faint
-                font.pixelSize: 12
+                spacing: 10
+                Label {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: qsTr("Nothing here yet")
+                    color: Theme.text
+                    font.family: Theme.voice
+                    font.pixelSize: Theme.heading
+                    font.weight: Font.DemiBold
+                }
+                Label {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: gallery.search !== "" ? qsTr("No player matches “%1”.").arg(gallery.search)
+                                                : qsTr("Try another filter, or make a player of your own.")
+                    color: Theme.dim
+                }
+                ThemeButton {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.topMargin: 6
+                    text: qsTr("New player")
+                    iconName: "plus"
+                    onClicked: gallery.newRequested("")
+                }
+            }
+            Label {
+                visible: gallery.shown.length > 0
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Players you drop here, or put in the players folder, show up on their own.")
+                color: Theme.dim
             }
         }
 
         delegate: Item {
             id: rowItem
             required property var modelData
-            width: list.width - 16
-            height: modelData.kind ? (modelData.kind === "yours" ? 46 : 62) : gallery.cellHeight
+            readonly property int tileHeight: (modelData.matHeight || 0) + 12 + gallery.infoHeight
+            width: gallery.rowWidth
+            height: modelData.kind ? 52 : tileHeight + gallery.gap
 
-            // ---- a section title ----
+            // ---- a section label: quiet, with how many ----
             RowLayout {
                 visible: !!rowItem.modelData.kind
                 anchors.left: parent.left
-                anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 12
-                spacing: 10
+                spacing: 8
                 Label {
                     text: rowItem.modelData.kind === "yours" ? qsTr("Yours") : qsTr("Templates")
                     color: Theme.text
-                    font.pixelSize: 17
-                    font.weight: Font.Bold
+                    font.pixelSize: Theme.title
+                    font.weight: Font.DemiBold
                 }
                 Label {
-                    Layout.alignment: Qt.AlignBaseline
-                    text: rowItem.modelData.kind === "yours" ? qsTr("in use, made by you and your favorites")
-                                                             : qsTr("start from one and make it yours")
-                    color: Theme.faint
-                    font.pixelSize: 12
+                    text: rowItem.modelData.count || ""
+                    color: Theme.dim
+                    font.features: { "tnum": 1 }
                 }
-                Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; Layout.alignment: Qt.AlignVCenter; color: Theme.border }
-                Label { text: rowItem.modelData.count || ""; color: Theme.faint; font.pixelSize: 12 }
             }
 
-            // ---- a row of cards ----
+            // ---- a row of tiles ----
             Row {
                 visible: !rowItem.modelData.kind
+                spacing: gallery.gap
                 Repeater {
-                    model: rowItem.modelData.cards || []
-                    delegate: Item {
-                        id: cell
+                    model: rowItem.modelData.tiles || []
+                    delegate: SkinCard {
+                        id: tile
                         required property var modelData
-                        width: gallery.cellWidth
-                        height: gallery.cellHeight
-                        SkinCard {
-                            anchors.fill: parent
-                            anchors.rightMargin: 16
-                            anchors.bottomMargin: 16
-                            skinId: cell.modelData.id
-                            name: cell.modelData.displayName
-                            author: cell.modelData.author
-                            description: cell.modelData.displayDescription
-                            builtin: cell.modelData.builtin
-                            favorite: cell.modelData.favorite
-                            active: cell.modelData.id === Skins.activeSkinId
-                            onActiveFocusChanged: if (activeFocus) list.positionViewAtIndex(gallery.rows.indexOf(rowItem.modelData), ListView.Contain)
-                            onUse: gallery.useSkin(cell.modelData.id, cell.modelData.displayName)
-                            onEdit: gallery.editRequested(cell.modelData.id)
-                            onDuplicate: {
-                                const id = Skins.duplicateSkin(cell.modelData.id);
-                                gallery.toast.show(id ? qsTr("Copy created") : qsTr("Could not duplicate it"), !id);
-                            }
-                            onExportSkin: {
-                                exportDialog.skinId = cell.modelData.id;
-                                exportDialog.selectedFile = Skins.suggestedFileName(Skins.loadSkin(cell.modelData.id));
-                                exportDialog.open();
-                            }
-                            onRemove: gallery.confirm.ask(qsTr("Move \"%1\" to the trash?").arg(cell.modelData.displayName),
-                                                          { yes: qsTr("Move to trash"), danger: true },
-                                                          () => {
-                                                              const r = Skins.removeSkin(cell.modelData.id);
-                                                              if (r.ok)
-                                                                  gallery.toast.show(r.trashed ? qsTr("Moved to trash") : qsTr("Deleted"));
-                                                              else
-                                                                  gallery.toast.show(qsTr("Could not delete it"), true);
-                                                          })
+                        readonly property var s: modelData.skin
+                        width: modelData.width
+                        height: rowItem.tileHeight
+                        matHeight: rowItem.modelData.matHeight
+                        k: modelData.k
+                        skinWidth: s.width
+                        skinHeight: s.height
+                        skinId: s.id
+                        name: s.displayName
+                        author: s.author
+                        description: s.displayDescription
+                        builtin: s.builtin
+                        favorite: s.favorite
+                        active: s.id === Skins.activeSkinId
+                        showActions: s.id === gallery.showActionsOf
+                        onActiveFocusChanged: if (activeFocus) list.positionViewAtIndex(gallery.rows.indexOf(rowItem.modelData), ListView.Contain)
+                        onUse: gallery.useSkin(s.id, s.displayName)
+                        onEdit: gallery.editRequested(s.id)
+                        onDuplicate: {
+                            const id = Skins.duplicateSkin(s.id);
+                            gallery.toast.show(id ? qsTr("Duplicated “%1”").arg(s.displayName) : qsTr("Couldn't duplicate it"), !id);
                         }
+                        onExportSkin: {
+                            exportDialog.skinId = s.id;
+                            exportDialog.selectedFile = Skins.suggestedFileName(Skins.loadSkin(s.id));
+                            exportDialog.open();
+                        }
+                        onRemove: gallery.confirm.ask(qsTr("Move “%1” to the trash?").arg(s.displayName),
+                                                      { yes: qsTr("Move to trash"), danger: true },
+                                                      () => {
+                                                          const r = Skins.removeSkin(s.id);
+                                                          if (r.ok)
+                                                              gallery.toast.show(r.trashed ? qsTr("Moved to trash") : qsTr("Deleted"));
+                                                          else
+                                                              gallery.toast.show(qsTr("Couldn't move it to the trash"), true);
+                                                      })
                     }
                 }
             }

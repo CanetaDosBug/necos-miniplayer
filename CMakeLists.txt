@@ -95,7 +95,7 @@ set(QML_SOURCES
     qml/ui/InspectorSection.qml
     qml/ui/FieldRow.qml
     qml/ui/ColorField.qml
-    qml/ui/PillButton.qml
+    qml/ui/ThemeButton.qml
     qml/ui/IconButton.qml
     qml/ui/SettingsDialog.qml
     qml/ui/ShortcutsDialog.qml
@@ -111,6 +111,21 @@ set(QML_SOURCES
     qml/ui/HelpTip.qml
     qml/ui/TextDialog.qml
     qml/ui/AutoSwitchEditor.qml
+    qml/ui/Ease.qml
+    qml/ui/EaseColor.qml
+    qml/ui/Elevation.qml
+    qml/ui/Surface.qml
+    qml/ui/Chip.qml
+    qml/ui/ThemeMenu.qml
+    qml/ui/ThemeMenuItem.qml
+    qml/ui/ThemeMenuSeparator.qml
+    qml/ui/Mat.qml
+    qml/ui/Ruler.qml
+    qml/ui/ModalShade.qml
+    qml/ui/DialogEnter.qml
+    qml/ui/DialogExit.qml
+    qml/ui/DialogTitle.qml
+    qml/ui/Segmented.qml
 )
 # All QML/JS files live at the module root, so types see each other without relative imports.
 foreach(_f IN LISTS QML_SOURCES)

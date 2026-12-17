@@ -26,30 +26,32 @@ Dialog {
     x: Math.round(((parent ? parent.width : 0) - width) / 2)
     y: Math.round(((parent ? parent.height : 0) - height) / 2)
     modal: true
-    padding: 22
+    padding: 24
     width: 440
-    background: Rectangle { radius: Theme.radius; color: Theme.panel; border.color: Theme.borderStrong }
-    Overlay.modal: Rectangle { color: "#a60a0810" }
+    background: Surface {}
+    Overlay.modal: ModalShade {}
     header: null
+    enter: DialogEnter {}
+    exit: DialogExit {}
     contentItem: ColumnLayout {
-        spacing: 18
+        spacing: 20
         Label {
             Layout.fillWidth: true
             text: dlg.message
             wrapMode: Text.Wrap
             color: Theme.text
-            font.pixelSize: 14
+            font.pixelSize: Theme.title
         }
         RowLayout {
             Layout.alignment: Qt.AlignRight
             spacing: 8
-            PillButton { text: qsTr("Cancel"); onClicked: dlg.close() }
-            PillButton {
+            ThemeButton { quiet: true; text: qsTr("Cancel"); onClicked: dlg.close() }
+            ThemeButton {
                 visible: dlg.noText !== ""
                 text: dlg.noText
                 onClicked: { dlg.close(); if (dlg.onNo) dlg.onNo(); }
             }
-            PillButton {
+            ThemeButton {
                 text: dlg.yesText
                 primary: !dlg.danger
                 danger: dlg.danger

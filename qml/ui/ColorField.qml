@@ -9,7 +9,7 @@ RowLayout {
     property string value: "#ffffffff"
     property bool optional: false
     signal edited(string value)
-    spacing: 6
+    spacing: 4
 
     readonly property bool isAuto: value.startsWith("auto:")
     readonly property color resolved: {
@@ -25,12 +25,10 @@ RowLayout {
 
     Rectangle {
         id: swatch
-        Layout.preferredWidth: 34
-        Layout.preferredHeight: 28
-        radius: 7
-        border.color: activeFocus ? Theme.accent : Theme.borderStrong
-        border.width: activeFocus ? 2 : 1
-        clip: true
+        Layout.preferredWidth: 32
+        Layout.preferredHeight: 32
+        radius: Theme.radius
+        color: "transparent"
         // A button for the keyboard and screen readers too: Tab, then Space or Enter.
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
@@ -39,25 +37,34 @@ RowLayout {
         Keys.onSpacePressed: dialog.open()
         Keys.onReturnPressed: dialog.open()
         Keys.onEnterPressed: dialog.open()
-        Grid { // checkerboard, so transparency shows
+        Canvas { // checkerboard, so transparency shows (rounded like the swatch)
             anchors.fill: parent
-            columns: 6
-            Repeater {
-                model: 30
-                Rectangle {
-                    required property int index
-                    width: 6; height: 6
-                    color: (index + Math.floor(index / 6)) % 2 ? "#9a95a6" : "#e8e5ee"
-                }
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.reset();
+                ctx.beginPath();
+                ctx.roundedRect(0, 0, width, height, Theme.radius, Theme.radius);
+                ctx.clip();
+                for (let y = 0; y < height; y += 6)
+                    for (let x = 0; x < width; x += 6) {
+                        ctx.fillStyle = (x + y) / 6 % 2 ? "#8c8d88" : "#e4e2db";
+                        ctx.fillRect(x, y, 6, 6);
+                    }
             }
         }
-        Rectangle { anchors.fill: parent; radius: 7; color: field.resolved; border.color: swatch.activeFocus ? Theme.accent : "#55000000"; border.width: swatch.activeFocus ? 2 : 1 }
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.radius
+            color: field.resolved
+            border.width: swatch.activeFocus ? 2 : 1
+            border.color: swatch.activeFocus ? Theme.accent : "#29ffffff"
+        }
         Label {
             anchors.centerIn: parent
             visible: field.isAuto
             text: "A"
-            font.pixelSize: 11
-            font.weight: Font.Black
+            font.pixelSize: Theme.small
+            font.weight: Font.DemiBold
             color: "white"
             style: Text.Outline
             styleColor: "#aa000000"
@@ -67,10 +74,10 @@ RowLayout {
 
     ThemeTextField {
         Layout.fillWidth: true
+        Layout.minimumWidth: 60
         text: field.value
         placeholderText: field.optional ? qsTr("none") : "#AARRGGBB"
-        font.family: Theme.mono
-        font.pixelSize: 12
+        tabular: true
         selectByMouse: true
         Accessible.name: qsTr("Color code")
         validator: RegularExpressionValidator {
@@ -86,17 +93,17 @@ RowLayout {
         iconName: "sparkle"
         tip: qsTr("Automatic colors taken from the album art")
         checked: field.isAuto
-        onClicked: autoMenu.popup()
-        Menu {
+        onClicked: autoMenu.popup(this, 0, height)
+        ThemeMenu {
             id: autoMenu
-            MenuItem { text: qsTr("Main album-art color"); onTriggered: field.edited("auto:main") }
-            MenuItem { text: qsTr("Second album-art color"); onTriggered: field.edited("auto:second") }
-            MenuItem { text: qsTr("Dark album-art tone"); onTriggered: field.edited("auto:dark") }
-            MenuItem { text: qsTr("Light album-art tone"); onTriggered: field.edited("auto:light") }
-            MenuItem { text: qsTr("Contrasting text"); onTriggered: field.edited("auto:text") }
-            MenuSeparator {}
-            MenuItem { text: qsTr("Main, 50% transparent"); onTriggered: field.edited("auto:main/50") }
-            MenuItem { text: qsTr("Dark, 85% (backgrounds)"); onTriggered: field.edited("auto:dark/85") }
+            ThemeMenuItem { text: qsTr("Main album-art color"); onTriggered: field.edited("auto:main") }
+            ThemeMenuItem { text: qsTr("Second album-art color"); onTriggered: field.edited("auto:second") }
+            ThemeMenuItem { text: qsTr("Dark album-art tone"); onTriggered: field.edited("auto:dark") }
+            ThemeMenuItem { text: qsTr("Light album-art tone"); onTriggered: field.edited("auto:light") }
+            ThemeMenuItem { text: qsTr("Contrasting text"); onTriggered: field.edited("auto:text") }
+            ThemeMenuSeparator {}
+            ThemeMenuItem { text: qsTr("Main, 50% transparent"); onTriggered: field.edited("auto:main/50") }
+            ThemeMenuItem { text: qsTr("Dark, 85% (backgrounds)"); onTriggered: field.edited("auto:dark/85") }
         }
     }
     IconButton {

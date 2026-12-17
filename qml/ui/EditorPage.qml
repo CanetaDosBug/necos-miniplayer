@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
+import QtCore
 import "Schema.js" as Schema
 import "Layout.js" as Sizing
 
@@ -43,7 +44,25 @@ Item {
         interval: 2600
         onTriggered: { page.tryingSong = false; page.tryingDemo = false; }
     }
-    property string stageBg: "wallpaper"
+    // What the stage shows behind the player: the mat, a light desk, a checkerboard (to see what
+    // is transparent) or a picture of yours. Remembered, with the picture.
+    property alias stageBg: stageSettings.background
+    Settings {
+        id: stageSettings
+        category: "editor"
+        property string background: "mat"
+        property string picture: ""
+    }
+    Component.onCompleted: if (["mat", "light", "checker", "picture"].indexOf(stageBg) < 0 || (stageBg === "picture" && !stageSettings.picture)) stageBg = "mat"
+    FileDialog {
+        id: pictureDialog
+        title: qsTr("Choose a picture for behind the player")
+        nameFilters: [qsTr("Images (*.png *.jpg *.jpeg *.webp *.bmp)"), qsTr("All files (*)")]
+        onAccepted: {
+            stageSettings.picture = selectedFile.toString();
+            page.stageBg = "picture";
+        }
+    }
     property bool livePreview: false
     property var clipboard: null
 
@@ -144,7 +163,7 @@ Item {
         sel = skin.elements.length - 1;
         touch();
         if (Schema.types[type].heavy)
-            toast.show(qsTr("The HTML/CSS element uses the Chromium engine: it needs more memory than the others."));
+            toast.show(qsTr("The HTML and CSS element runs on Chromium: it needs more memory than the others."));
         return sel;
     }
     function removeSelected() {
@@ -255,7 +274,7 @@ Item {
     function openSkin(id) {
         const txt = Skins.loadSkin(id);
         if (!txt) {
-            toast.show(qsTr("Could not open this player"), true);
+            toast.show(qsTr("Couldn't open this player"), true);
             return;
         }
         skin = JSON.parse(txt);
@@ -300,14 +319,14 @@ Item {
         const isNew = !skin.id;
         const id = Skins.saveSkin(JSON.stringify(fileCopy()));
         if (!id) {
-            toast.show(qsTr("Could not save 😿"), true);
+            toast.show(qsTr("Couldn't save the player. Is the players folder writable?"), true);
             return "";
         }
         if (isNew)
             AppInfo.notePlayerCreated();
         skin.id = id;
         dirty = false;
-        toast.show(qsTr("Saved!"));
+        toast.show(qsTr("Saved"));
         return id;
     }
     function apply() {
@@ -315,7 +334,7 @@ Item {
         if (id) {
             Skins.activeSkinId = id;
             Floating.shown = true;
-            toast.show(qsTr("Applied to the floating player ✨"));
+            toast.show(qsTr("Using “%1” now").arg(skin.meta.name));
         }
     }
     // With unsaved changes, asks before switching players.
@@ -324,7 +343,7 @@ Item {
             action();
             return;
         }
-        confirm.ask(qsTr("You have unsaved changes in \"%1\". What now?").arg(skin.meta.name),
+        confirm.ask(qsTr("“%1” has unsaved changes. Save them first?").arg(skin.meta.name),
                     { yes: qsTr("Save and continue"), no: qsTr("Discard") },
                     () => { if (save()) action(); },
                     () => { dirty = false; action(); });
@@ -335,7 +354,7 @@ Item {
             fitRetry.restart();
             return;
         }
-        zoom = Math.max(0.25, Math.min(4, (stageArea.width - 120) / skin.canvas.width, (stageArea.height - 140) / skin.canvas.height));
+        zoom = Math.max(0.25, Math.min(4, (stageArea.width - 112) / skin.canvas.width, (stageArea.height - 96) / skin.canvas.height));
         panX = 0;
         panY = 0;
         autoZoom = true;
@@ -348,7 +367,7 @@ Item {
         const px = (ax - stage.x) / zoom, py = (ay - stage.y) / zoom;
         zoom = z2;
         panX = ax - px * z2 - (stageArea.width - stage.viewW * z2) / 2;
-        panY = ay - py * z2 - (stageArea.height - stage.viewH * z2) / 2 + 12;
+        panY = ay - py * z2 - (stageArea.height - stage.viewH * z2) / 2;
         autoZoom = false;
     }
     function panBy(dx, dy) {
@@ -432,7 +451,7 @@ Item {
             const r = Skins.importSvgShape(url);
             if (!r.ok) { toast.show(r.error, true); return; }
             mutate(e => { e.props.shape = "custom"; e.props.path = r.path; e.props.viewBox = r.viewBox; }, "svg");
-            toast.show(r.warning ? r.warning : qsTr("Shape imported from the SVG ✨"), !!r.warning);
+            toast.show(r.warning ? r.warning : qsTr("Shape imported from the SVG"), !!r.warning);
             return;
         }
         const a = addAsset(url);
@@ -466,7 +485,7 @@ Item {
         nameFilters: [qsTr("Neco players (*.neco)")]
         onAccepted: {
             const err = Skins.exportSkin(JSON.stringify(page.fileCopy()), selectedFile);
-            page.toast.show(err ? err : qsTr("Exported! Now just send the file to whoever you like 💌"), !!err);
+            page.toast.show(err ? err : qsTr("Exported. Send the file to share the player."), !!err);
         }
     }
     function exportCurrent() {
@@ -480,21 +499,58 @@ Item {
         spacing: 0
 
         LayerList {
-            Layout.preferredWidth: 260
+            Layout.preferredWidth: 248
             Layout.fillHeight: true
             editor: page
         }
 
-        // ---- stage ----
+        // ---- stage: the player on the cutting mat, with rulers in its own pixels ----
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 0
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 0
+                Rectangle { Layout.preferredWidth: 32; Layout.preferredHeight: 22; color: "#1c3832" }
+                Ruler {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 22
+                    origin: stage.x
+                    unit: page.zoom
+                    extent: stage.viewW
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: 0
+                Ruler {
+                    Layout.preferredWidth: 32
+                    Layout.fillHeight: true
+                    vertical: true
+                    origin: stage.y
+                    unit: page.zoom
+                    extent: stage.viewH
+                }
+
         Rectangle {
             id: stageArea
             Layout.fillWidth: true
             Layout.fillHeight: true
-            color: page.stageBg === "light" ? "#ebe7f2" : page.stageBg === "dark" ? "#0c0b10" : "#1e1b27"
+            color: page.stageBg === "light" ? "#ecebe6" : Theme.mat
             clip: true
             onWidthChanged: if (page.autoZoom) Qt.callLater(page.fitZoom)
             onHeightChanged: if (page.autoZoom) Qt.callLater(page.fitZoom)
 
+            Mat { // the grid, counted from the player's top-left corner
+                anchors.fill: parent
+                visible: page.stageBg === "mat"
+                originX: stage.x
+                originY: stage.y
+                unit: page.zoom
+            }
             Canvas { // checkerboard: shows exactly what is transparent
                 anchors.fill: parent
                 visible: page.stageBg === "checker"
@@ -504,23 +560,21 @@ Item {
                 onHeightChanged: if (visible) requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
-                    ctx.fillStyle = "#3a3546";
+                    ctx.fillStyle = "#3b3c40";
                     ctx.fillRect(0, 0, width, height);
-                    ctx.fillStyle = "#5a536b";
+                    ctx.fillStyle = "#57585d";
                     for (let y = 0; y < height; y += 12)
                         for (let x = (Math.floor(y / 12) % 2) * 12; x < width; x += 24)
                             ctx.fillRect(x, y, 12, 12);
                 }
             }
-            Rectangle { // a "wallpaper" to test against a colorful background
+            Image { // a picture of yours (your wallpaper, say), to see the player against it
                 anchors.fill: parent
-                visible: page.stageBg === "wallpaper"
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: "#2d3a5e" }
-                    GradientStop { position: 0.5; color: "#4a3768" }
-                    GradientStop { position: 1; color: "#7a3d63" }
-                }
+                visible: page.stageBg === "picture" && status === Image.Ready
+                source: page.stageBg === "picture" ? stageSettings.picture : ""
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                sourceSize.width: 2560
             }
 
             // Navigation: Ctrl + wheel zooms where the mouse is, the wheel scrolls (Shift + wheel
@@ -555,17 +609,18 @@ Item {
                 // The canvas size changes in place: page.rev makes the stage follow it right away.
                 readonly property real viewW: { page.rev; return page.previewing ? page.previewW : (page.skin ? page.skin.canvas.width : 0); }
                 readonly property real viewH: { page.rev; return page.previewing ? page.previewH : (page.skin ? page.skin.canvas.height : 0); }
+                readonly property color ink: page.stageBg === "light" ? "#5d5e59" : Theme.matInk
                 width: viewW * page.zoom
                 height: viewH * page.zoom
                 x: Math.round((stageArea.width - width) / 2 + page.panX)
-                y: Math.round((stageArea.height - height) / 2 - 12 + page.panY)
+                y: Math.round((stageArea.height - height) / 2 + page.panY)
 
                 Rectangle { // bounds of the player window
                     anchors.fill: parent
                     anchors.margins: -1
                     color: "transparent"
-                    border.color: canvasGrips.active ? Theme.accent : "#66ffffff"
-                    border.width: canvasGrips.active ? 1.5 : 1
+                    border.color: canvasGrips.active ? Theme.accent : Qt.rgba(stage.ink.r, stage.ink.g, stage.ink.b, 0.55)
+                    border.width: 1
                 }
 
                 // Canvas size: drag the right edge, the bottom edge or the corner. The top-left
@@ -607,19 +662,21 @@ Item {
                     function end() { active = false; page.lastTag = ""; }
 
                     // Inline components can't see the ids around them: the grips get their owner.
+                    // Small to look at, 40 px to grab.
                     component Grip: Rectangle {
                         id: grip
                         property Item host
                         property bool wx
                         property bool hy
                         property alias hovered: gripArea.containsMouse
-                        color: gripArea.pressed ? Theme.accent : gripArea.containsMouse ? Theme.accent2 : "#ccffffff"
-                        border.color: "#80000000"
+                        color: gripArea.pressed || gripArea.containsMouse ? Theme.accent : Theme.text
+                        border.color: "#66000000"
                         border.width: 1
                         MouseArea {
                             id: gripArea
-                            anchors.fill: parent
-                            anchors.margins: -6
+                            anchors.centerIn: parent
+                            width: Math.max(parent.width, 40)
+                            height: Math.max(parent.height, 40)
                             hoverEnabled: true
                             cursorShape: grip.wx && grip.hy ? Qt.SizeFDiagCursor : grip.wx ? Qt.SizeHorCursor : Qt.SizeVerCursor
                             onPressed: (m) => grip.host.begin(m, gripArea)
@@ -630,26 +687,18 @@ Item {
                         ToolTip.delay: 500
                         ToolTip.text: qsTr("Drag to change the canvas size (Shift keeps the proportions)")
                     }
-                    Grip { host: canvasGrips; wx: true; hy: false; x: parent.width + 5; y: parent.height / 2 - height / 2; width: 6; height: 28; radius: 3 }
-                    Grip { host: canvasGrips; wx: false; hy: true; y: parent.height + 5; x: parent.width / 2 - width / 2; width: 28; height: 6; radius: 3 }
-                    Grip { host: canvasGrips; wx: true; hy: true; x: parent.width + 3; y: parent.height + 3; width: 10; height: 10; radius: 3 }
-                    Label { // the size, while dragging
-                        visible: canvasGrips.active
-                        x: parent.width + 18
-                        y: parent.height + 14
-                        text: { page.rev; return page.skin ? page.skin.canvas.width + " × " + page.skin.canvas.height : ""; }
-                        color: Theme.accent
-                        font.pixelSize: 11
-                        font.weight: Font.DemiBold
-                    }
+                    Grip { host: canvasGrips; wx: true; hy: false; x: parent.width + 6; y: parent.height / 2 - height / 2; width: 6; height: 28; radius: 3 }
+                    Grip { host: canvasGrips; wx: false; hy: true; y: parent.height + 6; x: parent.width / 2 - width / 2; width: 28; height: 6; radius: 3 }
+                    Grip { host: canvasGrips; wx: true; hy: true; x: parent.width + 4; y: parent.height + 4; width: 10; height: 10; radius: 3 }
                 }
-                Label {
+                Label { // its size (or the size being tried), just above it
                     anchors.bottom: parent.top
                     anchors.bottomMargin: 6
-                    text: { page.rev; return !page.skin ? "" : page.previewing ? qsTr("Previewing %1 × %2 (designed at %3 × %4)").arg(Math.round(stage.viewW)).arg(Math.round(stage.viewH)).arg(page.skin.canvas.width).arg(page.skin.canvas.height)
+                    text: { page.rev; return !page.skin ? "" : page.previewing ? qsTr("Trying %1 × %2 (made at %3 × %4)").arg(Math.round(stage.viewW)).arg(Math.round(stage.viewH)).arg(page.skin.canvas.width).arg(page.skin.canvas.height)
                                                              : page.skin.canvas.width + " × " + page.skin.canvas.height; }
-                    color: page.stageBg === "light" ? "#77708a" : "#a8a2bc"
-                    font.pixelSize: 11
+                    color: canvasGrips.active ? Theme.accent : stage.ink
+                    font.pixelSize: Theme.small
+                    font.features: { "tnum": 1 }
                 }
 
                 Item {
@@ -678,16 +727,17 @@ Item {
                     width: 16
                     height: 16
                     radius: 8
-                    color: previewGrip.pressed ? Theme.accent : Theme.accent2
-                    border.color: "white"
-                    border.width: 2
+                    color: previewGrip.pressed || previewGrip.containsMouse ? Theme.accent : Theme.text
+                    border.color: "#66000000"
+                    border.width: 1
                     z: 50
                     ToolTip.visible: previewGrip.containsMouse && !previewGrip.pressed
                     ToolTip.text: qsTr("Drag to try other sizes (double click to go back)")
                     MouseArea {
                         id: previewGrip
-                        anchors.fill: parent
-                        anchors.margins: -6
+                        anchors.centerIn: parent
+                        width: 40
+                        height: 40
                         hoverEnabled: true
                         cursorShape: Qt.SizeFDiagCursor
                         property point start
@@ -711,8 +761,8 @@ Item {
                 }
 
                 // Snap guides
-                Rectangle { id: guideV; visible: false; width: 1; height: stage.height + 40; y: -20; color: "#ff4fd8" }
-                Rectangle { id: guideH; visible: false; height: 1; width: stage.width + 40; x: -20; color: "#ff4fd8" }
+                Rectangle { id: guideV; visible: false; width: 1; height: stage.height + 40; y: -20; color: Theme.accent }
+                Rectangle { id: guideH; visible: false; height: 1; width: stage.width + 40; x: -20; color: Theme.accent }
 
                 MouseArea {
                     id: stageMouse
@@ -783,7 +833,7 @@ Item {
                     onWheel: (w) => { w.accepted = false; } // the navigation area below handles it
                 }
 
-                // Selection + handles on the four corners
+                // Selection (paw pink) + handles on the four corners (10 px to see, 36 to grab)
                 Rectangle {
                     id: selBox
                     visible: !!page.selEl && !page.previewing
@@ -792,7 +842,7 @@ Item {
                     width: page.selEl ? page.selEl.w * page.zoom + 2 : 0
                     height: page.selEl ? page.selEl.h * page.zoom + 2 : 0
                     color: "transparent"
-                    border.color: Theme.selection
+                    border.color: Theme.accent
                     border.width: 1.5
 
                     Repeater {
@@ -801,16 +851,18 @@ Item {
                             required property var modelData
                             readonly property int hx: modelData[0]
                             readonly property int hy: modelData[1]
-                            width: 11; height: 11; radius: 3
-                            x: hx * selBox.width - 6
-                            y: hy * selBox.height - 6
-                            color: "white"
-                            border.color: "#8b5cf6"
+                            width: 10; height: 10; radius: 2
+                            x: hx * selBox.width - 5
+                            y: hy * selBox.height - 5
+                            color: Theme.text
+                            border.color: Theme.accent
                             border.width: 2
                             visible: !(page.selEl && page.selEl.locked)
                             MouseArea {
-                                anchors.fill: parent
-                                anchors.margins: -5
+                                anchors.centerIn: parent
+                                // As big as it can be without two handles overlapping.
+                                width: Math.max(16, Math.min(36, selBox.width - 4, selBox.height - 4))
+                                height: width
                                 cursorShape: (parent.hx === parent.hy) ? Qt.SizeFDiagCursor : Qt.SizeBDiagCursor
                                 property point start
                                 property rect orig
@@ -839,11 +891,22 @@ Item {
                             }
                         }
                     }
-                    Label {
-                        y: parent.height + 6
-                        text: page.selEl ? page.selEl.w + " × " + page.selEl.h + (page.selEl.locked ? "  🔒" : "") : ""
-                        font.pixelSize: 11
-                        color: Theme.selection
+                    Row { // its size, under it
+                        y: parent.height + 8
+                        spacing: 4
+                        Label {
+                            text: page.selEl ? page.selEl.w + " × " + page.selEl.h : ""
+                            font.pixelSize: Theme.small
+                            font.features: { "tnum": 1 }
+                            color: Theme.accent
+                        }
+                        Icon {
+                            visible: !!(page.selEl && page.selEl.locked)
+                            width: 12; height: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: "lock"
+                            color: Theme.accent
+                        }
                     }
                 }
             }
@@ -863,22 +926,22 @@ Item {
                 }
             }
 
-            Menu {
+            ThemeMenu {
                 id: stageMenu
-                MenuItem { text: qsTr("Add element…"); onTriggered: addPopup.open() }
-                MenuItem { text: qsTr("Add image/GIF…"); onTriggered: { page.pendingField = null; imageDialog.open(); } }
-                MenuSeparator {}
-                MenuItem { text: qsTr("Cut"); enabled: !!page.selEl; onTriggered: page.cutSelected() }
-                MenuItem { text: qsTr("Copy"); enabled: !!page.selEl; onTriggered: page.copySelected() }
-                MenuItem { text: qsTr("Paste"); enabled: !!page.clipboard; onTriggered: page.paste() }
-                MenuItem { text: qsTr("Duplicate"); enabled: !!page.selEl; onTriggered: page.duplicateSelected() }
-                MenuSeparator {}
-                MenuItem { text: qsTr("Bring forward"); enabled: !!page.selEl; onTriggered: page.moveLayer(1) }
-                MenuItem { text: qsTr("Send backward"); enabled: !!page.selEl; onTriggered: page.moveLayer(-1) }
-                MenuItem { text: page.selEl && page.selEl.locked ? qsTr("Unlock") : qsTr("Lock in place"); enabled: !!page.selEl; onTriggered: page.toggleLock() }
-                MenuItem { text: page.selEl && page.selEl.visible === false ? qsTr("Show") : qsTr("Hide"); enabled: !!page.selEl; onTriggered: page.toggleVisible() }
-                MenuSeparator {}
-                MenuItem { text: qsTr("Delete"); enabled: !!page.selEl; onTriggered: page.removeSelected() }
+                ThemeMenuItem { text: qsTr("Add element…"); onTriggered: addPopup.open() }
+                ThemeMenuItem { text: qsTr("Add image or GIF…"); onTriggered: { page.pendingField = null; imageDialog.open(); } }
+                ThemeMenuSeparator {}
+                ThemeMenuItem { text: qsTr("Cut"); enabled: !!page.selEl; onTriggered: page.cutSelected() }
+                ThemeMenuItem { text: qsTr("Copy"); enabled: !!page.selEl; onTriggered: page.copySelected() }
+                ThemeMenuItem { text: qsTr("Paste"); enabled: !!page.clipboard; onTriggered: page.paste() }
+                ThemeMenuItem { text: qsTr("Duplicate"); enabled: !!page.selEl; onTriggered: page.duplicateSelected() }
+                ThemeMenuSeparator {}
+                ThemeMenuItem { text: qsTr("Bring forward"); enabled: !!page.selEl; onTriggered: page.moveLayer(1) }
+                ThemeMenuItem { text: qsTr("Send backward"); enabled: !!page.selEl; onTriggered: page.moveLayer(-1) }
+                ThemeMenuItem { text: page.selEl && page.selEl.locked ? qsTr("Unlock") : qsTr("Lock in place"); enabled: !!page.selEl; onTriggered: page.toggleLock() }
+                ThemeMenuItem { text: page.selEl && page.selEl.visible === false ? qsTr("Show") : qsTr("Hide"); enabled: !!page.selEl; onTriggered: page.toggleVisible() }
+                ThemeMenuSeparator {}
+                ThemeMenuItem { text: qsTr("Delete"); danger: true; enabled: !!page.selEl; onTriggered: page.removeSelected() }
             }
 
             DropArea { // drop files from the file manager straight onto the stage
@@ -889,7 +952,7 @@ Item {
                         const s = String(url).toLowerCase();
                         if (s.endsWith(".neco")) {
                             const r = Skins.importSkin(url);
-                            page.toast.show(r.ok ? qsTr("Imported: %1 (it is in the gallery)").arg(r.name) : r.error, !r.ok);
+                            page.toast.show(r.ok ? qsTr("Imported “%1”: it's in Players").arg(r.name) : r.error, !r.ok);
                         } else if (s.endsWith(".svg") && page.selEl && page.selEl.type === "frame") {
                             page.pendingField = { t: "path", k: "path" };
                             page.applyPicked(url);
@@ -901,83 +964,78 @@ Item {
                     drop.accept();
                 }
             }
-
-            // One short hint, in the corner away from the canvas size (F1 has all the rest).
-            Rectangle {
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: 12
-                width: hintLabel.implicitWidth + 22
-                height: 26
-                radius: 13
-                color: page.stageBg === "light" ? "#99ffffff" : "#99141019"
-                Label {
-                    id: hintLabel
-                    anchors.centerIn: parent
-                    text: qsTr("Drag to move · F1: all shortcuts")
-                    font.pixelSize: 12
-                    color: page.stageBg === "light" ? "#5d566f" : "#bdb7cf"
-                }
+        }
             }
 
-            // bottom bar
+            // ---- the mat's lower edge: how the stage looks, zoom, trying things out ----
             Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 14
-                height: 44
-                width: bottomRow.implicitWidth + 24
-                radius: 22
-                color: "#e61a1722"
-                border.color: Theme.border
+                Layout.fillWidth: true
+                Layout.preferredHeight: 48
+                color: Theme.panel
+                Rectangle { width: parent.width; height: 1; color: Theme.ring }
                 RowLayout {
-                    id: bottomRow
-                    anchors.centerIn: parent
-                    spacing: 6
-                    Label { text: qsTr("Background"); color: Theme.dim; font.pixelSize: 12; Layout.leftMargin: 4 }
-                    ThemeComboBox {
-                        Layout.preferredWidth: 150
-                        model: [{ v: "wallpaper", t: qsTr("Wallpaper") }, { v: "checker", t: qsTr("Checkerboard") }, { v: "dark", t: qsTr("Dark") }, { v: "light", t: qsTr("Light") }]
-                        focusPolicy: Qt.NoFocus
-                        textRole: "t"
-                        valueRole: "v"
-                        currentIndex: model.findIndex(o => o.v === page.stageBg)
-                        onActivated: page.stageBg = currentValue
+                    anchors.fill: parent
+                    anchors.leftMargin: 12
+                    anchors.rightMargin: 8
+                    spacing: 4
+                    Segmented {
+                        Accessible.name: qsTr("Stage")
+                        model: [{ value: "mat", text: qsTr("Mat") }, { value: "light", text: qsTr("Light") },
+                                { value: "checker", text: qsTr("Checker") }, { value: "picture", text: qsTr("Picture…") }]
+                        current: page.stageBg
+                        onPicked: (v) => {
+                            if (v === "picture" && (stageSettings.picture === "" || page.stageBg === "picture"))
+                                pictureDialog.open();
+                            else
+                                page.stageBg = v;
+                        }
                     }
-                    Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 22; color: Theme.border }
-                    Label { text: qsTr("Zoom"); color: Theme.dim; font.pixelSize: 12 }
-                    ThemeSlider {
-                        focusPolicy: Qt.NoFocus
-                        from: 0.25; to: 6
-                        value: page.zoom
-                        onMoved: page.setZoom(value)
-                        Layout.preferredWidth: Math.max(60, Math.min(130, stageArea.width - 420))
+                    Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 24; color: Theme.ring; Layout.leftMargin: 8; Layout.rightMargin: 4 }
+                    IconButton { size: 28; iconName: "minus"; tip: qsTr("Zoom out (Ctrl+-)"); onClicked: page.setZoom(page.zoom / 1.2) }
+                    Label {
+                        text: Math.round(page.zoom * 100) + "%"
+                        color: Theme.text
+                        font.features: { "tnum": 1 }
+                        horizontalAlignment: Text.AlignHCenter
+                        Layout.preferredWidth: 44
                     }
-                    Label { text: Math.round(page.zoom * 100) + "%"; color: Theme.text; font.pixelSize: 12; Layout.preferredWidth: 42 }
-                    PillButton { compact: true; text: qsTr("Fit"); onClicked: page.fitZoom() }
-                    Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 22; color: Theme.border }
-                    PillButton {
+                    IconButton { size: 28; iconName: "plus"; tip: qsTr("Zoom in (Ctrl+=)"); onClicked: page.setZoom(page.zoom * 1.2) }
+                    ThemeButton {
+                        quiet: true
+                        compact: true
+                        text: qsTr("Fit")
+                        onClicked: page.fitZoom()
+                        ToolTip.visible: hovered
+                        ToolTip.delay: 600
+                        ToolTip.text: "Ctrl+0"
+                    }
+                    Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 24; color: Theme.ring; Layout.leftMargin: 4; Layout.rightMargin: 4 }
+                    ThemeButton {
+                        quiet: true
                         compact: true
                         iconName: "next"
-                        text: qsTr("Try a song change")
+                        // Just the icon when the stage is narrow (the tooltip still says it all).
+                        text: stageArea.width >= 700 ? qsTr("Try a song change") : ""
+                        Accessible.name: qsTr("Try a song change")
                         enabled: !page.tryingSong
                         onClicked: page.trySongChange()
                         ToolTip.visible: hovered
                         ToolTip.delay: 600
-                        ToolTip.text: qsTr("Plays the text transitions and the song-change effect of this player")
+                        ToolTip.text: qsTr("Try a song change") + ": " + qsTr("Plays the text transitions and the song-change effect of this player")
                     }
-                    PillButton {
+                    ThemeButton {
                         visible: page.previewing
                         compact: true
                         text: qsTr("Back to the designed size")
                         onClicked: { page.previewW = 0; page.previewH = 0; }
                     }
+                    Item { Layout.fillWidth: true }
                 }
             }
         }
 
         Inspector {
-            Layout.preferredWidth: 350
+            Layout.preferredWidth: 360
             Layout.fillHeight: true
             editor: page
         }
@@ -989,7 +1047,7 @@ Item {
     }
     function openAddPopup() { addPopup.open(); }
     function closeAddPopup() { addPopup.close(); }
-    // Liked songs → "Add a ♥ button to my player": a like button on the player being edited,
+    // Liked songs → "Add a like button to my player": a like button on the player being edited,
     // in its top-right corner, selected so it can be dragged where it looks best.
     function addLikeButton() {
         if (!skin) return;
@@ -1002,7 +1060,7 @@ Item {
             el.y = 16;
             el.props.action = "like";
         });
-        toast.show(qsTr("Here is your ♥ button: drag it where you like, then save."));
+        toast.show(qsTr("Like button added. Drag it where you want it, then save."));
     }
     function openImagePicker() { pendingField = null; imageDialog.open(); }
 }

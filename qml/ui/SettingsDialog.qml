@@ -13,12 +13,14 @@ Dialog {
     parent: Overlay.overlay
     x: Math.round(((parent ? parent.width : 0) - width) / 2)
     y: Math.round(((parent ? parent.height : 0) - height) / 2)
-    width: Math.min(parent ? parent.width - 60 : 800, 800)
-    height: Math.min(parent ? parent.height - 60 : 660, 660)
+    width: Math.min(parent ? parent.width - 64 : 820, 820)
+    height: Math.min(parent ? parent.height - 64 : 680, 680)
     padding: 0
     header: null
-    background: Rectangle { radius: Theme.radius + 4; color: Theme.panel; border.color: Theme.borderStrong }
-    Overlay.modal: Rectangle { color: "#a60a0810" }
+    background: Surface {}
+    Overlay.modal: ModalShade {}
+    enter: DialogEnter {}
+    exit: DialogExit {}
 
     readonly property var sections: [
         { id: "general", label: qsTr("General"), icon: "settings" },
@@ -40,40 +42,89 @@ Dialog {
         onTriggered: playerPage.contentItem.contentY = Math.max(0, playerPage.contentItem.contentHeight - playerPage.height)
     }
 
+    // Sentence case, a little air above: what the rows below are about.
     component Heading: Label {
-        color: Theme.accent
-        font.pixelSize: 12
-        font.weight: Font.Bold
-        font.capitalization: Font.AllUppercase
-        font.letterSpacing: 1
-        Layout.topMargin: 14
-    }
-    // A plain label above a control: the same size as the switches' text.
-    component FieldLabel: Label {
         color: Theme.text
-        font.pixelSize: 13
+        font.pixelSize: Theme.title
+        font.weight: Font.DemiBold
+        Layout.topMargin: 20
+        Layout.bottomMargin: 2
     }
     component Hint: Label {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
-        color: Theme.faint
-        font.pixelSize: 12
+        color: Theme.dim
     }
-    // A switch with its explanation behind a "?".
+    // "label | control": the label on the left (it wraps), an optional "?" and the control.
+    component SettingRow: RowLayout {
+        id: settingRow
+        property string label
+        property string help: ""
+        default property alias control: rowControl.data
+        Layout.fillWidth: true
+        Layout.minimumHeight: Theme.hit
+        spacing: 8
+        Label {
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            text: settingRow.label
+            color: Theme.text
+            wrapMode: Text.Wrap
+        }
+        HelpTip { visible: settingRow.help !== ""; tip: settingRow.help }
+        RowLayout { id: rowControl; Layout.preferredWidth: 280; Layout.maximumWidth: 280; spacing: 8 }
+    }
+    // A switch: the whole label flips it too, and its explanation waits behind a "?".
     component Toggle: RowLayout {
         id: toggleRow
-        property alias text: sw.text
+        property string text
         property alias checked: sw.checked
         property string help: ""
         signal toggled()
         Layout.fillWidth: true
-        spacing: 6
-        ToggleSwitch {
-            id: sw
+        Layout.minimumHeight: Theme.hit
+        spacing: 8
+        Label {
             Layout.fillWidth: true
-            onToggled: toggleRow.toggled()
+            text: toggleRow.text
+            color: toggleRow.enabled ? Theme.text : Theme.disabled
+            wrapMode: Text.Wrap
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { sw.toggle(); toggleRow.toggled(); } }
         }
         HelpTip { visible: toggleRow.help !== ""; tip: toggleRow.help }
+        ToggleSwitch {
+            id: sw
+            Accessible.name: toggleRow.text
+            onToggled: toggleRow.toggled()
+        }
+    }
+    // A slider with its value at the end (tabular figures).
+    component SliderRow: RowLayout {
+        id: sliderRow
+        property string label
+        property string valueText
+        property alias from: slider.from
+        property alias to: slider.to
+        property alias stepSize: slider.stepSize
+        property alias value: slider.value
+        signal moved(real value)
+        Layout.fillWidth: true
+        Layout.minimumHeight: Theme.hit
+        spacing: 8
+        Label { Layout.fillWidth: true; Layout.preferredWidth: 1; text: sliderRow.label; color: Theme.text; wrapMode: Text.Wrap }
+        ThemeSlider {
+            id: slider
+            Layout.preferredWidth: 224
+            Accessible.name: sliderRow.label
+            onMoved: sliderRow.moved(value)
+        }
+        Label {
+            Layout.preferredWidth: 48
+            horizontalAlignment: Text.AlignRight
+            text: sliderRow.valueText
+            color: Theme.text
+            font.features: { "tnum": 1 }
+        }
     }
     component Page: ScrollView {
         id: page
@@ -84,39 +135,42 @@ Dialog {
             id: column
             width: page.availableWidth - 48
             x: 24
-            spacing: 8
+            spacing: 4
+            Item { Layout.preferredHeight: 0 }
         }
     }
 
     contentItem: ColumnLayout {
         spacing: 0
-        RowLayout {
+        DialogTitle {
             Layout.fillWidth: true
-            Layout.margins: 18
-            Icon { Layout.preferredWidth: 22; Layout.preferredHeight: 22; name: "settings"; color: Theme.accent }
-            Label { text: qsTr("Settings"); color: Theme.text; font.pixelSize: 18; font.weight: Font.Bold; Layout.fillWidth: true; Layout.leftMargin: 6 }
-            IconButton { iconName: "close"; tip: qsTr("Close (Esc)"); onClicked: dlg.close() }
+            Layout.leftMargin: 24
+            Layout.rightMargin: 12
+            Layout.topMargin: 12
+            Layout.bottomMargin: 8
+            text: qsTr("Settings")
+            dialog: dlg
         }
-        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
+        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.ring }
 
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 0
 
-            // ---- the sections ----
+            // ---- the sections (switching is instant) ----
             ColumnLayout {
-                Layout.preferredWidth: 196
+                Layout.preferredWidth: 200
                 Layout.fillHeight: true
-                Layout.margins: 12
-                spacing: 4
+                Layout.margins: 8
+                spacing: 2
                 Repeater {
                     model: dlg.sections
                     delegate: AbstractButton {
                         id: tab
                         required property var modelData
                         Layout.fillWidth: true
-                        implicitHeight: 38
+                        implicitHeight: Theme.hit
                         hoverEnabled: true
                         focusPolicy: Qt.TabFocus
                         checkable: true
@@ -125,24 +179,24 @@ Dialog {
                         Accessible.name: modelData.label
                         Accessible.role: Accessible.PageTab
                         background: Rectangle {
-                            radius: Theme.radiusSmall
-                            color: tab.checked ? Theme.panel3 : tab.hovered ? Theme.hover : "transparent"
-                            border.color: tab.visualFocus ? Theme.accent : tab.checked ? Theme.borderStrong : "transparent"
+                            radius: Theme.radius
+                            color: tab.checked ? Theme.press : tab.hovered ? Theme.hover : "transparent"
+                            border.width: tab.visualFocus ? 2 : 0
+                            border.color: Theme.accent
                         }
                         contentItem: RowLayout {
                             spacing: 10
                             Icon {
                                 Layout.leftMargin: 10
-                                Layout.preferredWidth: 18
-                                Layout.preferredHeight: 18
+                                Layout.preferredWidth: 16
+                                Layout.preferredHeight: 16
                                 name: tab.modelData.icon
                                 color: tab.checked ? Theme.accent : Theme.dim
                             }
                             Label {
                                 Layout.fillWidth: true
                                 text: tab.modelData.label
-                                color: tab.checked ? Theme.text : Theme.dim
-                                font.pixelSize: 13
+                                color: tab.checked || tab.hovered ? Theme.text : Theme.dim
                                 font.weight: tab.checked ? Font.DemiBold : Font.Normal
                                 elide: Text.ElideRight
                             }
@@ -151,7 +205,7 @@ Dialog {
                 }
                 Item { Layout.fillHeight: true }
             }
-            Rectangle { Layout.preferredWidth: 1; Layout.fillHeight: true; color: Theme.border }
+            Rectangle { Layout.preferredWidth: 1; Layout.fillHeight: true; color: Theme.ring }
 
             StackLayout {
                 Layout.fillWidth: true
@@ -160,12 +214,12 @@ Dialog {
 
                 // ================================================================ general
                 Page {
-                    Heading { text: qsTr("Language") }
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Icon { Layout.preferredWidth: 18; Layout.preferredHeight: 18; name: "language"; color: Theme.dim }
+                    Heading { text: qsTr("Language and system") }
+                    SettingRow {
+                        label: qsTr("Language")
                         ThemeComboBox {
                             Layout.fillWidth: true
+                            Accessible.name: qsTr("Language")
                             model: Lang.languages
                             textRole: "name"
                             valueRole: "code"
@@ -173,73 +227,80 @@ Dialog {
                             onActivated: Lang.language = currentValue
                         }
                     }
-                    Heading { text: qsTr("System") }
                     Toggle { text: qsTr("Start with the computer"); checked: Floating.autostart; onToggled: Floating.autostart = checked }
                     Toggle {
                         visible: Updates.supported
                         text: qsTr("Check for updates")
-                        help: qsTr("Once a day the app asks GitHub which version is the newest, and says so in My players when there is a new one. Nothing is downloaded or installed by itself.")
+                        help: qsTr("Once a day the app asks GitHub which version is the newest, and says so in Players when there is a new one. Nothing is downloaded or installed by itself.")
                         checked: Updates.enabled
                         onToggled: Updates.enabled = checked
                     }
+                    Toggle {
+                        text: qsTr("Reduce motion")
+                        help: qsTr("Keeps things still: no zooms or slides in this window, no song-change or click effects on the floating player, and lyrics jump to the next line instead of scrolling. Fades stay.")
+                        checked: AppInfo.reduceMotion
+                        onToggled: AppInfo.reduceMotion = checked
+                    }
+
                     Heading { text: qsTr("Getting started") }
-                    PillButton {
-                        compact: true
-                        iconName: "eye"
-                        text: qsTr("Where is my player?")
-                        onClicked: Floating.flash()
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        ThemeButton {
+                            iconName: "eye"
+                            text: qsTr("Show me my player")
+                            onClicked: Floating.flash()
+                        }
+                        ThemeButton {
+                            text: qsTr("Show the welcome tips again")
+                            enabled: !AppInfo.welcomeStrip
+                            onClicked: { AppInfo.showWelcomeStrip(); dlg.close(); }
+                        }
                     }
-                    PillButton {
-                        compact: true
-                        iconName: "info"
-                        text: qsTr("Show the welcome tips again")
-                        enabled: !AppInfo.welcomeStrip
-                        onClicked: { AppInfo.showWelcomeStrip(); dlg.close(); }
-                    }
-                    Item { Layout.preferredHeight: 16 }
+                    Item { Layout.preferredHeight: 24 }
                 }
 
                 // ================================================================ floating player
                 Page {
                     id: playerPage
                     Heading { text: qsTr("Size and place") }
-                    FieldLabel { text: qsTr("Size: %1%").arg(Math.round(Floating.scale * 100)) }
-                    ThemeSlider {
-                        Layout.fillWidth: true
+                    SliderRow {
+                        label: qsTr("Size")
+                        valueText: Math.round(Floating.scale * 100) + "%"
                         from: 0.5; to: 2.5; stepSize: 0.05
                         value: Floating.scale
-                        onMoved: Floating.scale = value
+                        onMoved: (v) => Floating.scale = v
                     }
-                    FieldLabel { text: qsTr("Opacity: %1%").arg(Math.round(Floating.playerOpacity * 100)) }
-                    ThemeSlider {
-                        Layout.fillWidth: true
+                    SliderRow {
+                        label: qsTr("Opacity")
+                        valueText: Math.round(Floating.playerOpacity * 100) + "%"
                         from: 0.2; to: 1; stepSize: 0.05
                         value: Floating.playerOpacity
-                        onMoved: Floating.playerOpacity = value
+                        onMoved: (v) => Floating.playerOpacity = v
                     }
-                    RowLayout {
-                        Layout.fillWidth: true
-                        FieldLabel { text: qsTr("Monitor"); Layout.fillWidth: true }
-                        HelpTip { tip: qsTr("You can also just drag the player to another monitor.") }
+                    SettingRow {
+                        label: qsTr("Monitor")
+                        help: qsTr("You can also just drag the player to another monitor.")
+                        ThemeComboBox {
+                            Layout.fillWidth: true
+                            Accessible.name: qsTr("Monitor")
+                            model: Floating.screenLabels
+                            currentIndex: Math.max(0, Floating.screens.indexOf(Floating.screenName))
+                            onActivated: (i) => Floating.screenName = Floating.screens[i]
+                        }
                     }
-                    ThemeComboBox {
-                        Layout.fillWidth: true
-                        model: Floating.screenLabels
-                        currentIndex: Math.max(0, Floating.screens.indexOf(Floating.screenName))
-                        onActivated: (i) => Floating.screenName = Floating.screens[i]
-                    }
-                    RowLayout {
-                        Layout.fillWidth: true
-                        FieldLabel { text: qsTr("Window buttons (shrink, hide, menu, resize)"); Layout.fillWidth: true; wrapMode: Text.Wrap }
-                        HelpTip { tip: qsTr("Right click always opens the menu. Ctrl + mouse wheel resizes the player.") }
-                    }
-                    ThemeComboBox {
-                        Layout.fillWidth: true
-                        readonly property var modes: ["auto", "doubleclick", "hover", "never"]
-                        model: [qsTr("Up to the player (double click by default)"), qsTr("Double click the player"),
-                                qsTr("When the mouse is over it"), qsTr("Never (use the menu and the tray)")]
-                        currentIndex: Math.max(0, modes.indexOf(Floating.chromeMode))
-                        onActivated: (i) => Floating.chromeMode = modes[i]
+                    SettingRow {
+                        label: qsTr("Window buttons (shrink, hide, menu, resize)")
+                        help: qsTr("Right click always opens the menu. Ctrl + mouse wheel resizes the player.")
+                        ThemeComboBox {
+                            Layout.fillWidth: true
+                            Accessible.name: qsTr("Window buttons")
+                            readonly property var modes: ["auto", "doubleclick", "hover", "never"]
+                            model: [qsTr("Up to the player (double click by default)"), qsTr("Double click the player"),
+                                    qsTr("When the mouse is over it"), qsTr("Never (use the menu and the tray)")]
+                            currentIndex: Math.max(0, modes.indexOf(Floating.chromeMode))
+                            onActivated: (i) => Floating.chromeMode = modes[i]
+                        }
                     }
                     Toggle { text: qsTr("Lock position"); checked: Floating.locked; onToggled: Floating.locked = checked }
                     Toggle { text: qsTr("Pause animations while the music is paused (saves CPU)"); checked: Floating.freezeWhenPaused; onToggled: Floating.freezeWhenPaused = checked }
@@ -255,7 +316,11 @@ Dialog {
                         checked: Floating.aboveFullscreen
                         onToggled: Floating.aboveFullscreen = checked
                     }
-                    PillButton { text: qsTr("Move the player back to the corner"); compact: true; onClicked: Floating.resetPosition() }
+                    ThemeButton {
+                        Layout.topMargin: 4
+                        text: qsTr("Move the player back to the corner")
+                        onClicked: Floating.resetPosition()
+                    }
 
                     Heading { text: qsTr("Hide and bring back") }
                     Toggle { text: qsTr("Show the player"); checked: Floating.shown; onToggled: Floating.shown = checked }
@@ -266,42 +331,48 @@ Dialog {
                     }
                     Toggle { text: qsTr("Show it only while music is playing or paused"); checked: Floating.onlyWithMusic; onToggled: Floating.onlyWithMusic = checked }
                     Toggle { text: qsTr("Also hide it a few seconds after the music pauses"); checked: Floating.hideWhenIdle; onToggled: Floating.hideWhenIdle = checked }
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 10
-                        FieldLabel { text: qsTr("Show/hide from anywhere"); Layout.fillWidth: true }
+                    SettingRow {
+                        label: qsTr("Show or hide from anywhere")
+                        help: (Floating.shortcutSupported
+                               ? qsTr("Click the box and press a new combination. Esc cancels, Backspace removes it.")
+                               : qsTr("This desktop has no system-wide shortcuts for apps. Use the tray icon: a click shows or hides the player."))
+                              + " " + qsTr("The tray icon also hides and shows it: left click toggles, middle click plays/pauses.")
                         KeyRecorder {
                             visible: Floating.shortcutSupported
+                            Layout.fillWidth: true
                             sequence: Floating.toggleShortcut
                             onRecorded: (seq) => Floating.toggleShortcut = seq
                         }
-                        HelpTip {
-                            tip: (Floating.shortcutSupported
-                                  ? qsTr("Click the box and press a new combination. Esc cancels, Backspace removes it.")
-                                  : qsTr("This desktop has no system-wide shortcuts for apps. Use the tray icon: a click shows or hides the player."))
-                                 + " " + qsTr("The tray icon also hides and shows it: left click toggles, middle click plays/pauses.")
+                        Label {
+                            visible: !Floating.shortcutSupported
+                            Layout.fillWidth: true
+                            text: qsTr("Use the tray icon")
+                            color: Theme.dim
                         }
                     }
 
                     Heading { text: qsTr("Switch automatically") }
                     AutoSwitchEditor { Layout.fillWidth: true }
-                    Item { Layout.preferredHeight: 16 }
+                    Item { Layout.preferredHeight: 24 }
                 }
 
                 // ================================================================ music
                 Page {
                     Heading { text: qsTr("Music sources") }
-                    FieldLabel { text: qsTr("Where the music comes from") }
-                    ThemeComboBox {
-                        Layout.fillWidth: true
-                        readonly property var ids: [""].concat(Media.players)
-                        model: [qsTr("Automatic (whatever is playing)")].concat(Media.playerNames)
-                        currentIndex: Math.max(0, ids.indexOf(Media.preferredPlayer))
-                        onActivated: (i) => Media.preferredPlayer = ids[i]
+                    SettingRow {
+                        label: qsTr("Where the music comes from")
+                        ThemeComboBox {
+                            Layout.fillWidth: true
+                            Accessible.name: qsTr("Where the music comes from")
+                            readonly property var ids: [""].concat(Media.players)
+                            model: [qsTr("Automatic (whatever is playing)")].concat(Media.playerNames)
+                            currentIndex: Math.max(0, ids.indexOf(Media.preferredPlayer))
+                            onActivated: (i) => Media.preferredPlayer = ids[i]
+                        }
                     }
                     Hint {
                         text: Media.available
-                            ? qsTr("Playing now in: %1").arg(Media.playerName || "—")
+                            ? qsTr("Playing now in %1.").arg(Media.playerName || qsTr("an unnamed app"))
                             : qsTr("No music app found. Open Spotify, YouTube, YouTube Music, SoundCloud, VLC… (browsers count too).")
                     }
                     Toggle {
@@ -316,13 +387,14 @@ Dialog {
                         delegate: RowLayout {
                             required property var modelData
                             Layout.fillWidth: true
-                            Layout.leftMargin: 4
+                            Layout.minimumHeight: Theme.hit
+                            Layout.leftMargin: 12
                             spacing: 10
                             Rectangle {
                                 Layout.preferredWidth: 8
                                 Layout.preferredHeight: 8
                                 radius: 4
-                                color: modelData.showing ? Theme.ok : modelData.present ? "#f2c66d" : Theme.faint
+                                color: modelData.showing ? Theme.ok : modelData.present ? Theme.wait : Theme.disabled
                                 ToolTip.visible: dotHover.hovered
                                 ToolTip.text: modelData.showing ? qsTr("Open, and allowed right now")
                                             : modelData.present ? qsTr("Open, but filtered out right now") : qsTr("Not open")
@@ -335,7 +407,8 @@ Dialog {
                                 Layout.fillWidth: true
                             }
                             ThemeComboBox {
-                                Layout.preferredWidth: 170
+                                Layout.preferredWidth: 180
+                                Accessible.name: modelData.name
                                 readonly property var rules: ["always", "music", "never"]
                                 model: [qsTr("Always"), qsTr("Only music"), qsTr("Never")]
                                 currentIndex: Math.max(0, rules.indexOf(modelData.rule))
@@ -372,22 +445,27 @@ Dialog {
                     RowLayout {
                         visible: Lyrics.online
                         Layout.fillWidth: true
-                        FieldLabel {
-                            Layout.fillWidth: true
+                        Layout.minimumHeight: Theme.hit
+                        spacing: 8
+                        Label { Layout.fillWidth: true; Layout.preferredWidth: 1; text: qsTr("Lyrics timing"); color: Theme.text; wrapMode: Text.Wrap }
+                        HelpTip { tip: qsTr("If the lyrics always run ahead of the singing (or behind it), move them here. A single song can be fixed from the player's menu: This song → Lyrics.") }
+                        ThemeSlider {
+                            Layout.preferredWidth: 176
+                            Accessible.name: qsTr("Lyrics timing")
+                            from: -2000; to: 2000; stepSize: 50
+                            value: Lyrics.globalOffset
+                            onMoved: Lyrics.globalOffset = Math.round(value)
+                        }
+                        Label {
+                            Layout.preferredWidth: 96
+                            horizontalAlignment: Text.AlignRight
                             // A sign always, and the same width for every value (tabular digits).
-                            text: Lyrics.globalOffset === 0 ? qsTr("Lyrics timing: on time")
-                                : Lyrics.globalOffset > 0 ? qsTr("Lyrics timing: %1 s later").arg((Lyrics.globalOffset / 1000).toLocaleString(Qt.locale(), "f", 2))
-                                : qsTr("Lyrics timing: %1 s earlier").arg((-Lyrics.globalOffset / 1000).toLocaleString(Qt.locale(), "f", 2))
+                            text: Lyrics.globalOffset === 0 ? qsTr("on time")
+                                : Lyrics.globalOffset > 0 ? qsTr("%1 s later").arg((Lyrics.globalOffset / 1000).toLocaleString(Qt.locale(), "f", 2))
+                                : qsTr("%1 s earlier").arg((-Lyrics.globalOffset / 1000).toLocaleString(Qt.locale(), "f", 2))
+                            color: Theme.text
                             font.features: { "tnum": 1 }
                         }
-                        HelpTip { tip: qsTr("If the lyrics always run ahead of the singing (or behind it), move them here. A single song can be fixed from the player's menu: This song → Lyrics.") }
-                    }
-                    ThemeSlider {
-                        visible: Lyrics.online
-                        Layout.fillWidth: true
-                        from: -2000; to: 2000; stepSize: 50
-                        value: Lyrics.globalOffset
-                        onMoved: Lyrics.globalOffset = Math.round(value)
                     }
 
                     Heading { text: qsTr("Streaming") }
@@ -405,58 +483,56 @@ Dialog {
                             Layout.fillWidth: true
                             text: Streaming.folder
                             color: Theme.dim
-                            font.family: Theme.mono
-                            font.pixelSize: 12
                             elide: Text.ElideMiddle
                             ToolTip.visible: folderHover.hovered
                             ToolTip.text: Streaming.folder
                             HoverHandler { id: folderHover }
                         }
-                        PillButton { compact: true; iconName: "folder"; text: qsTr("Open folder"); onClicked: Streaming.openFolder() }
-                        PillButton { compact: true; text: qsTr("Change…"); onClicked: folderDialog.open() }
+                        ThemeButton { compact: true; quiet: true; iconName: "folder"; text: qsTr("Open folder"); onClicked: Streaming.openFolder() }
+                        ThemeButton { compact: true; text: qsTr("Change…"); onClicked: folderDialog.open() }
                     }
                     FolderDialog {
                         id: folderDialog
                         title: qsTr("Where to keep the now-playing files")
                         onAccepted: Streaming.setFolder(selectedFolder.toString())
                     }
-                    Item { Layout.preferredHeight: 16 }
+                    Item { Layout.preferredHeight: 24 }
                 }
 
                 // ================================================================ visualizer
                 Page {
                     Heading { text: qsTr("Visualizer") }
-                    RowLayout {
-                        Layout.fillWidth: true
-                        FieldLabel { text: qsTr("Frames per second") }
-                        HelpTip { tip: qsTr("30 frames per second uses less CPU; 60 is smoother.") }
-                        Item { Layout.fillWidth: true }
-                        ThemeComboBox {
-                            model: [30, 60]
-                            currentIndex: Audio.fps >= 60 ? 1 : 0
-                            onActivated: Audio.fps = currentValue
+                    SettingRow {
+                        label: qsTr("Frames per second")
+                        help: qsTr("30 frames per second uses less CPU; 60 is smoother.")
+                        Segmented {
+                            model: [{ value: 30, text: "30" }, { value: 60, text: "60" }]
+                            current: Audio.fps >= 60 ? 60 : 30
+                            onPicked: (v) => Audio.fps = v
                         }
+                        Item { Layout.fillWidth: true }
                     }
-                    FieldLabel { text: qsTr("Sound sensitivity: %1×").arg(Audio.sensitivity.toFixed(1)) }
-                    ThemeSlider {
-                        Layout.fillWidth: true
+                    SliderRow {
+                        label: qsTr("Sound sensitivity")
+                        valueText: Audio.sensitivity.toLocaleString(Qt.locale(), "f", 1) + "×"
                         from: 0.3; to: 3; stepSize: 0.1
                         value: Audio.sensitivity
-                        onMoved: Audio.sensitivity = value
+                        onMoved: (v) => Audio.sensitivity = v
                     }
                     Label {
                         visible: !Audio.captureAvailable
                         Layout.fillWidth: true
+                        Layout.topMargin: 8
                         wrapMode: Text.Wrap
                         color: Theme.danger
-                        text: qsTr("Could not capture the system audio: visualizers are in demo mode.")
+                        text: qsTr("Couldn't capture the system audio, so visualizers dance to a pretend beat.")
                     }
-                    Item { Layout.preferredHeight: 16 }
+                    Item { Layout.preferredHeight: 24 }
                 }
 
                 // ================================================================ about
                 Page {
-                    Item { Layout.preferredHeight: 12 }
+                    Item { Layout.preferredHeight: 20 }
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 16
@@ -464,66 +540,61 @@ Dialog {
                             source: "qrc:/icons/necos-miniplayer-256.png"
                             fillMode: Image.PreserveAspectFit
                             mipmap: true
-                            Layout.preferredWidth: 72
-                            Layout.preferredHeight: 72
+                            Layout.preferredWidth: 64
+                            Layout.preferredHeight: 64
+                            Accessible.ignored: true
                         }
                         ColumnLayout {
                             spacing: 2
                             Layout.fillWidth: true
-                            Label { text: "Neco's Miniplayer"; color: Theme.text; font.pixelSize: 22; font.weight: Font.Bold }
-                            Label { text: qsTr("Version %1").arg(AppInfo.version); color: Theme.dim; font.pixelSize: 13 }
-                            Label { text: qsTr("your player, your way"); color: Theme.faint; font.pixelSize: 12 }
+                            Label { text: "Neco's Miniplayer"; color: Theme.text; font.pixelSize: Theme.heading; font.weight: Font.DemiBold }
+                            Label { text: qsTr("Version %1").arg(AppInfo.version); color: Theme.dim }
                         }
                     }
                     Label {
                         Layout.fillWidth: true
-                        Layout.topMargin: 10
+                        Layout.topMargin: 16
                         wrapMode: Text.Wrap
                         color: Theme.text
-                        font.pixelSize: 13
-                        text: qsTr("Free and open source (MIT license), made with ♥ by CanetaDosBug and contributors. Built with Qt.")
+                        text: qsTr("Free and open source (MIT license), made by CanetaDosBug and contributors. Built with Qt.")
                     }
                     Flow {
                         Layout.fillWidth: true
-                        Layout.topMargin: 8
+                        Layout.topMargin: 12
                         spacing: 8
-                        PillButton {
+                        ThemeButton {
                             visible: AppInfo.websiteUrl !== ""
-                            compact: true
                             iconName: "globe"
-                            text: qsTr("Website / source code")
+                            text: qsTr("Website")
                             onClicked: Qt.openUrlExternally(AppInfo.websiteUrl)
                         }
-                        PillButton {
+                        ThemeButton {
                             visible: AppInfo.issuesUrl !== ""
-                            compact: true
                             iconName: "bug"
                             text: qsTr("Report a problem")
                             onClicked: Qt.openUrlExternally(AppInfo.issuesUrl)
                         }
-                        PillButton {
-                            compact: true
+                        ThemeButton {
                             iconName: "doc"
                             text: qsTr("Licenses")
                             onClicked: licenses.open()
                         }
-                        PillButton {
+                        ThemeButton {
                             visible: AppInfo.supportUrl !== ""
-                            compact: true
                             primary: true
                             iconName: "heart"
-                            text: qsTr("Support Neco ♥")
+                            text: qsTr("Support Neco")
                             onClicked: AppInfo.openSupport()
                         }
                     }
                     Hint {
-                        Layout.topMargin: 12
+                        Layout.topMargin: 16
                         visible: !(dlg.host && dlg.host.snapshotMode) // the docs pictures are taken offscreen
-                        text: qsTr("Platform: %1").arg(Floating.platform)
-                            + (Floating.layerShell ? " · " + qsTr("always-on-top overlay (layer-shell)") : "")
-                            + (Floating.blurSupported ? " · " + qsTr("KDE glass available") : "")
+                        text: [qsTr("Platform: %1").arg(Floating.platform)]
+                            .concat(Floating.layerShell ? [qsTr("always-on-top overlay (layer-shell)")] : [])
+                            .concat(Floating.blurSupported ? [qsTr("KDE glass available")] : []).join(", ")
                     }
-                    Item { Layout.preferredHeight: 16 }
+                    Item { Layout.preferredHeight: 24 }
                 }
             }
         }

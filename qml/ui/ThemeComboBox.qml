@@ -1,57 +1,57 @@
 import QtQuick
 import QtQuick.Controls
 
-// The app's drop-down: a rounded field with a chevron, and a list that opens right under it.
-// Works with any model ComboBox accepts (strings, numbers, objects with textRole).
+// The app's drop-down: a quiet box with a chevron, and a raised list that opens right under it
+// (growing from the box). Works with any model ComboBox accepts (strings, numbers, objects with
+// textRole).
 ComboBox {
     id: control
     hoverEnabled: true
-    font.pixelSize: 13
-    leftPadding: 12
-    rightPadding: 32
+    font.family: Theme.font
+    font.pixelSize: Theme.body
+    leftPadding: 10
+    rightPadding: 30
     implicitHeight: 32
 
     background: Rectangle {
         implicitWidth: 140
         implicitHeight: 32
-        radius: Theme.radiusSmall
-        color: control.down || control.popup.visible ? Theme.panel3 : control.hovered ? Theme.hover : Theme.panel2
-        border.width: 1
-        border.color: control.visualFocus || control.popup.visible ? Theme.accent2 : Theme.border
-        opacity: control.enabled ? 1 : 0.5
-        Behavior on color { ColorAnimation { duration: 100 } }
+        radius: Theme.radius
+        color: control.down || control.popup.visible ? Qt.lighter(Theme.field, 1.25) : Theme.field
+        border.width: control.visualFocus || control.popup.visible ? 2 : 1
+        border.color: control.visualFocus || control.popup.visible ? Theme.accent : control.hovered ? Theme.ringStrong : Theme.ring
+        opacity: control.enabled ? 1 : 0.6
     }
 
     contentItem: Text {
         text: control.displayText
         font: control.font
-        color: control.enabled ? Theme.text : Theme.faint
+        color: control.enabled ? Theme.text : Theme.disabled
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
 
     indicator: Icon {
-        x: control.width - width - 10
+        x: control.width - width - 9
         y: (control.height - height) / 2
         width: 16
         height: 16
         name: "chevron"
-        color: control.enabled ? Theme.dim : Theme.faint
-        rotation: control.popup.visible ? 180 : 0
-        Behavior on rotation { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        color: control.enabled ? Theme.dim : Theme.disabled
     }
 
     delegate: ItemDelegate {
         id: option
         required property int index
         width: ListView.view ? ListView.view.width : control.width
-        height: 30
+        height: 32
         hoverEnabled: true
         highlighted: control.highlightedIndex === index
         leftPadding: 10
         rightPadding: 10
         contentItem: Text {
             text: control.textAt(option.index)
+            font.family: Theme.font
             font.pixelSize: control.font.pixelSize
             font.weight: control.currentIndex === option.index ? Font.DemiBold : Font.Normal
             color: control.currentIndex === option.index ? Theme.accent : Theme.text
@@ -59,7 +59,7 @@ ComboBox {
             elide: Text.ElideRight
         }
         background: Rectangle {
-            radius: 7
+            radius: Theme.radius
             color: option.highlighted || option.hovered ? Theme.hover : "transparent"
         }
     }
@@ -67,16 +67,16 @@ ComboBox {
     popup: Popup {
         y: control.height + 4
         width: Math.max(control.width, 160)
-        implicitHeight: Math.min(contentItem.implicitHeight + topPadding + bottomPadding, 320)
+        implicitHeight: Math.min(contentItem.implicitHeight + topPadding + bottomPadding, 336)
         padding: 4
         transformOrigin: Item.Top
 
         enter: Transition {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 110 }
-            NumberAnimation { property: "scale"; from: 0.96; to: 1; duration: 140; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.enter; easing.type: Easing.Bezier; easing.bezierCurve: Theme.curve }
+            NumberAnimation { property: "scale"; from: Theme.enterScale; to: 1; duration: Theme.enter; easing.type: Easing.Bezier; easing.bezierCurve: Theme.curve }
         }
         exit: Transition {
-            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 90 }
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Theme.exit; easing.type: Easing.Bezier; easing.bezierCurve: Theme.curve }
         }
 
         contentItem: ListView {
@@ -89,10 +89,6 @@ ComboBox {
             ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
         }
 
-        background: Rectangle {
-            radius: Theme.radiusSmall + 2
-            color: Theme.panel2
-            border.color: Theme.borderStrong
-        }
+        background: Surface { radius: Theme.radius + 4 }
     }
 }

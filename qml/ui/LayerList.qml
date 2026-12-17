@@ -3,23 +3,41 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "Schema.js" as Schema
 
-// Layers panel: the top of the list is the layer in front.
+// Layers panel: the top of the list is the layer in front. Selecting is instant (no animation):
+// it happens all the time.
 Rectangle {
     id: panel
     property var editor
     color: Theme.panel
-    Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.border }
+    Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.ring }
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 12
-        spacing: 10
+        anchors.leftMargin: 12
+        anchors.rightMargin: 12
+        anchors.topMargin: 8
+        anchors.bottomMargin: 12
+        spacing: 6
 
         RowLayout {
             Layout.fillWidth: true
-            Icon { Layout.preferredWidth: 18; Layout.preferredHeight: 18; name: "layers"; color: Theme.accent }
-            Label { text: qsTr("Layers"); color: Theme.text; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.fillWidth: true }
-            PillButton { text: qsTr("Add"); iconName: "plus"; primary: true; compact: true; onClicked: panel.editor.openAddPopup() }
+            Layout.leftMargin: 4
+            Label {
+                text: qsTr("Layers")
+                color: Theme.text
+                font.pixelSize: Theme.title
+                font.weight: Font.DemiBold
+                Layout.fillWidth: true
+            }
+            ThemeButton {
+                text: qsTr("Add")
+                iconName: "plus"
+                compact: true
+                onClicked: panel.editor.openAddPopup()
+                ToolTip.visible: hovered
+                ToolTip.delay: 600
+                ToolTip.text: qsTr("Add an element (A)")
+            }
         }
 
         ListView {
@@ -27,7 +45,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            spacing: 3
+            spacing: 2
             boundsBehavior: Flickable.StopAtBounds
             model: { panel.editor.rev; return panel.editor.skin ? panel.editor.skin.elements.length : 0; }
             ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
@@ -39,10 +57,9 @@ Rectangle {
                 readonly property var e: { panel.editor.rev; return panel.editor.skin ? panel.editor.skin.elements[ei] : null; }
                 readonly property bool selected: panel.editor.sel === ei
                 width: layers.width
-                height: 40
-                radius: 10
-                color: selected ? Theme.panel3 : rowHover.hovered ? Theme.panel2 : "transparent"
-                border.color: selected ? Theme.accent2 : "transparent"
+                height: Theme.hit
+                radius: Theme.radius
+                color: selected ? Theme.accentSoft : rowHover.hovered ? Theme.hover : "transparent"
                 HoverHandler { id: rowHover }
 
                 MouseArea {
@@ -55,7 +72,7 @@ Rectangle {
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: 10
-                    anchors.rightMargin: 6
+                    anchors.rightMargin: 0
                     spacing: 8
                     Icon {
                         Layout.preferredWidth: 16; Layout.preferredHeight: 16
@@ -70,10 +87,9 @@ Rectangle {
                             width: parent.width
                             visible: !nameEdit.visible
                             text: row.e ? (row.e.name || qsTranslate("Schema", Schema.types[row.e.type].label)) : ""
-                            color: Theme.text
+                            color: row.selected ? Theme.text : row.e && row.e.visible === false ? Theme.disabled : Theme.text
+                            font.weight: row.selected ? Font.DemiBold : Font.Normal
                             elide: Text.ElideRight
-                            opacity: row.e && row.e.visible === false ? 0.4 : 1
-                            font.pixelSize: 13
                         }
                         ThemeTextField {
                             id: nameEdit
@@ -91,45 +107,71 @@ Rectangle {
                             Keys.onEscapePressed: { visible = false; panel.editor.takeFocus(); }
                         }
                     }
+                    // 28 px icons in 40 px targets, side by side (they never overlap).
                     IconButton {
-                        size: 26
+                        size: 28
                         iconName: row.e && row.e.locked ? "lock" : "unlock"
-                        tint: row.e && row.e.locked ? Theme.accent : Theme.faint
+                        tint: row.e && row.e.locked ? Theme.accent : Theme.dim
                         tip: row.e && row.e.locked ? qsTr("Unlock (clickable on the stage again)") : qsTr("Lock in place")
-                        visible: row.selected || rowHover.hovered || !!(row.e && row.e.locked)
+                        opacity: row.selected || rowHover.hovered || !!(row.e && row.e.locked) || visualFocus ? 1 : 0
                         onClicked: panel.editor.mutate(x => x.locked = !x.locked, "lock", row.ei)
                     }
                     IconButton {
-                        size: 26
+                        size: 28
                         iconName: row.e && row.e.visible === false ? "eyeoff" : "eye"
-                        tint: row.e && row.e.visible === false ? Theme.faint : Theme.dim
+                        tint: row.e && row.e.visible === false ? Theme.disabled : Theme.dim
                         tip: row.e && row.e.visible === false ? qsTr("Show") : qsTr("Hide")
                         onClicked: panel.editor.mutate(x => x.visible = x.visible === false, "visible", row.ei)
                     }
                 }
             }
 
-            Label {
+            ColumnLayout { // nothing on the canvas yet
                 anchors.centerIn: parent
+                width: parent.width - 24
                 visible: layers.count === 0
-                text: qsTr("No layers yet.\nClick Add ✨")
-                horizontalAlignment: Text.AlignHCenter
-                color: Theme.faint
+                spacing: 6
+                Label {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    text: qsTr("An empty canvas")
+                    color: Theme.text
+                    font.family: Theme.voice
+                    font.pixelSize: Theme.title
+                    font.weight: Font.DemiBold
+                }
+                Label {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    text: qsTr("Press Add (or A) to put a shape, a title or a button on it.")
+                    color: Theme.dim
+                }
             }
         }
 
-        GridLayout {
+        RowLayout {
             Layout.fillWidth: true
-            columns: 4
-            columnSpacing: 4
+            spacing: 0
             enabled: panel.editor.sel >= 0
-            IconButton { Layout.alignment: Qt.AlignHCenter; iconName: "up"; tip: qsTr("Bring forward (Ctrl+])"); onClicked: panel.editor.moveLayer(1) }
-            IconButton { Layout.alignment: Qt.AlignHCenter; iconName: "down"; tip: qsTr("Send backward (Ctrl+[)"); onClicked: panel.editor.moveLayer(-1) }
-            IconButton { Layout.alignment: Qt.AlignHCenter; iconName: "copy"; tip: qsTr("Duplicate (Ctrl+D)"); onClicked: panel.editor.duplicateSelected() }
-            IconButton { Layout.alignment: Qt.AlignHCenter; iconName: "trash"; tint: Theme.danger; tip: qsTr("Delete (Del)"); onClicked: panel.editor.removeSelected() }
+            IconButton { iconName: "up"; tip: qsTr("Bring forward (Ctrl+])"); onClicked: panel.editor.moveLayer(1) }
+            IconButton { iconName: "down"; tip: qsTr("Send backward (Ctrl+[)"); onClicked: panel.editor.moveLayer(-1) }
+            IconButton { iconName: "copy"; tip: qsTr("Duplicate (Ctrl+D)"); onClicked: panel.editor.duplicateSelected() }
+            Item { Layout.fillWidth: true }
+            IconButton { iconName: "trash"; tint: Theme.danger; tip: qsTr("Delete (Del)"); onClicked: panel.editor.removeSelected() }
         }
 
-        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
-        PillButton { Layout.fillWidth: true; text: qsTr("Export .neco"); iconName: "upload"; compact: true; enabled: !!panel.editor.skin; onClicked: panel.editor.exportCurrent() }
+        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.ring }
+        ThemeButton {
+            Layout.fillWidth: true
+            text: qsTr("Export .neco…")
+            iconName: "upload"
+            quiet: true
+            enabled: !!panel.editor.skin
+            onClicked: panel.editor.exportCurrent()
+            ToolTip.visible: hovered
+            ToolTip.delay: 600
+            ToolTip.text: qsTr("Save this player as a file to share it (Ctrl+E)")
+        }
     }
 }

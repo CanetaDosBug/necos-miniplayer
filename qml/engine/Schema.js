@@ -73,7 +73,7 @@ function groupOf(f) { return f.g || "look"; }
 
 var types = {
     frame: {
-        label: QT_TR_NOOP("Shape / frame"), icon: "frame", size: [320, 120],
+        label: QT_TR_NOOP("Shape"), icon: "frame", short: QT_TR_NOOP("Backgrounds, borders, clouds, SVG"), size: [320, 120],
         description: QT_TR_NOOP("Background, border or any shape: cloud, HUD, pixel, heart, your own SVG…"),
         fields: [
             { k: "shape", l: QT_TR_NOOP("Shape"), t: "enum", d: "rect", g: "shape", opts: [
@@ -169,7 +169,7 @@ var types = {
         ]
     },
     cover: {
-        label: QT_TR_NOOP("Album art"), icon: "album", size: [96, 96],
+        label: QT_TR_NOOP("Album art"), icon: "album", short: QT_TR_NOOP("Square, round or spinning like vinyl"), size: [96, 96],
         description: QT_TR_NOOP("The art of the song that is playing: square, round, spinning like vinyl…"),
         fields: [
             { k: "shape", l: QT_TR_NOOP("Shape"), t: "enum", d: "rounded", g: "shape", opts: [["rounded", QT_TR_NOOP("Rectangle")], ["circle", QT_TR_NOOP("Circle")]] },
@@ -197,7 +197,7 @@ var types = {
         ]
     },
     text: {
-        label: QT_TR_NOOP("Text"), icon: "text", size: [200, 24],
+        label: QT_TR_NOOP("Text"), icon: "text", short: QT_TR_NOOP("Title, artist, time, clock or your words"), size: [200, 24],
         description: QT_TR_NOOP("Title, artist, time, clock… or any text of yours."),
         fields: [
             { k: "text", l: QT_TR_NOOP("Text"), g: "content", t: "text", d: "{title}",
@@ -224,7 +224,7 @@ var types = {
         ]
     },
     progress: {
-        label: QT_TR_NOOP("Progress bar"), icon: "progress", size: [220, 14],
+        label: QT_TR_NOOP("Progress bar"), icon: "progress", short: QT_TR_NOOP("Song time or volume as a bar, ring, wave"), size: [220, 14],
         description: QT_TR_NOOP("Song time or volume: bar, wave, ring, dots…"),
         fields: [
             { k: "source", l: QT_TR_NOOP("Shows"), g: "content", t: "enum", d: "position", opts: [["position", QT_TR_NOOP("Song time")], ["appVolume", QT_TR_NOOP("Music app volume")], ["volume", QT_TR_NOOP("System volume")]] },
@@ -242,7 +242,7 @@ var types = {
         ]
     },
     button: {
-        label: QT_TR_NOOP("Button"), icon: "touch", size: [40, 40],
+        label: QT_TR_NOOP("Button"), icon: "touch", short: QT_TR_NOOP("Play, skip, like, shuffle, menu…"), size: [40, 40],
         description: QT_TR_NOOP("Play, skip, shuffle, volume… with an icon or your own image."),
         fields: [
             { k: "action", l: QT_TR_NOOP("Action"), g: "content", t: "enum", d: "playpause", opts: actions },
@@ -273,7 +273,7 @@ var types = {
         ]
     },
     visualizer: {
-        label: QT_TR_NOOP("Sound visualizer"), icon: "bars", size: [200, 60],
+        label: QT_TR_NOOP("Sound visualizer"), icon: "bars", short: QT_TR_NOOP("Bars, waves and rings that dance"), size: [200, 60],
         description: QT_TR_NOOP("Bars, waves, rays and rings that dance to the music."),
         fields: [
             { k: "style", l: QT_TR_NOOP("Style"), g: "content", t: "enum", d: "bars", opts: [
@@ -296,7 +296,7 @@ var types = {
         ]
     },
     orb: {
-        label: QT_TR_NOOP("Bass orb"), icon: "orb", size: [140, 140],
+        label: QT_TR_NOOP("Bass orb"), icon: "orb", short: QT_TR_NOOP("A ball that pulses with the bass"), size: [140, 140],
         description: QT_TR_NOOP("The ball that pulses with the bass and sends out waves on every beat."),
         fields: [
             { k: "color", l: QT_TR_NOOP("Center color"), t: "color", d: "#ffffb3d9" },
@@ -312,7 +312,7 @@ var types = {
         ]
     },
     sticker: {
-        label: QT_TR_NOOP("Image / GIF / sticker"), icon: "star", size: [72, 72],
+        label: QT_TR_NOOP("Image or GIF"), icon: "star", short: QT_TR_NOOP("Your GIFs and PNGs, or a built-in sticker"), size: [72, 72],
         description: QT_TR_NOOP("Your GIFs and PNGs (with removable background) or built-in stickers like the kitty."),
         fields: [
             { k: "src", l: QT_TR_NOOP("Image"), g: "content", t: "image", d: "builtin:cat" },
@@ -342,7 +342,7 @@ var types = {
         ]
     },
     particles: {
-        label: QT_TR_NOOP("Particles"), icon: "sparkle", size: [320, 120],
+        label: QT_TR_NOOP("Particles"), icon: "sparkle", short: QT_TR_NOOP("Sparkles, snow, hearts on the beat"), size: [320, 120],
         description: QT_TR_NOOP("Sparkles, snow, hearts, notes… or your own image, bursting on the beats."),
         fields: [
             { k: "kind", l: QT_TR_NOOP("Kind"), g: "content", t: "enum", d: "sparkle", opts: [
@@ -359,7 +359,7 @@ var types = {
         ]
     },
     html: {
-        label: QT_TR_NOOP("HTML/CSS (uiverse and friends)"), icon: "code", size: [240, 120],
+        label: QT_TR_NOOP("HTML and CSS"), icon: "code", short: QT_TR_NOOP("Paste a design from uiverse.io and friends"), size: [240, 120],
         description: QT_TR_NOOP("Paste HTML + CSS from sites like uiverse.io: borders, cards, loaders… Endless possibilities."),
         heavy: true,
         fields: [
@@ -374,7 +374,7 @@ var types = {
 };
 
 types.liquid = {
-    label: QT_TR_NOOP("Liquid / lava"), icon: "liquid", size: [200, 200],
+    label: QT_TR_NOOP("Lava"), icon: "liquid", short: QT_TR_NOOP("Soft blobs that swell with the music"), size: [200, 200],
     description: QT_TR_NOOP("Soft blobs that drift, swell with the music and melt into each other, like a lava lamp."),
     fields: [
         { k: "color", l: QT_TR_NOOP("Top color"), t: "color", d: "#ffff8fc7", g: "look" },
@@ -389,7 +389,7 @@ types.liquid = {
     ]
 };
 types.volume = {
-    label: QT_TR_NOOP("Volume control"), icon: "volup", size: [36, 36],
+    label: QT_TR_NOOP("Volume control"), icon: "volup", short: QT_TR_NOOP("A speaker that opens a volume slider"), size: [36, 36],
     description: QT_TR_NOOP("A speaker button that opens a volume slider on hover or click. Can control only the music app."),
     fields: [
         { k: "style", l: QT_TR_NOOP("Look"), t: "enum", d: "pill", g: "content", opts: [
@@ -417,7 +417,7 @@ types.volume = {
 };
 
 types.lyrics = {
-    label: QT_TR_NOOP("Lyrics"), icon: "lyrics", size: [300, 84],
+    label: QT_TR_NOOP("Lyrics"), icon: "lyrics", short: QT_TR_NOOP("The words of the song, right on time"), size: [300, 84],
     description: QT_TR_NOOP("The words of the song, line by line, right on time. Turn it on in Settings → Music."),
     fields: [
         { k: "linesBefore", l: QT_TR_NOOP("Lines shown before the one being sung"), t: "num", d: 1, min: 0, max: 4, g: "content" },

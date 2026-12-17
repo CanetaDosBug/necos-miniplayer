@@ -298,7 +298,7 @@ QtObject {
 
         // Fades in and out instead of popping.
         property real shownT: app.wantVisible ? 1 : 0
-        Behavior on shownT { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        Behavior on shownT { NumberAnimation { duration: app.wantVisible ? Theme.enter : Theme.exit; easing.type: Easing.Bezier; easing.bezierCurve: Theme.curve } }
         visible: app.wantVisible || shownT > 0.01
 
         // ---------------- the full player ----------------
@@ -335,6 +335,7 @@ QtObject {
                 running: active && (renderer.now.playing || !Floating.freezeWhenPaused || !!app.previewSkin)
                 pixelScale: app.totalScale
                 hovered: hover.hovered
+                reduceMotion: AppInfo.reduceMotion
                 onGalleryRequested: app.openGallery()
                 onHideRequested: Floating.shown = false
                 onCollapseRequested: app.setCollapsed(true)
@@ -356,7 +357,7 @@ QtObject {
                 transitions: Transition {
                     SequentialAnimation {
                         PauseAnimation { duration: chrome.wanted && app.chromeMode === "hover" ? 250 : 0 } // passing by doesn't flash it
-                        NumberAnimation { property: "opacity"; duration: 140; easing.type: Easing.OutCubic }
+                        NumberAnimation { property: "opacity"; duration: Theme.enter; easing.type: Easing.Bezier; easing.bezierCurve: Theme.curve }
                     }
                 }
                 // Double-click mode: the buttons go away by themselves once the mouse leaves.
@@ -370,11 +371,11 @@ QtObject {
                     anchors.top: parent.top
                     anchors.right: parent.right
                     anchors.margins: 6
-                    width: chromeRow.implicitWidth + 6
+                    width: chromeRow.implicitWidth + 4
                     height: 24
-                    radius: 12
-                    color: "#d9141019"
-                    border.color: "#33ffffff"
+                    radius: Theme.radius
+                    color: "#e61e1f21"
+                    border.color: Theme.ringStrong
                     border.width: 1
                     scale: 1 / Math.max(0.5, app.totalScale) // same on-screen size at any player scale
                     transformOrigin: Item.TopRight
@@ -391,9 +392,9 @@ QtObject {
                             Rectangle {
                                 id: chromeButton
                                 required property var modelData
-                                width: 24
+                                width: 26
                                 height: 20
-                                radius: 10
+                                radius: Theme.radius - 2
                                 color: chromeMouse.pressed ? "#40ffffff" : chromeMouse.containsMouse ? "#26ffffff" : "transparent"
                                 Accessible.role: Accessible.Button
                                 Accessible.name: chromeButton.modelData.label
@@ -402,7 +403,7 @@ QtObject {
                                     width: 14
                                     height: 14
                                     name: chromeButton.modelData.icon
-                                    color: "#f2eef8"
+                                    color: Theme.text
                                 }
                                 MouseArea {
                                     id: chromeMouse
@@ -435,9 +436,9 @@ QtObject {
                     anchors.margins: 4
                     width: 22
                     height: 22
-                    radius: 7
-                    color: gripMouse.pressed ? "#e6201a2b" : "#cc141019"
-                    border.color: "#33ffffff"
+                    radius: Theme.radius - 2
+                    color: gripMouse.pressed ? "#f22a2b2e" : "#e61e1f21"
+                    border.color: Theme.ringStrong
                     scale: 1 / Math.max(0.5, app.totalScale)
                     transformOrigin: Item.BottomRight
                     Icon {
@@ -445,7 +446,7 @@ QtObject {
                         width: 14
                         height: 14
                         name: "grip"
-                        color: "#f2eef8"
+                        color: Theme.text
                     }
                     MouseArea {
                         id: gripMouse
@@ -498,18 +499,21 @@ QtObject {
             id: attentionRing
             anchors.fill: parent
             z: 100
-            radius: Floating.collapsed ? width / 2 : Math.min(18, width / 6)
-            color: "#26ff8fc7"
-            border.color: "#ff8fc7"
+            radius: Floating.collapsed ? width / 2 : Math.min(16, width / 6)
+            color: Theme.accentSoft
+            border.color: Theme.accent
             border.width: 3
             opacity: 0
             visible: opacity > 0.01
         }
+        // Three quick pulses, each in and out on the app's ease-out; with "Reduce motion", one
+        // steady ring that fades after a moment.
         SequentialAnimation {
             id: attention
-            loops: 3
-            NumberAnimation { target: attentionRing; property: "opacity"; from: 0; to: 1; duration: 240; easing.type: Easing.OutCubic }
-            NumberAnimation { target: attentionRing; property: "opacity"; to: 0; duration: 420; easing.type: Easing.InCubic }
+            loops: AppInfo.reduceMotion ? 1 : 3
+            NumberAnimation { target: attentionRing; property: "opacity"; from: 0; to: 1; duration: Theme.enter; easing.type: Easing.Bezier; easing.bezierCurve: Theme.curve }
+            PauseAnimation { duration: AppInfo.reduceMotion ? 1600 : 120 }
+            NumberAnimation { target: attentionRing; property: "opacity"; to: 0; duration: 150; easing.type: Easing.Bezier; easing.bezierCurve: Theme.curve }
         }
 
         // Real glass (KDE): tells the compositor the shape of the frames that asked for blur.

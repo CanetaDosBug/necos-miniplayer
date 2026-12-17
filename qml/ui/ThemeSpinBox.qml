@@ -1,25 +1,39 @@
 import QtQuick
 import QtQuick.Controls
 
-// The app's number field: a rounded box with the value, and two small chevrons on the right
-// (the mouse wheel and the arrow keys work too).
+// The app's number field: the value in tabular figures (an optional short `prefix` such as "X"
+// inside, on the left) and two chevrons on the right. The mouse wheel and arrow keys work too.
 SpinBox {
     id: control
+    property string prefix: ""
     hoverEnabled: true
     wheelEnabled: activeFocus
-    font.pixelSize: 13
-    leftPadding: 10
-    rightPadding: 24
+    font.family: Theme.font
+    font.pixelSize: Theme.body
+    font.features: { "tnum": 1 }
+    leftPadding: prefix !== "" ? prefixLabel.implicitWidth + 16 : 10
+    rightPadding: 26
     implicitWidth: 92
-    implicitHeight: 30
+    implicitHeight: 32
+
+    Label {
+        id: prefixLabel
+        visible: control.prefix !== ""
+        x: 10
+        anchors.verticalCenter: parent.verticalCenter
+        text: control.prefix
+        color: Theme.dim
+        font.family: Theme.font
+        font.pixelSize: Theme.body
+    }
 
     contentItem: TextInput {
         z: 2
         text: control.displayText
         font: control.font
-        color: control.enabled ? Theme.text : Theme.faint
-        selectionColor: Theme.accent2
-        selectedTextColor: Theme.text
+        color: control.enabled ? Theme.text : Theme.disabled
+        selectionColor: Theme.accent
+        selectedTextColor: Theme.accentInk
         horizontalAlignment: Qt.AlignLeft
         verticalAlignment: Qt.AlignVCenter
         readOnly: !control.editable
@@ -29,56 +43,40 @@ SpinBox {
         clip: true
     }
 
-    up.indicator: Item {
-        x: control.width - width - 3
-        y: 3
-        width: 18
-        height: control.height / 2 - 3
-        implicitWidth: 18
-        implicitHeight: 12
+    component Stepper: Item {
+        id: stepper
+        property bool up
+        property var indicator
+        x: control.width - width - 2
+        y: up ? 2 : control.height / 2
+        width: 22
+        height: control.height / 2 - 2
+        implicitWidth: 22
+        implicitHeight: 14
         Rectangle {
             anchors.fill: parent
-            radius: 5
-            color: control.up.pressed ? Theme.panel3 : control.up.hovered ? Theme.hover : "transparent"
+            radius: Theme.radius - 2
+            color: stepper.indicator.pressed ? Theme.press : stepper.indicator.hovered ? Theme.hover : "transparent"
         }
         Icon {
             anchors.centerIn: parent
             width: 12
             height: 12
             name: "chevron"
-            rotation: 180
-            color: control.enabled ? (control.up.hovered ? Theme.text : Theme.dim) : Theme.faint
+            rotation: stepper.up ? 180 : 0
+            color: control.enabled ? (stepper.indicator.hovered ? Theme.text : Theme.dim) : Theme.disabled
         }
     }
-
-    down.indicator: Item {
-        x: control.width - width - 3
-        y: control.height / 2
-        width: 18
-        height: control.height / 2 - 3
-        implicitWidth: 18
-        implicitHeight: 12
-        Rectangle {
-            anchors.fill: parent
-            radius: 5
-            color: control.down.pressed ? Theme.panel3 : control.down.hovered ? Theme.hover : "transparent"
-        }
-        Icon {
-            anchors.centerIn: parent
-            width: 12
-            height: 12
-            name: "chevron"
-            color: control.enabled ? (control.down.hovered ? Theme.text : Theme.dim) : Theme.faint
-        }
-    }
+    up.indicator: Stepper { up: true; indicator: control.up }
+    down.indicator: Stepper { up: false; indicator: control.down }
 
     background: Rectangle {
         implicitWidth: 92
-        implicitHeight: 30
-        radius: Theme.radiusSmall
-        color: control.hovered && !control.activeFocus ? Theme.hover : Theme.panel2
-        border.width: 1
-        border.color: control.activeFocus ? Theme.accent2 : Theme.border
-        opacity: control.enabled ? 1 : 0.5
+        implicitHeight: 32
+        radius: Theme.radius
+        color: Theme.field
+        border.width: control.activeFocus ? 2 : 1
+        border.color: control.activeFocus ? Theme.accent : control.hovered ? Theme.ringStrong : Theme.ring
+        opacity: control.enabled ? 1 : 0.6
     }
 }

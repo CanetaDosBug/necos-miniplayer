@@ -111,7 +111,7 @@ TestCase {
     function test_schemaDefaultsAndCreate() {
         for (const type of Schema.order) {
             const t = Schema.types[type];
-            verify(t.label && t.icon && t.description, type);
+            verify(t.label && t.icon && t.description && t.short, type);
             const el = Schema.create(type, { width: 380, height: 150 });
             compare(el.type, type);
             verify(el.w > 0 && el.h > 0 && el.x >= 0 && el.y >= 0, type);

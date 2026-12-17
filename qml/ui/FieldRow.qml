@@ -3,58 +3,80 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "Schema.js" as Schema
 
-// One row of the properties panel, built from the field's description in the Schema.
+// One row of the properties panel, built from the field's description in the Schema: the label
+// on the left, the control on the right (big text boxes span the row, under their label).
 // Labels are English source strings, translated here (context "Schema" unless the field says otherwise).
-ColumnLayout {
+GridLayout {
     id: row
     property var field
     property var value
     property var assets: ({})
     property var props: ({}) // all of the element's values (for fields that edit two keys)
+    property int labelWidth: 112
     signal edited(var value)
     signal editedProp(string key, var value)
     signal pickFile(var field)
-    spacing: 4
+    readonly property bool wide: field.t === "code" || field.t === "path"
+    columns: wide ? 1 : 2
+    columnSpacing: 8
+    rowSpacing: 4
 
     readonly property string ctx: row.field.ctx || "Schema"
     readonly property string label: qsTranslate(ctx, row.field.l)
+    // A switch shows what it does when nothing says otherwise ("auto" fields: on for clocks…).
+    readonly property bool boolValue: row.value === undefined || row.value === null
+                                      ? (row.field.auto ? !!row.field.auto(row.props) : false) : !!row.value
 
     Label {
-        visible: row.field.t !== "bool"
+        id: fieldLabel
+        Layout.preferredWidth: row.wide ? -1 : row.labelWidth
+        Layout.maximumWidth: row.wide ? Number.POSITIVE_INFINITY : row.labelWidth
+        Layout.fillWidth: row.wide
+        Layout.alignment: Qt.AlignTop
+        Layout.topMargin: row.wide ? 0 : 8
         text: row.label
         color: Theme.dim
-        font.pixelSize: 12
-        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        maximumLineCount: 3
         elide: Text.ElideRight
-    }
-
-    Loader {
-        Layout.fillWidth: true
-        sourceComponent: {
-            switch (row.field.t) {
-            case "num": return numC;
-            case "slider": return sliderC;
-            case "color": return colorC;
-            case "bool": return boolC;
-            case "enum": return enumC;
-            case "font": return fontC;
-            case "image": return imageC;
-            case "code": return codeC;
-            case "path": return pathC;
-            case "corners": return cornersC;
-            case "hidden": return null;
-            default: return textC;
-            }
+        MouseArea { // the label of a switch flips it too
+            anchors.fill: parent
+            enabled: row.field.t === "bool"
+            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: row.edited(!row.boolValue)
         }
     }
 
-    Label {
-        visible: !!row.field.hint
-        text: row.field.hint ? qsTranslate(row.ctx, row.field.hint) : ""
-        wrapMode: Text.Wrap
+    ColumnLayout {
         Layout.fillWidth: true
-        font.pixelSize: 11
-        color: Theme.faint
+        spacing: 4
+        Loader {
+            Layout.fillWidth: true
+            sourceComponent: {
+                switch (row.field.t) {
+                case "num": return numC;
+                case "slider": return sliderC;
+                case "color": return colorC;
+                case "bool": return boolC;
+                case "enum": return enumC;
+                case "font": return fontC;
+                case "image": return imageC;
+                case "code": return codeC;
+                case "path": return pathC;
+                case "corners": return cornersC;
+                case "hidden": return null;
+                default: return textC;
+                }
+            }
+        }
+        Label {
+            visible: !!row.field.hint
+            text: row.field.hint ? qsTranslate(row.ctx, row.field.hint) : ""
+            wrapMode: Text.Wrap
+            Layout.fillWidth: true
+            font.pixelSize: Theme.small
+            color: Theme.dim
+        }
     }
 
     function assetNames(kind) {
@@ -90,11 +112,10 @@ ColumnLayout {
                 onMoved: row.edited(Math.round(value * 1000) / 1000)
             }
             Label {
-                Layout.preferredWidth: 38
+                Layout.preferredWidth: 34
                 horizontalAlignment: Text.AlignRight
-                text: Number(sl.value).toFixed((row.field.step || 0.01) >= 1 ? 0 : (row.field.step >= 0.1 ? 1 : 2))
-                font.family: Theme.mono
-                font.pixelSize: 11
+                text: Number(sl.value).toLocaleString(Qt.locale(), "f", (row.field.step || 0.01) >= 1 ? 0 : (row.field.step >= 0.1 ? 1 : 2))
+                font.features: { "tnum": 1 }
                 color: Theme.text
             }
         }
@@ -109,10 +130,13 @@ ColumnLayout {
     }
     Component {
         id: boolC
-        ToggleSwitch {
-            text: row.label
-            checked: !!row.value
-            onToggled: row.edited(checked)
+        RowLayout {
+            ToggleSwitch {
+                checked: row.boolValue
+                Accessible.name: row.label
+                onToggled: row.edited(checked)
+            }
+            Item { Layout.fillWidth: true }
         }
     }
     Component {
@@ -133,16 +157,16 @@ ColumnLayout {
                 Layout.fillWidth: true
                 readonly property var custom: row.assetNames("font")
                 // App font, the bundled fonts, fonts stored in the player, then every system font.
-                model: [{ value: "", text: qsTr("(app font: Adwaita Sans)") }]
-                    .concat(Schema.bundledFonts.filter(f => f !== "Adwaita Sans").map(f => ({ value: f, text: "★ " + f })))
-                    .concat(custom.map(n => ({ value: "asset:" + n, text: "📦 " + n })))
+                model: [{ value: "", text: qsTr("App font (Adwaita Sans)") }]
+                    .concat(Schema.bundledFonts.filter(f => f !== "Adwaita Sans").map(f => ({ value: f, text: qsTr("%1 (built in)").arg(f) })))
+                    .concat(custom.map(n => ({ value: "asset:" + n, text: qsTr("%1 (in this player)").arg(n) })))
                     .concat(Qt.fontFamilies().filter(f => Schema.bundledFonts.indexOf(f) < 0).map(f => ({ value: f, text: f })))
                 textRole: "text"
                 valueRole: "value"
                 currentIndex: Math.max(0, model.findIndex(o => o.value === (row.value || "")))
                 onActivated: row.edited(currentValue)
             }
-            PillButton { Layout.fillWidth: true; compact: true; text: qsTr("Import a font (.ttf/.otf)…"); onClicked: row.pickFile(row.field) }
+            ThemeButton { Layout.fillWidth: true; compact: true; quiet: true; iconName: "download"; text: qsTr("Import a font…"); onClicked: row.pickFile(row.field) }
         }
     }
     // Corner radius: one value for all corners, or each corner on its own (toggle).
@@ -164,7 +188,6 @@ ColumnLayout {
                     onValueModified: row.edited(value)
                 }
                 IconButton {
-                    size: 30
                     iconName: "corners"
                     checkable: true
                     checked: !!cornersBox.list
@@ -190,7 +213,7 @@ ColumnLayout {
                         readonly property int slot: [0, 1, 3, 2][index]
                         spacing: 1
                         Layout.fillWidth: true
-                        Label { text: modelData; color: Theme.faint; font.pixelSize: 11 }
+                        Label { text: modelData; color: Theme.dim; font.pixelSize: Theme.small }
                         ThemeSpinBox {
                             Layout.fillWidth: true
                             from: 0
@@ -225,13 +248,17 @@ ColumnLayout {
             implicitHeight: 150
             TextArea {
                 text: row.value === undefined ? "" : row.value
-                font.family: Theme.mono
-                font.pixelSize: 12
+                font.family: Theme.mono // code
+                font.pixelSize: Theme.small
+                color: Theme.text
+                selectionColor: Theme.accent
+                selectedTextColor: Theme.accentInk
+                placeholderTextColor: Theme.dim
                 wrapMode: TextEdit.NoWrap
                 selectByMouse: true
                 placeholderText: row.field.k === "css" ? qsTr("/* paste the CSS here */") : qsTr("<!-- paste the HTML here -->")
                 Keys.onEscapePressed: focus = false
-                background: Rectangle { radius: 8; color: Theme.bg; border.color: parent.activeFocus ? Theme.accent2 : Theme.border }
+                background: Rectangle { radius: Theme.radius; color: Theme.field; border.width: parent.activeFocus ? 2 : 1; border.color: parent.activeFocus ? Theme.accent : Theme.ring }
                 onTextChanged: if (activeFocus && text !== row.value) row.edited(text)
             }
         }
@@ -245,15 +272,18 @@ ColumnLayout {
                 implicitHeight: 84
                 TextArea {
                     text: row.value === undefined ? "" : row.value
-                    font.family: Theme.mono
-                    font.pixelSize: 11
+                    font.family: Theme.mono // SVG path data
+                    font.pixelSize: Theme.small
+                    color: Theme.text
+                    selectionColor: Theme.accent
+                    selectedTextColor: Theme.accentInk
                     wrapMode: TextEdit.WrapAnywhere
                     selectByMouse: true
-                    background: Rectangle { radius: 8; color: Theme.bg; border.color: parent.activeFocus ? Theme.accent2 : Theme.border }
+                    background: Rectangle { radius: Theme.radius; color: Theme.field; border.width: parent.activeFocus ? 2 : 1; border.color: parent.activeFocus ? Theme.accent : Theme.ring }
                     onTextChanged: if (activeFocus && text !== row.value) row.edited(text)
                 }
             }
-            PillButton { Layout.fillWidth: true; compact: true; iconName: "download"; text: qsTr("Import a shape from an .svg…"); onClicked: row.pickFile(row.field) }
+            ThemeButton { Layout.fillWidth: true; compact: true; quiet: true; iconName: "download"; text: qsTr("Import a shape from an .svg…"); onClicked: row.pickFile(row.field) }
         }
     }
     Component {
@@ -264,13 +294,13 @@ ColumnLayout {
                 Layout.fillWidth: true
                 readonly property var custom: row.assetNames("image")
                 model: (row.field.assetsOnly ? [{ value: "", text: qsTr("(none)") }] : Schema.builtinImages.map(o => ({ value: o[0], text: qsTranslate("Schema", o[1]) })))
-                    .concat(custom.map(n => ({ value: "asset:" + n, text: "📷 " + n })))
+                    .concat(custom.map(n => ({ value: "asset:" + n, text: qsTr("%1 (in this player)").arg(n) })))
                 textRole: "text"
                 valueRole: "value"
                 currentIndex: Math.max(0, model.findIndex(o => o.value === row.value))
                 onActivated: row.edited(currentValue)
             }
-            PillButton { Layout.fillWidth: true; compact: true; iconName: "image"; text: qsTr("Choose an image/GIF from your computer…"); onClicked: row.pickFile(row.field) }
+            ThemeButton { Layout.fillWidth: true; compact: true; quiet: true; iconName: "image"; text: qsTr("Choose an image or GIF…"); onClicked: row.pickFile(row.field) }
         }
     }
 }
