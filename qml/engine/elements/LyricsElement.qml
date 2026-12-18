@@ -214,15 +214,23 @@ ElementBase {
     function relayoutSoon() {
         if (!relayoutPending) {
             relayoutPending = true;
-            Qt.callLater(() => {
-                relayoutPending = false;
-                if (!placed) { // new lyrics: everything straight in place
-                    jumpNext = true;
-                    tick();
-                }
-                relayout(!placed);
-            });
+            relayoutTimer.start();
         }
+    }
+    // (a timer of its own rather than Qt.callLater: it goes away with the element, so a view
+    // closed meanwhile never runs it)
+    Timer {
+        id: relayoutTimer
+        interval: 0
+        onTriggered: root.relayoutDue()
+    }
+    function relayoutDue() {
+        relayoutPending = false;
+        if (!placed) { // new lyrics: everything straight in place
+            jumpNext = true;
+            tick();
+        }
+        relayout(!placed);
     }
     function relayout(instant) {
         const n = items.length;

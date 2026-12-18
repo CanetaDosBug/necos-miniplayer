@@ -63,6 +63,9 @@ TestCase {
         property QtObject editorPage: QtObject { property bool showsLyrics: false }
     }
     function test_lyricsOnlyWhileShown() {
+        // (the lyrics view going away while it waits to lay itself out is quiet about it)
+        failOnWarning(/invalid context/);
+        failOnWarning(/is not a function/);
         Skins.activeSkinId = "builtin:lyrics-card";
         const app = createTemporaryObject(mainComp, tc);
         verify(!app.overlay.visible);
