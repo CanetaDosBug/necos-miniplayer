@@ -56,7 +56,7 @@ anyone as a single `.neco` file.
   **Lyrics Card** to sing along to, and
   a set straight out of the 2000s: **Frutiger Aero** glass and gloss, a late-90s window, a
   glossy early-2000s window, a see-through school binder, a hi-fi LCD, a pocket **MP3 player**
-  with a click pad, a portable **CD player**, a maximalist **Y2K chrome** player, the song on a
+  with a cross-shaped pad, a portable **CD player**, a maximalist **Y2K chrome** player, the song on a
   glittery profile page and a **webcore** homepage with a hit counter. The photo templates use
   real public-domain photos (cherry blossoms, the sea through a porthole, a neon street, a lake
   at dusk…), and 14 fonts are bundled.
@@ -140,7 +140,7 @@ and a **sleep timer** that pauses the music in 15, 30, 60 or 90 minutes (a playe
 moon button for it too).
 
 The window buttons can also show up on hover, never, or be left to each player (some have their
-own, like the Terminal's traffic lights): Settings → Floating player.
+own, like the Terminal's [_] [≡] [x]): Settings → Floating player.
 
 **Bringing it back** after hiding it: click the tray icon, press **Ctrl+Alt+M** (change it in
 Settings), or run `necos-miniplayer --toggle`. A click on the bubble expands it again.

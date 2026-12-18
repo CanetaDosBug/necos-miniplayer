@@ -50,7 +50,7 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
 - **55 modelos caprichados**, deitados, **quadrados e em pé**: fofos, futuristas, minimalistas,
   um **Cartão de Letra** pra cantar junto, e uma leva direto dos anos 2000: vidro e brilho **Frutiger Aero**, uma janela do fim dos anos
   90, uma janela brilhante do começo dos 2000, um fichário transparente, um som com LCD, um
-  **MP3 de bolso** com click pad, um **CD portátil**, um player **cromado Y2K** maximalista, a
+  **MP3 de bolso** com direcional em cruz, um **CD portátil**, um player **cromado Y2K** maximalista, a
   música de um perfil cheio de glitter e uma página **webcore** com contador de visitas. Os
   modelos com foto usam fotos reais de domínio público (cerejeiras, o mar por uma escotilha, uma
   rua de neon, um lago ao entardecer…), e 14 fontes vêm junto.
@@ -135,7 +135,7 @@ YouTube) e um **timer pra dormir** que pausa a música em 15, 30, 60 ou 90 minut
 ter um botão de lua pra isso também).
 
 Os botões da janela também podem aparecer com o mouse em cima, nunca, ou ficar a critério de cada
-player (alguns têm os próprios, como os botões coloridos do Terminal): Configurações → Player
+player (alguns têm os próprios, como o [_] [≡] [x] do Terminal): Configurações → Player
 flutuante.
 
 **Pra trazer de volta** depois de esconder: clique no ícone da bandeja, aperte **Ctrl+Alt+M**
