@@ -30,7 +30,7 @@ ElementBase {
     }
     // Glass and depth over the whole shape (gloss, 3D edge, inner glow).
     readonly property bool hasMaterial: v("gloss") > 0 || v("bevel") > 0 || v("innerGlow") > 0
-    layer.enabled: hasMaterial
+    layer.enabled: hasMaterial && canShade
     layer.smooth: true
     layer.textureSize: texSize
     layer.effect: MaterialFx {

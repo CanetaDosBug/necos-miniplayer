@@ -72,7 +72,7 @@ ElementBase {
                 bevelStyle: "soft", innerGlow: 0.35 }
             : { gloss: root.v("gloss"), glossSize: 0.5, bevel: root.v("bevel"), bevelSize: Math.max(1, root.side * 0.1),
                 bevelStyle: root.v("bevelStyle"), innerGlow: 0 }
-        layer.enabled: root.style !== "plain" && (root.glossy || root.v("gloss") > 0 || root.v("bevel") > 0)
+        layer.enabled: root.canShade && root.style !== "plain" && (root.glossy || root.v("gloss") > 0 || root.v("bevel") > 0)
         layer.textureSize: Qt.size(Math.ceil(width * root.texScale), Math.ceil(height * root.texScale))
         layer.smooth: true
         layer.effect: MaterialFx { props: bg.material; texScale: root.texScale }

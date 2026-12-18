@@ -18,7 +18,7 @@ ElementBase {
         return Paths.corners(v("radius") * cornerK, c && c.length === 4 ? c.map(r => r * cornerK) : c, width, height);
     }
     // Glass over the art (an Aero-style sheen), drawn on top of everything, spinning or not.
-    layer.enabled: v("gloss") > 0
+    layer.enabled: v("gloss") > 0 && canShade
     layer.smooth: true
     layer.textureSize: texSize
     layer.effect: MaterialFx { props: ({ gloss: root.v("gloss"), glossSize: 0.5 }); texScale: root.texScale }
@@ -137,64 +137,69 @@ ElementBase {
             fragmentShader: "qrc:/shaders/roundmask.frag.qsb"
         }
         // Without a GPU: the same picture painted on a canvas, cut to the same shape (no transition).
+        // The canvas has as many pixels as the screen shows (it is scaled back down), so it stays sharp.
         Canvas {
             id: softArt
-            anchors.fill: parent
+            readonly property real k: Math.max(1, root.texScale)
+            readonly property real w: root.width
+            readonly property real h: root.height
+            width: Math.ceil(w * k)
+            height: Math.ceil(h * k)
+            scale: 1 / k
+            transformOrigin: Item.TopLeft
+            smooth: true
+            antialiasing: true
             visible: root.software
             enabled: false
-            // (a canvas draws pictures it loaded itself, by address)
-            readonly property url artSrc: img.status === Image.Ready ? img.source : ""
-            readonly property url placeholderSrc: placeholderImg.source
             property int loads: 0
             onImageLoaded: loads++
-            readonly property var deps: [width, height, root.radii, root.circle, root.v("placeholder"), artSrc, placeholderSrc, loads, visible]
+            readonly property var deps: [width, height, root.radii, root.circle, root.v("placeholder"), img.status, img.source,
+                                         placeholderImg.status, visible, loads]
             onDepsChanged: if (visible) requestPaint()
-            // Ready to draw, or asked for (it paints again once it has it).
-            function ready(src) {
-                if (src.toString() === "")
-                    return false;
+            // The picture an Image item above holds, painted to fill the box (cropping what sticks out,
+            // like the GPU path). The canvas paints it from its own copy too, asked for by address:
+            // depending on when each arrives, one or the other is there first.
+            function cover(ctx, item) {
+                const iw = Math.max(1, item.implicitWidth), ih = Math.max(1, item.implicitHeight);
+                const f = Math.max(w / iw, h / ih), dw = iw * f, dh = ih * f;
+                const src = item.source;
                 if (isImageLoaded(src))
-                    return true;
-                if (!isImageLoading(src) && !isImageError(src))
+                    ctx.drawImage(src, (w - dw) / 2, (h - dh) / 2, dw, dh);
+                else if (!isImageLoading(src) && !isImageError(src))
                     loadImage(src);
-                return false;
-            }
-            function cover(ctx, src, iw, ih) { // fill the box, cropping what sticks out (like the GPU path)
-                if (iw <= 0 || ih <= 0)
-                    iw = ih = 1;
-                const k = Math.max(width / iw, height / ih), w = iw * k, h = ih * k;
-                ctx.drawImage(src, (width - w) / 2, (height - h) / 2, w, h);
+                ctx.drawImage(item, (w - dw) / 2, (h - dh) / 2, dw, dh);
             }
             onPaint: {
                 const ctx = getContext("2d");
                 ctx.reset();
+                ctx.scale(k, k);
                 ctx.beginPath();
                 if (root.circle) {
-                    ctx.ellipse(0, 0, width, height);
+                    ctx.ellipse(0, 0, w, h);
                 } else {
                     const r = root.radii;
                     ctx.moveTo(r[0], 0);
-                    ctx.lineTo(width - r[1], 0);
-                    ctx.arcTo(width, 0, width, r[1], r[1]);
-                    ctx.lineTo(width, height - r[2]);
-                    ctx.arcTo(width, height, width - r[2], height, r[2]);
-                    ctx.lineTo(r[3], height);
-                    ctx.arcTo(0, height, 0, height - r[3], r[3]);
+                    ctx.lineTo(w - r[1], 0);
+                    ctx.arcTo(w, 0, w, r[1], r[1]);
+                    ctx.lineTo(w, h - r[2]);
+                    ctx.arcTo(w, h, w - r[2], h, r[2]);
+                    ctx.lineTo(r[3], h);
+                    ctx.arcTo(0, h, 0, h - r[3], r[3]);
                     ctx.lineTo(0, r[0]);
                     ctx.arcTo(0, 0, r[0], 0, r[0]);
                     ctx.closePath();
                 }
                 ctx.clip();
-                const g = ctx.createLinearGradient(0, 0, 0, height);
+                const g = ctx.createLinearGradient(0, 0, 0, h);
                 g.addColorStop(0, Qt.lighter(root.v("placeholder"), 1.35));
                 g.addColorStop(1, root.v("placeholder"));
                 ctx.fillStyle = g;
-                ctx.fillRect(0, 0, width, height);
-                const placeholderReady = ready(placeholderSrc); // (asked for early: it is there when the art goes)
-                if (ready(artSrc))
-                    cover(ctx, artSrc, img.implicitWidth, img.implicitHeight);
-                else if (placeholderReady)
-                    cover(ctx, placeholderSrc, 1, 1);
+                ctx.fillRect(0, 0, w, h);
+                // (the Image items above load the pictures; the canvas paints what they hold)
+                if (img.status === Image.Ready)
+                    cover(ctx, img);
+                else if (placeholderImg.status === Image.Ready)
+                    cover(ctx, placeholderImg);
             }
         }
         Rectangle { // record hole

@@ -16,6 +16,9 @@ Item {
     // Decorations may move (spin, sway, drift, wave): live, and "Reduce motion" is off. What shows
     // the music itself (visualizers, the orb, lyrics, progress) is not a decoration.
     readonly property bool moves: live && !(now && now.reduceMotion)
+    // Shader effects run (not with the software renderer, where an item with one would vanish:
+    // there it shows without its gloss, bevel or color effects).
+    readonly property bool canShade: base.GraphicsInfo.api !== GraphicsInfo.Software
 
     readonly property var p: el && el.props ? el.props : ({})
     // Pixels per logical pixel for offscreen textures: exactly what ends up on screen (zoom ×

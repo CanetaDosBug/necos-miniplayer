@@ -32,7 +32,7 @@ ElementBase {
             xScale: root.v("flip") ? -1 : 1
             yScale: root.v("flipV") ? -1 : 1
         }
-        layer.enabled: root.fxOn
+        layer.enabled: root.fxOn && root.canShade
         layer.smooth: !root.pixelated
         layer.mipmap: !root.pixelated && root.pixelScale < 1
         layer.textureSize: Qt.size(Math.ceil(width * root.texScale), Math.ceil(height * root.texScale))
