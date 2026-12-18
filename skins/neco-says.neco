@@ -1,0 +1,380 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 2,
+ "meta": {
+  "name": "Neco Says",
+  "author": "Neco's Miniplayer",
+  "description": "Neco sings along in a comic panel: the line being sung types itself into a speech bubble over its head, it bobs its head on the beat and the song's name is on its collar tag. Turn lyrics on in Settings → Music.",
+  "tags": [
+   "cute",
+   "lyrics"
+  ]
+ },
+ "canvas": {
+  "width": 390,
+  "height": 252
+ },
+ "assets": {
+  "neco-head": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTAwIj4KPGcgc3Ryb2tlPSIjMWQxNzI2IiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KPHBhdGggZD0iTTIyIDQ2IEwxNyA5IFExOCA0IDIzIDYuNSBMNTIgMjcgWiIgZmlsbD0iI2ZkZmFmNiIvPgo8cGF0aCBkPSJNOTggNDYgTDEwMyA5IFExMDIgNCA5NyA2LjUgTDY4IDI3IFoiIGZpbGw9IiNmZGZhZjYiLz4KPHBhdGggZD0iTTYwIDIyIEM4OSAyMiAxMDkgMzggMTA5IDYwIEMxMDkgODIgODkgOTYgNjAgOTYgQzMxIDk2IDExIDgyIDExIDYwIEMxMSAzOCAzMSAyMiA2MCAyMiBaIiBmaWxsPSIjZmRmYWY2Ii8+CjwvZz4KPHBhdGggZD0iTTI0IDM4IEwyMS41IDE0IEw0MiAyOCBaIiBmaWxsPSIjZjRhM2I4Ii8+CjxwYXRoIGQ9Ik05NiAzOCBMOTguNSAxNCBMNzggMjggWiIgZmlsbD0iI2Y0YTNiOCIvPgo8ZWxsaXBzZSBjeD0iMzAiIGN5PSI3MiIgcng9IjkiIHJ5PSI1LjUiIGZpbGw9IiNmNGEzYjgiIG9wYWNpdHk9IjAuNTUiLz4KPGVsbGlwc2UgY3g9IjkwIiBjeT0iNzIiIHJ4PSI5IiByeT0iNS41IiBmaWxsPSIjZjRhM2I4IiBvcGFjaXR5PSIwLjU1Ii8+CjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFkMTcyNiIgc3Ryb2tlLXdpZHRoPSIzLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CjxwYXRoIGQ9Ik0zNSA2MSBRNDIgNTMgNDkgNjEiLz4KPHBhdGggZD0iTTcxIDYxIFE3OCA1MyA4NSA2MSIvPgo8L2c+CjxwYXRoIGQ9Ik01Ni41IDY3IEg2My41IEw2MCA3MSBaIiBmaWxsPSIjZTA3MDhjIiBzdHJva2U9IiMxZDE3MjYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik01MyA3NiBRNjAgNzIgNjcgNzYgUTY2LjUgODggNjAgODggUTUzLjUgODggNTMgNzYgWiIgZmlsbD0iIzRhMjIzNCIgc3Ryb2tlPSIjMWQxNzI2IiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNNTUuNiA4NCBRNjAgODAgNjQuNCA4NCBRNjIuOCA4NyA2MCA4NyBRNTcuMiA4NyA1NS42IDg0IFoiIGZpbGw9IiNmMDdjOTgiLz4KPGcgc3Ryb2tlPSIjMWQxNzI2IiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjgiPgo8cGF0aCBkPSJNMTQgNjYgTDEgNjMiLz48cGF0aCBkPSJNMTQgNzIgTDIgNzQiLz48cGF0aCBkPSJNMTA2IDY2IEwxMTkgNjMiLz48cGF0aCBkPSJNMTA2IDcyIEwxMTggNzQiLz4KPC9nPgo8L3N2Zz4=",
+  "neco-body": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgNzYiPgo8cGF0aCBkPSJNMjAgNzQgQzEyIDU2IDE2IDE4IDUwIDE1IEM4NCAxOCA4OCA1NiA4MCA3NCBaIiBmaWxsPSIjZmRmYWY2IiBzdHJva2U9IiMxZDE3MjYiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0zOCA3NCBDMzYgNjIgNDIgNTAgNTAgNTAgQzU4IDUwIDY0IDYyIDYyIDc0IiBmaWxsPSJub25lIiBzdHJva2U9IiMxZDE3MjYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjM1Ii8+CjxwYXRoIGQ9Ik0yNyA3NCBDMjUgNjYgMzEgNjIgMzYgNjQgQzQwIDY2IDQxIDcxIDQwIDc0IFoiIGZpbGw9IiNmZGZhZjYiIHN0cm9rZT0iIzFkMTcyNiIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTYwIDc0IEM1OSA3MSA2MCA2NiA2NCA2NCBDNjkgNjIgNzUgNjYgNzMgNzQgWiIgZmlsbD0iI2ZkZmFmNiIgc3Ryb2tlPSIjMWQxNzI2IiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMjQgMjIgUTUwIDM0IDc2IDIyIEw3NyAyOSBRNTAgNDIgMjMgMjkgWiIgZmlsbD0iI2UwNGE1YSIgc3Ryb2tlPSIjMWQxNzI2IiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8Y2lyY2xlIGN4PSI1MCIgY3k9IjM2IiByPSIzIiBmaWxsPSJub25lIiBzdHJva2U9IiMxZDE3MjYiIHN0cm9rZS13aWR0aD0iMiIvPgo8L3N2Zz4=",
+  "neco-tail": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA3MCI+CjxwYXRoIGQ9Ik02IDY2IEMyNiA2MyAzNCA0NiAyOCAyOCBDMjUgMTcgMjkgOCAzNiA3IiBmaWxsPSJub25lIiBzdHJva2U9IiMxZDE3MjYiIHN0cm9rZS13aWR0aD0iMTEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cGF0aCBkPSJNNiA2NiBDMjYgNjMgMzQgNDYgMjggMjggQzI1IDE3IDI5IDggMzYgNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmRmYWY2IiBzdHJva2Utd2lkdGg9IjUuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPg=="
+ },
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Speech bubble",
+   "x": 30,
+   "y": 10,
+   "w": 348,
+   "h": 110,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "bubble",
+    "radius": 26,
+    "bump": 18,
+    "fillType": "solid",
+    "fill": "#fffffdf8",
+    "stroke": "#ff1d1726",
+    "strokeWidth": 2.5
+   },
+   "fx": {
+    "glow": 0,
+    "glowColor": "#ff1d1726",
+    "blur": 0.5,
+    "shadowX": 3,
+    "shadowY": 3
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "lyrics",
+   "name": "Words",
+   "x": 56,
+   "y": 22,
+   "w": 296,
+   "h": 68,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "linesBefore": 0,
+    "linesAfter": 0,
+    "font": "Fredoka",
+    "size": 19,
+    "weight": "600",
+    "color": "#ff1d1726",
+    "otherColor": "#ff6d6478",
+    "align": "center",
+    "overflow": "wrap",
+    "transition": "typewriter",
+    "transitionTime": 650,
+    "highlight": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Caption box",
+   "x": 156,
+   "y": 146,
+   "w": 222,
+   "h": 92,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 2,
+    "fillType": "solid",
+    "fill": "#ffffd84a",
+    "stroke": "#ff1d1726",
+    "strokeWidth": 2.5
+   },
+   "fx": {
+    "glow": 0,
+    "glowColor": "#ff1d1726",
+    "blur": 0.5,
+    "shadowX": 3,
+    "shadowY": 3
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 172,
+   "y": 154,
+   "w": 190,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Fredoka",
+    "size": 15,
+    "weight": "600",
+    "color": "#ff1d1726",
+    "transition": "typewriter",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 172,
+   "y": 178,
+   "w": 190,
+   "h": 8,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "line",
+    "thickness": 2.5,
+    "color": "#ff1d1726",
+    "color2": "#ff1d1726",
+    "track": "#401d1726",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 174,
+   "y": 196,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ff1d1726",
+    "iconScale": 0.62,
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 208,
+   "y": 192,
+   "w": 36,
+   "h": 36,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "bg": "#ff1d1726",
+    "color": "#ffffd84a",
+    "iconScale": 0.48,
+    "press": "squish",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 250,
+   "y": 196,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ff1d1726",
+    "iconScale": 0.62,
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Like",
+   "x": 334,
+   "y": 196,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ff1d1726",
+    "activeColor": "#ffe04a5a",
+    "iconScale": 0.6,
+    "press": "bounce",
+    "action": "like"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Tail",
+   "x": 110,
+   "y": 178,
+   "w": 34,
+   "h": 60,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "src": "asset:neco-tail"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {
+    "type": "sway",
+    "speed": 0.45,
+    "amount": 0.7,
+    "beatSync": true
+   },
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Body",
+   "x": 32,
+   "y": 176,
+   "w": 100,
+   "h": 76,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "src": "asset:neco-body"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Collar tag",
+   "x": 54,
+   "y": 214,
+   "w": 56,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 7,
+    "fillType": "linear",
+    "angle": 180,
+    "fill": "#fff7d36b",
+    "fill2": "#ffe0ad35",
+    "stroke": "#ff1d1726",
+    "strokeWidth": 2
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Song name",
+   "x": 58,
+   "y": 214,
+   "w": 48,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Fredoka",
+    "size": 10,
+    "weight": "600",
+    "align": "center",
+    "color": "#ff1d1726",
+    "transition": "none",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Head",
+   "x": 26,
+   "y": 122,
+   "w": 112,
+   "h": 93,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "src": "asset:neco-head"
+   },
+   "fx": {},
+   "react": {
+    "source": "beat",
+    "rotate": 5,
+    "bounce": 2
+   },
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ],
+ "window": {
+  "songChange": "pop",
+  "songChangeStrength": 0.5,
+  "clickEffect": "none",
+  "resize": "scale",
+  "minWidth": 273,
+  "maxWidth": 858
+ }
+}

@@ -2190,6 +2190,139 @@ skin("subtitle-strip", "Subtitle Strip", "The lyrics as film subtitles at the bo
 ], window={"resize": "free", "minWidth": 320, "maxWidth": 1200, "minHeight": 100, "maxHeight": 100, "songChange": "none",
            "clickEffect": "none"})
 
+# Notebook Lyric Sheet (lined paper out of a ring binder) ──────────────────────────────────────
+# Copying the lyrics into a notebook: the words are handwritten on the ruled lines (the lyrics'
+# rows are exactly as far apart as the lines, so every word sits on one), the line being sung gets
+# a pink highlighter stroke as it is sung and the ones already sung keep theirs. The album art is
+# a photo taped in the corner; the controls are doodled in the margin.
+NB_INK, NB_PENCIL, NB_RULE, NB_MARGIN, NB_MARKER = "#ff233a8c", "#ff8a8f9e", "#7a87a9d8", "#c7e0606e", "#8cff57b0"
+NB_PITCH, NB_FIRST = 20, 74   # the ruled lines: every 20 px from y = 74
+NB_ROWS = [NB_FIRST + NB_PITCH * k for k in range(9)]
+
+
+def punched_page(w, h, holes, r=6.5, hx=12):
+    """A sheet of paper with round holes punched down its left side (they show what is behind)."""
+    d = "M0 0 H%g V%g H0 Z" % (w, h)
+    for y in holes:
+        d += " M%g %g A%g %g 0 1 0 %g %g A%g %g 0 1 0 %g %g Z" % (hx - r, y, r, r, hx + r, y, r, r, hx - r, y)
+    return d
+
+
+def wobbly_ring(s, k=0.9):
+    """A circle drawn by hand around something: it overshoots where it closes."""
+    c, r = s / 2, s / 2 - 2
+    return ("M%g %g C%g %g %g %g %g %g C%g %g %g %g %g %g C%g %g %g %g %g %g C%g %g %g %g %g %g"
+            % (c + r * 0.2, c - r, c + r * 0.85, c - r * 1.02, c + r * 1.04, c - r * 0.3, c + r * 0.98, c + r * 0.2,
+               c + r * 0.9, c + r * 0.85, c + r * 0.2, c + r * 1.04, c - r * 0.35, c + r * 0.98,
+               c - r * 0.98, c + r * 0.9, c - r * 1.06, c + r * 0.1, c - r * 0.86, c - r * 0.5,
+               c - r * 0.6, c - r * 0.98, c - r * 0.05, c - r * 1.06 * k, c + r * 0.45, c - r * 0.92))
+
+
+skin("lyric-notebook", "Notebook Lyric Sheet", "The lyrics copied into a school notebook: handwritten on the ruled lines, the line being sung gets a pink highlighter stroke as it is sung, the album art is a photo taped in the corner and the controls are doodled in the margin. Turn lyrics on in Settings → Music.",
+     ["cute", "lyrics"], 340, 264, [
+    frame("Page", 10, 10, 320, 244, shape="custom", path=punched_page(320, 244, (40, 122, 204)), viewBox="0 0 320 244", fillRule="evenodd",
+          fillType="linear", angle=180, fill="#fffdfdfb", fill2="#fff5f6f2", strokeType="none",
+          fx={"glow": 0.3, "glowColor": "#59000000", "blur": 10, "shadowY": 4}),
+    frame("Ruled lines", 10, 10, 320, 244, shape="custom", path=" ".join("M0 %g H320" % (y - 10) for y in NB_ROWS),
+          viewBox="0 0 320 244", fillType="none", stroke=NB_RULE, strokeWidth=1),
+    frame("Margin line", 10, 10, 320, 244, shape="custom", path="M56 0 V244 M59 0 V244", viewBox="0 0 320 244", fillType="none",
+          stroke=NB_MARGIN, strokeWidth=1),
+    text("Title", 76, 56, 160, 23, "{title}", font=COMIC, size=18, weight="700", color=NB_INK, transition="typewriter"),
+    # The title is underlined in pen as far as the song has played.
+    progress("Underline", 76, 74, 160, 6, style="line", thickness=2, color="#d9233a8c", color2="#d9233a8c", track="#00000000",
+             knob=False),
+    text("Artist", 76, 80, 160, 18, "{artist}", font=COMIC, size=14, color=NB_PENCIL, transition="typewriter"),
+    # Rows 20 px apart with no space between them: wrapped or not, every row lands on a line (a
+    # line is skipped after the heading, like in a notebook).
+    lyrics("Lyrics", 76, 109, 238, 129, linesBefore=2, linesAfter=4, font=COMIC, size=17, weight="700", color=NB_INK,
+           otherColor="#bf233a8c", pastColor="#a6233a8c", otherScale=1, align="left", overflow="wrap", lineSpacing=0, focus="upper",
+           fadeEdges=True, distanceDim=0.45, highlight="auto", karaokeColor=NB_MARKER, highlightStyle="marker", sweepSoftness=0.3,
+           scrollTime=520, stagger=True, gapIndicator="none"),
+    frame("Photo", 246, 24, 70, 70, shape="rect", radius=1, fillType="solid", fill="#fffefefe", strokeType="none", rotation=5,
+          fx={"glow": 0.25, "glowColor": "#4d000000", "blur": 4, "shadowY": 1}),
+    cover("Album art", 250, 28, 62, 62, shape="rounded", radius=0, rotation=5, transition="fade",
+          **blank("instant", "#ffdbe3f2", "#ff233a8c", accent="#ffff8fc7")),
+    frame("Tape", 236, 18, 34, 12, shape="rect", radius=1, fillType="solid", fill="#bfece6d2", stroke="#26b8ad90", strokeWidth=0.5,
+          rotation=-32),
+    frame("Tape 2", 290, 84, 34, 12, shape="rect", radius=1, fillType="solid", fill="#bfece6d2", stroke="#26b8ad90", strokeWidth=0.5,
+          rotation=-28),
+    # Doodles in the margin
+    button("Previous", 34, 104, 24, "previous", style="plain", color=NB_INK, iconScale=0.62, hover="none", ripple=False),
+    frame("Doodle ring", 30, 136, 32, 32, shape="custom", path=wobbly_ring(32), viewBox="0 0 32 32", fillType="none", stroke=NB_INK,
+          strokeWidth=1.4),
+    button("Play / pause", 32, 138, 28, "playpause", style="plain", color=NB_INK, iconScale=0.55, hover="none", ripple=False,
+           press="squish"),
+    button("Next", 34, 176, 24, "next", style="plain", color=NB_INK, iconScale=0.62, hover="none", ripple=False),
+    button("Like", 34, 214, 24, "like", style="plain", color="#ffe0606e", activeColor="#ffe0465a", iconScale=0.62, press="bounce",
+           ripple=False),
+], window={"songChange": "none", "clickEffect": "none"})
+
+SCALE_LATER.append("lyric-notebook")  # an object: it grows and shrinks as a whole
+
+# Neco Says (Neco singing in a comic panel) ─────────────────────────────────────────────────────
+# Neco sits at the bottom of the panel and sings: the line being sung types itself into a speech
+# bubble over its head, Neco's head bobs on the beat and its tail sways. The song's name is on the
+# tag on its collar; a yellow caption box holds the artist and the controls.
+NS_INK, NS_FUR, NS_PINK, NS_CAPTION = "#ff1d1726", "#fffdfaf6", "#fff4a3b8", "#ffffd84a"
+NS_HARD = {"glow": 0, "glowColor": "#ff1d1726", "blur": 0.5, "shadowX": 3, "shadowY": 3}
+NECO_HEAD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100">
+<g stroke="#1d1726" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M22 46 L17 9 Q18 4 23 6.5 L52 27 Z" fill="#fdfaf6"/>
+<path d="M98 46 L103 9 Q102 4 97 6.5 L68 27 Z" fill="#fdfaf6"/>
+<path d="M60 22 C89 22 109 38 109 60 C109 82 89 96 60 96 C31 96 11 82 11 60 C11 38 31 22 60 22 Z" fill="#fdfaf6"/>
+</g>
+<path d="M24 38 L21.5 14 L42 28 Z" fill="#f4a3b8"/>
+<path d="M96 38 L98.5 14 L78 28 Z" fill="#f4a3b8"/>
+<ellipse cx="30" cy="72" rx="9" ry="5.5" fill="#f4a3b8" opacity="0.55"/>
+<ellipse cx="90" cy="72" rx="9" ry="5.5" fill="#f4a3b8" opacity="0.55"/>
+<g fill="none" stroke="#1d1726" stroke-width="3.4" stroke-linecap="round">
+<path d="M35 61 Q42 53 49 61"/>
+<path d="M71 61 Q78 53 85 61"/>
+</g>
+<path d="M56.5 67 H63.5 L60 71 Z" fill="#e0708c" stroke="#1d1726" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M53 76 Q60 72 67 76 Q66.5 88 60 88 Q53.5 88 53 76 Z" fill="#4a2234" stroke="#1d1726" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M55.6 84 Q60 80 64.4 84 Q62.8 87 60 87 Q57.2 87 55.6 84 Z" fill="#f07c98"/>
+<g stroke="#1d1726" stroke-width="1.6" stroke-linecap="round" opacity="0.8">
+<path d="M14 66 L1 63"/><path d="M14 72 L2 74"/><path d="M106 66 L119 63"/><path d="M106 72 L118 74"/>
+</g>
+</svg>'''
+NECO_BODY = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 76">
+<path d="M20 74 C12 56 16 18 50 15 C84 18 88 56 80 74 Z" fill="#fdfaf6" stroke="#1d1726" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M38 74 C36 62 42 50 50 50 C58 50 64 62 62 74" fill="none" stroke="#1d1726" stroke-width="2" stroke-linecap="round" opacity="0.35"/>
+<path d="M27 74 C25 66 31 62 36 64 C40 66 41 71 40 74 Z" fill="#fdfaf6" stroke="#1d1726" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M60 74 C59 71 60 66 64 64 C69 62 75 66 73 74 Z" fill="#fdfaf6" stroke="#1d1726" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M24 22 Q50 34 76 22 L77 29 Q50 42 23 29 Z" fill="#e04a5a" stroke="#1d1726" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="50" cy="36" r="3" fill="none" stroke="#1d1726" stroke-width="2"/>
+</svg>'''
+NECO_TAIL = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 70">
+<path d="M6 66 C26 63 34 46 28 28 C25 17 29 8 36 7" fill="none" stroke="#1d1726" stroke-width="11" stroke-linecap="round"/>
+<path d="M6 66 C26 63 34 46 28 28 C25 17 29 8 36 7" fill="none" stroke="#fdfaf6" stroke-width="5.4" stroke-linecap="round"/>
+</svg>'''
+skin("neco-says", "Neco Says", "Neco sings along in a comic panel: the line being sung types itself into a speech bubble over its head, it bobs its head on the beat and the song's name is on its collar tag. Turn lyrics on in Settings → Music.",
+     ["cute", "lyrics"], 390, 252, [
+    frame("Speech bubble", 30, 10, 348, 110, shape="bubble", radius=26, bump=18, fillType="solid", fill="#fffffdf8", stroke=NS_INK,
+          strokeWidth=2.5, fx=NS_HARD),
+    lyrics("Words", 56, 22, 296, 68, linesBefore=0, linesAfter=0, font=ROUND, size=19, weight="600", color=NS_INK,
+           otherColor="#ff6d6478", align="center", overflow="wrap", transition="typewriter", transitionTime=650, highlight="none"),
+    frame("Caption box", 156, 146, 222, 92, shape="rect", radius=2, fillType="solid", fill=NS_CAPTION, stroke=NS_INK, strokeWidth=2.5,
+          fx=NS_HARD),
+    text("Artist", 172, 154, 190, 22, "{artist}", font=ROUND, size=15, weight="600", color=NS_INK, transition="typewriter"),
+    progress("Progress", 172, 178, 190, 8, style="line", thickness=2.5, color=NS_INK, color2=NS_INK, track="#401d1726", knob=False),
+    button("Previous", 174, 196, 28, "previous", style="plain", color=NS_INK, iconScale=0.62),
+    button("Play / pause", 208, 192, 36, "playpause", style="circle", bg=NS_INK, color=NS_CAPTION, iconScale=0.48, press="squish"),
+    button("Next", 250, 196, 28, "next", style="plain", color=NS_INK, iconScale=0.62),
+    button("Like", 334, 196, 28, "like", style="plain", color=NS_INK, activeColor="#ffe04a5a", iconScale=0.6, press="bounce"),
+    sticker("Tail", 110, 178, 34, 60, "asset:neco-tail", anim={"type": "sway", "speed": 0.45, "amount": 0.7, "beatSync": True}),
+    sticker("Body", 32, 176, 100, 76, "asset:neco-body"),
+    frame("Collar tag", 54, 214, 56, 18, shape="rect", radius=7, fillType="linear", angle=180, fill="#fff7d36b", fill2="#ffe0ad35",
+          stroke=NS_INK, strokeWidth=2),
+    text("Song name", 58, 214, 48, 18, "{title}", font=ROUND, size=10, weight="600", align="center", color=NS_INK, transition="none"),
+    sticker("Head", 26, 122, 112, 93, "asset:neco-head", react={"source": "beat", "rotate": 5, "bounce": 2}),
+], window={"songChange": "pop", "songChangeStrength": 0.5, "clickEffect": "none"},
+     assets={"neco-head": svg_uri(NECO_HEAD), "neco-body": svg_uri(NECO_BODY), "neco-tail": svg_uri(NECO_TAIL)})
+
+SCALE_LATER.append("neco-says")  # an object: it grows and shrinks as a whole
+
 # =============================================================================================
 # Resizing. Windows and cards resize like real windows: the frame keeps its corners and border,
 # a title bar keeps its height and its buttons keep their size and corner, and what is inside
@@ -2409,7 +2542,7 @@ ORDER = ["fluffy-cloud", "neon-hud", "living-cover", "album-card", "lyrics-card"
          "tiny-pill", "mini-bubble", "bare-text",
          "aero-bubble", "aero-glass", "sky-gadget", "aero-meadow", "glossy-green", "classic-98", "luna", "webcore", "lcd-deck",
          "lakeside", "pocket-mp3", "cd-player", "chrome-y2k", "glossy-blue", "glitter-profile", "night-drive", "neon-alley", "swiss",
-         "school-binder", "karaoke-tv", "subtitle-strip"]
+         "school-binder", "karaoke-tv", "lyric-notebook", "neco-says", "subtitle-strip"]
 
 
 def sync_cpp(skins_dir, cpp):

@@ -106,7 +106,7 @@ const QStringList kBuiltinOrder = {
     QStringLiteral("lcd-deck"), QStringLiteral("lakeside"), QStringLiteral("pocket-mp3"), QStringLiteral("cd-player"),
     QStringLiteral("chrome-y2k"), QStringLiteral("glossy-blue"), QStringLiteral("glitter-profile"), QStringLiteral("night-drive"),
     QStringLiteral("neon-alley"), QStringLiteral("swiss"), QStringLiteral("school-binder"), QStringLiteral("karaoke-tv"),
-    QStringLiteral("subtitle-strip"),
+    QStringLiteral("lyric-notebook"), QStringLiteral("neco-says"), QStringLiteral("subtitle-strip"),
 };
 
 // Names and descriptions of the built-in templates, marked for translation (lupdate reads these;
@@ -224,6 +224,10 @@ const QStringList kBuiltinOrder = {
     QT_TRANSLATE_NOOP("Templates", "A see-through blue ring binder from the mid-2000s: the album art is a sticker, the song is handwritten on the insert card, stickers all over and a ruler that a pink pen marks as the song plays."),
     QT_TRANSLATE_NOOP("Templates", "Karaoke TV"),
     QT_TRANSLATE_NOOP("Templates", "A little karaoke TV: the lyrics run along the bottom of the picture in white with a thick blue edge and fill in yellow as they are sung, the song's name opens each song like a title card, and the side keys change the channel. Turn lyrics on in Settings → Music."),
+    QT_TRANSLATE_NOOP("Templates", "Notebook Lyric Sheet"),
+    QT_TRANSLATE_NOOP("Templates", "The lyrics copied into a school notebook: handwritten on the ruled lines, the line being sung gets a pink highlighter stroke as it is sung, the album art is a photo taped in the corner and the controls are doodled in the margin. Turn lyrics on in Settings → Music."),
+    QT_TRANSLATE_NOOP("Templates", "Neco Says"),
+    QT_TRANSLATE_NOOP("Templates", "Neco sings along in a comic panel: the line being sung types itself into a speech bubble over its head, it bobs its head on the beat and the song's name is on its collar tag. Turn lyrics on in Settings → Music."),
     QT_TRANSLATE_NOOP("Templates", "Subtitle Strip"),
     QT_TRANSLATE_NOOP("Templates", "The lyrics as film subtitles at the bottom of your screen: white with a black edge, one line at a time, a note in the corner naming the song when it changes. Controls come with the mouse; drag the edge to widen it. Turn lyrics on in Settings → Music."),
 };
@@ -274,6 +278,7 @@ const QStringList kBuiltinOrder = {
     QT_TRANSLATE_NOOP("Layers", "Cap"),
     QT_TRANSLATE_NOOP("Layers", "Capstan hole"),
     QT_TRANSLATE_NOOP("Layers", "Caption"),
+    QT_TRANSLATE_NOOP("Layers", "Caption box"),
     QT_TRANSLATE_NOOP("Layers", "Card"),
     QT_TRANSLATE_NOOP("Layers", "Card lines"),
     QT_TRANSLATE_NOOP("Layers", "Case"),
@@ -288,6 +293,7 @@ const QStringList kBuiltinOrder = {
     QT_TRANSLATE_NOOP("Layers", "Cloud"),
     QT_TRANSLATE_NOOP("Layers", "Coffee ring"),
     QT_TRANSLATE_NOOP("Layers", "Collar"),
+    QT_TRANSLATE_NOOP("Layers", "Collar tag"),
     QT_TRANSLATE_NOOP("Layers", "Cone"),
     QT_TRANSLATE_NOOP("Layers", "Construction"),
     QT_TRANSLATE_NOOP("Layers", "Corona"),
@@ -308,6 +314,7 @@ const QStringList kBuiltinOrder = {
     QT_TRANSLATE_NOOP("Layers", "Display"),
     QT_TRANSLATE_NOOP("Layers", "Distance"),
     QT_TRANSLATE_NOOP("Layers", "Divider"),
+    QT_TRANSLATE_NOOP("Layers", "Doodle ring"),
     QT_TRANSLATE_NOOP("Layers", "Door"),
     QT_TRANSLATE_NOOP("Layers", "Drop"),
     QT_TRANSLATE_NOOP("Layers", "Dust cap"),
@@ -345,6 +352,7 @@ const QStringList kBuiltinOrder = {
     QT_TRANSLATE_NOOP("Layers", "Ground"),
     QT_TRANSLATE_NOOP("Layers", "Guestbook"),
     QT_TRANSLATE_NOOP("Layers", "Gumball"),
+    QT_TRANSLATE_NOOP("Layers", "Head"),
     QT_TRANSLATE_NOOP("Layers", "Header"),
     QT_TRANSLATE_NOOP("Layers", "Heart"),
     QT_TRANSLATE_NOOP("Layers", "Heart cutouts"),
@@ -396,6 +404,7 @@ const QStringList kBuiltinOrder = {
     QT_TRANSLATE_NOOP("Layers", "Little star"),
     QT_TRANSLATE_NOOP("Layers", "Lyrics"),
     QT_TRANSLATE_NOOP("Layers", "Margin"),
+    QT_TRANSLATE_NOOP("Layers", "Margin line"),
     QT_TRANSLATE_NOOP("Layers", "Menu"),
     QT_TRANSLATE_NOOP("Layers", "Milk band"),
     QT_TRANSLATE_NOOP("Layers", "Milk level"),
@@ -493,6 +502,7 @@ const QStringList kBuiltinOrder = {
     QT_TRANSLATE_NOOP("Layers", "Row stripe"),
     QT_TRANSLATE_NOOP("Layers", "Rule"),
     QT_TRANSLATE_NOOP("Layers", "Rule 2"),
+    QT_TRANSLATE_NOOP("Layers", "Ruled lines"),
     QT_TRANSLATE_NOOP("Layers", "Ruler"),
     QT_TRANSLATE_NOOP("Layers", "Ruler marks"),
     QT_TRANSLATE_NOOP("Layers", "Scan lines"),
@@ -560,7 +570,9 @@ const QStringList kBuiltinOrder = {
     QT_TRANSLATE_NOOP("Layers", "Sun warmth"),
     QT_TRANSLATE_NOOP("Layers", "Surround"),
     QT_TRANSLATE_NOOP("Layers", "Tab"),
+    QT_TRANSLATE_NOOP("Layers", "Tail"),
     QT_TRANSLATE_NOOP("Layers", "Tape"),
+    QT_TRANSLATE_NOOP("Layers", "Tape 2"),
     QT_TRANSLATE_NOOP("Layers", "Tape left"),
     QT_TRANSLATE_NOOP("Layers", "Tape right"),
     QT_TRANSLATE_NOOP("Layers", "Tape window"),
@@ -587,6 +599,7 @@ const QStringList kBuiltinOrder = {
     QT_TRANSLATE_NOOP("Layers", "Tuning needle"),
     QT_TRANSLATE_NOOP("Layers", "Type"),
     QT_TRANSLATE_NOOP("Layers", "Type line"),
+    QT_TRANSLATE_NOOP("Layers", "Underline"),
     QT_TRANSLATE_NOOP("Layers", "VU"),
     QT_TRANSLATE_NOOP("Layers", "View"),
     QT_TRANSLATE_NOOP("Layers", "Visitor"),
@@ -603,6 +616,7 @@ const QStringList kBuiltinOrder = {
     QT_TRANSLATE_NOOP("Layers", "Window"),
     QT_TRANSLATE_NOOP("Layers", "Window frame"),
     QT_TRANSLATE_NOOP("Layers", "Windows"),
+    QT_TRANSLATE_NOOP("Layers", "Words"),
 };
 
 
