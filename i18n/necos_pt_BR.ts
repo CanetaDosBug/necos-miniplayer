@@ -1070,6 +1070,10 @@
         <translation>Uma falha digital (glitch)</translation>
     </message>
     <message>
+        <source>A neon flicker</source>
+        <translation>Um piscar de neon</translation>
+    </message>
+    <message>
         <source>Big pixels</source>
         <translation>Pixels grandes</translation>
     </message>
@@ -1414,14 +1418,6 @@
         <translation>Capa do álbum</translation>
     </message>
     <message>
-        <source>Album-art background</source>
-        <translation>Fundo com a capa</translation>
-    </message>
-    <message>
-        <source>App</source>
-        <translation>App</translation>
-    </message>
-    <message>
         <source>Art</source>
         <translation>Arte</translation>
     </message>
@@ -1432,6 +1428,10 @@
     <message>
         <source>Artist</source>
         <translation>Artista</translation>
+    </message>
+    <message>
+        <source>Artist label</source>
+        <translation>Rótulo do artista</translation>
     </message>
     <message>
         <source>Aurora</source>
@@ -1460,6 +1460,10 @@
     <message>
         <source>Badge text</source>
         <translation>Texto do selo</translation>
+    </message>
+    <message>
+        <source>Band</source>
+        <translation>Faixa</translation>
     </message>
     <message>
         <source>Basket</source>
@@ -1506,6 +1510,14 @@
         <translation>Gato da cafeteria</translation>
     </message>
     <message>
+        <source>Cap</source>
+        <translation>Tampa</translation>
+    </message>
+    <message>
+        <source>Capstan hole</source>
+        <translation>Furo do cabrestante</translation>
+    </message>
+    <message>
         <source>Caption</source>
         <translation>Título da janela</translation>
     </message>
@@ -1526,6 +1538,10 @@
         <translation>Fita</translation>
     </message>
     <message>
+        <source>Clear hub</source>
+        <translation>Centro transparente</translation>
+    </message>
+    <message>
         <source>Clock</source>
         <translation>Relógio</translation>
     </message>
@@ -1538,12 +1554,20 @@
         <translation>Nuvem</translation>
     </message>
     <message>
+        <source>Coffee ring</source>
+        <translation>Marca de café</translation>
+    </message>
+    <message>
         <source>Cone</source>
         <translation>Cone</translation>
     </message>
     <message>
         <source>Construction</source>
         <translation>Em construção</translation>
+    </message>
+    <message>
+        <source>Corona</source>
+        <translation>Coroa do sol</translation>
     </message>
     <message>
         <source>Count</source>
@@ -1678,20 +1702,8 @@
         <translation>LCD</translation>
     </message>
     <message>
-        <source>LCD spectrum</source>
-        <translation>Espectro do LCD</translation>
-    </message>
-    <message>
-        <source>LEDs</source>
-        <translation>LEDs</translation>
-    </message>
-    <message>
         <source>Label</source>
         <translation>Etiqueta</translation>
-    </message>
-    <message>
-        <source>Label stripe</source>
-        <translation>Faixa da etiqueta</translation>
     </message>
     <message>
         <source>Lava</source>
@@ -1704,10 +1716,6 @@
     <message>
         <source>Left hub</source>
         <translation>Eixo esquerdo</translation>
-    </message>
-    <message>
-        <source>Left tape</source>
-        <translation>Carretel esquerdo</translation>
     </message>
     <message>
         <source>Left teeth</source>
@@ -1726,16 +1734,16 @@
         <translation>Menu</translation>
     </message>
     <message>
-        <source>Meter</source>
-        <translation>Medidor</translation>
-    </message>
-    <message>
         <source>Minimize</source>
         <translation>Minimizar</translation>
     </message>
     <message>
         <source>Album</source>
         <translation>Álbum</translation>
+    </message>
+    <message>
+        <source>Album label</source>
+        <translation>Rótulo do álbum</translation>
     </message>
     <message>
         <source>Album pane</source>
@@ -1806,10 +1814,6 @@
         <translation>Cromado</translation>
     </message>
     <message>
-        <source>Click pad</source>
-        <translation>Click pad</translation>
-    </message>
-    <message>
         <source>Collar</source>
         <translation>Anel</translation>
     </message>
@@ -1836,10 +1840,6 @@
     <message>
         <source>Drop</source>
         <translation>Gota</translation>
-    </message>
-    <message>
-        <source>Elapsed</source>
-        <translation>Decorrido</translation>
     </message>
     <message>
         <source>Fizz</source>
@@ -1882,6 +1882,10 @@
         <translation>Chiclete</translation>
     </message>
     <message>
+        <source>Heart cutouts</source>
+        <translation>Recortes de coração</translation>
+    </message>
+    <message>
         <source>Hills</source>
         <translation>Colinas</translation>
     </message>
@@ -1904,6 +1908,10 @@
     <message>
         <source>Icon hole</source>
         <translation>Furo do ícone</translation>
+    </message>
+    <message>
+        <source>Inner edge</source>
+        <translation>Borda interna</translation>
     </message>
     <message>
         <source>Inner ring</source>
@@ -1954,12 +1962,20 @@
         <translation>Peitoris</translation>
     </message>
     <message>
+        <source>Left wire</source>
+        <translation>Fio da esquerda</translation>
+    </message>
+    <message>
         <source>Lemon</source>
         <translation>Limão-siciliano</translation>
     </message>
     <message>
         <source>Length</source>
         <translation>Duração</translation>
+    </message>
+    <message>
+        <source>Level meter</source>
+        <translation>Medidor de nível</translation>
     </message>
     <message>
         <source>Lid</source>
@@ -2018,8 +2034,16 @@
         <translation>Nível do leite</translation>
     </message>
     <message>
+        <source>Mirror band</source>
+        <translation>Faixa espelhada</translation>
+    </message>
+    <message>
         <source>Moon</source>
         <translation>Lua</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>Mais</translation>
     </message>
     <message>
         <source>Mullion</source>
@@ -2032,6 +2056,10 @@
     <message>
         <source>Name plate</source>
         <translation>Placa de nome</translation>
+    </message>
+    <message>
+        <source>Neco</source>
+        <translation>Neco</translation>
     </message>
     <message>
         <source>Next</source>
@@ -2058,12 +2086,28 @@
         <translation>Tocando agora</translation>
     </message>
     <message>
+        <source>Old ring</source>
+        <translation>Marca antiga</translation>
+    </message>
+    <message>
         <source>On hold</source>
         <translation>Em espera</translation>
     </message>
     <message>
+        <source>Opening</source>
+        <translation>Abertura</translation>
+    </message>
+    <message>
         <source>Orb</source>
         <translation>Orbe</translation>
+    </message>
+    <message>
+        <source>Pad</source>
+        <translation>Direcional</translation>
+    </message>
+    <message>
+        <source>Pad dimple</source>
+        <translation>Centro do direcional</translation>
     </message>
     <message>
         <source>Page</source>
@@ -2120,6 +2164,10 @@
     <message>
         <source>Plaque</source>
         <translation>Placa da porta</translation>
+    </message>
+    <message>
+        <source>Plate screw</source>
+        <translation>Parafuso da placa</translation>
     </message>
     <message>
         <source>Playlist</source>
@@ -2182,6 +2230,10 @@
         <translation>Sulco 2</translation>
     </message>
     <message>
+        <source>Right wire</source>
+        <translation>Fio da direita</translation>
+    </message>
+    <message>
         <source>Rivet</source>
         <translation>Rebite</translation>
     </message>
@@ -2226,8 +2278,36 @@
         <translation>Sombra</translation>
     </message>
     <message>
+        <source>Sign board</source>
+        <translation>Placa do letreiro</translation>
+    </message>
+    <message>
+        <source>Sign tube</source>
+        <translation>Tubo do letreiro</translation>
+    </message>
+    <message>
+        <source>Small sign</source>
+        <translation>Letreiro pequeno</translation>
+    </message>
+    <message>
         <source>Spine</source>
         <translation>Lombada</translation>
+    </message>
+    <message>
+        <source>Stacking ring</source>
+        <translation>Anel de empilhar</translation>
+    </message>
+    <message>
+        <source>Sun path</source>
+        <translation>Caminho do sol</translation>
+    </message>
+    <message>
+        <source>Sun slices</source>
+        <translation>Fatias do sol</translation>
+    </message>
+    <message>
+        <source>Sun warmth</source>
+        <translation>Calor do sol</translation>
     </message>
     <message>
         <source>Surround</source>
@@ -2236,6 +2316,30 @@
     <message>
         <source>Tab</source>
         <translation>Aba</translation>
+    </message>
+    <message>
+        <source>Tape left</source>
+        <translation>Fita da esquerda</translation>
+    </message>
+    <message>
+        <source>Tape right</source>
+        <translation>Fita da direita</translation>
+    </message>
+    <message>
+        <source>Text box</source>
+        <translation>Caixa de texto</translation>
+    </message>
+    <message>
+        <source>Time label</source>
+        <translation>Rótulo do tempo</translation>
+    </message>
+    <message>
+        <source>Title label</source>
+        <translation>Rótulo do título</translation>
+    </message>
+    <message>
+        <source>Wax pool</source>
+        <translation>Poça de cera</translation>
     </message>
     <message>
         <source>Windows</source>
@@ -2300,10 +2404,6 @@
     <message>
         <source>Pivot</source>
         <translation>Pino</translation>
-    </message>
-    <message>
-        <source>Pixel frame</source>
-        <translation>Moldura pixelada</translation>
     </message>
     <message>
         <source>Placemat</source>
@@ -2382,10 +2482,6 @@
         <translation>Progresso</translation>
     </message>
     <message>
-        <source>Progress ring</source>
-        <translation>Anel de progresso</translation>
-    </message>
-    <message>
         <source>Prompt</source>
         <translation>Prompt</translation>
     </message>
@@ -2406,10 +2502,6 @@
         <translation>Selo do disco</translation>
     </message>
     <message>
-        <source>Red block</source>
-        <translation>Bloco vermelho</translation>
-    </message>
-    <message>
         <source>Reflection</source>
         <translation>Reflexo</translation>
     </message>
@@ -2428,10 +2520,6 @@
     <message>
         <source>Right hub</source>
         <translation>Eixo direito</translation>
-    </message>
-    <message>
-        <source>Right tape</source>
-        <translation>Carretel direito</translation>
     </message>
     <message>
         <source>Right teeth</source>
@@ -2456,10 +2544,6 @@
     <message>
         <source>Screw</source>
         <translation>Parafuso</translation>
-    </message>
-    <message>
-        <source>Screws</source>
-        <translation>Parafusos</translation>
     </message>
     <message>
         <source>Sea</source>
@@ -2646,10 +2730,6 @@
         <translation>Listras</translation>
     </message>
     <message>
-        <source>Sun</source>
-        <translation>Sol</translation>
-    </message>
-    <message>
         <source>Tape</source>
         <translation>Fita adesiva</translation>
     </message>
@@ -2776,10 +2856,6 @@
     <message>
         <source>Waterline</source>
         <translation>Linha d&apos;água</translation>
-    </message>
-    <message>
-        <source>Wave</source>
-        <translation>Onda</translation>
     </message>
     <message>
         <source>Well</source>
@@ -4090,6 +4166,18 @@
     <message>
         <source>Backgrounds, borders, clouds, SVG</source>
         <translation>Fundos, bordas, nuvens, SVG</translation>
+    </message>
+    <message>
+        <source>Where parts overlap</source>
+        <translation>Onde as partes se sobrepõem</translation>
+    </message>
+    <message>
+        <source>Stay filled (holes go the other way round)</source>
+        <translation>Ficam preenchidas (furos são desenhados no sentido contrário)</translation>
+    </message>
+    <message>
+        <source>Cut a hole</source>
+        <translation>Abrem um furo</translation>
     </message>
     <message>
         <source>Square, round or spinning like vinyl</source>
@@ -5743,10 +5831,6 @@
         <translation>Orbe do Grave</translation>
     </message>
     <message>
-        <source>A ball that pulses with the bass and sends out a wave on every beat, ringed by light rays.</source>
-        <translation>Uma bola que pulsa no grave e solta uma onda a cada batida, cercada de raios de luz.</translation>
-    </message>
-    <message>
         <source>A layered jelly on a plate: lemon, lime and strawberry. It wobbles with the bass, and the album art is the cherry on top.</source>
         <translation>Uma gelatina em camadas no prato: limão-siciliano, limão e morango. Ela balança com o grave, e a capa do álbum é a cereja do topo.</translation>
     </message>
@@ -5755,40 +5839,20 @@
         <translation>Vidro Fosco</translation>
     </message>
     <message>
-        <source>Real frosted glass on KDE Plasma. It doesn&apos;t listen to the audio, so it barely uses any CPU.</source>
-        <translation>Vidro fosco de verdade no KDE Plasma. Não escuta o áudio, então quase não gasta CPU.</translation>
-    </message>
-    <message>
         <source>Vinyl Deck</source>
         <translation>Toca-discos</translation>
-    </message>
-    <message>
-        <source>A record player in warm wood: the album art spins as the label, at 33 rpm.</source>
-        <translation>Um toca-discos de madeira: a capa do álbum gira como o selo do disco, a 33 rpm.</translation>
     </message>
     <message>
         <source>Cassette</source>
         <translation>Fita Cassete</translation>
     </message>
     <message>
-        <source>A mixtape with a handwritten label. The reels turn while the music plays.</source>
-        <translation>Uma fita mixtape com etiqueta escrita à mão. Os carretéis giram enquanto a música toca.</translation>
-    </message>
-    <message>
         <source>Synthwave</source>
         <translation>Synthwave</translation>
     </message>
     <message>
-        <source>The background is the blurred album art, and every color follows the song. Resize it freely.</source>
-        <translation>O fundo é a capa do álbum desfocada e todas as cores acompanham a música. Redimensione como quiser.</translation>
-    </message>
-    <message>
         <source>Lyrics Card</source>
         <translation>Cartão de Letra</translation>
-    </message>
-    <message>
-        <source>Sing along: the lyrics of the song over its blurred album art, lighting up as they are sung. Turn lyrics on in Settings → Music.</source>
-        <translation>Pra cantar junto: a letra da música sobre a capa desfocada, acendendo conforme é cantada. Ligue as letras em Configurações → Música.</translation>
     </message>
     <message>
         <source>Jelly</source>
@@ -5799,28 +5863,8 @@
         <translation>Widget Quadrado</translation>
     </message>
     <message>
-        <source>A home-screen style square: the art, the app it plays from, like and volume, over the art&apos;s own colors.</source>
-        <translation>Um quadrado no estilo tela inicial: a capa, o app de onde vem a música, curtir e volume, sobre as cores da própria capa.</translation>
-    </message>
-    <message>
         <source>Lava Lamp</source>
         <translation>Luminária de Lava</translation>
-    </message>
-    <message>
-        <source>Warm lava blobs drift around the album art, melt into each other and swell with the music.</source>
-        <translation>Bolhas de lava quentinhas flutuam em volta da capa, se fundem e incham com a música.</translation>
-    </message>
-    <message>
-        <source>An 80s sunset: magenta skies, a sliced sun setting behind a glowing grid.</source>
-        <translation>Um pôr do sol dos anos 80: céu magenta e um sol fatiado se pondo atrás de uma grade brilhante.</translation>
-    </message>
-    <message>
-        <source>Polaroid</source>
-        <translation>Polaroid</translation>
-    </message>
-    <message>
-        <source>An instant photo of the album with a handwritten caption. Hover the photo for the controls.</source>
-        <translation>Uma foto instantânea do álbum com legenda escrita à mão. Passe o mouse na foto pra ver os controles.</translation>
     </message>
     <message>
         <source>Kitty Window</source>
@@ -5835,10 +5879,6 @@
         <translation>Café Lofi</translation>
     </message>
     <message>
-        <source>A tiny shell window: monospaced, green and blinking. Its traffic lights hide, shrink and open the menu.</source>
-        <translation>Uma janelinha de terminal: monoespaçada, verde e piscando. Os botões coloridos escondem, encolhem e abrem o menu.</translation>
-    </message>
-    <message>
         <source>Retro Radio</source>
         <translation>Rádio Retrô</translation>
     </message>
@@ -5851,8 +5891,52 @@
         <translation>Carta Holográfica</translation>
     </message>
     <message>
+        <source>The album art fills one half and its main color paints the other, so every song repaints the player. Resize it freely.</source>
+        <translation>A capa do álbum ocupa uma metade e a cor principal dela pinta a outra, então cada música repinta o player. Redimensione à vontade.</translation>
+    </message>
+    <message>
+        <source>Sing along: the lyrics of the song like a lyric sheet over its blurred album art, lighting up as they are sung. Turn lyrics on in Settings → Music.</source>
+        <translation>Cante junto: a letra da música como num encarte, sobre a capa desfocada, acendendo conforme é cantada. Ligue as letras em Configurações → Música.</translation>
+    </message>
+    <message>
+        <source>A ball of molten light with the album art spinning inside: it pulses with the bass, sends out a wave on every beat and is ringed by the spectrum. Click it to pause.</source>
+        <translation>Uma bola de luz derretida com a capa girando dentro: pulsa com o grave, solta uma onda a cada batida e tem o espectro em volta. Clique nela pra pausar.</translation>
+    </message>
+    <message>
         <source>A holographic trading card: the foil turns slowly over its edge and its art, the song is the card&apos;s name, its length the stat in the corner and the time played the move&apos;s power.</source>
         <translation>Uma carta colecionável holográfica: o brilho gira devagar pela borda e pela arte, a música é o nome da carta, a duração é o atributo no canto e o tempo tocado é o poder do golpe.</translation>
+    </message>
+    <message>
+        <source>One line of real frosted glass on KDE Plasma: the song, the time and the controls. It doesn&apos;t listen to the audio, so it barely uses any CPU.</source>
+        <translation>Uma linha de vidro fosco de verdade no KDE Plasma: a música, o tempo e os controles. Não escuta o áudio, então quase não usa CPU.</translation>
+    </message>
+    <message>
+        <source>A home-screen style square: the art, like and volume beside it, over the art&apos;s own colors.</source>
+        <translation>Um quadrado estilo tela inicial: a capa, com curtir e volume do lado, sobre as cores da própria capa.</translation>
+    </message>
+    <message>
+        <source>A record player in warm wood: the album art spins as the label at 33 rpm, and the song is engraved on a metal plate.</source>
+        <translation>Um toca-discos de madeira: a capa do álbum gira como o selo do disco a 33 rpm, e a música vem gravada numa plaquinha de metal.</translation>
+    </message>
+    <message>
+        <source>A lava lamp: warm wax drifts and swells with the music in a tapered glass, the album art floats up through it, and the song is on its gold base.</source>
+        <translation>Uma luminária de lava: a cera quente flutua e incha com a música no vidro afunilado, a capa sobe boiando no meio e a música fica na base dourada.</translation>
+    </message>
+    <message>
+        <source>A mixtape with a handwritten label: the reels turn and the tape travels from the left reel to the right one as the song plays.</source>
+        <translation>Uma fita com etiqueta escrita à mão: os carretéis giram e a fita passa do carretel da esquerda pro da direita conforme a música toca.</translation>
+    </message>
+    <message>
+        <source>An 80s sunset: the album art is the sliced sun, setting behind a glowing grid under a magenta sky.</source>
+        <translation>Um pôr do sol dos anos 80: a capa é o sol fatiado, se pondo atrás de uma grade brilhante sob um céu magenta.</translation>
+    </message>
+    <message>
+        <source>Instant Photo</source>
+        <translation>Foto Instantânea</translation>
+    </message>
+    <message>
+        <source>An instant photo of the album, the song written under it in marker. Hover the photo for the controls.</source>
+        <translation>Uma foto instantânea do álbum, com a música escrita embaixo de canetinha. Passe o mouse na foto pros controles.</translation>
     </message>
     <message>
         <source>Fortune Strip</source>
@@ -5895,6 +5979,14 @@
         <translation>Uma caixa de som vista de frente: o cone pulsa com o grave, a capa do álbum é a calota e a luzinha pisca no ritmo.</translation>
     </message>
     <message>
+        <source>A paper ticket in coffee tones: a coffee ring on it fills in as the song plays, and a café cat keeps you company.</source>
+        <translation>Um tíquete de papel em tons de café: uma marca de xícara vai se completando conforme a música toca, e um gato de cafeteria te faz companhia.</translation>
+    </message>
+    <message>
+        <source>A system-info readout for the song: Neco in ASCII art, the title, artist, album and time beside it. [_] [≡] [x] shrink, open the menu and hide.</source>
+        <translation>Um resumo tipo informações do sistema, só que da música: o Neco em arte ASCII e, do lado, título, artista, álbum e tempo. [_] [≡] [x] encolhem, abrem o menu e escondem.</translation>
+    </message>
+    <message>
         <source>Porthole</source>
         <translation>Escotilha</translation>
     </message>
@@ -5913,6 +6005,10 @@
     <message>
         <source>The blue screen of a video recorder: PLAY in the corner, the song in big blocky letters, tracking noise that jitters with the music and a running time code.</source>
         <translation>A tela azul do videocassete: PLAY no canto, a música em letras quadradonas, o chiado de tracking tremendo com o som e o contador rodando.</translation>
+    </message>
+    <message>
+        <source>A glowing neon tube sign that stutters on like a real tube when the song changes. Controls show up on hover.</source>
+        <translation>Um letreiro de tubo neon que pisca ao acender, como um tubo de verdade, quando a música muda. Os controles aparecem ao passar o mouse.</translation>
     </message>
     <message>
         <source>Gumball Machine</source>
@@ -5939,6 +6035,10 @@
         <translation>Uma lápide antiga na grama, sob a lua: a música vem gravada embaixo do retrato oval da capa do álbum, o tempo tocado e a duração são as datas e fantasminhas sobem no ritmo.</translation>
     </message>
     <message>
+        <source>An old role-playing game&apos;s text box: the album art is the portrait, the title types itself out, hearts fill up as the song plays and the blinking arrow skips ahead.</source>
+        <translation>A caixa de diálogo de um RPG antigo: a capa é o retrato, o título se digita sozinho, os corações enchem conforme a música toca e a setinha piscando pula pra próxima.</translation>
+    </message>
+    <message>
         <source>Receipt</source>
         <translation>Cupom Fiscal</translation>
     </message>
@@ -5953,6 +6053,10 @@
     <message>
         <source>A glass shelf floating in a summer sky: the album stands on it over its own reflection, and three glass marbles play, skip back and skip ahead.</source>
         <translation>Uma prateleira de vidro flutuando num céu de verão: o álbum fica em pé sobre o próprio reflexo, e três bolinhas de gude tocam, voltam e avançam.</translation>
+    </message>
+    <message>
+        <source>A desktop gadget from the Aero days: the album art is the sun in a blue sky, the song&apos;s progress runs round it, and the song is on frosted glass below.</source>
+        <translation>Um gadget de área de trabalho da época do Aero: a capa é o sol num céu azul, o progresso da música dá a volta nele e a música fica no vidro fosco embaixo.</translation>
     </message>
     <message>
         <source>Soda Can</source>
@@ -5987,6 +6091,10 @@
         <translation>Um cartão-postal do lago ao entardecer: a capa do álbum é o selo, o tempo é o carimbo e a música vem escrita à caneta nas linhas.</translation>
     </message>
     <message>
+        <source>A candy-blue flash MP3 player from 2005: a backlit pixel screen and a cross-shaped pad, volume up and down, skipping left and right. Drag the edge to scale it.</source>
+        <translation>Um MP3 player azul-bala de 2005: tela de pixels iluminada e um direcional em cruz, volume pra cima e pra baixo, pular pros lados. Arraste a borda pra mudar o tamanho.</translation>
+    </message>
+    <message>
         <source>Car Stereo</source>
         <translation>Som de Carro</translation>
     </message>
@@ -6001,6 +6109,14 @@
     <message>
         <source>An exit sign over the highway at night: the song is the destination, its length the exit number and the time left the distance. The arrow takes the exit to the next song.</source>
         <translation>Uma placa de saída sobre a rodovia, à noite: a música é o destino, a duração é o número da saída e o tempo que falta é a distância. A seta pega a saída pra próxima música.</translation>
+    </message>
+    <message>
+        <source>A street of neon signs on a warm night, and the song hung among them as one more sign, glowing pink.</source>
+        <translation>Uma rua de letreiros neon numa noite quente, e a música pendurada no meio deles como mais um letreiro, brilhando em rosa.</translation>
+    </message>
+    <message>
+        <source>A poster grid: cool white paper, cobalt ink, the time played set huge and nothing else. Resize it freely.</source>
+        <translation>Um pôster em grid: papel branco frio, tinta azul-cobalto, o tempo tocado bem grande e mais nada. Redimensione à vontade.</translation>
     </message>
     <message>
         <source>School Binder</source>
@@ -6039,10 +6155,6 @@
         <translation>Gadget do Céu</translation>
     </message>
     <message>
-        <source>A desktop gadget from the Aero days: blue sky, rising bubbles and frosted glass.</source>
-        <translation>Um gadget de desktop dos tempos do Aero: céu azul, bolhas subindo e vidro fosco.</translation>
-    </message>
-    <message>
         <source>Aero Meadow</source>
         <translation>Campo Aero</translation>
     </message>
@@ -6069,10 +6181,6 @@
     <message>
         <source>Pocket MP3</source>
         <translation>MP3 de Bolso</translation>
-    </message>
-    <message>
-        <source>A candy-blue flash MP3 player from 2005: a backlit pixel screen and a click pad, with volume on its top and bottom. Drag the edge to scale it.</source>
-        <translation>Um MP3 player azul-bala de 2005: tela de pixels iluminada e um click pad, com o volume em cima e embaixo. Arraste a borda pra mudar o tamanho.</translation>
     </message>
     <message>
         <source>Portable CD</source>
@@ -6103,20 +6211,8 @@
         <translation>Beco Neon</translation>
     </message>
     <message>
-        <source>A street of neon signs on a warm night, the song written in glowing script.</source>
-        <translation>Uma rua de letreiros neon numa noite quente, com a música escrita em letra cursiva brilhante.</translation>
-    </message>
-    <message>
         <source>Swiss</source>
         <translation>Suíço</translation>
-    </message>
-    <message>
-        <source>A poster grid: off-white paper, one red block, big tight type and nothing else. Resize it freely.</source>
-        <translation>Um grid de pôster: papel off-white, um bloco vermelho, tipografia grande e justa, e nada mais. Redimensione à vontade.</translation>
-    </message>
-    <message>
-        <source>A paper ticket in coffee tones, with a café cat keeping you company.</source>
-        <translation>Um ingresso de papel em tons de café, com um gatinho de cafeteria te fazendo companhia.</translation>
     </message>
     <message>
         <source>Terminal</source>
@@ -6131,16 +6227,8 @@
         <translation>Letreiro Neon</translation>
     </message>
     <message>
-        <source>A glowing neon tube sign that flickers ever so slightly. Controls show up on hover.</source>
-        <translation>Um letreiro de neon que tremeluz bem de leve. Os controles aparecem com o mouse em cima.</translation>
-    </message>
-    <message>
         <source>Pixel Retro</source>
         <translation>Pixel Retrô</translation>
-    </message>
-    <message>
-        <source>Stair-stepped corners, a monospaced font and LEDs: an old handheld console.</source>
-        <translation>Cantos em escadinha, fonte monoespaçada e LEDs: um videogame portátil antigo.</translation>
     </message>
     <message>
         <source>Tiny Pill</source>
