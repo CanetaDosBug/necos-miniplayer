@@ -2259,6 +2259,54 @@ skin("lyric-notebook", "Notebook Lyric Sheet", "The lyrics copied into a school 
 
 SCALE_LATER.append("lyric-notebook")  # an object: it grows and shrinks as a whole
 
+# Edge Ticker (a stock ticker under its glass bell, for the edge of the screen) ────────────────
+# A slim strip that stands on the side of the screen: the ticker machine on top (the album art is
+# its type wheel, turning under the glass), and the tape it prints hanging down, the line being
+# sung printed along it and read upward. The tape feeds down when the line changes; the song's
+# name is printed at its end.
+TT_PAPER, TT_INK, TT_BRASS = "#fff2efe6", "#ff2b2622", dict(fillType="linear", angle=90, fill="#ff8a6a2a", fill2="#fff0d38a", fill3="#ff96742c")
+
+
+def bell_jar(w, h):
+    return "M0 %g V%g C0 %g %g 0 %g 0 C%g 0 %g %g %g %g V%g Z" % (h, h * 0.45, h * 0.12, w * 0.18, w / 2, w * 0.82, w, h * 0.12, w, h * 0.45, h)
+
+
+def torn_end(w, h, tooth=6, depth=4):
+    n = int(w // tooth)
+    step = w / n
+    teeth = " ".join("L%.2f %g L%.2f %g" % (w - i * step - step / 2, h, w - (i + 1) * step, h - depth) for i in range(n))
+    return "M0 0 H%g V%g %s Z" % (w, h - depth, teeth)
+
+
+skin("edge-ticker", "Edge Ticker", "A stock ticker for the edge of your screen: the album art turns as the type wheel under the glass bell, and the line being sung is printed up the tape hanging from it. Drag the edge to scale it. Turn lyrics on in Settings → Music.",
+     ["retro", "lyrics"], 80, 360, [
+    frame("Tape", 14, 104, 52, 248, shape="custom", path=torn_end(52, 248), viewBox="0 0 52 248", fillType="linear", angle=90,
+          fill="#ffe6e2d6", fill2=TT_PAPER, fill3="#ffe9e5da", strokeType="none",
+          fx={"glow": 0.3, "glowColor": "#59000000", "blur": 6, "shadowX": 1, "shadowY": 2}),
+    lyrics("Lyrics", -46, 175, 172, 42, rotation=-90, linesBefore=0, linesAfter=0, font=MONO, size=14, weight="700", uppercase=True,
+           color=TT_INK, otherColor="#b32b2622", align="right", overflow="wrap", transition="slideleft", transitionTime=420,
+           highlight="none"),
+    frame("Cut", 18, 289, 44, 2, shape="custom", path="M0 1 H44", viewBox="0 0 44 2", fillType="none", stroke="#802b2622", strokeWidth=1,
+          dash="dashed", dashLength=2, dashGap=2),
+    text("Song name", 18, 311, 44, 14, "{title}", font=MONO, size=10, weight="700", uppercase=True, color="#cc2b2622", rotation=-90,
+         transition="none"),
+    frame("Glass bell", 14, 8, 52, 62, shape="custom", path=bell_jar(52, 62), viewBox="0 0 52 62", fillType="linear", angle=100,
+          fill="#59ffffff", fill2="#14ffffff", fill3="#40ffffff", stroke="#8cffffff", strokeWidth=1, gloss=0.35, glossSize=0.5,
+          fx={"glow": 0.2, "glowColor": "#40000000", "blur": 6, "shadowY": 2}),
+    frame("Post", 38, 50, 4, 18, shape="rect", radius=1, strokeType="none", **TT_BRASS),
+    cover("Type wheel", 23, 22, 34, 34, shape="circle", spin=True, spinSeconds=4, borderWidth=2, borderColor="#ffc9a64e",
+          **blank("vinyl", "#ff2b2622", "#fff2efe6", accent="#ffc9a64e", base="#ff2b2622")),
+    frame("Plinth", 8, 66, 64, 32, shape="rect", radius=5, corners=[3, 3, 7, 7], strokeType="none", bevel=0.4, bevelSize=2, **TT_BRASS,
+          fx={"glow": 0.3, "glowColor": "#66000000", "blur": 6, "shadowY": 2}),
+    frame("Slot", 18, 96, 44, 4, shape="rect", radius=2, fillType="solid", fill="#ff1a140c", strokeType="none"),
+    button("Play / pause", 16, 70, 24, "playpause", style="circle", bg="#ff2b2016", color="#fff0d38a", iconScale=0.5, hover="none",
+           ripple=False, press="squish"),
+    button("Next", 42, 72, 20, "next", style="circle", bg="#ff2b2016", color="#fff0d38a", iconScale=0.5, hover="none", ripple=False,
+           press="squish"),
+], window={"songChange": "none", "clickEffect": "none"})
+
+SCALE_LATER.append("edge-ticker")  # an object: it grows and shrinks as a whole
+
 # Neco Says (Neco singing in a comic panel) ─────────────────────────────────────────────────────
 # Neco sits at the bottom of the panel and sings: the line being sung types itself into a speech
 # bubble over its head, Neco's head bobs on the beat and its tail sways. The song's name is on the
@@ -2322,6 +2370,48 @@ skin("neco-says", "Neco Says", "Neco sings along in a comic panel: the line bein
      assets={"neco-head": svg_uri(NECO_HEAD), "neco-body": svg_uri(NECO_BODY), "neco-tail": svg_uri(NECO_TAIL)})
 
 SCALE_LATER.append("neco-says")  # an object: it grows and shrinks as a whole
+
+# Bus Destination Sign (the amber board over a bus windscreen) ─────────────────────────────────
+# A dot-matrix board in a black housing: the line being sung is the destination on the big row,
+# decoding letter by letter like the board changing, and the song and the artist run along the
+# small row under it. The time played is on the little clock on the housing, and three rubber keys
+# below the board play and skip.
+BUS_AMBER, BUS_AMBER_DIM, BUS_BOARD = "#ffffa524", "#ccd98a1e", "#ff1c1810"
+BUS_LED = {"glow": 0.55, "glowColor": "#b3ff8c00", "blur": 6}
+BUS_KEY = dict(style="rounded", radius=0.3, bg="#ff2c2e33", color="#ffb3b6bd", iconScale=0.5, bevel=0.45, hover="none", ripple=False,
+               press="squish")
+
+
+def dot_grid(w, h, pitch=3.0):
+    """The dark gaps between the lamps of a dot-matrix board: across and down, every `pitch` px."""
+    rows = " ".join("M0 %.2f H%g" % (y * pitch, w) for y in range(int(h / pitch) + 1))
+    cols = " ".join("M%.2f 0 V%g" % (x * pitch, h) for x in range(int(w / pitch) + 1))
+    return rows + " " + cols
+
+
+skin("bus-sign", "Bus Destination Sign", "The amber dot-matrix sign over a bus windscreen: the line being sung is the destination, decoding letter by letter when it changes, and the song and the artist run along the small row below. Turn lyrics on in Settings → Music.",
+     ["retro", "lyrics"], 390, 168, [
+    frame("Housing", 10, 10, 370, 148, shape="rect", radius=12, fillType="linear", angle=180, fill="#ff2e3035", fill2="#ff18191c",
+          stroke="#ff0b0b0d", strokeWidth=1, bevel=0.3, bevelSize=3, fx={"glow": 0.45, "glowColor": "#99000000", "blur": 12, "shadowY": 5}),
+    frame("Board", 22, 22, 346, 88, shape="rect", radius=4, fillType="solid", fill=BUS_BOARD, strokeType="none", bevel=0.6,
+          bevelStyle="sunken", bevelSize=3),
+    lyrics("Destination", 32, 26, 326, 56, linesBefore=0, linesAfter=0, font=PIXEL, size=26, color=BUS_AMBER, otherColor=BUS_AMBER_DIM,
+           align="center", overflow="wrap", transition="scramble", transitionTime=900, highlight="none", fx=BUS_LED),
+    text("Song", 32, 84, 196, 23, "{title}", font=PIXEL, size=18, color=BUS_AMBER, fx=BUS_LED, transition="scramble"),
+    text("Artist", 234, 84, 124, 23, "{artist}", font=PIXEL, size=18, align="right", color=BUS_AMBER_DIM, fx=BUS_LED, transition="scramble"),
+    frame("Lamps", 22, 22, 346, 88, shape="custom", path=dot_grid(346, 88, 2.5), viewBox="0 0 346 88", fillType="none", stroke="#8c100e09",
+          strokeWidth=0.75),
+    frame("Glass", 22, 22, 346, 88, shape="rect", radius=4, fillType="linear", angle=160, fill="#14ffffff", fill2="#00ffffff",
+          stroke="#26ffffff", strokeWidth=1),
+    frame("Clock window", 26, 118, 62, 22, shape="rect", radius=3, fillType="solid", fill=BUS_BOARD, strokeType="none", bevel=0.6,
+          bevelStyle="sunken", bevelSize=2),
+    text("Clock", 26, 117, 62, 24, "{position}", font=PIXEL, size=19, align="center", color=BUS_AMBER, fx=BUS_LED, transition="none"),
+    button("Previous", 278, 116, 26, "previous", **BUS_KEY),
+    button("Play / pause", 308, 116, 26, "playpause", **BUS_KEY),
+    button("Next", 338, 116, 26, "next", **BUS_KEY),
+], window={"songChange": "none", "clickEffect": "none"})
+SCALE_LATER.append("bus-sign")  # an object: it grows and shrinks as a whole
+
 
 # =============================================================================================
 # Resizing. Windows and cards resize like real windows: the frame keeps its corners and border,
@@ -2542,7 +2632,7 @@ ORDER = ["fluffy-cloud", "neon-hud", "living-cover", "album-card", "lyrics-card"
          "tiny-pill", "mini-bubble", "bare-text",
          "aero-bubble", "aero-glass", "sky-gadget", "aero-meadow", "glossy-green", "classic-98", "luna", "webcore", "lcd-deck",
          "lakeside", "pocket-mp3", "cd-player", "chrome-y2k", "glossy-blue", "glitter-profile", "night-drive", "neon-alley", "swiss",
-         "school-binder", "karaoke-tv", "lyric-notebook", "neco-says", "subtitle-strip"]
+         "school-binder", "karaoke-tv", "lyric-notebook", "neco-says", "subtitle-strip", "bus-sign", "edge-ticker"]
 
 
 def sync_cpp(skins_dir, cpp):
