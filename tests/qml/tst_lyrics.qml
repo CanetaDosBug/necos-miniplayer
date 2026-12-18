@@ -89,6 +89,19 @@ TestCase {
         }
         return null;
     }
+    // Waits (frames, not a fixed time) until a line is in place, its letters are measured and its
+    // light has finished fading in or out: pixel checks then see the settled picture, however
+    // busy the machine is.
+    function settle(r, index) {
+        tryVerify(() => {
+            const l = lineFor(r, index);
+            return l && l.y === r.lyr.layoutY[index] && Math.abs(l.scale - l.targetScale) < 1e-6
+                && Math.abs(l.litOpacity - l.litTarget) < 1e-6 && (!l.lights || l.vlines.length > 0)
+                && (!l.partial || l.cuttable);
+        }, 3000, "line " + index + " settled");
+        waitForRendering(r);
+        return lineFor(r, index);
+    }
     function seek(ms) {
         fake.pos = ms;
         fake.positionJumped();
@@ -121,10 +134,9 @@ TestCase {
         const lightAt = (highlight, ms) => {
             const r = make({ scroll: "instant", highlight: highlight });
             seek(e.end - 400);
-            wait(80);
+            settle(r, data.index);
             fake.pos = ms;
-            wait(80);
-            const line = lineFor(r, data.index);
+            const line = settle(r, data.index);
             const out = { pos: line.litPos / line.text.length, px: pixels(r, line).lit };
             r.destroy();
             wait(0);
@@ -146,8 +158,7 @@ TestCase {
         const words = [{ s: 10000, e: 10600, i: 0, n: 4 }, { s: 10600, e: 11500, i: 5, n: 2 }, { s: 11500, e: 13000, i: 8, n: 3 }];
         const r = make({ highlight: "auto" }, [entry(10000, 13000, "Rain on the window", words), entry(13000, 16000, "next")]);
         seek(11500 + 750); // the middle of "the"
-        wait(80);
-        const line = lineFor(r, 0);
+        const line = settle(r, 0);
         compare(line.litPos, 8 + 1.5);
         const x = line.edgeOn(line.litLine, line.litPos);
         verify(x > line.xs[8] && x < line.xs[11], "edge " + x + " inside 'the' " + line.xs[8] + ".." + line.xs[11]);
@@ -156,8 +167,7 @@ TestCase {
     function test_wrappedLinesLightUpInOrder() {
         const r = make();
         seek(18800 + 600);
-        wait(150);
-        const line = lineFor(r, 2);
+        const line = settle(r, 2);
         verify(line.vlines.length >= 2, "the line wraps");
         verify(line.litLine === 0, "still on the first visual line");
         const v = line.vlines[1];
@@ -172,7 +182,7 @@ TestCase {
     function test_lineChangeScrollsTheSameLine() {
         const r = make({ scrollTime: 480 });
         seek(12000);
-        wait(600);
+        settle(r, 0);
         const old = lineFor(r, 0), next = lineFor(r, 1);
         const y0 = old.y;
         compare(old.scale, 1);
@@ -191,9 +201,9 @@ TestCase {
         }
         verify(frames > 10);
         verify(old.y < y0 - 10, "moved up");
-        compare(old.y, r.lyr.layoutY[0]);
-        fuzzyCompare(old.scale, 0.7, 0.001);
-        compare(next.scale, 1);
+        tryCompare(old, "y", r.lyr.layoutY[0]);
+        tryVerify(() => Math.abs(old.scale - 0.7) < 0.001, 2000, "the old line shrank");
+        tryCompare(next, "scale", 1);
         verify(minOpacity >= 0.99, "the line coming in never dips: " + minOpacity);
         // Only one copy of each line in the view.
         const content = r.lyr.children[0].children[0];
@@ -218,8 +228,7 @@ TestCase {
     function test_pausedHoldsTheLight() {
         const r = make();
         seek(11000);
-        wait(100);
-        const line = lineFor(r, 0);
+        const line = settle(r, 0);
         const before = line.litPos;
         verify(before > 0);
         wait(500);
@@ -229,39 +238,36 @@ TestCase {
     function test_followsAPlayingClock() {
         const r = make();
         seek(11000);
-        wait(100);
-        const line = lineFor(r, 0);
+        const line = settle(r, 0);
         const before = line.litPos;
         const t0 = Date.now();
         fake.clockFn = () => 11000 + (Date.now() - t0); // no position signals: frames only
         fake.playing = true;
-        wait(300);
+        tryVerify(() => line.litPos > before, 3000, "moved with the frames");
         fake.playing = false;
-        verify(line.litPos > before, "moved with the frames");
         fake.clockFn = null;
     }
 
     function test_repeatedLinesStillScroll() {
         const r = make();
         seek(23000);
-        wait(600);
+        settle(r, 3);
         const first = lineFor(r, 3), second = lineFor(r, 4);
         const y = first.y;
         fake.pos = 24100;
-        wait(650);
+        tryCompare(r.lyr, "focusIndex", 4);
+        settle(r, 4);
         verify(first.y < y - 5, "the first 'Again' moved up");
         compare(second.scale, 1);
-        compare(r.lyr.focusIndex, 4);
     }
 
     function test_breaksShowDots() {
         const r = make();
         seek(31000);
-        wait(600);
-        const gap = lineFor(r, 6);
+        const gap = settle(r, 6);
         verify(gap.isGap);
         compare(r.lyr.focusIndex, 6);
-        verify(gap.opacity > 0.99);
+        tryVerify(() => gap.opacity > 0.99, 2000, "the break fades in");
         verify(gap.gapFill > 0.2 && gap.gapFill < 0.5);
         // Shorter than asked for: no dots.
         const r2 = make({ gapMin: 8 });
@@ -283,7 +289,8 @@ TestCase {
         waitForRendering(r);
         fake.lyricsAvailable = false;
         verify(r.lyr.plain);
-        wait(50);
+        verify(r.lyr.children[0].clip, "without the edge fade, the box cuts the long list");
+        tryVerify(() => r.lyr.contentHeight > r.lyr.height, 3000, "the plain lines are laid out");
         fake.pos = 30000; // halfway
         wait(50);
         const travel = r.lyr.contentHeight - r.lyr.height;
@@ -302,5 +309,63 @@ TestCase {
         verify(r.lyr.oneLineLit > 0.3 && r.lyr.oneLineLit < 0.5);
         fake.pos = 13100;
         tryCompare(r.lyr, "currentLine", song[1].text);
+    }
+
+    // Count the pixels of one color family in a box of the grab.
+    function count(img, x0, y0, x1, y1, test) {
+        let n = 0;
+        for (let y = Math.max(0, Math.floor(y0)); y < Math.min(img.height, Math.ceil(y1)); ++y)
+            for (let x = Math.max(0, Math.floor(x0)); x < Math.min(img.width, Math.ceil(x1)); ++x)
+                if (test(img.pixel(x, y)))
+                    ++n;
+        return n;
+    }
+    function magenta(c) { return c.r > 0.8 && c.g < 0.62 && c.b > 0.8; }
+
+    // A highlighter: a band of the sung color behind the words sung so far, under the text, and it
+    // stays on the lines already sung (like on paper).
+    function test_markerSitsBehindTheSungWords() {
+        const r = make({ highlight: "sweep", highlightStyle: "marker", karaokeColor: "#ffff00ff", scroll: "instant" });
+        seek(10000 + 1500); // halfway through "Rain on the window"
+        const line = settle(r, 0);
+        verify(line.partial);
+        const v = line.vlines[0], p = line.mapToItem(r, 0, 0);
+        const mid = p.x + line.edgeOn(0, line.litPos);
+        const img = grabImage(r);
+        const sung = count(img, p.x + v.x0, p.y, mid - 4, p.y + line.height, magenta);
+        const toCome = count(img, mid + line.feather + 4, p.y, p.x + v.x1 + 6, p.y + line.height, magenta);
+        verify(sung > 40, "a mark behind the sung words: " + sung);
+        compare(toCome, 0);
+        // The words stay readable on it: the text is drawn over the mark, not under it.
+        const ink = count(img, p.x + v.x0, p.y, mid - 4, p.y + line.height, (c) => c.r > 0.9 && c.g > 0.45 && c.g < 0.62 && c.b > 0.9);
+        verify(ink > 10, "text over the mark: " + ink);
+        // Once the line has moved up, it keeps its mark.
+        seek(13500);
+        const past = settle(r, 0);
+        verify(past.d < 0);
+        compare(past.litOpacity, 1);
+        const q = past.mapToItem(r, 0, 0), img2 = grabImage(r);
+        verify(count(img2, q.x, q.y, q.x + past.width * past.scale, q.y + past.height * past.scale, magenta) > 40, "still marked");
+    }
+
+    // Only the line being sung, in a box that has room for more rows: a long line goes on over the
+    // next row, and the light goes along the rows in order.
+    function test_oneLineWrapsAndLightsRowByRow() {
+        const r = make({ linesBefore: 0, linesAfter: 0, overflow: "wrap", transition: "none", highlight: "sweep", size: 20 });
+        seek(18800 + 700);
+        tryVerify(() => r.lyr.currentLine === song[2].text && r.lyr.oneRows.length >= 2, 3000, "the long line wraps");
+        tryVerify(() => r.lyr.oneLineLit > 0.05 && r.lyr.oneLineLit < 0.3, 3000, "lit a little: " + r.lyr.oneLineLit);
+        waitForRendering(r);
+        const rows = r.lyr.oneRows, top = r.lyr.oneTop, img = grabImage(r);
+        const bright = (c) => c.r > 0.85;
+        const textPx = (c) => c.r > 0.2;
+        const row0 = count(img, 0, top + rows[0].y + 2, img.width, top + rows[0].y + rows[0].h - 2, bright);
+        const row1 = count(img, 0, top + rows[1].y + 2, img.width, top + rows[1].y + rows[1].h - 2, bright);
+        const row1Text = count(img, 0, top + rows[1].y + 2, img.width, top + rows[1].y + rows[1].h - 2, textPx);
+        verify(row0 > 0, "the first row lights up first: " + row0);
+        verify(row1Text > 0, "the second row is drawn");
+        compare(row1, 0);
+        // Both rows fit in the box (nothing spills over its edges).
+        verify(top >= 0 && top + rows[rows.length - 1].y + rows[rows.length - 1].h <= r.lyr.height + 1);
     }
 }

@@ -459,10 +459,13 @@ types.lyrics = {
             ["word", QT_TR_NOOP("One word at a time")], ["line", QT_TR_NOOP("The whole line at once")], ["none", QT_TR_NOOP("Don't light up")]] },
         { k: "karaokeColor", l: QT_TR_NOOP("Color of the words already sung"), g: "effects", t: "color", d: "#ffff8fc7",
           when: function (p) { return p.highlight !== "none"; } },
+        { k: "highlightStyle", l: QT_TR_NOOP("The sung words get"), g: "effects", t: "enum", d: "color", opts: [
+            ["color", QT_TR_NOOP("That color")], ["marker", QT_TR_NOOP("A highlighter mark of that color behind them")]],
+          when: function (p) { return p.highlight !== "none"; } },
         { k: "sweepSoftness", l: QT_TR_NOOP("Softness of the light's edge"), g: "effects", t: "slider", d: 0.5, min: 0, max: 2, step: 0.05,
           when: function (p) { return p.highlight !== "none" && p.highlight !== "line" && p.linesBefore + p.linesAfter > 0; } },
         { k: "glow", l: QT_TR_NOOP("Glow of the sung words"), g: "effects", t: "slider", d: 0, min: 0, max: 1, step: 0.05,
-          when: function (p) { return p.highlight !== "none" && p.linesBefore + p.linesAfter > 0; } },
+          when: function (p) { return p.highlight !== "none" && p.highlightStyle !== "marker" && p.linesBefore + p.linesAfter > 0; } },
         { k: "distanceBlur", l: QT_TR_NOOP("Blur the other lines"), g: "effects", t: "slider", d: 0, min: 0, max: 1, step: 0.05,
           when: function (p) { return p.linesBefore + p.linesAfter > 0; } },
         { k: "scroll", l: QT_TR_NOOP("When the line changes"), g: "behavior", t: "enum", d: "smooth", opts: [
@@ -538,7 +541,8 @@ var reactFields = [
 ];
 
 var showOptions = [["always", QT_TR_NOOP("Always")], ["playing", QT_TR_NOOP("Only while playing")], ["paused", QT_TR_NOOP("Only while paused")],
-                   ["hover", QT_TR_NOOP("Only on mouse hover")], ["nothover", QT_TR_NOOP("Hides on mouse hover")]];
+                   ["hover", QT_TR_NOOP("Only on mouse hover")], ["nothover", QT_TR_NOOP("Hides on mouse hover")],
+                   ["songchange", QT_TR_NOOP("For a moment when the song changes (and on hover)")]];
 var clickOptions = [["none", QT_TR_NOOP("Nothing")]].concat(actions);
 
 // A text that shows a time that counts: its digits are all the same width unless told otherwise,

@@ -31,6 +31,8 @@ ElementBase {
     readonly property color otherColor: v("otherColor")
     readonly property color pastColor: { const c = v("pastColor"); return c ? c : otherColor; }
     readonly property color litColor: v("karaokeColor")
+    // The sung words change color, or get a highlighter mark behind them.
+    readonly property bool marker: raw("highlightStyle") === "marker"
     readonly property real lineSpacing: numSetting("lineSpacing", 0, 5) * mainSize
     readonly property bool upperFocus: raw("focus") === "upper"
     readonly property real distanceDim: numSetting("distanceDim", 0, 1)
@@ -322,6 +324,8 @@ ElementBase {
         NumberAnimation { id: stackFade; target: view; property: "opacity"; from: 0.4; to: 1; duration: 150; easing.type: Easing.OutCubic }
         // Lines fade out toward the edges of the box instead of being cut.
         readonly property bool faded: !!root.raw("fadeEdges")
+        // Lyrics without timing are one long list going by: without the fade, the box cuts it.
+        clip: root.plain && !faded
         layer.enabled: faded && visible
         layer.textureSize: Qt.size(Math.ceil(width * root.texScale), Math.ceil(height * root.texScale))
         layer.effect: ShaderEffect {
@@ -361,13 +365,15 @@ ElementBase {
     readonly property var focusItem: items[focusIndex]
     readonly property string currentLine: !showing ? "" : waiting || !focusItem || focusItem.gap ? "♪" : String(focusItem.text) || "♪"
     readonly property real mainH: Math.ceil(mainSize * 1.4)
+    // A long line can go on over the next rows of the box (a speech bubble, two-row subtitles).
+    readonly property bool oneWrap: oneLine && overflowMode === "wrap"
 
     function line(text, size, color, transition) {
         return { type: "text", props: {
             text: text.replace(/\{/g, "{​"), // a line is never a {token}
             font: raw("font"), size: size, color: color, weight: raw("weight"), italic: raw("italic"),
             uppercase: raw("uppercase"), spacing: raw("spacing"),
-            align: raw("align"), overflow: overflowMode === "wrap" ? "shrink" : overflowMode, transition: transition,
+            align: raw("align"), overflow: overflowMode === "wrap" && !oneLine ? "shrink" : overflowMode, transition: transition,
             transitionTime: raw("transitionTime"), outline: raw("outline"), outlineColor: raw("outlineColor")
         } };
     }
@@ -383,11 +389,36 @@ ElementBase {
         preview: root.preview
     }
 
+    // The highlighter behind the line being sung (under the words).
+    readonly property real markPad: Math.max(1, Math.round(mainSize * 0.14))
+    readonly property bool oneLit: oneLine && !plain && oneLineLit > 0 && !current.moving
+    Item {
+        visible: root.oneLit && root.marker && !root.oneWrap
+        x: root.textLeft - root.markPad
+        y: current.y + current.height / 2 - root.mainSize * 0.24
+        width: current.textWidth * root.oneLineLit + 2 * root.markPad
+        height: root.mainSize * 0.62
+        Rectangle { anchors.fill: parent; radius: Math.min(3, height / 4); color: root.litColor }
+    }
+    Repeater { // (wrapped: one band per row, the rows before the sung one whole)
+        model: root.oneLit && root.marker && root.oneWrap ? root.oneRows.length : 0
+        Rectangle {
+            required property int index
+            readonly property var r: root.oneRows[index]
+            x: r.x0 - root.markPad
+            y: root.oneTop + r.y + r.h * 0.24
+            width: Math.max(0, root.oneEdge(index) - r.x0) + (root.oneEdge(index) > r.x0 ? 2 * root.markPad : 0)
+            height: r.h * 0.66
+            radius: Math.min(3, height / 4)
+            color: root.litColor
+        }
+    }
+
     Line {
         id: current
         visible: root.oneLine && !root.plain
-        y: Math.round((root.height - root.mainH) / 2)
-        height: root.mainH
+        y: root.oneWrap ? 0 : Math.round((root.height - root.mainH) / 2)
+        height: root.oneWrap ? root.height : root.mainH
         el: root.line(visible ? root.currentLine : "", root.mainSize, root.raw("color"), root.raw("transition"))
     }
     readonly property real oneLineLit: !oneLine || !focusItem || waiting || highlight === "none" || focusItem.gap ? 0
@@ -397,7 +428,7 @@ ElementBase {
         return align === "center" ? free / 2 : align === "right" ? free : 0;
     }
     Item {
-        visible: root.oneLine && !root.plain && root.oneLineLit > 0 && !current.moving
+        visible: root.oneLit && !root.marker && !root.oneWrap
         y: current.y
         width: Math.max(0, root.textLeft + current.textWidth * root.oneLineLit)
         height: current.height
@@ -405,6 +436,117 @@ ElementBase {
         Line {
             height: parent.height
             el: root.line(root.currentLine, root.mainSize, root.raw("karaokeColor"), "none")
+        }
+    }
+
+    // Wrapped: where every letter of the line is (as LyricLine finds out), so the light goes along
+    // the rows in order.
+    TextEdit {
+        id: oneMeasure
+        visible: false
+        readOnly: true
+        textFormat: TextEdit.PlainText
+        width: root.width
+        text: root.oneWrap && root.highlight !== "none" ? (root.uppercase ? root.currentLine.toUpperCase() : root.currentLine) : ""
+        font.family: root.fontFamily
+        font.pixelSize: root.mainSize
+        font.weight: root.fontWeight
+        font.italic: root.italic
+        font.letterSpacing: root.letterSpacing
+        wrapMode: TextEdit.WordWrap
+        horizontalAlignment: root.align === "left" ? TextEdit.AlignLeft : root.align === "right" ? TextEdit.AlignRight : TextEdit.AlignHCenter
+        renderType: TextEdit.CurveRendering
+        onContentHeightChanged: root.measureOneSoon()
+        onTextChanged: root.measureOneSoon()
+        onWidthChanged: root.measureOneSoon()
+    }
+    property var oneXs: []
+    property var oneRows: []
+    readonly property real oneTop: Math.round((height - oneMeasure.contentHeight) / 2)
+    property bool oneMeasurePending: false
+    function measureOneSoon() {
+        if (!oneMeasurePending) {
+            oneMeasurePending = true;
+            Qt.callLater(measureOneNow);
+        }
+    }
+    function measureOneNow() {
+        oneMeasurePending = false;
+        const n = oneMeasure.text.length, X = new Array(n + 1), R = [];
+        for (let i = 0; i <= n; ++i) {
+            const r = oneMeasure.positionToRectangle(i);
+            X[i] = r.x;
+            const last = R.length ? R[R.length - 1] : null;
+            if (!last || Math.abs(r.y - last.y) > 0.5) {
+                if (last)
+                    last.c1 = i;
+                R.push({ y: r.y, h: r.height, c0: i, c1: n, x0: r.x, x1: r.x });
+            }
+        }
+        for (let k = 0; k < R.length; ++k) {
+            const v = R[k];
+            const lastChar = Math.max(v.c0, v.c1 - 1);
+            if (k === R.length - 1)
+                v.x1 = X[n];
+            else if (/\s/.test(oneMeasure.text[lastChar]))
+                v.x1 = X[lastChar]; // a row ends after its last letter, not after the space that wraps it
+            else
+                v.x1 = X[lastChar] + Math.max(1, X[lastChar] - (lastChar > v.c0 ? X[lastChar - 1] : X[lastChar] - mainSize * 0.5));
+            for (let i = v.c0; i < v.c1; ++i)
+                v.x0 = Math.min(v.x0, X[i]);
+            if (k < R.length - 1)
+                v.h = R[k + 1].y - v.y;
+        }
+        oneXs = X;
+        oneRows = n ? R : [];
+    }
+    // How far the light is on a row (an x), for the letters lit so far.
+    function oneEdge(k) {
+        const v = oneRows[k];
+        if (!v)
+            return 0;
+        const pos = oneLineLit * oneMeasure.text.length;
+        if (pos >= v.c1)
+            return v.x1;
+        if (pos <= v.c0)
+            return v.x0;
+        const i = Math.floor(pos);
+        const a = oneXs[i], b = i + 1 < v.c1 ? oneXs[i + 1] : v.x1;
+        return Math.min(v.x1, a + Math.max(0, b - a) * (pos - i));
+    }
+    Item { // the lit copy, cut row by row
+        visible: root.oneLit && !root.marker && root.oneWrap && root.oneRows.length > 0
+        width: root.width
+        height: root.height
+        layer.enabled: visible
+        layer.textureSize: Qt.size(Math.ceil(width * root.texScale), Math.ceil(height * root.texScale))
+        layer.effect: ShaderEffect {
+            readonly property var maskSource: oneMask
+            fragmentShader: "qrc:/shaders/alphamask.frag.qsb"
+        }
+        Line {
+            height: root.height
+            el: { const l = root.line(root.currentLine, root.mainSize, root.raw("karaokeColor"), "none"); return l; }
+        }
+    }
+    Item {
+        id: oneMask
+        visible: false
+        width: root.width
+        height: root.height
+        layer.enabled: root.oneWrap && root.highlight !== "none" && !root.marker
+        layer.textureSize: Qt.size(Math.ceil(width * root.texScale), Math.ceil(height * root.texScale))
+        Repeater {
+            model: root.oneRows.length
+            Rectangle {
+                required property int index
+                readonly property var r: root.oneRows[index]
+                x: r.x0 - 2
+                y: root.oneTop + r.y
+                width: Math.max(0, root.oneEdge(index) - r.x0 + (root.oneEdge(index) >= r.x1 ? 4 : 2))
+                height: r.h
+                color: "white"
+            }
         }
     }
 

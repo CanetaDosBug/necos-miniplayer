@@ -29,7 +29,8 @@ spacing, off-center content, overlapping controls and text boxes too short for t
 Built-in templates should:
 
 - pass the linter;
-- fit a 390 × 264 canvas, so they preview at 1:1 in the gallery;
+- fit a 390 × 264 canvas (a slim bar for the edge of the screen, up to 96 wide, may be 360 tall),
+  so they preview at 1:1 in the gallery;
 - use only the bundled fonts (Adwaita Sans, Adwaita Mono, Fantasque Sans Mono, Noto Serif) or no
   font at all;
 - look good with and without album art, and with long titles (they scroll);

@@ -93,6 +93,31 @@ TestCase {
         verify(lyricsOf(card).currentLine.length > 0);
     }
 
+    // "For a moment when the song changes": there with the first song, gone after a while, back
+    // with the next song and while the mouse is over the player.
+    function test_songChangeShowsForAMoment() {
+        const skin = { canvas: { width: 200, height: 60 }, elements: [
+            { type: "text", name: "Title card", x: 10, y: 10, w: 180, h: 30, props: { text: "{title}" }, show: "songchange" }] };
+        const r = createTemporaryObject(rendererComp, tc, { skin: skin, forceDemo: true });
+        const host = r.hostAt(0);
+        verify(host.shownNow, "shown with the first song");
+        host.songMomentMs = 150;
+        tryVerify(() => !host.shownNow, 3000, "gone after a while");
+        tryVerify(() => !host.visible, 3000, "faded out");
+        r.now.act("next");
+        verify(host.shownNow, "back with the next song");
+        tryVerify(() => !host.shownNow, 3000);
+        r.hovered = true;
+        verify(host.shownNow, "the mouse brings it back");
+        r.hovered = false;
+        verify(!host.shownNow);
+        // In the editor it is always there, to be placed.
+        const ed = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(JSON.stringify(skin)), editMode: true });
+        ed.hostAt(0).songMomentMs = 1;
+        wait(50);
+        verify(ed.hostAt(0).shownNow);
+    }
+
     // "Tint with album colors": colorful colors turn toward the album's hue; grays and players
     // without the setting don't change.
     function test_albumTintTurnsColors() {

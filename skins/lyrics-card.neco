@@ -7,7 +7,8 @@
   "description": "Sing along: the lyrics of the song like a lyric sheet over its blurred album art, lighting up as they are sung. Turn lyrics on in Settings → Music.",
   "tags": [
    "chill",
-   "minimal"
+   "minimal",
+   "lyrics"
   ]
  },
  "canvas": {

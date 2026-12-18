@@ -68,7 +68,9 @@ private slots:
             QVERIFY2(!map.value("description").toString().isEmpty(), qPrintable(id));
             QVERIFY2(!map.value("tags").toStringList().isEmpty(), qPrintable(id));
             const auto canvas = obj.value("canvas").toObject();
-            QVERIFY2(canvas.value("width").toInt() <= 390 && canvas.value("height").toInt() <= 264, qPrintable(id));
+            // (a slim bar for the edge of the screen may stand taller: the gallery still shows it at 1:1)
+            const int cw = canvas.value("width").toInt(), ch = canvas.value("height").toInt();
+            QVERIFY2((cw <= 390 && ch <= 264) || (cw <= 96 && ch <= 360), qPrintable(id));
             // The gallery sorts players by their real shape ("Square & tall").
             QCOMPARE(map.value("width").toDouble(), canvas.value("width").toDouble());
             QCOMPARE(map.value("height").toDouble(), canvas.value("height").toDouble());

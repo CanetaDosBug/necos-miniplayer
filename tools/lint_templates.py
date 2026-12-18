@@ -12,7 +12,8 @@ It looks for what is easy to get wrong when placing elements by hand:
   * controls overlapping each other, elements leaving the canvas, volume sliders that open
     outside the panel;
   * no room around the panel for its glow/shadow;
-  * canvas too big to preview at 1:1 in the gallery; fonts that are not bundled.
+  * canvas too big to preview at 1:1 in the gallery (390 × 264, or 96 × 360 for a slim edge bar);
+    fonts that are not bundled.
 """
 import json
 import math
@@ -23,6 +24,9 @@ BUNDLED_FONTS = {"", "Adwaita Sans", "Adwaita Mono", "Fantasque Sans Mono", "Not
                  "Fredoka", "Pacifico", "Quicksand", "Manrope", "Orbitron", "Press Start 2P"}
 CONTENT = {"text", "lyrics", "cover", "progress", "button", "volume", "visualizer", "orb", "liquid"}
 MAX_W, MAX_H = 390, 264
+# A slim bar for the edge of the screen lives on its length: it may stand taller, up to what the
+# gallery still shows at 1:1 (it only shrinks players over 480 × 360).
+SLIM_W, SLIM_MAX_H = 96, 360
 MIN_PAD = 16          # content to a straight panel edge
 CURVE_PAD = 12        # content to a curved or notched edge (valleys, arcs, cut corners)
 MIN_OUTER = 6         # panel to canvas edge (glow room)
@@ -46,6 +50,7 @@ EXEMPT = {
     "chrome-y2k": {"Holo aura"},                # the liquid glow around the chrome body
     "neon-alley": {"Night"},                    # the shade over the photo, as big as it
     "living-cover": {"Album art"},              # the art is the left half of the card, edge to edge
+    "lyric-notebook": {"Underline"},            # the pen underline is the song's progress, right under the title
 }
 # Content that is meant to sit lower or higher than the middle (scenery takes part of the panel).
 NOT_CENTERED = {
@@ -73,6 +78,8 @@ SCENES = {
     "midnight": "a building standing on its street: the door and the curb are at the bottom of the night",
     "ocean": "a porthole and a life ring on a ship's wall, the brass plate under them",
     "matcha": "a tea tin under its lid: the seam fills in as the song plays, the controls are printed on the label",
+    "neco-says": "a comic panel: Neco, its speech bubble and a caption box, each on its own over the wallpaper",
+    "edge-ticker": "a ticker under its glass bell and the tape it prints hanging below: the print runs along the narrow strip",
 }
 # Compact players: an even ring of 8px around the content looks right at that size.
 COMPACT_PAD = {"tiny-pill": 8, "mini-bubble": 6}
@@ -255,8 +262,10 @@ def lint(path):
     problems = []
     canvas = skin["canvas"]
     W, H = canvas["width"], canvas["height"]
-    if W > MAX_W or H > MAX_H:
-        problems.append(f"canvas {W}×{H} is larger than {MAX_W}×{MAX_H} (won't preview at 1:1)")
+    slim = W <= SLIM_W and H <= SLIM_MAX_H
+    if (W > MAX_W or H > MAX_H) and not slim:
+        problems.append(f"canvas {W}×{H} is larger than {MAX_W}×{MAX_H} (won't preview at 1:1; a slim bar up to {SLIM_W} wide "
+                        f"may be {SLIM_MAX_H} tall)")
     # props/fx/react/anim are objects: anything else is dropped when the app loads the template
     # (a liquid's "react" swell is a prop, not the element-level reaction).
     for e in skin["elements"]:
@@ -315,7 +324,8 @@ def check(els, CW, CH, sid, skin, designed):
         # is the main picture does.
         block = [e for e in els if (e["type"] in CONTENT and (e["name"] not in exempt or e["type"] == "liquid"))
                  or (e["type"] == "frame" and e is not panel_el and e["name"] not in exempt)]
-        always = [rect(e) for e in block if e.get("show", "always") != "hover" and inside(rect(e))]
+        # (what only shows on hover or for a moment when the song changes doesn't count)
+        always = [rect(e) for e in block if e.get("show", "always") not in ("hover", "songchange") and inside(rect(e))]
         if always and sid not in NOT_CENTERED:
             top = min(r[1] for r in always) - panel[1]
             bottom = panel[3] - max(r[3] for r in always)

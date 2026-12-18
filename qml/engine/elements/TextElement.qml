@@ -102,6 +102,12 @@ ElementBase {
         return str;
     }
 
+    // Typing a text that wraps: the letters still to come take their room already (unseen), so a
+    // word never jumps to the next row halfway through.
+    readonly property bool typingRows: moving && transition === "typewriter" && overflowMode === "wrap"
+    function escaped(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>"); }
+    readonly property string typedRich: typingRows ? escaped(shownStr) + "<font color=\"#00000000\">" + escaped(str.slice(shownStr.length)) + "</font>" : ""
+
     TextMetrics { id: appFont } // its font is the app font (Qt.application.font is gone in Qt 6)
 
     FontLoader {
@@ -134,7 +140,8 @@ ElementBase {
         y: root.height
         width: root.scrolling ? implicitWidth : root.width
         height: root.height
-        text: root.shownStr
+        text: root.typingRows ? root.typedRich : root.shownStr
+        textFormat: root.typingRows ? Text.StyledText : Text.AutoText
         // While the letters wave in, they are drawn one by one below instead.
         visible: !(root.moving && root.transition === "wave")
         color: root.v("color")

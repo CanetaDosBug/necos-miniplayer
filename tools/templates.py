@@ -5,7 +5,8 @@
 
 Layout rules (checked by lint_templates.py): content keeps >= 16 px from its panel's edge (20+
 for bumpy shapes like clouds), panels keep 10 px around them for their glow, text boxes are tall
-enough for their font, controls never overlap, and canvases fit the gallery at 1:1 (390 × 264).
+enough for their font, controls never overlap, and canvases fit the gallery at 1:1 (390 × 264, or
+96 × 360 for a slim bar that stands on the edge of the screen).
 """
 import json
 import os
@@ -115,6 +116,7 @@ def cw(small=28, big=36, gap=6):
 
 
 T = []
+SCALE_LATER = []  # objects defined further down that scale as a whole (see make_scale)
 
 
 def skin(id_, name, desc, tags, w, h, els, window=None, assets=None):
@@ -1172,7 +1174,7 @@ skin("album-card", "Seven-Inch Single", "A kraft paper sleeve with the record ha
 # Sing along: synced lyrics scrolling over the blurred album art; the line being sung
 # lights up word by word. The song itself is a small header, the controls a single button.
 skin("lyrics-card", "Lyrics Card", "Sing along: the lyrics of the song like a lyric sheet over its blurred album art, lighting up as they are sung. Turn lyrics on in Settings → Music.",
-     ["chill", "minimal"], 380, 240, [
+     ["chill", "minimal", "lyrics"], 380, 240, [
     frame("Card", 10, 10, 360, 220, shape="rect", radius=26, fillType="cover", fillBlur=0.95, fillDim=0.58, stroke="auto:light/22",
           strokeWidth=1, fx={"glow": 0.45, "glowColor": "#aa000000", "shadowY": 6}),
     cover("Album art", 26, 26, 46, 46, shape="rounded", radius=11, placeholder="auto:main", fx={"glow": 0.35, "glowColor": "auto:dark/90", "shadowY": 2}),
@@ -2308,7 +2310,7 @@ for _id in ["living-cover", "frosted-glass"]:
     data["window"]["minHeight"] = data["canvas"]["height"]
 # Objects: they scale as a whole
 for _id in ["matcha", "midnight", "night-drive", "ocean", "prism", "rgb-gamer", "sakura", "spooky", "strawberry-milk", "school-binder", "aero-glass", "album-card", "aurora", "bubblegum", "clean-card", "cyber-glitch", "glossy-blue", "lakeside", "cassette", "jelly", "lava-lamp", "polaroid", "kitty-window", "pulse", "retro-radio", "sky-gadget", "glossy-green",
-            "pocket-mp3", "cd-player", "chrome-y2k", "glitter-profile", "bass-orb", "neon-alley"]:
+            "pocket-mp3", "cd-player", "chrome-y2k", "glitter-profile", "bass-orb", "neon-alley"] + SCALE_LATER:
     make_scale(_id)
 
 

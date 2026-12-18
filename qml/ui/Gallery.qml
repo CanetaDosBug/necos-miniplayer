@@ -29,6 +29,7 @@ Item {
         { id: "retro", label: qsTr("Retro") },
         { id: "aero", label: qsTr("Aero & glossy") },
         { id: "chill", label: qsTr("Chill") },
+        { id: "lyrics", label: qsTr("Lyrics") },
         { id: "upright", label: qsTr("Square & tall") }
     ]
     readonly property var shown: {

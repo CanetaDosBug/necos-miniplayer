@@ -48,7 +48,25 @@ Item {
         || (showMode === "playing" && !!now && now.playing)
         || (showMode === "paused" && !!now && !now.playing)
         || (showMode === "hover" && hovered)
-        || (showMode === "nothover" && !hovered))
+        || (showMode === "nothover" && !hovered)
+        || (showMode === "songchange" && (songMoment || hovered || preview)))
+    // "When the song changes": a few seconds with every new song (and the first one), like the
+    // title card a music video or a karaoke screen opens with. The mouse brings it back.
+    property int songMomentMs: 6000
+    property bool songMoment: showMode === "songchange"
+    Timer {
+        id: songMomentTimer
+        running: host.showMode === "songchange"
+        interval: host.songMomentMs
+        onTriggered: host.songMoment = false
+    }
+    Connections {
+        target: host.showMode === "songchange" ? host.now : null
+        function onTrackSerialChanged() {
+            host.songMoment = true;
+            songMomentTimer.restart();
+        }
+    }
     property real showFactor: shownNow ? 1 : 0
     Behavior on showFactor { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 

@@ -88,10 +88,46 @@ Item {
     readonly property real litPos: lights ? lyr.litPosition(item, clock, text.length) : 0
     readonly property bool done: litPos >= text.length
     readonly property bool partial: litPos > 0 && !done
-    // A sung line goes back to the sung color once it has moved up.
-    readonly property real litTarget: !lights || litPos <= 0 ? 0 : d < 0 && clock >= item.sweepEnd ? 0 : 1
+    // Part of the line lit, but where the letters are isn't known yet (just laid out): nothing is
+    // lit until the mask can cut it, instead of the whole line flashing for a frame.
+    readonly property bool cuttable: !partial || mask.layer.enabled
+    // A sung line goes back to the sung color once it has moved up (a highlighter mark stays,
+    // like on paper).
+    readonly property bool marker: lyr.marker
+    readonly property real litTarget: !lights || litPos <= 0 ? 0 : d < 0 && clock >= item.sweepEnd && !marker ? 0 : 1
     property real litOpacity: litTarget
     Behavior on litOpacity { enabled: lyr.animated; NumberAnimation { duration: lyr.highlight === "line" ? 160 : 300; easing.type: Easing.OutCubic } }
+
+    // The highlighter: a band of the sung color behind the words, swept like the light.
+    readonly property real markPad: Math.max(1, Math.round(lyr.mainSize * 0.14))
+    Item {
+        id: markBox
+        width: line.width
+        height: line.height
+        visible: line.marker && line.lights && line.litPos > 0 && line.litOpacity > 0.003 && !line.isGap && line.cuttable
+        opacity: line.litOpacity
+        layer.enabled: visible && line.partial && mask.layer.enabled
+        layer.textureSize: litBox.layer.textureSize
+        layer.effect: ShaderEffect {
+            readonly property var maskSource: mask
+            fragmentShader: "qrc:/shaders/alphamask.frag.qsb"
+        }
+        Repeater {
+            model: line.marker ? line.vlines.length : 0
+            Rectangle {
+                required property int index
+                readonly property var v: line.vlines[index] || ({ y: 0, h: 0, x0: 0, x1: 0 })
+                readonly property real rowH: index < line.vlines.length - 1 ? v.h : Math.max(v.h, line.height - v.y)
+                x: v.x0 - line.markPad
+                width: v.x1 - v.x0 + 2 * line.markPad
+                // From about the middle of the small letters to just under the line they sit on.
+                y: v.y + rowH * 0.24
+                height: rowH * 0.66
+                radius: Math.min(3, height / 4)
+                color: line.lyr.litColor
+            }
+        }
+    }
 
     Text {
         id: base
@@ -206,7 +242,7 @@ Item {
         id: litBox
         width: line.width
         height: line.height
-        visible: line.lights && line.litPos > 0 && line.litOpacity > 0.003 && !line.isGap
+        visible: !line.marker && line.lights && line.litPos > 0 && line.litOpacity > 0.003 && !line.isGap && line.cuttable
         opacity: line.litOpacity
         layer.enabled: visible && line.partial && mask.layer.enabled
         layer.textureSize: Qt.size(Math.ceil(width * line.lyr.texScale * line.scale), Math.ceil(height * line.lyr.texScale * line.scale))
@@ -265,10 +301,11 @@ Item {
                 // its time is up, not half.
                 readonly property real soft: Math.min(line.feather, Math.max(0.5, (v.x1 - raw) * 1.5))
                 readonly property real edge: v.x0 - soft / 2 + (raw - v.x0) / span * (span + soft)
-                x: v.x0 - line.feather
+                readonly property real reach: line.marker ? Math.max(line.feather, line.markPad) : line.feather
+                x: v.x0 - reach
                 y: index === 0 ? 0 : v.y
                 height: index === line.vlines.length - 1 ? line.height - y : v.y + v.h - y
-                width: whole ? span + 2 * line.feather : here ? Math.max(0, edge + soft / 2 - x) : 0
+                width: whole ? span + 2 * reach : here ? Math.max(0, edge + soft / 2 - x) : 0
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: "white" }
