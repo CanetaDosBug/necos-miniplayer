@@ -362,28 +362,59 @@ def synth_grid(w, h, r, inset=2.0):
     segs = [clip(0, y, w, y) for y in (h * 0.09, h * 0.24, h * 0.45, h * 0.78)]
     segs += [clip(w / 2 + i * 16, 0, w / 2 + i * 60, h) for i in range(-11, 12)]
     return " ".join("M%.1f %.1f L%.1f %.1f" % (a[0], a[1], b[0], b[1]) for a, b in filter(None, segs))
-skin("synthwave", "Synthwave", "An 80s sunset: magenta skies, a sliced sun setting behind a glowing grid.",
+# The sky low down, where the sun is sliced (as it comes out on screen, the horizon's glow included):
+# the slices are painted in it, so they read as the sky showing through.
+SKY_LOW = ("#ff57185a", "#ff8e256d")
+SW_SKY = ("#ff170a2e", "#ff4a1259", "#ffa8295f")
+
+
+def sun_slices(size, cuts):
+    """Bars across a disc of `size`, each as wide as the disc at its rows (in the disc's own rows,
+    starting at the first cut)."""
+    r, top = size / 2, cuts[0][0]
+
+    def half(y):
+        return max(0.0, r * r - (y - r) ** 2) ** 0.5
+
+    d = []
+    for a, b in cuts:
+        w = max(half(a), half(b)) + 1
+        d.append("M%.2f %g H%.2f V%g H%.2f Z" % (r - w, a - top, r + w, b - top, r - w))
+    return " ".join(d)
+
+
+SUN = (26, 30, 112)   # the sun (the album art): left, top, size
+SUN_CUTS = [(62, 65), (72, 76), (83, 88), (95, 101)]   # slices, in the sun's own rows
+SUN_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1">'
+           '<stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ff4f8b"/></linearGradient></defs>'
+           '<rect width="100" height="100" fill="url(#s)"/></svg>')
+# The album art is the sun: round, sliced like the 80s sun with the sky showing through, warmed
+# toward its bottom and setting behind the glowing grid.
+_cut_top, _cut_bottom = SUN[1] + SUN_CUTS[0][0], SUN[1] + SUN_CUTS[-1][1]
+skin("synthwave", "Synthwave", "An 80s sunset: the album art is the sliced sun, setting behind a glowing grid under a magenta sky.",
      ["retro", "futuristic"], 388, 176, [
-    frame("Sky", 10, 10, 368, 156, shape="rect", radius=20, fillType="linear", angle=180, fill="#ff170a2e", fill2="#ff4a1259",
-          fill3="#ffa8295f", stroke="#55ff4fd8", strokeWidth=1.5, fx={"glow": 0.4, "glowColor": "#99ff4fd8"}),
-    frame("Sun", 282, 60, 80, 80, shape="custom", path=sun_path([(56, 60), (66, 71), (76, 82.5), (87, 94)]), viewBox="0 0 100 100",
-          fillType="linear", angle=180, fill="#ffffe066", fill2="#ffff4f8b", strokeType="none",
-          fx={"glow": 0.5, "glowColor": "#aaff7a59"}, react={"source": "bass", "scale": 0.04}),
+    frame("Sky", 10, 10, 368, 156, shape="rect", radius=20, fillType="linear", angle=180, fill=SW_SKY[0], fill2=SW_SKY[1],
+          fill3=SW_SKY[2], stroke="#55ff4fd8", strokeWidth=1.5, fx={"glow": 0.4, "glowColor": "#99ff4fd8"}),
+    cover("Album art", SUN[0], SUN[1], SUN[2], SUN[2], shape="circle", transition="fade", placeholder="#ffff9a5c", placeholderImage="asset:sun",
+          fx={"glow": 0.5, "glowColor": "#aaff7a59", "blur": 16}, react={"source": "bass", "scale": 0.03}),
+    frame("Sun warmth", SUN[0], SUN[1], SUN[2], SUN[2], shape="circle", fillType="linear", angle=180, fill="#00ffe066", fill2="#8cff4f8b",
+          strokeType="none", react={"source": "bass", "scale": 0.03}),
+    frame("Sun slices", SUN[0], _cut_top, SUN[2], _cut_bottom - _cut_top, shape="custom", path=sun_slices(SUN[2], SUN_CUTS),
+          viewBox="0 0 %g %g" % (SUN[2], _cut_bottom - _cut_top), fillType="linear", angle=180, fill=SKY_LOW[0], fill2=SKY_LOW[1],
+          strokeType="none"),
     frame("Ground", 10, 132, 368, 34, shape="rect", radius=20, corners=[0, 0, 20, 20], fillType="linear", angle=180,
           fill="#ff2a0a3d", fill2="#ff12041f", strokeType="none"),
     frame("Grid", 10, 133, 368, 33, shape="custom", path=synth_grid(368, 33, 20), viewBox="0 0 368 33", fillType="none",
           stroke="#66ff4fd8", strokeWidth=1),
     frame("Horizon", 10, 131, 368, 2, shape="rect", radius=0, fillType="solid", fill="#ffff4fd8", strokeType="none",
           fx={"glow": 0.6, "glowColor": "#ffff4fd8"}, react={"source": "bass", "glow": 0.4}),
-    cover("Album art", 30, 31, 80, 80, shape="rounded", radius=0, borderWidth=2, borderColor="#ffff4fd8", placeholder="#ff3d1659",
-          fx={"glow": 0.45, "glowColor": "#ccff4fd8"}),
-    text("Title", 126, 26, 146, 27, "{title}", font=SCRIPT, size=16, color="#fffff0fa",
+    text("Title", 160, 28, 202, 27, "{title}", font=SCRIPT, size=17, color="#fffff0fa",
          fx={"glow": 0.35, "glowColor": "#ccff4fd8"}),
-    text("Artist", 126, 53, 146, 14, "{artist}", font=TECH, size=10, weight="600", uppercase=True, spacing=2, color="#ff5ff2ff"),
-    progress("Progress", 126, 73, 146, 8, style="glow", thickness=3, color="#ff5ff2ff", color2="#ffff4fd8", track="#2a5ff2ff", knob=False),
-    *controls(126, 87, "#ffffd6f5", play_bg="#ffff4fd8", play_color="#ffffffff", small=24, big=28, fx={"glow": 0.4, "glowColor": "#ccff4fd8"}),
-    button("Like", 238, 89, 24, "like", style="plain", color="#ffffd6f5", activeColor="#ffff4fd8"),
-])
+    text("Artist", 160, 55, 202, 14, "{artist}", font=TECH, size=10, weight="600", uppercase=True, spacing=2, color="#ff5ff2ff"),
+    progress("Progress", 160, 77, 202, 8, style="glow", thickness=3, color="#ff5ff2ff", color2="#ffff4fd8", track="#2a5ff2ff", knob=False),
+    *controls(160, 91, "#ffffd6f5", play_bg="#ffff4fd8", play_color="#ffffffff", small=24, big=28, fx={"glow": 0.4, "glowColor": "#ccff4fd8"}),
+    button("Like", 338, 93, 24, "like", style="plain", color="#ffffd6f5", activeColor="#ffff4fd8"),
+], window={"songChange": "colorwave", "songChangeColor": "#ffff4fd8", "songChangeStrength": 0.5}, assets={"sun": svg_uri(SUN_SVG)})
 
 # 10 ─ Aurora (a strip of northern night: the lights are the visualizer) ─────────────────────
 # Green curtains dance over the hills to the music; the lit window of the cabin plays and pauses.
@@ -1075,7 +1106,7 @@ skin("album-card", "Seven-Inch Single", "A kraft paper sleeve with the record ha
 # Lyrics Card (resizes freely) ─────────────────────────────────────────────────────────────
 # Sing along: synced lyrics scrolling over the blurred album art; the line being sung
 # lights up word by word. The song itself is a small header, the controls a single button.
-skin("lyrics-card", "Lyrics Card", "Sing along: the lyrics of the song over its blurred album art, lighting up as they are sung. Turn lyrics on in Settings → Music.",
+skin("lyrics-card", "Lyrics Card", "Sing along: the lyrics of the song like a lyric sheet over its blurred album art, lighting up as they are sung. Turn lyrics on in Settings → Music.",
      ["chill", "minimal"], 380, 240, [
     frame("Card", 10, 10, 360, 220, shape="rect", radius=26, fillType="cover", fillBlur=0.95, fillDim=0.58, stroke="auto:light/22",
           strokeWidth=1, fx={"glow": 0.45, "glowColor": "#aa000000", "shadowY": 6}),
@@ -1084,9 +1115,11 @@ skin("lyrics-card", "Lyrics Card", "Sing along: the lyrics of the song over its 
     text("Artist", 84, 50, 206, 18, "{artist}", size=12, font=GROTESK, color="auto:light/75"),
     button("Play / pause", 318, 31, 36, "playpause", style="circle", bg="#ffffffff", color="auto:dark",
            fx={"glow": 0.3, "glowColor": "#66000000"}),
-    lyrics("Lyrics", 26, 84, 328, 104, linesBefore=1, linesAfter=2, font=GROTESK, size=20, weight="700", color="#a6ffffff",
-           otherColor="#59ffffff", otherScale=0.7, align="center", overflow="wrap", focus="upper", lineSpacing=0.3,
-           highlight="auto", karaokeColor="#ffffffff"),
+    # A lyric sheet, not a stage: every line the same size, flush left on the art's edge, the line
+    # being sung in full white as it is sung, the ones to come dimmer and the ones gone dimmer still.
+    lyrics("Lyrics", 26, 86, 328, 102, linesBefore=1, linesAfter=2, font=GROTESK, size=17, weight="700", color="#b3ffffff",
+           otherColor="#66ffffff", pastColor="#40ffffff", otherScale=1, align="left", overflow="wrap", focus="upper", lineSpacing=0.3,
+           distanceDim=0.3, highlight="auto", karaokeColor="#ffffffff"),
     progress("Progress", 32, 200, 316, 14, style="line", thickness=3, color="auto:light", color2="auto:light", track="auto:light/20",
              knob=True, knobColor="#ffffffff", knobSize=1.2),
 ], window={"songChange": "pulse", "songChangeStrength": 0.6})
@@ -1394,22 +1427,30 @@ skin("aero-glass", "Sky Dock", "A glass shelf floating in a summer sky: the albu
 ], window={"chrome": "never", "songChange": "shine", "clickEffect": "glow", "clickColor": "#ccffffff"}, assets={"sky": photo("aero-sky-wide.jpg")})
 
 # 38 ─ Sky Gadget (portrait) ────────────────────────────────────────────────────────────────
-skin("sky-gadget", "Sky Gadget", "A desktop gadget from the Aero days: blue sky, rising bubbles and frosted glass.",
+# A desktop gadget from the Aero days: the album art is the sun in its blue sky, with a soft corona
+# and the song's progress running round it like the sun's path; the song and the controls are on
+# a frosted strip below.
+skin("sky-gadget", "Sky Gadget", "A desktop gadget from the Aero days: the album art is the sun in a blue sky, the song's progress runs round it, and the song is on frosted glass below.",
      ["aero", "cute"], 220, 264, [
     frame("Gadget", 10, 10, 200, 244, shape="rect", radius=18, fillType="image", fillImage="asset:sky", fillBlur=0, fillDim=0,
           stroke="#e6ffffff", strokeWidth=2, gloss=0.3, glossSize=0.28, bevel=0.35, bevelSize=6, fx=AERO_SHADOW),
-    particles("Bubbles", 20, 24, 180, 210, kind="bubbles", color="#b3ffffff", direction="up", rate=2, size=10, speed=18, beatBurst=True, burstCount=3),
-    cover("Album art", 54, 26, 112, 112, shape="rounded", radius=12, gloss=0.6, borderWidth=2, borderColor="#e6ffffff", placeholder="#ff58a8f0",
-          fx={"glow": 0.35, "glowColor": "#66002a55", "blur": 12, "shadowY": 4}),
-    frame("Frosted strip", 22, 146, 176, 92, shape="rect", radius=12, fillType="linear", angle=180, fill="#99ffffff", fill2="#66ffffff",
+    frame("Corona", 54, 22, 112, 112, shape="circle", fillType="radial", fill="#b3fffbe6", fill2="#00fff3c4", strokeType="none"),
+    progress("Sun path", 60, 28, 100, 100, style="ring", thickness=2.5, color="#f2ffffff", track="#47ffffff", knob=False),
+    cover("Album art", 70, 38, 80, 80, shape="circle", borderWidth=2, borderColor="#ccfffbe8", transition="fade", placeholder="#ffffd77a",
+          placeholderImage="asset:sun",
+          fx={"glow": 0.55, "glowColor": "#ccffe9a8", "blur": 16}),
+    frame("Frosted strip", 22, 140, 176, 98, shape="rect", radius=12, fillType="linear", angle=180, fill="#99ffffff", fill2="#66ffffff",
           stroke="#b3ffffff", strokeWidth=1, gloss=0.35, glossSize=0.32, innerGlow=0.3),
     text("Title", 32, 152, 156, 20, "{title}", font=AERO, size=15, weight="700", align="center", color="#ff123a66"),
-    text("Artist", 32, 171, 156, 16, "{artist}", font=AERO, size=11, align="center", color="#ff3a5f86"),
-    progress("Progress", 36, 192, 148, 8, style="line", thickness=4, color="#ff2f8ff0", color2="#ff2f8ff0", track="#332f6fa0", knob=False),
-    button("Previous", 64, 209, 22, "previous", style="plain", color="#ff1e4f86"),
-    button("Play / pause", 96, 204, 28, "playpause", style="glossy", bg="#ff2a8cf0", color="#ffffffff", iconScale=0.5),
-    button("Next", 134, 209, 22, "next", style="plain", color="#ff1e4f86"),
-], window={"songChange": "shine", "clickEffect": "sparkles", "clickColor": "#ffffffff"}, assets={"sky": photo("aero-sky-tall.jpg")})
+    text("Artist", 32, 172, 156, 16, "{artist}", font=AERO, size=11, align="center", color="#ff3a5f86"),
+    button("Previous", 64, 201, 22, "previous", style="plain", color="#ff1e4f86"),
+    button("Play / pause", 96, 196, 28, "playpause", style="glossy", bg="#ff2a8cf0", color="#ffffffff", iconScale=0.5),
+    button("Next", 134, 201, 22, "next", style="plain", color="#ff1e4f86"),
+], window={"songChange": "shine", "clickEffect": "sparkles", "clickColor": "#ffffffff"},
+   assets={"sky": photo("aero-sky-tall.jpg"), "sun": svg_uri(
+       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="s" cx="0.42" cy="0.38" r="0.7">'
+       '<stop offset="0" stop-color="#fffdf2"/><stop offset="0.6" stop-color="#ffe9a3"/><stop offset="1" stop-color="#ffc95c"/>'
+       '</radialGradient></defs><rect width="100" height="100" fill="url(#s)"/></svg>')})
 
 # 39 ─ Aero Meadow ──────────────────────────────────────────────────────────────────────────
 skin("aero-meadow", "Aero Meadow", "A silver media window looking out on a green meadow, with music notes floating up.",
@@ -1844,25 +1885,34 @@ skin("night-drive", "Highway Exit", "An exit sign over the highway at night: the
      assets={"exit-arrow": svg_uri(EXIT_ARROW)})
 
 # 52 ─ Neon Alley (a street of neon signs) ─────────────────────────────────────────────────
-NA_PINK = "#ffff3d8f"
-skin("neon-alley", "Neon Alley", "A street of neon signs on a warm night, the song written in glowing script.",
+# A street of neon signs on a warm night, and one more sign hung among them: the song, in a pink
+# script tube on a dark board slung from two wires, the artist on a small cyan sign under it.
+NA_PINK, NA_CYAN = "#ffff3d8f", "#ff7af7ff"
+NA_WIRE = dict(shape="rect", radius=1, fillType="solid", fill="#cc0a0608", strokeType="none")
+skin("neon-alley", "Neon Alley", "A street of neon signs on a warm night, and the song hung among them as one more sign, glowing pink.",
      ["chill", "retro"], 320, 236, [
-    frame("Street", 10, 10, 300, 216, shape="rect", radius=20, fillType="image", fillImage="asset:alley", fillBlur=0, fillDim=0.08,
+    frame("Street", 10, 10, 300, 216, shape="rect", radius=20, fillType="image", fillImage="asset:alley", fillBlur=0, fillDim=0.18,
           stroke="#55ff4f9a", strokeWidth=1, fx={"glow": 0.4, "glowColor": "#77ff3d8f", "blur": 16, "shadowY": 4}),
-    frame("Night", 10, 10, 300, 216, shape="rect", radius=20, fillType="linear", angle=180, fill="#00080410", fill2="#40080410",
+    frame("Night", 10, 10, 300, 216, shape="rect", radius=20, fillType="linear", angle=180, fill="#00080410", fill2="#59080410",
           fill3="#f2080410", strokeType="none"),
-    cover("Album art", 26, 26, 64, 64, shape="rounded", radius=10, borderWidth=2, borderColor="#ccffffff", placeholder="#ff4a1030",
+    frame("Left wire", 56, 10, 2, 74, **NA_WIRE),
+    frame("Right wire", 262, 10, 2, 74, **NA_WIRE),
+    frame("Sign board", 30, 82, 260, 56, shape="rect", radius=10, fillType="solid", fill="#e6120810", stroke="#ff2a1420", strokeWidth=2,
           fx={"glow": 0.4, "glowColor": "#99000000", "blur": 10, "shadowY": 3}),
-    text("Title", 26, 118, 268, 38, "{title}", font=SCRIPT, size=21, color="#fffff0f6", transition="blur",
+    frame("Sign tube", 36, 88, 248, 44, shape="rect", radius=7, fillType="none", stroke=NA_PINK, strokeWidth=2,
+          fx={"glow": 0.6, "glowColor": "#ddff3d8f", "blur": 8}, anim={"type": "breathe", "speed": 0.3, "amount": 0.1}),
+    text("Title", 46, 91, 228, 38, "{title}", font=SCRIPT, size=20, align="center", color="#fffff0f6", transition="blur",
          fx={"glow": 0.7, "glowColor": "#eeff3d8f", "blur": 10}),
-    text("Artist", 26, 156, 268, 18, "{artist}", font=SOFT, size=12, weight="700", uppercase=True, spacing=2, color="#ff7af7ff",
+    frame("Small sign", 84, 144, 152, 24, shape="rect", radius=6, fillType="solid", fill="#e6120810", stroke="#cc7af7ff", strokeWidth=1.5,
+          fx={"glow": 0.45, "glowColor": "#aa00e5ff", "blur": 8}),
+    text("Artist", 90, 147, 140, 18, "{artist}", font=SOFT, size=12, weight="700", align="center", color=NA_CYAN, transition="fade",
          fx={"glow": 0.5, "glowColor": "#cc00e5ff", "blur": 6}),
-    progress("Progress", 26, 184, 150, 10, style="glow", thickness=3, color=NA_PINK, color2="#ff7af7ff", track="#26ffffff", knob=False),
-    button("Previous", 198, 178, 24, "previous", style="plain", color="#fffff0f6", hover="glow"),
-    button("Play / pause", 228, 174, 32, "playpause", style="circle", bg=NA_PINK, color="#ffffffff", iconScale=0.5,
+    progress("Progress", 26, 188, 150, 10, style="glow", thickness=3, color=NA_PINK, color2=NA_CYAN, track="#26ffffff", knob=False),
+    button("Previous", 198, 182, 24, "previous", style="plain", color="#fffff0f6", hover="glow"),
+    button("Play / pause", 228, 178, 32, "playpause", style="circle", bg=NA_PINK, color="#ffffffff", iconScale=0.5,
            fx={"glow": 0.5, "glowColor": "#ccff3d8f", "blur": 8}),
-    button("Next", 266, 178, 24, "next", style="plain", color="#fffff0f6", hover="glow"),
-], window={"songChange": "flash", "songChangeStrength": 0.5, "clickEffect": "glow", "clickColor": "#ccff3d8f"},
+    button("Next", 266, 182, 24, "next", style="plain", color="#fffff0f6", hover="glow"),
+], window={"songChange": "flicker", "songChangeStrength": 0.7, "clickEffect": "glow", "clickColor": "#ccff3d8f"},
    assets={"alley": photo("neon-street.jpg")})
 
 # 53 ─ Swiss (a poster grid) ───────────────────────────────────────────────────────────────
@@ -2132,7 +2182,8 @@ for _id in ["fluffy-cloud", "neon-hud", "aero-bubble", "lcd-deck", "lofi-cafe"]:
 for _id in ["neon-sign", "pixel-retro"]:
     make_free(_id, min_w=0.85)
 make_free("vinyl-deck", overrides={"Tonearm": {"h": "left", "v": "center"}, "Pivot": {"h": "left", "v": "center"}})
-make_free("synthwave", overrides={"Sun": {"h": "right", "v": "bottom"}, "Horizon": {"h": "stretch", "v": "bottom"},
+make_free("synthwave", overrides={**{n: {"h": "left", "v": "bottom"} for n in ("Album art", "Sun warmth", "Sun slices")},
+                                  "Horizon": {"h": "stretch", "v": "bottom"},
                                   **{n: LEFT_MID for n in ("Previous", "Play / pause", "Next", "Like")}})
 make_free("terminal", min_w=0.85, title_bar=33, overrides={"Close": LEFT_TOP, "Minimize": LEFT_TOP, "Menu": LEFT_TOP,
                                                 "Path": {"h": "center", "v": "top"}})
@@ -2149,7 +2200,6 @@ make_free("luna", title_bar=42, overrides={
 make_free("aero-meadow", min_w=0.85, overrides={"Screen": {"h": "stretch", "v": "center"}, "Status bar": {"h": "stretch", "v": "center"},
                                     "Notes": {"h": "right", "v": "center"}})
 make_free("webcore")
-make_free("neon-alley")
 make_free("swiss")
 # Taller, the lyrics get the room: the song stays at the top and the progress at the bottom.
 make_free("lyrics-card", min_w=0.85, max_w=1.8, max_h=1.5,
@@ -2162,7 +2212,7 @@ for _id in ["living-cover", "frosted-glass"]:
     data["window"]["minHeight"] = data["canvas"]["height"]
 # Objects: they scale as a whole
 for _id in ["matcha", "midnight", "night-drive", "ocean", "prism", "rgb-gamer", "sakura", "spooky", "strawberry-milk", "school-binder", "aero-glass", "album-card", "aurora", "bubblegum", "clean-card", "cyber-glitch", "glossy-blue", "lakeside", "cassette", "jelly", "lava-lamp", "polaroid", "kitty-window", "pulse", "retro-radio", "sky-gadget", "glossy-green",
-            "pocket-mp3", "cd-player", "chrome-y2k", "glitter-profile", "bass-orb"]:
+            "pocket-mp3", "cd-player", "chrome-y2k", "glitter-profile", "bass-orb", "neon-alley"]:
     make_scale(_id)
 
 

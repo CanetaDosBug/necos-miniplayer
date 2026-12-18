@@ -56,6 +56,7 @@ NOT_CENTERED = {
     "night-drive": "the road runs along the bottom of the night, under the sign",
     "spooky": "the stone stands in the grass along the bottom of the night",
     "sakura": "the fortune hangs on its string from a branch above the picture",
+    "neon-alley": "the song's sign hangs on two wires from the top of the street",
 }
 # Objects drawn as a scene (a sleeve beside its record, a machine on its stand): there is no single
 # panel that holds everything, so the panel padding and centering checks don't apply. The rest does.

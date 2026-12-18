@@ -4,7 +4,7 @@
  "meta": {
   "name": "Neon Alley",
   "author": "Neco's Miniplayer",
-  "description": "A street of neon signs on a warm night, the song written in glowing script.",
+  "description": "A street of neon signs on a warm night, and the song hung among them as one more sign, glowing pink.",
   "tags": [
    "chill",
    "retro"
@@ -34,7 +34,7 @@
     "fillType": "image",
     "fillImage": "asset:alley",
     "fillBlur": 0,
-    "fillDim": 0.08,
+    "fillDim": 0.18,
     "stroke": "#55ff4f9a",
     "strokeWidth": 1
    },
@@ -47,11 +47,7 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "stretch"
-   }
+   "click": "none"
   },
   {
    "type": "frame",
@@ -69,7 +65,7 @@
     "fillType": "linear",
     "angle": 180,
     "fill": "#00080410",
-    "fill2": "#40080410",
+    "fill2": "#59080410",
     "fill3": "#f2080410",
     "strokeType": "none"
    },
@@ -77,28 +73,71 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "stretch"
-   }
+   "click": "none"
   },
   {
-   "type": "cover",
-   "name": "Album art",
-   "x": 26,
-   "y": 26,
-   "w": 64,
-   "h": 64,
+   "type": "frame",
+   "name": "Left wire",
+   "x": 56,
+   "y": 10,
+   "w": 2,
+   "h": 74,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "shape": "rounded",
+    "shape": "rect",
+    "radius": 1,
+    "fillType": "solid",
+    "fill": "#cc0a0608",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Right wire",
+   "x": 262,
+   "y": 10,
+   "w": 2,
+   "h": 74,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 1,
+    "fillType": "solid",
+    "fill": "#cc0a0608",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Sign board",
+   "x": 30,
+   "y": 82,
+   "w": 260,
+   "h": 56,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
     "radius": 10,
-    "borderWidth": 2,
-    "borderColor": "#ccffffff",
-    "placeholder": "#ff4a1030"
+    "fillType": "solid",
+    "fill": "#e6120810",
+    "stroke": "#ff2a1420",
+    "strokeWidth": 2
    },
    "fx": {
     "glow": 0.4,
@@ -109,25 +148,53 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Sign tube",
+   "x": 36,
+   "y": 88,
+   "w": 248,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 7,
+    "fillType": "none",
+    "stroke": "#ffff3d8f",
+    "strokeWidth": 2
+   },
+   "fx": {
+    "glow": 0.6,
+    "glowColor": "#ddff3d8f",
+    "blur": 8
+   },
+   "react": {},
+   "anim": {
+    "type": "breathe",
+    "speed": 0.3,
+    "amount": 0.1
+   },
+   "show": "always",
+   "click": "none"
   },
   {
    "type": "text",
    "name": "Title",
-   "x": 26,
-   "y": 118,
-   "w": 268,
+   "x": 46,
+   "y": 91,
+   "w": 228,
    "h": 38,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "font": "Pacifico",
-    "size": 21,
+    "size": 20,
+    "align": "center",
     "color": "#fffff0f6",
     "transition": "blur",
     "text": "{title}"
@@ -140,18 +207,42 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Small sign",
+   "x": 84,
+   "y": 144,
+   "w": 152,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 6,
+    "fillType": "solid",
+    "fill": "#e6120810",
+    "stroke": "#cc7af7ff",
+    "strokeWidth": 1.5
+   },
+   "fx": {
+    "glow": 0.45,
+    "glowColor": "#aa00e5ff",
+    "blur": 8
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
   },
   {
    "type": "text",
    "name": "Artist",
-   "x": 26,
-   "y": 156,
-   "w": 268,
+   "x": 90,
+   "y": 147,
+   "w": 140,
    "h": 18,
    "rotation": 0,
    "opacity": 1,
@@ -160,9 +251,9 @@
     "font": "Quicksand",
     "size": 12,
     "weight": "700",
-    "uppercase": true,
-    "spacing": 2,
+    "align": "center",
     "color": "#ff7af7ff",
+    "transition": "fade",
     "text": "{artist}"
    },
    "fx": {
@@ -173,17 +264,13 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
    "type": "progress",
    "name": "Progress",
    "x": 26,
-   "y": 184,
+   "y": 188,
    "w": 150,
    "h": 10,
    "rotation": 0,
@@ -201,17 +288,13 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
    "type": "button",
    "name": "Previous",
    "x": 198,
-   "y": 178,
+   "y": 182,
    "w": 24,
    "h": 24,
    "rotation": 0,
@@ -227,17 +310,13 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "right",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
    "type": "button",
    "name": "Play / pause",
    "x": 228,
-   "y": 174,
+   "y": 178,
    "w": 32,
    "h": 32,
    "rotation": 0,
@@ -258,17 +337,13 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "right",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
    "type": "button",
    "name": "Next",
    "x": 266,
-   "y": 178,
+   "y": 182,
    "w": 24,
    "h": 24,
    "rotation": 0,
@@ -284,22 +359,16 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "right",
-    "v": "center"
-   }
+   "click": "none"
   }
  ],
  "window": {
-  "songChange": "flash",
-  "songChangeStrength": 0.5,
+  "songChange": "flicker",
+  "songChangeStrength": 0.7,
   "clickEffect": "glow",
   "clickColor": "#ccff3d8f",
-  "resize": "free",
-  "minWidth": 320,
-  "maxWidth": 640,
-  "minHeight": 236,
-  "maxHeight": 307
+  "resize": "scale",
+  "minWidth": 224,
+  "maxWidth": 704
  }
 }
