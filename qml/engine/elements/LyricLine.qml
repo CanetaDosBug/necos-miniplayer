@@ -109,7 +109,9 @@ Item {
         layer.enabled: visible && line.partial && mask.layer.enabled
         layer.textureSize: litBox.layer.textureSize
         layer.effect: ShaderEffect {
-            readonly property var maskSource: mask
+            // (a texture only once the mask has one: an effect that took the mask before it had
+            // its layer never sees it get one, and shows the line uncut)
+            readonly property var maskSource: mask.layer.enabled ? mask : null
             fragmentShader: "qrc:/shaders/alphamask.frag.qsb"
         }
         Repeater {
@@ -251,7 +253,9 @@ Item {
         layer.enabled: visible && line.partial && mask.layer.enabled
         layer.textureSize: Qt.size(Math.ceil(width * line.lyr.texScale * line.scale), Math.ceil(height * line.lyr.texScale * line.scale))
         layer.effect: ShaderEffect {
-            readonly property var maskSource: mask
+            // (a texture only once the mask has one: an effect that took the mask before it had
+            // its layer never sees it get one, and shows the line uncut)
+            readonly property var maskSource: mask.layer.enabled ? mask : null
             fragmentShader: "qrc:/shaders/alphamask.frag.qsb"
         }
         Text { // the same text as `base`, in the sung color

@@ -179,7 +179,7 @@ ElementBase {
     Component {
         id: fadeEffect
         ShaderEffect {
-            readonly property var maskSource: fadeMask
+            readonly property var maskSource: fadeMask.layer.enabled ? fadeMask : null
             fragmentShader: "qrc:/shaders/alphamask.frag.qsb"
         }
     }

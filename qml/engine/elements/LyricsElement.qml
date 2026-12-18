@@ -402,7 +402,7 @@ ElementBase {
         layer.enabled: faded && visible
         layer.textureSize: Qt.size(Math.ceil(width * root.texScale), Math.ceil(height * root.texScale))
         layer.effect: ShaderEffect {
-            readonly property var maskSource: edgeMask
+            readonly property var maskSource: edgeMask.layer.enabled ? edgeMask : null
             fragmentShader: "qrc:/shaders/alphamask.frag.qsb"
         }
         Item {
@@ -602,7 +602,7 @@ ElementBase {
         layer.enabled: visible
         layer.textureSize: Qt.size(Math.ceil(width * root.texScale), Math.ceil(height * root.texScale))
         layer.effect: ShaderEffect {
-            readonly property var maskSource: oneMask
+            readonly property var maskSource: oneMask.layer.enabled ? oneMask : null
             fragmentShader: "qrc:/shaders/alphamask.frag.qsb"
         }
         Line {

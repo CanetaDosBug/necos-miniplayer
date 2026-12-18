@@ -111,6 +111,29 @@ TestCase {
         fake.pos = ms;
         fake.positionJumped();
     }
+    // Pixel checks wait for the picture to settle (a layer can be a frame behind what it shows):
+    // `check` returns "" once it holds, or what is still wrong.
+    function eventually(check, timeout) {
+        let why = check();
+        const t0 = Date.now();
+        while (why !== "" && Date.now() - t0 < (timeout || 2000)) {
+            wait(20);
+            why = check();
+        }
+        verify(why === "", why);
+    }
+    // The same pixels two grabs in a row: the settled picture, for checks that compare amounts.
+    function steadyPixels(r, line, band) {
+        let last = pixels(r, line, band);
+        for (let i = 0; i < 50; ++i) {
+            wait(20);
+            const now = pixels(r, line, band);
+            if (now.lit === last.lit && now.any === last.any)
+                return now;
+            last = now;
+        }
+        return last;
+    }
     // Bright (lit) pixels of a delegate's area, and all of its text pixels.
     function pixels(r, line, band) {
         const img = grabImage(r);
@@ -142,7 +165,7 @@ TestCase {
             settle(r, data.index);
             fake.pos = ms;
             const line = settle(r, data.index);
-            const out = { pos: line.litPos / line.text.length, px: pixels(r, line).lit };
+            const out = { pos: line.litPos / line.text.length, px: steadyPixels(r, line).lit };
             r.destroy();
             wait(0);
             return out;
@@ -175,13 +198,17 @@ TestCase {
         const line = settle(r, 2);
         verify(line.vlines.length >= 2, "the line wraps");
         verify(line.litLine === 0, "still on the first visual line");
-        const v = line.vlines[1];
-        const second = pixels(r, line, [v.y + 3, v.y + v.h - 3]);
-        verify(second.any > 0);
-        compare(second.lit, 0); // nothing lit on the second visual line yet
-        const v0 = line.vlines[0];
-        const first = pixels(r, line, [v0.y + 3, v0.y + v0.h - 3]);
-        verify(first.lit > 0, "first visual line lit: " + JSON.stringify(first) + " litPos " + line.litPos + " " + JSON.stringify(line.vlines) + " y " + line.y + " op " + line.litOpacity);
+        const v = line.vlines[1], v0 = line.vlines[0];
+        eventually(() => {
+            const second = pixels(r, line, [v.y + 3, v.y + v.h - 3]);
+            const first = pixels(r, line, [v0.y + 3, v0.y + v0.h - 3]);
+            if (second.any === 0)
+                return "the second visual line is drawn";
+            if (second.lit !== 0) // nothing lit on the second visual line yet
+                return "second visual line unlit: " + JSON.stringify(second);
+            return first.lit > 0 ? "" : "first visual line lit: " + JSON.stringify(first) + " litPos " + line.litPos
+                                         + " " + JSON.stringify(line.vlines) + " y " + line.y + " op " + line.litOpacity;
+        });
     }
 
     function test_lineChangeScrollsTheSameLine() {
@@ -401,21 +428,26 @@ TestCase {
         verify(line.partial);
         const v = line.vlines[0], p = line.mapToItem(r, 0, 0);
         const mid = p.x + line.edgeOn(0, line.litPos);
-        const img = grabImage(r);
-        const sung = count(img, p.x + v.x0, p.y, mid - 4, p.y + line.height, magenta);
-        const toCome = count(img, mid + line.feather + 4, p.y, p.x + v.x1 + 6, p.y + line.height, magenta);
-        verify(sung > 40, "a mark behind the sung words: " + sung);
-        compare(toCome, 0);
-        // The words stay readable on it: the text is drawn over the mark, not under it.
-        const ink = count(img, p.x + v.x0, p.y, mid - 4, p.y + line.height, (c) => c.r > 0.9 && c.g > 0.45 && c.g < 0.62 && c.b > 0.9);
-        verify(ink > 10, "text over the mark: " + ink);
+        eventually(() => {
+            const img = grabImage(r);
+            const sung = count(img, p.x + v.x0, p.y, mid - 4, p.y + line.height, magenta);
+            const toCome = count(img, mid + line.feather + 4, p.y, p.x + v.x1 + 6, p.y + line.height, magenta);
+            // The words stay readable on it: the text is drawn over the mark, not under it.
+            const ink = count(img, p.x + v.x0, p.y, mid - 4, p.y + line.height, (c) => c.r > 0.9 && c.g > 0.45 && c.g < 0.62 && c.b > 0.9);
+            return sung <= 40 ? "a mark behind the sung words: " + sung
+                 : toCome !== 0 ? "no mark on the words to come: " + toCome
+                 : ink <= 10 ? "text over the mark: " + ink : "";
+        });
         // Once the line has moved up, it keeps its mark.
         seek(13500);
         const past = settle(r, 0);
         verify(past.d < 0);
         compare(past.litOpacity, 1);
-        const q = past.mapToItem(r, 0, 0), img2 = grabImage(r);
-        verify(count(img2, q.x, q.y, q.x + past.width * past.scale, q.y + past.height * past.scale, magenta) > 40, "still marked");
+        const q = past.mapToItem(r, 0, 0);
+        eventually(() => {
+            const n = count(grabImage(r), q.x, q.y, q.x + past.width * past.scale, q.y + past.height * past.scale, magenta);
+            return n > 40 ? "" : "still marked: " + n;
+        });
     }
 
     // Only the line being sung, in a box that has room for more rows: a long line goes on over the
@@ -426,15 +458,18 @@ TestCase {
         tryVerify(() => r.lyr.currentLine === song[2].text && r.lyr.oneRows.length >= 2, 3000, "the long line wraps");
         tryVerify(() => r.lyr.oneLineLit > 0.05 && r.lyr.oneLineLit < 0.3, 3000, "lit a little: " + r.lyr.oneLineLit);
         waitForRendering(r);
-        const rows = r.lyr.oneRows, top = r.lyr.oneTop, img = grabImage(r);
+        const rows = r.lyr.oneRows, top = r.lyr.oneTop;
         const bright = (c) => c.r > 0.85;
         const textPx = (c) => c.r > 0.2;
-        const row0 = count(img, 0, top + rows[0].y + 2, img.width, top + rows[0].y + rows[0].h - 2, bright);
-        const row1 = count(img, 0, top + rows[1].y + 2, img.width, top + rows[1].y + rows[1].h - 2, bright);
-        const row1Text = count(img, 0, top + rows[1].y + 2, img.width, top + rows[1].y + rows[1].h - 2, textPx);
-        verify(row0 > 0, "the first row lights up first: " + row0);
-        verify(row1Text > 0, "the second row is drawn");
-        compare(row1, 0);
+        eventually(() => {
+            const img = grabImage(r);
+            const row0 = count(img, 0, top + rows[0].y + 2, img.width, top + rows[0].y + rows[0].h - 2, bright);
+            const row1 = count(img, 0, top + rows[1].y + 2, img.width, top + rows[1].y + rows[1].h - 2, bright);
+            const row1Text = count(img, 0, top + rows[1].y + 2, img.width, top + rows[1].y + rows[1].h - 2, textPx);
+            return row0 <= 0 ? "the first row lights up first: " + row0
+                 : row1Text <= 0 ? "the second row is drawn"
+                 : row1 !== 0 ? "the second row not lit yet: " + row1 : "";
+        });
         // Both rows fit in the box (nothing spills over its edges).
         verify(top >= 0 && top + rows[rows.length - 1].y + rows[rows.length - 1].h <= r.lyr.height + 1);
     }
