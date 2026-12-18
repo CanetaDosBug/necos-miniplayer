@@ -32,7 +32,7 @@ CENTER_SLACK = 6      # allowed difference between the space above and below the
 EXEMPT = {
     "album-card": {"Progress"},                 # the ring goes around the label, the adapter sits inside it
     "aurora": {"Aurora", "Aurora veil"},        # the northern lights fill the sky edge to edge
-    "bass-orb": {"Rays"},                       # rays around the orb, reach the panel on purpose
+    "bass-orb": {"Rays", "Progress"},           # the spectrum rays and the progress ring go around the orb
     "neon-hud": {"Background spectrum"},
     "cyber-glitch": {"Tracking noise"},           # the noise band runs across the whole screen
     "mini-bubble": {"Ring", "Album art", "Hover veil"},
@@ -44,6 +44,7 @@ EXEMPT = {
     "aero-bubble": {"Ring"},                    # the progress ring goes around the play orb
     "chrome-y2k": {"Holo aura"},                # the liquid glow around the chrome body
     "neon-alley": {"Night"},                    # the shade over the photo, as big as it
+    "living-cover": {"Album art"},              # the art is the left half of the card, edge to edge
 }
 # Content that is meant to sit lower or higher than the middle (scenery takes part of the panel).
 NOT_CENTERED = {
@@ -59,6 +60,8 @@ NOT_CENTERED = {
 # Objects drawn as a scene (a sleeve beside its record, a machine on its stand): there is no single
 # panel that holds everything, so the panel padding and centering checks don't apply. The rest does.
 SCENES = {
+    "bass-orb": "an orb on its own over the wallpaper, the song under it: there is no panel",
+    "bass-orb": "an orb on its own over the wallpaper, the song under it: there is no panel",
     "album-card": "the sleeve and the record half out of it sit side by side",
     "bubblegum": "a glass globe on a stand: the controls are on the stand, the art inside the globe",
     "glossy-green": "a can standing up: the ring-pull is on its lid and the song is printed up its side",

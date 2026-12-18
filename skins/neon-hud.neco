@@ -127,8 +127,6 @@
     "font": "Orbitron",
     "size": 15,
     "weight": "700",
-    "uppercase": true,
-    "spacing": 1.5,
     "color": "#ff00f0ff",
     "text": "{title}"
    },

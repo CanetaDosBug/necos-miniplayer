@@ -4,66 +4,34 @@
  "meta": {
   "name": "Bass Orb",
   "author": "Neco's Miniplayer",
-  "description": "A ball that pulses with the bass and sends out a wave on every beat, ringed by light rays.",
+  "description": "A ball of molten light with the album art spinning inside: it pulses with the bass, sends out a wave on every beat and is ringed by the spectrum. Click it to pause.",
   "tags": [
    "futuristic"
   ]
  },
  "canvas": {
-  "width": 388,
-  "height": 196
+  "width": 260,
+  "height": 264
  },
  "assets": {},
  "elements": [
   {
-   "type": "frame",
-   "name": "Panel",
-   "x": 10,
-   "y": 10,
-   "w": 368,
-   "h": 176,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "shape": "rect",
-    "radius": 36,
-    "fillType": "radial",
-    "fill": "#f2241640",
-    "fill2": "#f20b0716",
-    "stroke": "#338b5cf6",
-    "strokeWidth": 1.5
-   },
-   "fx": {
-    "glow": 0.35,
-    "glowColor": "#998b5cf6"
-   },
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "stretch"
-   }
-  },
-  {
    "type": "visualizer",
    "name": "Rays",
-   "x": 20,
-   "y": 20,
-   "w": 156,
-   "h": 156,
+   "x": 30,
+   "y": 6,
+   "w": 200,
+   "h": 200,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "style": "radial",
-    "bands": 36,
-    "innerRadius": 0.56,
-    "color": "#ff8b5cf6",
-    "color2": "#ff22d3ee",
-    "gap": 0.45,
+    "bands": 40,
+    "innerRadius": 0.76,
+    "color": "#ffffb347",
+    "color2": "#ffffe08a",
+    "gap": 0.5,
     "roundness": 1,
     "gain": 1.1
    },
@@ -71,209 +39,220 @@
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "stretch"
-   }
-  },
-  {
-   "type": "orb",
-   "name": "Orb",
-   "x": 40,
-   "y": 40,
-   "w": 116,
-   "h": 116,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "color": "#ffffd1f7",
-    "color2": "#ff7c3aed",
-    "pulse": 0.12,
-    "rippleSize": 1.45,
-    "rippleColor": "#ccffffff",
-    "rippleWidth": 2,
-    "showCover": true,
-    "spinCover": true
-   },
-   "fx": {
-    "glow": 0.4,
-    "glowColor": "#cc8b5cf6"
-   },
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
-  },
-  {
-   "type": "text",
-   "name": "Title",
-   "x": 196,
-   "y": 44,
-   "w": 166,
-   "h": 24,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "font": "Orbitron",
-    "size": 15,
-    "weight": "700",
-    "color": "#ffffffff",
-    "text": "{title}"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
-  },
-  {
-   "type": "text",
-   "name": "Artist",
-   "x": 196,
-   "y": 68,
-   "w": 166,
-   "h": 18,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "size": 12,
-    "color": "#ffc8b6ff",
-    "text": "{artist}"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
    "type": "progress",
    "name": "Progress",
-   "x": 196,
-   "y": 96,
-   "w": 166,
-   "h": 12,
+   "x": 58,
+   "y": 34,
+   "w": 144,
+   "h": 144,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "wave",
-    "thickness": 5,
-    "color": "#ff22d3ee",
-    "track": "#2622d3ee",
+    "style": "ring",
+    "thickness": 3,
+    "color": "#ffffe6c2",
+    "track": "#30ffffff",
     "knob": false
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
+   "click": "none"
   },
   {
-   "type": "button",
-   "name": "Previous",
-   "x": 227,
-   "y": 120,
-   "w": 28,
-   "h": 28,
+   "type": "orb",
+   "name": "Orb",
+   "x": 70,
+   "y": 46,
+   "w": 120,
+   "h": 120,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "plain",
-    "color": "#ffd9ccff",
-    "action": "previous"
+    "color": "#fffff4dc",
+    "color2": "#ffff6a2b",
+    "pulse": 0.12,
+    "rippleSize": 1.45,
+    "rippleColor": "#b3ffd9a8",
+    "rippleWidth": 2,
+    "showCover": true,
+    "spinCover": true,
+    "coverSize": 0.78
+   },
+   "fx": {
+    "glow": 0.5,
+    "glowColor": "#b3ff6a2b",
+    "blur": 18
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "playpause"
+  },
+  {
+   "type": "frame",
+   "name": "Hover veil",
+   "x": 78,
+   "y": 54,
+   "w": 104,
+   "h": 104,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "solid",
+    "fill": "#66000000",
+    "strokeType": "none"
    },
    "fx": {},
    "react": {},
    "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "center",
-    "v": "center"
-   }
+   "show": "hover",
+   "click": "none"
   },
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 261,
-   "y": 116,
-   "w": 36,
-   "h": 36,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "style": "circle",
-    "color": "#ffffffff",
-    "bg": "#ff7c3aed",
-    "action": "playpause"
-   },
-   "fx": {
-    "glow": 0.35,
-    "glowColor": "#cc8b5cf6"
-   },
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "center",
-    "v": "center"
-   }
-  },
-  {
-   "type": "button",
-   "name": "Next",
-   "x": 303,
-   "y": 120,
-   "w": 28,
-   "h": 28,
+   "x": 110,
+   "y": 86,
+   "w": 40,
+   "h": 40,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#ffd9ccff",
-    "action": "next"
+    "color": "#ffffffff",
+    "iconScale": 0.7,
+    "action": "playpause"
    },
    "fx": {},
    "react": {},
    "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 4,
+   "y": 94,
+   "w": 24,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "action": "previous"
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#cc000000",
+    "shadowY": 1
+   },
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 232,
+   "y": 94,
+   "w": 24,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "action": "next"
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#cc000000",
+    "shadowY": 1
+   },
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 14,
+   "y": 212,
+   "w": 232,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Orbitron",
+    "size": 16,
+    "weight": "700",
+    "align": "center",
+    "color": "#ffffffff",
+    "transition": "fade",
+    "text": "{title}"
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#cc000000",
+    "shadowY": 1
+   },
+   "react": {},
+   "anim": {},
    "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "center",
-    "v": "center"
-   }
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 14,
+   "y": 236,
+   "w": 232,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 12,
+    "weight": "500",
+    "align": "center",
+    "color": "#ebffffff",
+    "transition": "fade",
+    "text": "{artist}"
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#cc000000",
+    "shadowY": 1
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
   }
  ],
  "window": {
-  "resize": "free",
-  "minWidth": 330,
-  "maxWidth": 776,
-  "minHeight": 196,
-  "maxHeight": 255
+  "songChange": "pulse",
+  "clickEffect": "glow",
+  "clickColor": "#ccffb347",
+  "resize": "scale",
+  "minWidth": 182,
+  "maxWidth": 572
  }
 }

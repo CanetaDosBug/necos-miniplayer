@@ -54,10 +54,10 @@
   {
    "type": "particles",
    "name": "Hearts",
-   "x": 30,
-   "y": 22,
-   "w": 320,
-   "h": 160,
+   "x": 72,
+   "y": 104,
+   "w": 236,
+   "h": 72,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -66,7 +66,7 @@
     "color": "#ffff9ec7",
     "direction": "up",
     "rate": 1,
-    "size": 11,
+    "size": 10,
     "speed": 22,
     "beatBurst": true,
     "burstCount": 2

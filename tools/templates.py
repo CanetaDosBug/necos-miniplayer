@@ -130,6 +130,9 @@ def skin(id_, name, desc, tags, w, h, els, window=None, assets=None):
     T.append((id_, data))
 
 
+# A soft shadow under things that sit right on the wallpaper, to keep them readable.
+SHADOW = {"glow": 0.35, "glowColor": "#cc000000", "shadowY": 1}
+
 # Pins for free-resizing layouts (Figma-like constraints).
 STRETCH = {"h": "stretch", "v": "stretch"}
 LEFT_MID = {"h": "left", "v": "center"}
@@ -166,7 +169,9 @@ skin("fluffy-cloud", "Fluffy Cloud", "A pink cloud with a kitty wagging its tail
      ["cute"], 380, 204, [
     frame("Cloud", 10, 50, 360, 144, shape="cloud", bump=14, fillType="linear", angle=180, fill="#fffff8fc", fill2="#ffffe4f1",
           stroke="#ffffb3d1", strokeWidth=3, fx={"glow": 0.35, "glowColor": "#66ff9ec7", "shadowY": 4}),
-    particles("Hearts", 30, 22, 320, 160, kind="hearts", color="#ffff9ec7", direction="up", rate=1, size=11, speed=22, beatBurst=True, burstCount=2),
+    # The hearts rise inside the cloud and fade before its top: a box low and narrow enough that the
+    # longest-lived, most sideways ones still end inside the outline.
+    particles("Hearts", 72, 104, 236, 72, kind="hearts", color="#ffff9ec7", direction="up", rate=1, size=10, speed=22, beatBurst=True, burstCount=2),
     cover("Album art", 40, 80, 84, 84, shape="circle", spin=True, spinSeconds=9, hole=True, holeSize=0.14, holeColor="#fffff8fc",
           **blank("vinyl", "#ffffa8cc", "#ff7a3e63", accent="#ffffc4dd"), borderWidth=3, borderColor="#ffffffff", react={"source": "bass", "scale": 0.05}),
     text("Title", 140, 79, 200, 21, "{title}", font=ROUND, size=16, weight="600", color="#ff5b4167"),
@@ -188,7 +193,9 @@ skin("neon-hud", "Neon HUD", "A sci-fi panel with a spinning neon border that gl
     viz("Background spectrum", 134, 28, 224, 96, style="mirror", bands=44, color="#2200f0ff", color2="#38ff2bd6", gap=0.45, roundness=0.4),
     cover("Album art", 30, 34, 88, 88, shape="rounded", radius=0, borderWidth=2, borderColor=C2, placeholder="#ff2a1650",
           fx={"glow": 0.4, "glowColor": "#ccff2bd6"}),
-    text("Title", 134, 32, 224, 22, "{title}", font=TECH, size=15, weight="700", uppercase=True, spacing=1.5, color=C1,
+    # Orbitron in capitals and tracked out was so wide that most titles were cut off mid-letter:
+    # in mixed case it keeps its shape and fits twice as much.
+    text("Title", 134, 32, 224, 22, "{title}", font=TECH, size=15, weight="700", color=C1,
          fx={"glow": 0.2, "glowColor": "#aa00f0ff"}),
     text("Artist", 134, 54, 224, 18, "{artist}", font=MONO, size=12, uppercase=True, spacing=1, color=C2),
     progress("Progress", 134, 78, 170, 12, style="glow", thickness=3, color=C1, color2=C2, track="#2600f0ff", knob=False),
@@ -203,35 +210,44 @@ skin("neon-hud", "Neon HUD", "A sci-fi panel with a spinning neon border that gl
 ])
 
 # 3 ─ Living Cover (free resize) ────────────────────────────────────────────────────────────
-skin("living-cover", "Living Cover", "The background is the blurred album art, and every color follows the song. Resize it freely.",
+# The album art fills the left half of the card, edge to edge, and the right half is painted in
+# the art's own main color, with the text in the color that reads on it. Every song repaints it.
+skin("living-cover", "Living Cover", "The album art fills one half and its main color paints the other, so every song repaints the player. Resize it freely.",
      ["minimal", "chill"], 388, 164, [
-    frame("Album-art background", 10, 10, 368, 144, shape="rect", radius=30, fillType="cover", fillBlur=0.85, fillDim=0.38,
-          stroke="auto:light/30", strokeWidth=1, fx={"glow": 0.45, "glowColor": "#aa000000", "shadowY": 6}, pin=STRETCH),
-    progress("Progress ring", 30, 30, 104, 104, style="ring", thickness=4, color="auto:main", track="auto:light/18", knob=False, pin=LEFT_MID),
-    cover("Album art", 40, 40, 84, 84, shape="circle", spin=True, spinSeconds=12, placeholder="auto:main",
-          fx={"glow": 0.4, "glowColor": "auto:dark/90"}, pin=LEFT_MID),
-    text("Title", 150, 28, 208, 24, "{title}", size=18, weight="700", color="#ffffffff", pin=FILL_X),
-    text("Artist", 150, 52, 208, 18, "{artist}", size=13, color="auto:light/85", pin=FILL_X),
-    viz("Wave", 150, 76, 208, 22, style="wave", bands=40, color="auto:main", color2="auto:second", lineWidth=2, fill=True, pin=FILL_X),
-    text("Time", 150, 111, 70, 18, "{position} / {duration}", size=11, color="auto:light/70", overflow="elide", pin=LEFT_MID, hideBelowW=386),
-    *controls(226, 104, "auto:light", play_bg="auto:main", play_color="auto:text", small=26, big=32,
-              fx={"glow": 0.35, "glowColor": "auto:main/80"}, pin=RIGHT_MID),
-    volume("Volume", 330, 106, 28, style="bubble", direction="up", color="auto:light", bg="#33000000", fillColor="auto:main", track="auto:light/25", length=120, pin=RIGHT_MID),
-], window={"resize": "free", "minWidth": 330, "maxWidth": 720, "minHeight": 144, "maxHeight": 220})
+    frame("Card", 10, 10, 368, 144, shape="rect", radius=22, fillType="solid", fill="auto:main", strokeType="none",
+          fx={"glow": 0.45, "glowColor": "#99000000", "blur": 16, "shadowY": 6}, pin=STRETCH),
+    cover("Album art", 10, 10, 184, 144, shape="rounded", corners=[22, 0, 0, 22], transition="fade", placeholder="auto:dark",
+          pin={"h": "left", "v": "stretch"}),
+    text("Title", 214, 28, 144, 24, "{title}", font=GROTESK, size=18, weight="800", color="auto:text", transition="fade", pin=FILL_X),
+    text("Artist", 214, 52, 144, 18, "{artist}", font=GROTESK, size=13, weight="500", color="auto:text/75", transition="fade", pin=FILL_X),
+    progress("Progress", 214, 76, 144, 12, style="line", thickness=3, color="auto:text", color2="auto:text", track="auto:text/25", knob=True,
+             knobColor="auto:text", knobSize=0.8, pin=FILL_X),
+    text("Time", 214, 90, 70, 14, "{position}", font=GROTESK, size=11, weight="600", color="auto:text/70", transition="none", pin=LEFT_MID),
+    text("Length", 288, 90, 70, 14, "{duration}", font=GROTESK, size=11, weight="600", align="right", color="auto:text/70", transition="none",
+         pin=RIGHT_MID),
+    *controls(214, 108, "auto:text", play_bg="auto:text", play_color="auto:main", small=24, big=28, pin=LEFT_MID),
+    volume("Volume", 332, 110, 26, style="bubble", direction="up", color="auto:text", bg="#1a000000", fillColor="auto:text", track="auto:text/25",
+           length=90, pin=RIGHT_MID),
+], window={"resize": "free", "minWidth": 388, "maxWidth": 720, "minHeight": 144, "maxHeight": 220, "songChange": "none"})
 
-# 4 ─ Bass Orb ──────────────────────────────────────────────────────────────────────────────
-skin("bass-orb", "Bass Orb", "A ball that pulses with the bass and sends out a wave on every beat, ringed by light rays.",
-     ["futuristic"], 388, 196, [
-    frame("Panel", 10, 10, 368, 176, shape="rect", radius=36, fillType="radial", fill="#f2241640", fill2="#f20b0716",
-          stroke="#338b5cf6", strokeWidth=1.5, fx={"glow": 0.35, "glowColor": "#998b5cf6"}),
-    viz("Rays", 20, 20, 156, 156, style="radial", bands=36, innerRadius=0.56, color="#ff8b5cf6", color2="#ff22d3ee", gap=0.45, roundness=1, gain=1.1),
-    orb("Orb", 40, 40, 116, 116, color="#ffffd1f7", color2="#ff7c3aed", pulse=0.12, rippleSize=1.45, rippleColor="#ccffffff", rippleWidth=2,
-        showCover=True, spinCover=True, fx={"glow": 0.4, "glowColor": "#cc8b5cf6"}),
-    text("Title", 196, 44, 166, 24, "{title}", font=TECH, size=15, weight="700", color="#ffffffff"),
-    text("Artist", 196, 68, 166, 18, "{artist}", size=12, color="#ffc8b6ff"),
-    progress("Progress", 196, 96, 166, 12, style="wave", thickness=5, color="#ff22d3ee", track="#2622d3ee", knob=False),
-    *controls(227, 116, "#ffd9ccff", play_bg="#ff7c3aed", play_color="#ffffffff", fx={"glow": 0.35, "glowColor": "#cc8b5cf6"}),
-])
+# 4 ─ Bass Orb (an object on its own: no card) ─────────────────────────────────────────────
+# A ball of molten light, the album art spinning inside it, pulsing with the bass and sending a
+# wave out on every beat. The rays around it are the spectrum, the thin ring the song's progress,
+# and the song sits under it on the wallpaper. Click the orb to pause; skip from its sides.
+ORB_GLOW, ORB_RAY = "#ffff6a2b", "#ffffb347"
+skin("bass-orb", "Bass Orb", "A ball of molten light with the album art spinning inside: it pulses with the bass, sends out a wave on every beat and is ringed by the spectrum. Click it to pause.",
+     ["futuristic"], 260, 264, [
+    viz("Rays", 30, 6, 200, 200, style="radial", bands=40, innerRadius=0.76, color=ORB_RAY, color2="#ffffe08a", gap=0.5, roundness=1, gain=1.1),
+    progress("Progress", 58, 34, 144, 144, style="ring", thickness=3, color="#ffffe6c2", track="#30ffffff", knob=False),
+    orb("Orb", 70, 46, 120, 120, color="#fffff4dc", color2=ORB_GLOW, pulse=0.12, rippleSize=1.45, rippleColor="#b3ffd9a8", rippleWidth=2,
+        showCover=True, spinCover=True, coverSize=0.78, fx={"glow": 0.5, "glowColor": "#b3ff6a2b", "blur": 18}, click="playpause"),
+    frame("Hover veil", 78, 54, 104, 104, shape="circle", fillType="solid", fill="#66000000", strokeType="none", show="hover"),
+    button("Play / pause", 110, 86, 40, "playpause", style="plain", color="#ffffffff", iconScale=0.7, show="hover"),
+    button("Previous", 4, 94, 24, "previous", style="plain", color="#ffffffff", fx=SHADOW, show="hover"),
+    button("Next", 232, 94, 24, "next", style="plain", color="#ffffffff", fx=SHADOW, show="hover"),
+    text("Title", 14, 212, 232, 24, "{title}", font=TECH, size=16, weight="700", align="center", color="#ffffffff", fx=SHADOW, transition="fade"),
+    text("Artist", 14, 236, 232, 18, "{artist}", size=12, weight="500", align="center", color="#ebffffff", fx=SHADOW, transition="fade"),
+], window={"songChange": "pulse", "clickEffect": "glow", "clickColor": "#ccffb347"})
 
 # 5 ─ Holo Card (a holographic trading card; id "prism") ─────────────────────────────────────
 # The foil turns slowly over the card's edge and its art; the song is the card's name, its length
@@ -422,7 +438,6 @@ skin("aurora", "Aurora", "Northern lights dance over the hills to the music. The
 ], window={"songChange": "colorwave", "songChangeColor": AUR_GREEN, "songChangeStrength": 0.5, "clickEffect": "glow", "clickColor": "#ccffc76b"})
 
 # 11 ─ Bare Text (free width) ───────────────────────────────────────────────────────────────
-SHADOW = {"glow": 0.35, "glowColor": "#cc000000", "shadowY": 1}
 skin("bare-text", "Bare Text", "No box at all: just the song over your wallpaper. Controls appear on hover; drag the edge to widen it.",
      ["minimal"], 360, 100, [
     text("Title", 14, 10, 332, 30, "{title}", size=22, weight="700", color="#ffffffff", fx=SHADOW, pin=FILL_X),
@@ -2111,7 +2126,7 @@ LEFT_TOP, RIGHT_TOP, STRETCH_TOP = {"h": "left", "v": "top"}, {"h": "right", "v"
 # The ones whose rows are already tight only grow; the rest can also get a bit narrower.
 for _id in ["fluffy-cloud", "neon-hud", "aero-bubble", "lcd-deck", "lofi-cafe"]:
     make_free(_id)
-for _id in ["bass-orb", "neon-sign", "pixel-retro"]:
+for _id in ["neon-sign", "pixel-retro"]:
     make_free(_id, min_w=0.85)
 make_free("vinyl-deck", overrides={"Tonearm": {"h": "left", "v": "center"}, "Pivot": {"h": "left", "v": "center"}})
 make_free("synthwave", overrides={"Sun": {"h": "right", "v": "bottom"}, "Horizon": {"h": "stretch", "v": "bottom"},
@@ -2144,7 +2159,7 @@ for _id in ["living-cover", "frosted-glass"]:
     data["window"]["minHeight"] = data["canvas"]["height"]
 # Objects: they scale as a whole
 for _id in ["matcha", "midnight", "night-drive", "ocean", "prism", "rgb-gamer", "sakura", "spooky", "strawberry-milk", "school-binder", "aero-glass", "album-card", "aurora", "bubblegum", "clean-card", "cyber-glitch", "glossy-blue", "lakeside", "cassette", "jelly", "lava-lamp", "polaroid", "kitty-window", "pulse", "retro-radio", "sky-gadget", "glossy-green",
-            "pocket-mp3", "cd-player", "chrome-y2k", "glitter-profile"]:
+            "pocket-mp3", "cd-player", "chrome-y2k", "glitter-profile", "bass-orb"]:
     make_scale(_id)
 
 
