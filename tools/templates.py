@@ -2120,6 +2120,77 @@ skin("school-binder", "School Binder", "A see-through blue ring binder from the 
 
 
 # =============================================================================================
+# Players that sing along: the lyrics are the point, each in a place where words belong.
+# =============================================================================================
+
+# Karaoke TV (a small CRT on the karaoke stand) ───────────────────────────────────────────────
+# Stock footage of the sea at dusk, and the lyrics along the bottom of the picture the way a
+# karaoke machine sets them: white letters with a thick blue edge, filling in yellow as they are
+# sung, the next line waiting under the one being sung. The song's name opens each song like a
+# title card and goes away. The side panel is the set's own: speaker slots, a red LED counter,
+# channel up and down (next and previous) and the power key (play / pause).
+KTV_BLUE, KTV_YELLOW, KTV_WHITE = "#ff1638a8", "#ffffe600", "#fffdfdff"
+KTV_EDGE = {"glow": 1, "glowColor": KTV_BLUE, "blur": 3, "spread": 0.7}
+KTV_KEY = dict(style="rounded", radius=0.3, bg="#ff2b2c31", color="#ffc9ccd4", iconScale=0.5, bevel=0.5, hover="none", ripple=False)
+
+
+def slots(w, h, step=6):
+    """Speaker slots: short horizontal grooves, rounded at their ends."""
+    return " ".join("M2 %g H%g" % (y, w - 2) for y in range(2, int(h) - 1, step))
+
+
+skin("karaoke-tv", "Karaoke TV", "A little karaoke TV: the lyrics run along the bottom of the picture in white with a thick blue edge and fill in yellow as they are sung, the song's name opens each song like a title card, and the side keys change the channel. Turn lyrics on in Settings → Music.",
+     ["retro", "lyrics"], 390, 256, [
+    frame("Cabinet", 10, 10, 370, 236, shape="rect", radius=22, fillType="linear", angle=180, fill="#ff3a3b41", fill2="#ff1f2024",
+          stroke="#ff0e0e10", strokeWidth=1, bevel=0.35, bevelSize=4, fx={"glow": 0.45, "glowColor": "#99000000", "blur": 14, "shadowY": 6}),
+    frame("Bezel", 22, 22, 282, 212, shape="rect", radius=16, fillType="linear", angle=180, fill="#ff121316", fill2="#ff1b1c20",
+          strokeType="none", bevel=0.5, bevelStyle="sunken", bevelSize=3),
+    frame("Picture", 30, 30, 266, 196, shape="rect", radius=11, fillType="image", fillImage="asset:sea", fillBlur=0, fillDim=0.12,
+          strokeType="none", gloss=0.16, glossSize=0.32),
+    frame("Scan lines", 30, 30, 266, 196, shape="custom", path=" ".join("M0 %g H266" % y for y in range(1, 196, 3)), viewBox="0 0 266 196",
+          fillType="none", stroke="#1f000000", strokeWidth=1),
+    # The title card: the song's name over the picture for a moment when it starts.
+    text("Song name", 46, 44, 234, 28, "{title}", font=GROTESK, size=20, weight="900", color=KTV_WHITE, outline="outline",
+         outlineColor=KTV_BLUE, fx=KTV_EDGE, show="songchange", transition="fade"),
+    text("Singer", 46, 72, 234, 22, "{artist}", font=GROTESK, size=14, weight="700", color=KTV_YELLOW, outline="outline",
+         outlineColor=KTV_BLUE, fx=KTV_EDGE, show="songchange", transition="fade"),
+    lyrics("Lyrics", 46, 150, 234, 64, linesBefore=0, linesAfter=1, font=GROTESK, size=19, weight="900", color=KTV_WHITE,
+           otherColor=KTV_WHITE, otherScale=1, align="left", overflow="shrink", lineSpacing=0.3, focus="upper", fadeEdges=False,
+           distanceDim=0, highlight="auto", karaokeColor=KTV_YELLOW, sweepSoftness=0.12, scrollTime=320, stagger=False,
+           gapIndicator="dots", outline="outline", outlineColor=KTV_BLUE, fx=KTV_EDGE),
+    frame("Speaker", 318, 30, 46, 64, shape="custom", path=slots(46, 64), viewBox="0 0 46 64", fillType="none", stroke="#ff0c0c0e",
+          strokeWidth=2.5),
+    frame("Counter window", 318, 104, 46, 22, shape="rect", radius=4, fillType="solid", fill="#ff160707", strokeType="none",
+          bevel=0.6, bevelStyle="sunken", bevelSize=2),
+    text("Counter", 318, 104, 46, 22, "{position}", font=LCD, size=10, align="center", color="#ffff3b30",
+         fx={"glow": 0.5, "glowColor": "#ccff2a1a", "blur": 4}, transition="none"),
+    button("Channel up", 327, 134, 28, "next", icon="next", **KTV_KEY),
+    button("Channel down", 327, 166, 28, "previous", icon="previous", **KTV_KEY),
+    button("Power", 325, 198, 32, "playpause", style="circle", bg="#ff2b2c31", color="#ffc9ccd4", iconScale=0.46, bevel=0.6,
+           hover="none", ripple=False),
+], window={"songChange": "glitch", "songChangeStrength": 0.45, "clickEffect": "none"}, assets={"sea": photo("ocean-dusk.jpg")})
+
+SCALE_LATER.append("karaoke-tv")  # an object: it grows and shrinks as a whole
+
+# Subtitle Strip (no box at all, for the bottom of the screen; resizes freely) ──────────────────
+# The line being sung as a film subtitle: white with a black edge, fading from one line to the
+# next, a long line going on over a second row. A music cue in the corner names the song when it
+# changes, the way subtitles say what is playing; the controls come with the mouse.
+SUB_EDGE = {"glow": 0.85, "glowColor": "#e6000000", "blur": 3, "spread": 0.55}
+skin("subtitle-strip", "Subtitle Strip", "The lyrics as film subtitles at the bottom of your screen: white with a black edge, one line at a time, a note in the corner naming the song when it changes. Controls come with the mouse; drag the edge to widen it. Turn lyrics on in Settings → Music.",
+     ["minimal", "lyrics"], 390, 100, [
+    text("Music cue", 14, 6, 196, 20, "♪ {title}", size=13, italic=True, color="#f2ffffff", outline="outline", outlineColor="#ff000000",
+         fx=SUB_EDGE, show="songchange", transition="fade", pin={"h": "left", "v": "top"}),
+    button("Previous", 304, 6, 22, "previous", style="plain", color="#ffffffff", iconScale=0.7, fx=SHADOW, show="hover", pin={"h": "right", "v": "top"}),
+    button("Play / pause", 328, 4, 26, "playpause", style="plain", color="#ffffffff", iconScale=0.75, fx=SHADOW, show="hover", pin={"h": "right", "v": "top"}),
+    button("Next", 356, 6, 22, "next", style="plain", color="#ffffffff", iconScale=0.7, fx=SHADOW, show="hover", pin={"h": "right", "v": "top"}),
+    lyrics("Subtitle", 14, 34, 362, 60, linesBefore=0, linesAfter=0, size=21, weight="600", color="#ffffffff", otherColor="#e6ffffff",
+           align="center", overflow="wrap", transition="fade", transitionTime=220, highlight="none", outline="outline",
+           outlineColor="#ff000000", fx=SUB_EDGE, pin={"h": "stretch", "v": "bottom"}),
+], window={"resize": "free", "minWidth": 320, "maxWidth": 1200, "minHeight": 100, "maxHeight": 100, "songChange": "none",
+           "clickEffect": "none"})
+
+# =============================================================================================
 # Resizing. Windows and cards resize like real windows: the frame keeps its corners and border,
 # a title bar keeps its height and its buttons keep their size and corner, and what is inside
 # adapts (text columns, progress bars and spectrums stretch, art keeps its size, controls stay
@@ -2338,7 +2409,7 @@ ORDER = ["fluffy-cloud", "neon-hud", "living-cover", "album-card", "lyrics-card"
          "tiny-pill", "mini-bubble", "bare-text",
          "aero-bubble", "aero-glass", "sky-gadget", "aero-meadow", "glossy-green", "classic-98", "luna", "webcore", "lcd-deck",
          "lakeside", "pocket-mp3", "cd-player", "chrome-y2k", "glossy-blue", "glitter-profile", "night-drive", "neon-alley", "swiss",
-         "school-binder"]
+         "school-binder", "karaoke-tv", "subtitle-strip"]
 
 
 def sync_cpp(skins_dir, cpp):

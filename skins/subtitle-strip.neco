@@ -1,0 +1,193 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 2,
+ "meta": {
+  "name": "Subtitle Strip",
+  "author": "Neco's Miniplayer",
+  "description": "The lyrics as film subtitles at the bottom of your screen: white with a black edge, one line at a time, a note in the corner naming the song when it changes. Controls come with the mouse; drag the edge to widen it. Turn lyrics on in Settings → Music.",
+  "tags": [
+   "minimal",
+   "lyrics"
+  ]
+ },
+ "canvas": {
+  "width": 390,
+  "height": 100
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "text",
+   "name": "Music cue",
+   "x": 14,
+   "y": 6,
+   "w": 196,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 13,
+    "italic": true,
+    "color": "#f2ffffff",
+    "outline": "outline",
+    "outlineColor": "#ff000000",
+    "transition": "fade",
+    "text": "♪ {title}"
+   },
+   "fx": {
+    "glow": 0.85,
+    "glowColor": "#e6000000",
+    "blur": 3,
+    "spread": 0.55
+   },
+   "react": {},
+   "anim": {},
+   "show": "songchange",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 304,
+   "y": 6,
+   "w": 22,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "iconScale": 0.7,
+    "action": "previous"
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#cc000000",
+    "shadowY": 1
+   },
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 328,
+   "y": 4,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "iconScale": 0.75,
+    "action": "playpause"
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#cc000000",
+    "shadowY": 1
+   },
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 356,
+   "y": 6,
+   "w": 22,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "iconScale": 0.7,
+    "action": "next"
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#cc000000",
+    "shadowY": 1
+   },
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
+  },
+  {
+   "type": "lyrics",
+   "name": "Subtitle",
+   "x": 14,
+   "y": 34,
+   "w": 362,
+   "h": 60,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "linesBefore": 0,
+    "linesAfter": 0,
+    "size": 21,
+    "weight": "600",
+    "color": "#ffffffff",
+    "otherColor": "#e6ffffff",
+    "align": "center",
+    "overflow": "wrap",
+    "transition": "fade",
+    "transitionTime": 220,
+    "highlight": "none",
+    "outline": "outline",
+    "outlineColor": "#ff000000"
+   },
+   "fx": {
+    "glow": 0.85,
+    "glowColor": "#e6000000",
+    "blur": 3,
+    "spread": 0.55
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "bottom"
+   }
+  }
+ ],
+ "window": {
+  "resize": "free",
+  "minWidth": 320,
+  "maxWidth": 1200,
+  "minHeight": 100,
+  "maxHeight": 100,
+  "songChange": "none",
+  "clickEffect": "none"
+ }
+}

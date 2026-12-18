@@ -105,7 +105,8 @@ const QStringList kBuiltinOrder = {
     QStringLiteral("glossy-green"), QStringLiteral("classic-98"), QStringLiteral("luna"), QStringLiteral("webcore"),
     QStringLiteral("lcd-deck"), QStringLiteral("lakeside"), QStringLiteral("pocket-mp3"), QStringLiteral("cd-player"),
     QStringLiteral("chrome-y2k"), QStringLiteral("glossy-blue"), QStringLiteral("glitter-profile"), QStringLiteral("night-drive"),
-    QStringLiteral("neon-alley"), QStringLiteral("swiss"), QStringLiteral("school-binder"),
+    QStringLiteral("neon-alley"), QStringLiteral("swiss"), QStringLiteral("school-binder"), QStringLiteral("karaoke-tv"),
+    QStringLiteral("subtitle-strip"),
 };
 
 // Names and descriptions of the built-in templates, marked for translation (lupdate reads these;
@@ -221,6 +222,10 @@ const QStringList kBuiltinOrder = {
     QT_TRANSLATE_NOOP("Templates", "A poster grid: cool white paper, cobalt ink, the time played set huge and nothing else. Resize it freely."),
     QT_TRANSLATE_NOOP("Templates", "School Binder"),
     QT_TRANSLATE_NOOP("Templates", "A see-through blue ring binder from the mid-2000s: the album art is a sticker, the song is handwritten on the insert card, stickers all over and a ruler that a pink pen marks as the song plays."),
+    QT_TRANSLATE_NOOP("Templates", "Karaoke TV"),
+    QT_TRANSLATE_NOOP("Templates", "A little karaoke TV: the lyrics run along the bottom of the picture in white with a thick blue edge and fill in yellow as they are sung, the song's name opens each song like a title card, and the side keys change the channel. Turn lyrics on in Settings → Music."),
+    QT_TRANSLATE_NOOP("Templates", "Subtitle Strip"),
+    QT_TRANSLATE_NOOP("Templates", "The lyrics as film subtitles at the bottom of your screen: white with a black edge, one line at a time, a note in the corner naming the song when it changes. Controls come with the mouse; drag the edge to widen it. Turn lyrics on in Settings → Music."),
 };
 
 // Layer names used by the built-in templates (loadSkin() shows them in the app's language).
@@ -273,6 +278,8 @@ const QStringList kBuiltinOrder = {
     QT_TRANSLATE_NOOP("Layers", "Card lines"),
     QT_TRANSLATE_NOOP("Layers", "Case"),
     QT_TRANSLATE_NOOP("Layers", "Cassette"),
+    QT_TRANSLATE_NOOP("Layers", "Channel down"),
+    QT_TRANSLATE_NOOP("Layers", "Channel up"),
     QT_TRANSLATE_NOOP("Layers", "Cherry"),
     QT_TRANSLATE_NOOP("Layers", "Chrome"),
     QT_TRANSLATE_NOOP("Layers", "Clear hub"),
@@ -287,6 +294,7 @@ const QStringList kBuiltinOrder = {
     QT_TRANSLATE_NOOP("Layers", "Count"),
     QT_TRANSLATE_NOOP("Layers", "Count ghost"),
     QT_TRANSLATE_NOOP("Layers", "Counter"),
+    QT_TRANSLATE_NOOP("Layers", "Counter window"),
     QT_TRANSLATE_NOOP("Layers", "Cover"),
     QT_TRANSLATE_NOOP("Layers", "Crease"),
     QT_TRANSLATE_NOOP("Layers", "Crown"),
@@ -396,6 +404,7 @@ const QStringList kBuiltinOrder = {
     QT_TRANSLATE_NOOP("Layers", "Moon"),
     QT_TRANSLATE_NOOP("Layers", "More"),
     QT_TRANSLATE_NOOP("Layers", "Mullion"),
+    QT_TRANSLATE_NOOP("Layers", "Music cue"),
     QT_TRANSLATE_NOOP("Layers", "Name"),
     QT_TRANSLATE_NOOP("Layers", "Name plate"),
     QT_TRANSLATE_NOOP("Layers", "Neco"),
@@ -486,6 +495,7 @@ const QStringList kBuiltinOrder = {
     QT_TRANSLATE_NOOP("Layers", "Rule 2"),
     QT_TRANSLATE_NOOP("Layers", "Ruler"),
     QT_TRANSLATE_NOOP("Layers", "Ruler marks"),
+    QT_TRANSLATE_NOOP("Layers", "Scan lines"),
     QT_TRANSLATE_NOOP("Layers", "Scanlines"),
     QT_TRANSLATE_NOOP("Layers", "Screen"),
     QT_TRANSLATE_NOOP("Layers", "Screw"),
@@ -512,9 +522,11 @@ const QStringList kBuiltinOrder = {
     QT_TRANSLATE_NOOP("Layers", "Sign board"),
     QT_TRANSLATE_NOOP("Layers", "Sign tube"),
     QT_TRANSLATE_NOOP("Layers", "Sill"),
+    QT_TRANSLATE_NOOP("Layers", "Singer"),
     QT_TRANSLATE_NOOP("Layers", "Sky"),
     QT_TRANSLATE_NOOP("Layers", "Sleeve"),
     QT_TRANSLATE_NOOP("Layers", "Small sign"),
+    QT_TRANSLATE_NOOP("Layers", "Song name"),
     QT_TRANSLATE_NOOP("Layers", "Spacebar key"),
     QT_TRANSLATE_NOOP("Layers", "Spacebar top"),
     QT_TRANSLATE_NOOP("Layers", "Sparkle"),
@@ -542,6 +554,7 @@ const QStringList kBuiltinOrder = {
     QT_TRANSLATE_NOOP("Layers", "Street"),
     QT_TRANSLATE_NOOP("Layers", "String"),
     QT_TRANSLATE_NOOP("Layers", "Stripes"),
+    QT_TRANSLATE_NOOP("Layers", "Subtitle"),
     QT_TRANSLATE_NOOP("Layers", "Sun path"),
     QT_TRANSLATE_NOOP("Layers", "Sun slices"),
     QT_TRANSLATE_NOOP("Layers", "Sun warmth"),
