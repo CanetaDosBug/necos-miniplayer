@@ -72,7 +72,7 @@ Item {
         // Head: bobs a little on the beat.
         Item {
             anchors.fill: parent
-            transform: Rotation { origin.x: 50; origin.y: 60; angle: cat.dance ? Audio.beat * 7 - 2 : 0 }
+            transform: Rotation { origin.x: 50; origin.y: 60; angle: cat.dance && cat.live ? Audio.beat * 7 - 2 : 0 }
 
             Shape {
                 anchors.fill: parent

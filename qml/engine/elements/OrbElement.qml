@@ -50,7 +50,7 @@ ElementBase {
     Item {
         anchors.centerIn: parent
         width: root.d; height: root.d
-        scale: 1 + root.v("pulse") * Audio.bass
+        scale: root.live ? 1 + root.v("pulse") * Audio.bass : 1
 
         Shape {
             anchors.fill: parent

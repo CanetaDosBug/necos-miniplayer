@@ -94,14 +94,19 @@ Rectangle {
             height: Math.round(preview.height * card.k)
             x: Math.round((mat.width - width) / 2)
             y: Math.round(card.padTop + (mat.height - card.padTop - card.padBottom - height) / 2)
+            // At rest the player is one still picture (a single texture to draw, however many
+            // parts it has); alive, it draws itself.
+            layer.enabled: !card.lively && fit.GraphicsInfo.api !== GraphicsInfo.Software
+            layer.smooth: true
             SkinRenderer {
                 id: preview
                 skin: card.skinData
                 demo: true
                 preview: true
-                // Still at rest; comes alive (from where it was) while the mouse is over it.
+                // Still at rest, clock and all (a still picture costs nothing, sixty of them
+                // ticking cost a lot); comes alive (from where it was) while the mouse is over it.
                 running: card.lively && card.visible
-                active: card.visible
+                active: card.lively && card.visible
                 hovered: card.lively
                 reduceMotion: AppInfo.reduceMotion
                 pixelScale: card.k

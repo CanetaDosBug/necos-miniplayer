@@ -38,7 +38,10 @@ Item {
     readonly property string clickAction: el && el.click ? el.click : "none"
 
     // ---- react to sound ----
+    // (only while live: a gallery card at rest doesn't follow the sound, so it costs nothing)
     readonly property real rv: {
+        if (!host.live)
+            return 0;
         switch (rc.source) {
         case "bass": return Audio.bass;
         case "mid": return Audio.mid;
@@ -86,7 +89,7 @@ Item {
     // ---- continuous animation ----
     // Pausing (instead of stopping) keeps the pose: nothing jumps when the player starts moving again.
     readonly property string animType: still && an.type !== "breathe" ? "none" : an.type || "none"
-    readonly property real animAmount: (an.amount === undefined ? 1 : an.amount) * (an.beatSync ? 0.3 + Audio.bass * 1.4 : 1)
+    readonly property real animAmount: (an.amount === undefined ? 1 : an.amount) * (an.beatSync && host.live ? 0.3 + Audio.bass * 1.4 : 1)
     property real phase: 0
     NumberAnimation on phase {
         running: host.animType !== "none" && host.visible
