@@ -202,31 +202,31 @@ Item {
     // One step of the first-run welcome: a real sequence, so it is numbered.
     component Step: ColumnLayout {
         id: step
-        property int number
+        property string icon
         property alias text: stepLabel.text
         default property alias actions: stepActions.data
         spacing: 6
         RowLayout {
             spacing: 10
             Layout.fillWidth: true
-            Label {
+            // What the tip is about (not an order: the three can be read in any order).
+            Icon {
                 Layout.alignment: Qt.AlignTop
-                text: step.number
+                Layout.topMargin: 2
+                Layout.preferredWidth: 18
+                Layout.preferredHeight: 18
+                name: step.icon
                 color: Theme.accent
-                font.family: Theme.voice
-                font.pixelSize: Theme.heading
-                font.weight: Font.DemiBold
             }
             Label {
                 id: stepLabel
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignTop
-                Layout.topMargin: 5
                 color: Theme.text
                 wrapMode: Text.Wrap
             }
         }
-        RowLayout { id: stepActions; spacing: 6; Layout.leftMargin: 20; Layout.preferredHeight: children.length ? implicitHeight : 0 }
+        RowLayout { id: stepActions; spacing: 6; Layout.leftMargin: 28; Layout.preferredHeight: children.length ? implicitHeight : 0 }
     }
 
     ListView {
@@ -256,7 +256,7 @@ Item {
             spacing: 0
             Item { Layout.preferredHeight: 16 }
 
-            // ---- first run: how it works, in three steps (Neco's voice) ----
+            // ---- first run: how it works, three tips (Neco's voice) ----
             Rectangle {
                 id: welcomeStrip
                 visible: AppInfo.welcomeStrip || gallery.forceWelcome
@@ -293,7 +293,7 @@ Item {
                         Layout.rightMargin: 12
                         spacing: 32
                         Step {
-                            number: 1
+                            icon: "monitor"
                             Layout.fillWidth: true
                             Layout.preferredWidth: 1
                             Layout.alignment: Qt.AlignTop
@@ -301,19 +301,25 @@ Item {
                             ThemeButton { compact: true; text: qsTr("Show me where"); onClicked: Floating.flash() }
                         }
                         Step {
-                            number: 2
+                            icon: "more"
                             Layout.fillWidth: true
                             Layout.preferredWidth: 1
                             Layout.alignment: Qt.AlignTop
                             text: qsTr("Right-click it for everything else: players, monitor, sleep timer.")
                         }
                         Step {
-                            number: 3
+                            icon: "brush"
                             Layout.fillWidth: true
                             Layout.preferredWidth: 1
                             Layout.alignment: Qt.AlignTop
                             text: Media.available ? qsTr("Pick a look below and press Use.")
-                                                  : qsTr("Pick a look below. No music on? Turn on Sample song, top right.")
+                                                  : qsTr("Pick a look below. No music on? Try them with a sample song.")
+                            ThemeButton {
+                                compact: true
+                                visible: !Media.available && !Audio.simulate
+                                text: qsTr("Play the sample song")
+                                onClicked: Audio.simulate = true
+                            }
                         }
                     }
                 }

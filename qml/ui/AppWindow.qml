@@ -129,7 +129,7 @@ ApplicationWindow {
     onClosing: (close) => {
         if (editor.dirty) {
             close.accepted = false;
-            confirm.ask(qsTr("Save the changes to \"%1\" before closing?").arg(editor.skin.meta.name),
+            confirm.ask(qsTr("Save the changes to “%1” before closing?").arg(editor.skin.meta.name),
                         { yes: qsTr("Save"), no: qsTr("Discard") },
                         () => { if (editor.save()) win.close(); },
                         () => { editor.dirty = false; win.close(); });

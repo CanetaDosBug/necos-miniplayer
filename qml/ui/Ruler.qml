@@ -78,9 +78,11 @@ Item {
             font.family: Theme.font
             font.pixelSize: Theme.small
             font.features: { "tnum": 1 }
-            x: ruler.vertical ? 2 : Math.round(at) + 3
-            y: ruler.vertical ? Math.round(at) + 2 : 1
-            rotation: 0
+            // Down the side ruler the numbers turn to read upward, like on a real ruler: "-100"
+            // fits, and each one sits just past its mark, as along the top.
+            x: ruler.vertical ? 1 : Math.round(at) + 3
+            y: ruler.vertical ? Math.round(at) + 3 + implicitWidth : 1
+            rotation: ruler.vertical ? -90 : 0
             transformOrigin: Item.TopLeft
         }
     }

@@ -291,13 +291,13 @@ Dialog {
                     }
                     SettingRow {
                         label: qsTr("Window buttons (shrink, hide, menu, resize)")
-                        help: qsTr("Right click always opens the menu. Ctrl + mouse wheel resizes the player.")
+                        help: qsTr("“As the player says” shows them the way each player asks (on a double click if it doesn't say). Right click always opens the menu. Ctrl + mouse wheel resizes the player.")
                         ThemeComboBox {
                             Layout.fillWidth: true
                             Accessible.name: qsTr("Window buttons")
                             readonly property var modes: ["auto", "doubleclick", "hover", "never"]
-                            model: [qsTr("Up to the player (double click by default)"), qsTr("Double click the player"),
-                                    qsTr("When the mouse is over it"), qsTr("Never (use the menu and the tray)")]
+                            model: [qsTr("As the player says"), qsTr("On a double click"), qsTr("When the mouse is over it"),
+                                    qsTr("Never (menu and tray)")]
                             currentIndex: Math.max(0, modes.indexOf(Floating.chromeMode))
                             onActivated: (i) => Floating.chromeMode = modes[i]
                         }
@@ -471,7 +471,7 @@ Dialog {
                     Heading { text: qsTr("Streaming") }
                     Toggle {
                         text: qsTr("Share what's playing with streaming apps")
-                        help: qsTr("Keeps two files up to date in a folder: now-playing.txt (\"Artist — Title\") and now-playing.json (everything else). In OBS, add a Text source, tick \"Read from file\" and pick now-playing.txt.")
+                        help: qsTr("Keeps two files up to date in a folder: now-playing.txt (“Artist — Title”) and now-playing.json (everything else). In OBS, add a Text source, tick “Read from file” and pick now-playing.txt.")
                         checked: Streaming.enabled
                         onToggled: Streaming.enabled = checked
                     }
@@ -556,7 +556,7 @@ Dialog {
                         Layout.topMargin: 16
                         wrapMode: Text.Wrap
                         color: Theme.text
-                        text: qsTr("Free and open source (MIT license), made by CanetaDosBug and contributors. Built with Qt.")
+                        text: qsTr("Free and open source (MIT license), made by CanetaDosBug and contributors. Built with\u00a0Qt.")
                     }
                     Flow {
                         Layout.fillWidth: true

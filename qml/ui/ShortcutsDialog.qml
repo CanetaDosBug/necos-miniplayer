@@ -72,8 +72,10 @@ Dialog {
         Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.ring }
 
         ScrollView {
+            id: list
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.bottomMargin: Theme.radiusDialog / 2
             contentWidth: availableWidth
             clip: true
 
@@ -124,7 +126,8 @@ Dialog {
                                         Label { visible: index > 0; text: qsTr("or"); color: Theme.dim; font.pixelSize: Theme.small }
                                         Repeater {
                                             model: modelData === "Ctrl++" || modelData.endsWith("+") ? [modelData] : modelData.split("+")
-                                            delegate: KeyCap { required property string modelData; text: modelData }
+                                            // (the key is labelled Enter on keyboards)
+                                            delegate: KeyCap { required property string modelData; text: modelData === "Return" ? "Enter" : modelData }
                                         }
                                     }
                                 }
@@ -133,6 +136,20 @@ Dialog {
                     }
                 }
                 Item { Layout.columnSpan: dlg.width > 760 ? 2 : 1; Layout.preferredHeight: 16 }
+            }
+            // More below: the list fades out at the bottom instead of cutting a row in half.
+            Rectangle {
+                parent: list
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.rightMargin: 12 // (clear of the scroll bar)
+                height: 36
+                visible: list.contentItem && !list.contentItem.atYEnd
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0) }
+                    GradientStop { position: 1; color: Theme.panel }
+                }
             }
         }
     }

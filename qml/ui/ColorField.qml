@@ -3,7 +3,8 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
 
-// Color: swatch (click = picker), #AARRGGBB code, automatic album-art colors and "none" (if optional).
+// Color: swatch (click = picker), the code as on the web (#RRGGBB, or #RRGGBBAA when it is see-through),
+// automatic album-art colors and "none" (if optional). Players keep storing #AARRGGBB.
 RowLayout {
     id: field
     property string value: "#ffffffff"
@@ -12,6 +13,19 @@ RowLayout {
     spacing: 4
 
     readonly property bool isAuto: value.startsWith("auto:")
+    // #AARRGGBB (stored) <-> #RRGGBB / #RRGGBBAA (shown and typed, the CSS order)
+    function shown(v) {
+        const m = /^#([0-9a-fA-F]{2})([0-9a-fA-F]{6})$/.exec(v);
+        if (!m)
+            return v;
+        return "#" + m[2] + (m[1].toLowerCase() === "ff" ? "" : m[1]);
+    }
+    function stored(t) {
+        const m = /^#([0-9a-fA-F]{6})([0-9a-fA-F]{2})$/.exec(t);
+        if (m)
+            return "#" + m[2] + m[1];
+        return t;
+    }
     readonly property color resolved: {
         if (!isAuto)
             return value === "" ? "transparent" : value;
@@ -33,7 +47,7 @@ RowLayout {
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: qsTr("Pick a color")
-        Accessible.description: field.value
+        Accessible.description: field.shown(field.value)
         Keys.onSpacePressed: dialog.open()
         Keys.onReturnPressed: dialog.open()
         Keys.onEnterPressed: dialog.open()
@@ -75,15 +89,16 @@ RowLayout {
     ThemeTextField {
         Layout.fillWidth: true
         Layout.minimumWidth: 60
-        text: field.value
-        placeholderText: field.optional ? qsTr("none") : "#AARRGGBB"
+        text: field.shown(field.value)
+        placeholderText: field.optional ? qsTr("none") : "#RRGGBB"
         tabular: true
         selectByMouse: true
         Accessible.name: qsTr("Color code")
         validator: RegularExpressionValidator {
             regularExpression: /^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|auto:(main|second|dark|light|text)(\/\d{1,3})?)?$/
         }
-        onEditingFinished: if (acceptableInput && text !== field.value && (text !== "" || field.optional)) field.edited(text)
+        onEditingFinished: if (acceptableInput && field.stored(text) !== field.value && text !== field.shown(field.value)
+                                   && (text !== "" || field.optional)) field.edited(field.stored(text))
         onAccepted: focus = false
         Keys.onEscapePressed: focus = false
     }

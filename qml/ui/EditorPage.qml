@@ -513,7 +513,7 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 0
-                Rectangle { Layout.preferredWidth: 32; Layout.preferredHeight: 22; color: "#1c3832" }
+                Rectangle { Layout.preferredWidth: 22; Layout.preferredHeight: 22; color: "#1c3832" }
                 Ruler {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 22
@@ -527,7 +527,7 @@ Item {
                 Layout.fillHeight: true
                 spacing: 0
                 Ruler {
-                    Layout.preferredWidth: 32
+                    Layout.preferredWidth: 22
                     Layout.fillHeight: true
                     vertical: true
                     origin: stage.y
@@ -687,9 +687,10 @@ Item {
                         ToolTip.delay: 500
                         ToolTip.text: qsTr("Drag to change the canvas size (Shift keeps the proportions)")
                     }
-                    Grip { host: canvasGrips; wx: true; hy: false; x: parent.width + 6; y: parent.height / 2 - height / 2; width: 6; height: 28; radius: 3 }
-                    Grip { host: canvasGrips; wx: false; hy: true; y: parent.height + 6; x: parent.width / 2 - width / 2; width: 28; height: 6; radius: 3 }
-                    Grip { host: canvasGrips; wx: true; hy: true; x: parent.width + 4; y: parent.height + 4; width: 10; height: 10; radius: 3 }
+                    // One look for the three: a small square handle just outside the edge.
+                    Grip { host: canvasGrips; wx: true; hy: false; x: parent.width + 4; y: parent.height / 2 - height / 2; width: 9; height: 9; radius: 2 }
+                    Grip { host: canvasGrips; wx: false; hy: true; y: parent.height + 4; x: parent.width / 2 - width / 2; width: 9; height: 9; radius: 2 }
+                    Grip { host: canvasGrips; wx: true; hy: true; x: parent.width + 4; y: parent.height + 4; width: 9; height: 9; radius: 2 }
                 }
                 Label { // its size (or the size being tried), just above it
                     anchors.bottom: parent.top
@@ -719,25 +720,45 @@ Item {
                     }
                 }
 
-                // Free resizing: drag this corner to try the player at other sizes.
+                // Free resizing: a labelled chip under the corner; drag it to try the player at other
+                // sizes (unlike the canvas handles, it doesn't change the design).
                 Rectangle {
                     visible: page.resizeMode === "free" || page.previewing
-                    x: stage.width + 22
-                    y: stage.height + 22
-                    width: 16
-                    height: 16
-                    radius: 8
-                    color: previewGrip.pressed || previewGrip.containsMouse ? Theme.accent : Theme.text
-                    border.color: "#66000000"
+                    x: stage.width - width
+                    y: stage.height + 34
+                    width: tryRow.implicitWidth + 20
+                    height: 28
+                    radius: 14
+                    color: previewGrip.pressed ? Theme.accent : previewGrip.containsMouse ? "#3a3b3f" : Theme.panel
+                    border.color: previewGrip.pressed ? Theme.accent : Theme.ringStrong
                     border.width: 1
                     z: 50
                     ToolTip.visible: previewGrip.containsMouse && !previewGrip.pressed
+                    ToolTip.delay: 500
                     ToolTip.text: qsTr("Drag to try other sizes (double click to go back)")
+                    Row {
+                        id: tryRow
+                        anchors.centerIn: parent
+                        spacing: 6
+                        Icon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 14
+                            height: 14
+                            name: "expand"
+                            color: previewGrip.pressed ? Theme.accentInk : Theme.text
+                        }
+                        Label {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: qsTr("Try sizes")
+                            color: previewGrip.pressed ? Theme.accentInk : Theme.text
+                            font.pixelSize: Theme.small
+                            font.weight: Font.DemiBold
+                        }
+                    }
                     MouseArea {
                         id: previewGrip
-                        anchors.centerIn: parent
-                        width: 40
-                        height: 40
+                        anchors.fill: parent
+                        anchors.margins: -6 // (a little more to grab than to see)
                         hoverEnabled: true
                         cursorShape: Qt.SizeFDiagCursor
                         property point start
