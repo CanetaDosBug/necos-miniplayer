@@ -18,6 +18,7 @@ TestCase {
         id: fake
         property real pos: 0
         property bool playing: false
+        property real rate: 1
         readonly property real position: pos
         readonly property real length: 60000
         property bool lyricsAvailable: true
@@ -244,6 +245,56 @@ TestCase {
         fake.clockFn = () => 11000 + (Date.now() - t0); // no position signals: frames only
         fake.playing = true;
         tryVerify(() => line.litPos > before, 3000, "moved with the frames");
+        fake.playing = false;
+        fake.clockFn = null;
+    }
+
+    // Nothing that follows the song continuously (one line at a time, no light): no work on every
+    // frame, and still every line comes in on time, at the song's speed too.
+    function test_idleBetweenLinesYetOnTime_data() {
+        return [{ tag: "normal speed", rate: 1 }, { tag: "double speed", rate: 2 }];
+    }
+    function test_idleBetweenLinesYetOnTime(data) {
+        const r = make({ linesBefore: 0, linesAfter: 0, highlight: "none", transition: "none" });
+        seek(11000);
+        tryCompare(r.lyr, "currentLine", song[0].text);
+        let changedAt = 0;
+        r.lyr.focusIndexChanged.connect(() => { if (!changedAt) changedAt = Date.now(); });
+        // The next line is due at 13000 - 200 (it comes in a moment early): 200 ms of song away.
+        fake.rate = data.rate;
+        const t0 = Date.now();
+        fake.clockFn = () => 12600 + data.rate * (Date.now() - t0);
+        fake.playing = true;
+        verify(!r.lyr.everyFrame, "nothing to follow on every frame");
+        tryVerify(() => changedAt > 0, 2000, "the next line came in");
+        const late = changedAt - (t0 + 200 / data.rate);
+        verify(late >= -1 && late < 60, "on time: " + late + " ms late");
+        compare(r.lyr.currentLine, song[1].text);
+        verify(!r.lyr.everyFrame);
+        fake.playing = false;
+        fake.clockFn = null;
+        fake.rate = 1;
+    }
+
+    // A light sweeping through the line is followed on every frame; once it has reached the end,
+    // nothing is until the next line.
+    function test_everyFrameOnlyWhileTheLightMoves() {
+        const r = make({ highlight: "sweep" });
+        seek(12000);
+        settle(r, 0);
+        const t0 = Date.now();
+        fake.clockFn = () => 12000 + (Date.now() - t0);
+        fake.playing = true;
+        verify(r.lyr.everyFrame, "sweeping");
+        // Past the light of the last line, before the break's dots: still.
+        fake.clockFn = () => 28400;
+        seek(28400);
+        tryVerify(() => !r.lyr.everyFrame, 1000, "nothing moves");
+        // "Line" lights the whole line at once: nothing to follow in between either.
+        const l = make({ highlight: "line" });
+        seek(12000);
+        fake.playing = true;
+        verify(!l.lyr.everyFrame);
         fake.playing = false;
         fake.clockFn = null;
     }

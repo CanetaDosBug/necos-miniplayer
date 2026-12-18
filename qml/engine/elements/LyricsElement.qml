@@ -119,7 +119,7 @@ ElementBase {
     // of an empty space.
     readonly property bool offHint: !editMode && !preview && !realLyrics && !!now && Lyrics.status === "off"
 
-    // ---- the clock: where the lyrics are, to the millisecond, read on every frame ----
+    // ---- the clock: where the lyrics are, to the millisecond ----
     // Lines move up a moment before they are sung (the eye needs it); the light follows the song.
     readonly property int leadMs: 200
     property real clock: 0
@@ -135,15 +135,68 @@ ElementBase {
         }
         return now.positionNow() - now.lyricsOffset;
     }
+    // Read on every frame only while something follows the song continuously (a sweep, the dots
+    // of a break, lyrics without timing scrolling by); otherwise the clock is read once more when
+    // the next thing happens (a line comes in, a light starts or ends), counted at the song's speed.
+    property bool continuous: false
+    readonly property bool everyFrame: flowing && continuous
     FrameAnimation {
-        running: root.flowing
+        running: root.everyFrame
         onTriggered: root.tick()
     }
+    Timer {
+        id: nextChange
+        onTriggered: root.tick()
+    }
+    onFlowingChanged: tick()
+    onHighlightChanged: tick()
     Connections {
         target: root.now
+        ignoreUnknownSignals: true // (stand-ins in the tests have no speed)
         function onPositionChanged() { root.tick(); }
         function onPlayingChanged() { root.tick(); }
         function onPositionJumped() { root.jumpNext = true; root.tick(); }
+        function onRateChanged() { root.tick(); }
+        function onLyricsOffsetChanged() { root.tick(); }
+    }
+    // After every tick: every frame from now on, or a wake-up at the next change (or nothing while
+    // the song stands still).
+    function planNext() {
+        let moving = false, next = Infinity;
+        if (flowing && showing && plain) {
+            moving = raw("plainLyrics") === "scroll" && now.length > 0;
+        } else if (flowing && showing) {
+            const c = clock, f = focusIndex, n = items.length;
+            const lit = highlight !== "none";
+            for (let j = Math.max(0, f - 1); j <= Math.min(n - 1, f + 1); ++j) {
+                const e = items[j];
+                if (e.gap) {
+                    if (j === f && !waiting)
+                        moving = true; // the dots fill up and breathe
+                    continue;
+                }
+                if (!lit || e.start < 0)
+                    continue;
+                if (c < e.start)
+                    next = Math.min(next, e.start);
+                else if (c < e.sweepEnd && highlight !== "line")
+                    moving = true;
+                else if (c < e.sweepEnd)
+                    next = Math.min(next, e.sweepEnd);
+            }
+            // The next item comes in a moment before it is sung.
+            const coming = items[waiting ? f : f + 1];
+            if (coming)
+                next = Math.min(next, coming.start - leadMs);
+        }
+        continuous = moving;
+        if (moving || !isFinite(next)) {
+            nextChange.stop();
+            return;
+        }
+        const rate = now && now.rate > 0 ? now.rate : 1;
+        nextChange.interval = Math.max(1, Math.min(600000, Math.ceil((next - clock) / rate) + 1));
+        nextChange.restart();
     }
 
     // ---- which line is being sung ----
@@ -165,16 +218,19 @@ ElementBase {
         return found;
     }
     function tick() {
-        if (!now || !showing)
+        if (!now || !showing) {
+            planNext();
             return;
+        }
         clock = timeNow();
         if (plain) {
             plainOffset = raw("plainLyrics") === "scroll" && now.length > 0
                         ? Math.max(0, Math.min(1, clock / now.length)) * Math.max(0, contentHeight - height) : 0;
-            return;
+        } else {
+            const i = indexAt(clock + leadMs);
+            setFocus(Math.max(0, i), i < 0);
         }
-        const i = indexAt(clock + leadMs);
-        setFocus(Math.max(0, i), i < 0);
+        planNext();
     }
     function setFocus(i, wait) {
         if (i === focusIndex && wait === waiting && !jumpNext)

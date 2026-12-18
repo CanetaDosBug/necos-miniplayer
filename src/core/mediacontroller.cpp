@@ -297,6 +297,7 @@ bool MediaController::shuffle() const { return cur() && cur()->flags.shuffle; }
 QString MediaController::loopStatus() const { return cur() ? cur()->flags.loop : QStringLiteral("None"); }
 double MediaController::volume() const { return cur() ? cur()->flags.volume : 1.0; }
 bool MediaController::canSeek() const { return cur() && !cur()->holding && cur()->flags.canSeek; }
+double MediaController::rate() const { return cur() ? cur()->flags.rate : 1.0; }
 
 void MediaController::playPause()
 {

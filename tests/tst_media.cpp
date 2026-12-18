@@ -222,6 +222,7 @@ private slots:
         PlayerFlags flags;
         flags.rate = 2.0;
         emit backend->flagsChanged(id, flags);
+        QCOMPARE(mc.rate(), 2.0);
         QVERIFY(std::abs(mc.position() - atRate) < 30);
         QTest::qWait(200);
         QVERIFY(mc.position() - atRate >= 380);

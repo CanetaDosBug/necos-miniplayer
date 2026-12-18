@@ -55,6 +55,8 @@ class MediaController : public QObject
     Q_PROPERTY(QString loopStatus READ loopStatus NOTIFY statusChanged)
     Q_PROPERTY(double volume READ volume NOTIFY statusChanged)
     Q_PROPERTY(bool canSeek READ canSeek NOTIFY statusChanged)
+    // How fast the song plays (1 = normal): the lyrics time their next change with it.
+    Q_PROPERTY(double rate READ rate NOTIFY statusChanged)
 
     // Palette extracted from the album art (for skins with automatic colors).
     Q_PROPERTY(QColor coverColor READ coverColor NOTIFY paletteChanged)
@@ -114,6 +116,7 @@ public:
     QString loopStatus() const;
     double volume() const;
     bool canSeek() const;
+    double rate() const;
 
     QColor coverColor() const { return m_palette.main; }
     QColor coverColor2() const { return m_palette.second; }

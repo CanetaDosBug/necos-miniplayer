@@ -34,6 +34,7 @@ QtObject {
     readonly property real length: useDemo ? demoLength : Media.length
     readonly property real position: useDemo ? demoPos : Media.position
     readonly property bool playing: useDemo ? demoPlaying : Media.playing
+    readonly property real rate: useDemo ? 1 : Media.rate
     readonly property bool shuffle: useDemo ? demoShuffle : Media.shuffle
     readonly property string loopStatus: useDemo ? demoLoop : Media.loopStatus
     readonly property string playerName: useDemo ? qsTr("Sample") : Media.playerName
