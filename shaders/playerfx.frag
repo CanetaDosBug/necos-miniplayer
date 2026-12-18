@@ -9,6 +9,7 @@
 //   6 shine       a glassy reflection sweeping across (Aero)
 //   7 wave        a wavy wobble that settles
 //   8 split       the colors drift apart and back
+//   9 flicker     the light stutters off and on, like a neon tube starting up
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -88,6 +89,12 @@ void main()
         vec2 dir = (uv - vec2(0.5)) * 0.03 * env;
         vec4 base = texture(source, uv);
         c = vec4(texture(source, uv + dir).r, base.g, texture(source, uv - dir).b, base.a);
+    } else if (m == 9) { // flicker: dark for a few uneven moments, then steady
+        c = texture(source, uv);
+        float t = clamp(progress, 0.0, 1.0);
+        float slot = floor(t * 16.0);
+        float off = (t < 0.7 && (slot == 0.0 || slot == 3.0 || hash(slot) > 0.55)) ? 1.0 : 0.0;
+        c.rgb *= 1.0 - off * clamp(0.8 * strength, 0.0, 0.92);
     } else {
         c = texture(source, uv);
     }

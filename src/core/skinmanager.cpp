@@ -1160,7 +1160,7 @@ QString SkinManager::validate(QJsonObject &skin)
         static const QStringList songEffects = {
             QStringLiteral("ripple"), QStringLiteral("pulse"), QStringLiteral("pop"), QStringLiteral("bounce"), QStringLiteral("jelly"),
             QStringLiteral("shake"), QStringLiteral("spin"), QStringLiteral("shine"), QStringLiteral("flash"), QStringLiteral("colorwave"),
-            QStringLiteral("wave"), QStringLiteral("zoomblur"), QStringLiteral("split"), QStringLiteral("glitch"), QStringLiteral("pixelate"),
+            QStringLiteral("wave"), QStringLiteral("zoomblur"), QStringLiteral("split"), QStringLiteral("glitch"), QStringLiteral("flicker"), QStringLiteral("pixelate"),
             QStringLiteral("sparkles"), QStringLiteral("hearts"), QStringLiteral("stars"), QStringLiteral("notes"), QStringLiteral("none")};
         static const QStringList clickEffects = {
             QStringLiteral("ripple"), QStringLiteral("ring"), QStringLiteral("glow"), QStringLiteral("shine"), QStringLiteral("sparkles"),

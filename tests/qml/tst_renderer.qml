@@ -328,7 +328,7 @@ TestCase {
         const el = { type: "text", x: 10, y: 10, w: 150, h: 30, props: { text: "hi" } };
         const r = createTemporaryObject(rendererComp, tc, { skin: skinWith(el) });
         const song = ["ripple", "pulse", "pop", "bounce", "jelly", "shake", "spin", "shine", "flash", "colorwave", "wave", "zoomblur",
-                      "split", "glitch", "pixelate", "sparkles", "hearts", "stars", "notes"];
+                      "split", "glitch", "flicker", "pixelate", "sparkles", "hearts", "stars", "notes"];
         for (const e of song) {
             r.songFx(e);
             wait(40);

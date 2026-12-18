@@ -108,7 +108,7 @@ Item {
     function hostAt(i) { return hosts.itemAt(i); }
 
     // ---- song change ----
-    readonly property var shaderModes: ({ glitch: 1, pixelate: 2, zoomblur: 3, flash: 4, colorwave: 5, shine: 6, wave: 7, split: 8 })
+    readonly property var shaderModes: ({ glitch: 1, pixelate: 2, zoomblur: 3, flash: 4, colorwave: 5, shine: 6, wave: 7, split: 8, flicker: 9 })
     readonly property var burstIcons: ({ sparkles: "sparkle", hearts: "heart", stars: "star", notes: "note" })
     function songFx(effect) {
         if (editMode || preview || !visible || effect === "none" || reduceMotion)
@@ -123,7 +123,7 @@ Item {
             playerFx.strength = k;
             playerFx.tint = Qt.vector4d(tint.r, tint.g, tint.b, 1);
             playerFx.seed = Math.random() * 10;
-            fxAnim.duration = ms(effect === "shine" ? 1100 : effect === "colorwave" ? 1200 : 650);
+            fxAnim.duration = ms(effect === "shine" ? 1100 : effect === "colorwave" ? 1200 : effect === "flicker" ? 900 : 650);
             fxAnim.restart();
         } else if (burstIcons[effect] !== undefined) {
             burst(width / 2, height / 2, burstIcons[effect], tint, Math.round(14 * Math.max(0.5, k)),

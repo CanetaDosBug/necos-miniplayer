@@ -222,7 +222,7 @@ Rectangle {
                             ["pop", QT_TR_NOOP("A pop")], ["bounce", QT_TR_NOOP("A bounce")], ["jelly", QT_TR_NOOP("A jelly wobble")],
                             ["shake", QT_TR_NOOP("A shake")], ["spin", QT_TR_NOOP("A little twist")], ["shine", QT_TR_NOOP("A glassy shine sweeps across")],
                             ["flash", QT_TR_NOOP("A flash of color")], ["colorwave", QT_TR_NOOP("A wave of color")], ["wave", QT_TR_NOOP("A wavy wobble")],
-                            ["zoomblur", QT_TR_NOOP("A zoom blur")], ["split", QT_TR_NOOP("Colors split apart")], ["glitch", QT_TR_NOOP("A glitch")],
+                            ["zoomblur", QT_TR_NOOP("A zoom blur")], ["split", QT_TR_NOOP("Colors split apart")], ["glitch", QT_TR_NOOP("A glitch")], ["flicker", QT_TR_NOOP("A neon flicker")],
                             ["pixelate", QT_TR_NOOP("Big pixels")], ["sparkles", QT_TR_NOOP("A burst of sparkles")], ["hearts", QT_TR_NOOP("A burst of hearts")],
                             ["stars", QT_TR_NOOP("A burst of stars")], ["notes", QT_TR_NOOP("A burst of music notes")], ["none", QT_TR_NOOP("Nothing")]] })
                         value: onScreen.win.songChange || "ripple"
