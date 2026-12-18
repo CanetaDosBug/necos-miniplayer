@@ -111,6 +111,13 @@ TestCase {
         verify(host.shownNow, "the mouse brings it back");
         r.hovered = false;
         verify(!host.shownNow);
+        // Set to something else and back (the editor): there again for its moment, then gone.
+        const el = host.el;
+        host.el = Object.assign({}, el, { show: "always" });
+        verify(host.shownNow);
+        host.el = Object.assign({}, el, { show: "songchange" });
+        verify(host.shownNow, "picked again: shown for a moment");
+        tryVerify(() => !host.shownNow, 3000, "and gone again");
         // In the editor it is always there, to be placed.
         const ed = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(JSON.stringify(skin)), editMode: true });
         ed.hostAt(0).songMomentMs = 1;

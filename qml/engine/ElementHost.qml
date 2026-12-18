@@ -52,20 +52,27 @@ Item {
         || (showMode === "songchange" && (songMoment || hovered || preview)))
     // "When the song changes": a few seconds with every new song (and the first one), like the
     // title card a music video or a karaoke screen opens with. The mouse brings it back.
+    // Picking it in the editor counts as a new song too: it shows up for its moment right away.
     property int songMomentMs: 6000
-    property bool songMoment: showMode === "songchange"
+    readonly property bool songMoment: showMode === "songchange" && songMomentOn
+    property bool songMomentOn: true
+    function startSongMoment() {
+        songMomentOn = true;
+        songMomentTimer.restart();
+    }
+    onShowModeChanged: {
+        if (showMode === "songchange")
+            startSongMoment();
+    }
     Timer {
         id: songMomentTimer
         running: host.showMode === "songchange"
         interval: host.songMomentMs
-        onTriggered: host.songMoment = false
+        onTriggered: host.songMomentOn = false
     }
     Connections {
         target: host.showMode === "songchange" ? host.now : null
-        function onTrackSerialChanged() {
-            host.songMoment = true;
-            songMomentTimer.restart();
-        }
+        function onTrackSerialChanged() { host.startSongMoment(); }
     }
     property real showFactor: shownNow ? 1 : 0
     Behavior on showFactor { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
