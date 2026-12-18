@@ -295,7 +295,7 @@ skin("frosted-glass", "Frosted Glass", "One line of real frosted glass on KDE Pl
 ], window={"resize": "free", "minWidth": 320, "maxWidth": 640, "minHeight": 80, "maxHeight": 80})
 
 # 7 ─ Vinyl Deck ────────────────────────────────────────────────────────────────────────────
-skin("vinyl-deck", "Vinyl Deck", "A record player in warm wood: the album art spins as the label, at 33 rpm.",
+skin("vinyl-deck", "Vinyl Deck", "A record player in warm wood: the album art spins as the label at 33 rpm, and the song is engraved on a metal plate.",
      ["retro", "chill"], 388, 168, [
     frame("Plinth", 10, 10, 368, 148, shape="rect", radius=18, fillType="linear", angle=160, fill="#ff3a271b", fill2="#ff1f150e",
           stroke="#ff5a4030", strokeWidth=1.5, fx={"glow": 0.4, "glowColor": "#99000000", "shadowY": 5}),
@@ -307,9 +307,15 @@ skin("vinyl-deck", "Vinyl Deck", "A record player in warm wood: the album art sp
     frame("Tonearm", 140, 30, 5, 84, shape="rect", radius=9999, fillType="linear", angle=90, fill="#ffd8d8de", fill2="#ff8d8d96",
           strokeType="none", rotation=22),
     frame("Pivot", 146, 24, 16, 16, shape="circle", fillType="radial", fill="#ffeeeeef", fill2="#ff7a7a84", strokeType="none"),
-    text("Title", 174, 31, 188, 26, "{title}", font=SERIF, size=18, weight="700", color="#fff6e8d6"),
-    text("Artist", 174, 57, 188, 18, "{artist}", font=SERIF, size=13, italic=True, color="#ffcfae8c"),
-    progress("Progress", 174, 85, 188, 10, style="bar", thickness=4, color="#ffd9a46b", color2="#fff0c48a", track="#26f6e8d6", knob=True,
+    # The song is engraved on a brushed metal plate set into the wood.
+    frame("Plate", 172, 22, 190, 60, shape="rect", radius=4, fillType="linear", angle=170, fill="#ffe2ded6", fill2="#ffa8a398",
+          strokeType="none", bevel=0.7, bevelStyle="sunken", bevelSize=3),
+    *[frame("Plate screw", x, y, 5, 5, shape="circle", fillType="radial", fill="#fff4f2ee", fill2="#ff6d685f", strokeType="none")
+      for x in (177, 352) for y in (27, 72)],
+    text("Title", 188, 28, 158, 26, "{title}", font=SERIF, size=17, weight="700", color="#ff2e241b", outline="sunken",
+         outlineColor="#b3ffffff", transition="fade"),
+    text("Artist", 188, 54, 158, 18, "{artist}", font=SERIF, size=12, italic=True, color="#ff5c4d3e", transition="fade"),
+    progress("Progress", 174, 88, 188, 10, style="bar", thickness=4, color="#ffd9a46b", color2="#fff0c48a", track="#26f6e8d6", knob=True,
              knobColor="#fff6e8d6"),
     button("Like", 174, 108, 26, "like", style="plain", color="#ffcfae8c", activeColor="#ffff8f8f"),
     *controls(220, 105, "#ffe6cfb3", play_bg="#ffd9a46b", play_color="#ff2a1b11", small=26, big=32),
@@ -317,29 +323,42 @@ skin("vinyl-deck", "Vinyl Deck", "A record player in warm wood: the album art sp
 ])
 
 # 8 ─ Cassette ──────────────────────────────────────────────────────────────────────────────
-skin("cassette", "Cassette", "A mixtape with a handwritten label. The reels turn while the music plays.",
-     ["retro", "cute"], 380, 188, [
-    frame("Cassette", 10, 10, 360, 168, shape="rect", radius=18, fillType="linear", angle=180, fill="#ff3d3654", fill2="#ff2a2540",
-          stroke="#ff58507a", strokeWidth=2, fx={"glow": 0.35, "glowColor": "#88000000", "shadowY": 5}),
-    frame("Screws", 18, 18, 344, 152, shape="rect", radius=12, fillType="none", stroke="#1affffff", strokeWidth=1, dash="dotted"),
-    frame("Label", 30, 24, 320, 64, shape="rect", radius=10, fillType="solid", fill="#fffff3dc", strokeType="none"),
-    frame("Label stripe", 30, 72, 320, 6, shape="rect", radius=0, fillType="linear", angle=90, fill="#ffff8fab", fill2="#ffb07cff", strokeType="none"),
-    text("Title", 44, 30, 292, 24, "{title}", font=FUN, size=18, color="#ff3b2f4f"),
-    text("Artist", 44, 52, 292, 18, "{artist}", font=FUN, size=13, color="#ff8a7397"),
-    frame("Tape window", 92, 96, 196, 48, shape="rect", radius=24, fillType="solid", fill="#ff19162a", stroke="#ff5d5680", strokeWidth=2),
-    frame("Left tape", 102, 102, 36, 36, shape="circle", fillType="radial", fill="#ff5a3d33", fill2="#ff2e1f1a", stroke="#ff7a5a4a", strokeWidth=1),
-    frame("Left hub", 111, 111, 18, 18, shape="circle", fillType="solid", fill="#fff3eef8", strokeType="none"),
-    frame("Left teeth", 114, 114, 12, 12, shape="star", sides=6, inner=0.45, fillType="solid", fill="#ff3d3654", strokeType="none",
-          anim={"type": "spin", "speed": 0.45}),
-    frame("Right tape", 242, 102, 36, 36, shape="circle", fillType="radial", fill="#ff5a3d33", fill2="#ff2e1f1a", stroke="#ff7a5a4a", strokeWidth=1),
-    frame("Right hub", 251, 111, 18, 18, shape="circle", fillType="solid", fill="#fff3eef8", strokeType="none"),
-    frame("Right teeth", 254, 114, 12, 12, shape="star", sides=6, inner=0.45, fillType="solid", fill="#ff3d3654", strokeType="none",
-          anim={"type": "spin", "speed": 0.45}),
-    button("Play / pause", 173, 103, 34, "playpause", style="circle", bg="#ffff8fab", color="#ffffffff", fx={"glow": 0.3, "glowColor": "#88ff8fab"}),
-    button("Previous", 50, 107, 26, "previous", style="plain", color="#ffd8cfee"),
-    button("Next", 304, 107, 26, "next", style="plain", color="#ffd8cfee"),
-    progress("Progress", 40, 152, 300, 8, style="line", thickness=4, color="#ffff8fab", color2="#ffb07cff", track="#22ffffff", knob=False),
-])
+# A mixtape: the song is handwritten in pen on the label's ruled lines, side A and the time played
+# on its mustard band. Through the window the reels turn, and the tape really travels: it unwinds
+# off the left reel and builds up on the right one as the song plays. The controls sit in the
+# opening along the bottom edge, between the capstan holes.
+TAPE_BROWN, TAPE_WINDOW, PEN = "#ff6e4b35", "#ff17131a", "#ff22307a"
+REEL_L, REEL_R, REEL_Y = 136, 244, 115   # reel centers
+TEETH = dict(shape="star", sides=6, inner=0.45, fillType="solid", fill="#ff2b2830", strokeType="none", anim={"type": "spin", "speed": 0.45})
+skin("cassette", "Cassette", "A mixtape with a handwritten label: the reels turn and the tape travels from the left reel to the right one as the song plays.",
+     ["retro", "cute"], 380, 244, [
+    frame("Cassette", 10, 10, 360, 224, shape="rect", radius=14, fillType="linear", angle=180, fill="#ff34313b", fill2="#ff222027",
+          stroke="#ff46424f", strokeWidth=1.5, fx={"glow": 0.35, "glowColor": "#88000000", "blur": 14, "shadowY": 5}),
+    *[frame("Screw", x, y, 8, 8, shape="circle", fillType="radial", fill="#ff8d8a96", fill2="#ff3a3742", strokeType="none")
+      for x, y in ((16, 16), (356, 16), (16, 220), (356, 220))],
+    frame("Label", 28, 22, 324, 132, shape="rect", radius=6, fillType="solid", fill="#fff5eedc", strokeType="none"),
+    frame("Lines", 28, 22, 324, 132, shape="custom", path="M14 30 H310 M14 54 H310", viewBox="0 0 324 132", fillType="none",
+          stroke="#4d22307a", strokeWidth=1),
+    frame("Band", 28, 84, 324, 62, shape="rect", radius=0, fillType="solid", fill="#ffe9a83f", strokeType="none"),
+    text("Title", 44, 30, 292, 24, "{title}", font=COMIC, size=18, weight="700", color=PEN, transition="typewriter"),
+    text("Artist", 44, 55, 292, 20, "{artist}", font=COMIC, size=14, weight="700", color="#cc22307a", transition="typewriter"),
+    text("Side", 46, 96, 32, 36, "A", font=COMIC, size=28, weight="700", color="#ff3a2a10", transition="none"),
+    text("Time", 286, 104, 52, 22, "{position}", font=COMIC, size=16, weight="700", align="right", color="#ff3a2a10", transition="none"),
+    frame("Tape window", 104, 88, 172, 54, shape="rect", radius=27, fillType="solid", fill=TAPE_WINDOW, stroke="#ff0c0a0e", strokeWidth=2),
+    # The tape on each reel: the left pack is eaten away as the song plays, the right one grows.
+    progress("Tape left", REEL_L - 22, REEL_Y - 22, 44, 44, style="ring", thickness=13, color=TAPE_WINDOW, track=TAPE_BROWN, knob=False,
+             interactive=False),
+    progress("Tape right", REEL_R - 22, REEL_Y - 22, 44, 44, style="ring", thickness=13, color=TAPE_BROWN, track="#00000000", knob=False,
+             interactive=False),
+    frame("Left hub", REEL_L - 9, REEL_Y - 9, 18, 18, shape="circle", fillType="solid", fill="#fff3eef8", strokeType="none"),
+    frame("Left teeth", REEL_L - 6, REEL_Y - 6, 12, 12, **TEETH),
+    frame("Right hub", REEL_R - 9, REEL_Y - 9, 18, 18, shape="circle", fillType="solid", fill="#fff3eef8", strokeType="none"),
+    frame("Right teeth", REEL_R - 6, REEL_Y - 6, 12, 12, **TEETH),
+    frame("Opening", 70, 172, 240, 62, shape="custom", path="M0 0 H240 L222 62 H18 Z", viewBox="0 0 240 62", fillType="linear", angle=180,
+          fill="#ff2a2830", fill2="#ff1c1a20", stroke="#ff46424f", strokeWidth=1),
+    *[frame("Capstan hole", x, 194, 14, 14, shape="circle", fillType="solid", fill="#ff0c0b0e", strokeType="none") for x in (102, 264)],
+    *controls(156, 188, "#ffd9d4e6", play_bg="#ffe9a83f", play_color="#ff2a2024", small=24, big=30, gap=8),
+], window={"songChange": "none", "clickEffect": "ring", "clickColor": "#99e9a83f"})
 
 # 9 ─ Synthwave ─────────────────────────────────────────────────────────────────────────────
 # The sun is cut into real slices (the sky shows through), and half of it has set behind the ground.
@@ -623,7 +642,7 @@ skin("cyber-glitch", "VCR Screen", "The blue screen of a video recorder: PLAY in
 ], window={"songChange": "glitch", "songChangeStrength": 0.7, "clickEffect": "none"})
 
 # 15 ─ Lofi Café ────────────────────────────────────────────────────────────────────────────
-skin("lofi-cafe", "Lofi Café", "A paper ticket in coffee tones, with a café cat keeping you company.",
+skin("lofi-cafe", "Lofi Café", "A paper ticket in coffee tones: a coffee ring on it fills in as the song plays, and a café cat keeps you company.",
      ["chill", "cute"], 388, 168, [
     frame("Ticket", 10, 12, 368, 144, shape="ticket", radius=16, bump=10, fillType="linear", angle=180, fill="#fff7ecdc", fill2="#ffeedcc4",
           stroke="#ffcfb08a", strokeWidth=1.5, fx={"glow": 0.3, "glowColor": "#55000000", "shadowY": 4}),
@@ -632,8 +651,13 @@ skin("lofi-cafe", "Lofi Café", "A paper ticket in coffee tones, with a café ca
     cover("Album art", 34, 40, 88, 88, shape="rounded", radius=14, **blank("neco", "#ffd9b896", "#ff5b3a24", accent="#ff8a5a36")),
     text("Title", 148, 35, 206, 24, "{title}", font=SERIF, size=17, weight="700", color="#ff5b3a24"),
     text("Artist", 148, 59, 206, 18, "{artist}", font=SERIF, size=13, italic=True, color="#ff9a7556"),
-    progress("Progress", 148, 85, 140, 10, style="dots", thickness=6, color="#ffa0673c", track="#33a0673c"),
-    *controls(148, 101, "#ff8a5a36", play_bg="#ff8a5a36", play_color="#fff7ecdc", small=26, big=32, style="rounded"),
+    # A coffee cup was set down on the ticket: its ring is the song's progress, darkening round
+    # as the song plays, with the play button where the cup stood.
+    frame("Old ring", 183, 86, 50, 50, shape="circle", fillType="none", stroke="#1f8a5a36", strokeWidth=1.5),
+    progress("Coffee ring", 180, 84, 48, 48, style="ring", thickness=3.5, color="#b38a5a36", track="#298a5a36", knob=False),
+    button("Previous", 148, 95, 26, "previous", style="plain", color="#ff8a5a36"),
+    button("Play / pause", 188, 92, 32, "playpause", style="rounded", bg="#ff8a5a36", color="#fff7ecdc"),
+    button("Next", 234, 95, 26, "next", style="plain", color="#ff8a5a36"),
     sticker("Café cat", 298, 92, 56, 52, "builtin:cat", color="#ffc9a27e", color2="#fff2b8a0", speed=0.6, beatSync=True, click="playpause"),
 ])
 
@@ -1125,17 +1149,32 @@ skin("lyrics-card", "Lyrics Card", "Sing along: the lyrics of the song like a ly
 ], window={"songChange": "pulse", "songChangeStrength": 0.6})
 
 # 29 ─ Lava Lamp (portrait) ─────────────────────────────────────────────────────────────────
-skin("lava-lamp", "Lava Lamp", "Warm lava blobs drift around the album art, melt into each other and swell with the music.",
-     ["chill"], 200, 264, [
-    frame("Glass", 10, 10, 180, 244, shape="rect", radius=64, fillType="linear", angle=180, fill="#f21c0a2a", fill2="#f2300b1c",
-          strokeType="gradient", stroke="#ffffb02e", stroke2="#ffff3d7f", strokeWidth=2, fx={"glow": 0.45, "glowColor": "#88ff6a3d"}),
-    liquid("Lava", 34, 26, 132, 114, color="#ffffb02e", color2="#ffff3d7f", blobs=5, size=0.95, speed=0.7, react=0.55),
-    cover("Album art", 72, 55, 56, 56, shape="circle", borderWidth=2, borderColor="#66ffffff", placeholder="#ffff7a3d"),
-    text("Title", 26, 148, 148, 22, "{title}", size=15, weight="700", align="center", color="#fffff1e6"),
-    text("Artist", 26, 170, 148, 17, "{artist}", size=12, align="center", color="#ffffb59a"),
-    progress("Progress", 46, 194, 108, 8, style="glow", thickness=3, color="#ffffb02e", color2="#ffff3d7f", track="#26ffb02e", knob=False),
-    *controls(55, 208, "#ffffd2bd", play_bg="#ffff7a3d", play_color="#ff2a0b14", small=24, big=30, fx={"glow": 0.35, "glowColor": "#aaff7a3d"}),
-])
+# A real lamp: a gold cap, a tapered glass of blue water with warm wax drifting in it (the album art
+# floats up through it as one more blob, a pool of wax waits at the bottom) and a flared gold base
+# with the song and the controls on it.
+LAMP_GOLD = dict(fillType="linear", angle=90, fill="#ff8a6420", fill2="#fff4d891", fill3="#ff94701f", strokeType="none")
+LAMP_INK, WAX, WAX2 = "#ff3a2508", "#ffff5e3a", "#ffffa53d"
+LAMP_CAP = "M13 0 H43 C46 0 47 2 47.6 4 L56 24 H0 L8.4 4 C9 2 10 0 13 0 Z"                      # 56 × 24
+LAMP_GLASS = "M30 0 H86 C96 40 116 78 116 100 C116 120 111 132 108 138 H8 C5 132 0 120 0 100 C0 78 20 40 30 0 Z"  # 116 × 138
+LAMP_BASE = "M30 0 H130 L157 76 Q160 86 150 86 H10 Q0 86 3 76 Z"                             # 160 × 86
+skin("lava-lamp", "Lava Lamp", "A lava lamp: warm wax drifts and swells with the music in a tapered glass, the album art floats up through it, and the song is on its gold base.",
+     ["chill", "retro"], 188, 264, [
+    frame("Glass", 36, 32, 116, 138, shape="custom", path=LAMP_GLASS, viewBox="0 0 116 138", fillType="linear", angle=180, fill="#ff123a50",
+          fill2="#ff1f6f7d", stroke="#59ffffff", strokeWidth=1, gloss=0.25, glossSize=0.5,
+          fx={"glow": 0.35, "glowColor": "#73ff7a3d", "blur": 16}),
+    frame("Wax pool", 50, 150, 88, 22, shape="circle", fillType="linear", angle=180, fill=WAX2, fill2=WAX, strokeType="none"),
+    liquid("Lava", 60, 54, 68, 104, color=WAX, color2=WAX2, blobs=5, size=0.9, speed=0.6, react=0.55),
+    cover("Album art", 70, 76, 48, 48, shape="circle", transition="fade", placeholder=WAX, anim={"type": "float", "speed": 0.35, "amount": 1.2},
+          fx={"glow": 0.4, "glowColor": "#b3ff7a3d", "blur": 10}),
+    frame("Cap", 66, 8, 56, 24, shape="custom", path=LAMP_CAP, viewBox="0 0 56 24", **LAMP_GOLD),
+    frame("Base", 14, 170, 160, 86, shape="custom", path=LAMP_BASE, viewBox="0 0 160 86", **LAMP_GOLD,
+          fx={"glow": 0.35, "glowColor": "#66000000", "blur": 10, "shadowY": 4}),
+    frame("Collar", 42, 166, 104, 8, shape="rect", radius=3, **LAMP_GOLD),
+    text("Title", 44, 178, 100, 20, "{title}", font=GROTESK, size=14, weight="800", align="center", color=LAMP_INK, transition="fade"),
+    text("Artist", 42, 197, 104, 16, "{artist}", font=GROTESK, size=11, weight="600", align="center", color="#cc3a2508", transition="fade"),
+    progress("Progress", 46, 215, 96, 8, style="line", thickness=2, color=LAMP_INK, color2=LAMP_INK, track="#333a2508", knob=False),
+    *controls(53, 225, LAMP_INK, play_bg=LAMP_INK, play_color="#fff4d891", small=22, big=26),
+], window={"songChange": "none", "clickEffect": "glow", "clickColor": "#ccffa53d"})
 
 # 30 ─ Jelly (a layered jelly on a plate; id "jelly") ──────────────────────────────────────
 # Lemon, lime and strawberry layers turned out of a fluted mould. The whole jelly wobbles with

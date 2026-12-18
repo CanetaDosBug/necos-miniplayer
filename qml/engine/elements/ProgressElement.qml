@@ -125,7 +125,9 @@ ElementBase {
             fillColor: "transparent"
             strokeColor: root.v("color")
             strokeWidth: root.th
-            capStyle: ShapePath.RoundCap
+            // A thick ring (a band more than half as wide as its radius) fills like a pie, with
+            // straight ends; a thin one keeps its rounded tip.
+            capStyle: root.th > ringShape.r * 0.5 ? ShapePath.FlatCap : ShapePath.RoundCap
             PathAngleArc {
                 centerX: root.width / 2; centerY: root.height / 2
                 radiusX: ringShape.r; radiusY: ringShape.r

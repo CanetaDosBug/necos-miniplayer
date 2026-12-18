@@ -4,7 +4,7 @@
  "meta": {
   "name": "Vinyl Deck",
   "author": "Neco's Miniplayer",
-  "description": "A record player in warm wood: the album art spins as the label, at 33 rpm.",
+  "description": "A record player in warm wood: the album art spins as the label at 33 rpm, and the song is engraved on a metal plate.",
   "tags": [
    "retro",
    "chill"
@@ -219,20 +219,163 @@
    }
   },
   {
+   "type": "frame",
+   "name": "Plate",
+   "x": 172,
+   "y": 22,
+   "w": 190,
+   "h": 60,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 4,
+    "fillType": "linear",
+    "angle": 170,
+    "fill": "#ffe2ded6",
+    "fill2": "#ffa8a398",
+    "strokeType": "none",
+    "bevel": 0.7,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Plate screw",
+   "x": 177,
+   "y": 27,
+   "w": 5,
+   "h": 5,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#fff4f2ee",
+    "fill2": "#ff6d685f",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Plate screw",
+   "x": 177,
+   "y": 72,
+   "w": 5,
+   "h": 5,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#fff4f2ee",
+    "fill2": "#ff6d685f",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Plate screw",
+   "x": 352,
+   "y": 27,
+   "w": 5,
+   "h": 5,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#fff4f2ee",
+    "fill2": "#ff6d685f",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Plate screw",
+   "x": 352,
+   "y": 72,
+   "w": 5,
+   "h": 5,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#fff4f2ee",
+    "fill2": "#ff6d685f",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
+  },
+  {
    "type": "text",
    "name": "Title",
-   "x": 174,
-   "y": 31,
-   "w": 188,
+   "x": 188,
+   "y": 28,
+   "w": 158,
    "h": 26,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "font": "Noto Serif",
-    "size": 18,
+    "size": 17,
     "weight": "700",
-    "color": "#fff6e8d6",
+    "color": "#ff2e241b",
+    "outline": "sunken",
+    "outlineColor": "#b3ffffff",
+    "transition": "fade",
     "text": "{title}"
    },
    "fx": {},
@@ -248,18 +391,19 @@
   {
    "type": "text",
    "name": "Artist",
-   "x": 174,
-   "y": 57,
-   "w": 188,
+   "x": 188,
+   "y": 54,
+   "w": 158,
    "h": 18,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "font": "Noto Serif",
-    "size": 13,
+    "size": 12,
     "italic": true,
-    "color": "#ffcfae8c",
+    "color": "#ff5c4d3e",
+    "transition": "fade",
     "text": "{artist}"
    },
    "fx": {},
@@ -276,7 +420,7 @@
    "type": "progress",
    "name": "Progress",
    "x": 174,
-   "y": 85,
+   "y": 88,
    "w": 188,
    "h": 10,
    "rotation": 0,
