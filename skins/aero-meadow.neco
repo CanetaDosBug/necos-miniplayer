@@ -155,10 +155,10 @@
   },
   {
    "type": "text",
-   "name": "Now playing",
+   "name": "Title",
    "x": 34,
    "y": 102,
-   "w": 320,
+   "w": 196,
    "h": 18,
    "rotation": 0,
    "opacity": 1,
@@ -168,7 +168,7 @@
     "size": 12,
     "weight": "700",
     "color": "#ffffffff",
-    "text": "{title} — {artist}"
+    "text": "{title}"
    },
    "fx": {},
    "react": {},
@@ -177,6 +177,33 @@
    "click": "none",
    "pin": {
     "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 236,
+   "y": 102,
+   "w": 118,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Selawik",
+    "size": 12,
+    "align": "right",
+    "color": "#b3ffffff",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "right",
     "v": "center"
    }
   },

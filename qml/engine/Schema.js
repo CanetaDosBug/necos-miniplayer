@@ -312,7 +312,9 @@ var types = {
             { k: "rippleWidth", l: QT_TR_NOOP("Wave width"), g: "sound", t: "slider", d: 2, min: 0.5, max: 10, step: 0.5, when: function (p) { return p.ripples; } },
             { k: "showCover", l: QT_TR_NOOP("Album art inside the orb"), t: "bool", d: true },
             { k: "spinCover", l: QT_TR_NOOP("Spin the art"), t: "bool", d: true, when: function (p) { return p.showCover; } },
-            { k: "coverSize", l: QT_TR_NOOP("Art size"), t: "slider", d: 0.8, min: 0.3, max: 1, step: 0.02, when: function (p) { return p.showCover; } }
+            { k: "coverSize", l: QT_TR_NOOP("Art size"), t: "slider", d: 0.8, min: 0.3, max: 1, step: 0.02, when: function (p) { return p.showCover; } },
+            { k: "placeholderImage", l: QT_TR_NOOP("Image when there is no art"), t: "image", d: "", assetsOnly: true,
+              when: function (p) { return p.showCover; } }
         ]
     },
     sticker: {

@@ -91,7 +91,6 @@
     "size": 12,
     "align": "right",
     "color": "#b8ffffff",
-    "overflow": "elide",
     "transition": "fade",
     "text": "{artist}"
    },

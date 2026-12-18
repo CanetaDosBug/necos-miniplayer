@@ -13,7 +13,9 @@
   "width": 248,
   "height": 248
  },
- "assets": {},
+ "assets": {
+  "blank-dusk": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgo8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzNjFhMzYiLz4KPHN0b3Agb2Zmc2V0PSIwLjciIHN0b3AtY29sb3I9IiNiNTc0NjYiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJzdW4iIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZjY2FhIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmYjA3YyIvPgo8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSJ1cmwoI3NreSkiLz4KPGcgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjc1Ij48Y2lyY2xlIGN4PSIxNCIgY3k9IjE0IiByPSIwLjkiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjI0IiByPSIwLjYiLz48Y2lyY2xlIGN4PSI4MiIgY3k9IjEyIiByPSIwLjgiLz48Y2lyY2xlIGN4PSI3MCIgY3k9IjI4IiByPSIwLjUiLz48Y2lyY2xlIGN4PSI0OCIgY3k9IjkiIHI9IjAuNiIvPjwvZz4KPGNpcmNsZSBjeD0iNTgiIGN5PSI2MiIgcj0iMjIiIGZpbGw9InVybCgjc3VuKSIvPgo8cGF0aCBkPSJNMCA2NiBDMTQgNTggMjYgNjAgMzggNjYgQzUwIDcyIDYyIDYyIDc2IDYwIEM4NiA1OSA5NCA2MiAxMDAgNjQgVjEwMCBIMCBaIiBmaWxsPSIjNDAxZTNjIi8+CjxwYXRoIGQ9Ik0wIDgwIEMxOCA3MiAzNCA3NCA1MiA4MCBDNjYgODUgODIgNzYgMTAwIDc4IFYxMDAgSDAgWiIgZmlsbD0iIzIwMGYyNCIvPgo8L3N2Zz4="
+ },
  "elements": [
   {
    "type": "frame",
@@ -57,7 +59,8 @@
    "props": {
     "shape": "rounded",
     "radius": 18,
-    "placeholder": "auto:main"
+    "placeholder": "#ff5a2a4a",
+    "placeholderImage": "asset:blank-dusk"
    },
    "fx": {
     "glow": 0.35,

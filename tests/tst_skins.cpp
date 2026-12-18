@@ -52,7 +52,9 @@ private slots:
                                      "builtin:album-card", "builtin:lava-lamp", "builtin:jelly", "builtin:polaroid",
                                      "builtin:retro-radio", "builtin:square-widget", "builtin:kitty-window", "builtin:pulse"})
             QVERIFY2(ids.contains(QString::fromLatin1(expected)), expected);
-        QCOMPARE(ids.first(), SkinManager::kDefaultSkin); // gallery order: the default comes first
+        // Gallery order: the most characterful players open the list; the default is one of them.
+        QCOMPARE(ids.first(), QStringLiteral("builtin:bubblegum"));
+        QVERIFY(ids.indexOf(SkinManager::kDefaultSkin) >= 0 && ids.indexOf(SkinManager::kDefaultSkin) < 12);
         QVERIFY(ids.size() >= 35);
         int upright = 0;
         for (const auto &v : list) {

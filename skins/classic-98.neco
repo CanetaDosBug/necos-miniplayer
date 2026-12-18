@@ -4,7 +4,7 @@
  "meta": {
   "name": "Beige Box Window",
   "author": "Neco's Miniplayer",
-  "description": "A late-90s program window in beige plastic: a teal title strip, chunky beveled keys, a mint liquid-crystal display and a status bar. Resize it freely.",
+  "description": "A late-90s desktop program in beige plastic: a model plate pressed into the top, round window keys, chunky beveled keys, a mint liquid-crystal display and a status bar. Resize it freely.",
   "tags": [
    "retro"
   ]
@@ -53,10 +53,10 @@
   },
   {
    "type": "frame",
-   "name": "Title strip",
-   "x": 14,
-   "y": 14,
-   "w": 352,
+   "name": "Model plate",
+   "x": 26,
+   "y": 16,
+   "w": 200,
    "h": 20,
    "rotation": 0,
    "opacity": 1,
@@ -65,8 +65,69 @@
     "shape": "rect",
     "radius": 0,
     "fillType": "solid",
-    "fill": "#ff2b6c72",
+    "fill": "#ffcbc2aa",
+    "strokeType": "none",
+    "bevel": 1,
+    "bevelStyle": "hardsunken",
+    "bevelSize": 1
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Plate stripe",
+   "x": 32,
+   "y": 24,
+   "w": 10,
+   "h": 4,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "fill": "#ffb8562e",
     "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Caption",
+   "x": 48,
+   "y": 17,
+   "w": 172,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 11,
+    "weight": "700",
+    "spacing": 0.4,
+    "color": "#ff5a5140",
+    "outline": "raised",
+    "outlineColor": "#fff2ecdc",
+    "overflow": "elide",
+    "transition": "none",
+    "text": "Media desk MD-7"
    },
    "fx": {},
    "react": {},
@@ -81,18 +142,18 @@
   {
    "type": "button",
    "name": "Menu",
-   "x": 17,
+   "x": 290,
    "y": 16,
-   "w": 16,
-   "h": 16,
+   "w": 20,
+   "h": 20,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "icon": "more",
-    "iconScale": 0.7,
+    "iconScale": 0.6,
     "style": "rounded",
-    "radius": 0,
+    "radius": 0.5,
     "bg": "#ffd8d0bb",
     "color": "#ff2a2418",
     "bevel": 1,
@@ -113,48 +174,20 @@
    }
   },
   {
-   "type": "text",
-   "name": "Caption",
-   "x": 40,
-   "y": 15,
-   "w": 260,
-   "h": 18,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "size": 11,
-    "weight": "700",
-    "color": "#fff2f7f4",
-    "overflow": "elide",
-    "transition": "none",
-    "text": "{player}"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "top"
-   }
-  },
-  {
    "type": "button",
    "name": "Minimize",
-   "x": 328,
+   "x": 314,
    "y": 16,
-   "w": 16,
-   "h": 16,
+   "w": 20,
+   "h": 20,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "icon": "minus",
-    "iconScale": 0.7,
+    "iconScale": 0.6,
     "style": "rounded",
-    "radius": 0,
+    "radius": 0.5,
     "bg": "#ffd8d0bb",
     "color": "#ff2a2418",
     "bevel": 1,
@@ -171,26 +204,26 @@
    "click": "none",
    "pin": {
     "h": "right",
-    "v": "top"
+    "v": "center"
    }
   },
   {
    "type": "button",
    "name": "Close",
-   "x": 346,
+   "x": 338,
    "y": 16,
-   "w": 16,
-   "h": 16,
+   "w": 20,
+   "h": 20,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "icon": "close",
-    "iconScale": 0.7,
+    "iconScale": 0.6,
     "style": "rounded",
-    "radius": 0,
+    "radius": 0.5,
     "bg": "#ffd8d0bb",
-    "color": "#ff2a2418",
+    "color": "#ffb8562e",
     "bevel": 1,
     "bevelStyle": "hard",
     "press": "none",
@@ -205,7 +238,7 @@
    "click": "none",
    "pin": {
     "h": "right",
-    "v": "top"
+    "v": "center"
    }
   },
   {
@@ -358,14 +391,12 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "bar",
-    "thickness": 4,
-    "color": "#ff2b6c72",
-    "color2": "#ff2b6c72",
-    "track": "#ff9c937c",
-    "knob": true,
-    "knobColor": "#fff4efe2",
-    "knobSize": 1.5
+    "style": "segments",
+    "thickness": 6,
+    "color": "#ffb8562e",
+    "color2": "#ffb8562e",
+    "track": "#ffb3aa92",
+    "knob": false
    },
    "fx": {},
    "react": {},
@@ -424,8 +455,8 @@
     "iconScale": 0.55,
     "style": "rounded",
     "radius": 0,
-    "bg": "#ffd8d0bb",
-    "color": "#ff2a2418",
+    "bg": "#ffb8562e",
+    "color": "#fff4efe2",
     "bevel": 1,
     "bevelStyle": "hard",
     "press": "none",
@@ -497,7 +528,7 @@
     "press": "none",
     "hover": "none",
     "ripple": false,
-    "activeColor": "#ff2b6c72",
+    "activeColor": "#ffb8562e",
     "action": "shuffle"
    },
    "fx": {},
@@ -531,7 +562,7 @@
     "press": "none",
     "hover": "none",
     "ripple": false,
-    "activeColor": "#ff2b6c72",
+    "activeColor": "#ffb8562e",
     "action": "repeat"
    },
    "fx": {},
@@ -559,7 +590,7 @@
     "direction": "right",
     "color": "#ff2a2418",
     "bg": "#ffd8d0bb",
-    "fillColor": "#ff2b6c72",
+    "fillColor": "#ffb8562e",
     "track": "#ff9c937c"
    },
    "fx": {},

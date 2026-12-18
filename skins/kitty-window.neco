@@ -275,11 +275,53 @@
    "click": "playpause"
   },
   {
+   "type": "button",
+   "name": "Previous",
+   "x": 26,
+   "y": 64,
+   "w": 22,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffe28aa2",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 192,
+   "y": 64,
+   "w": 22,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffe28aa2",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
    "type": "text",
    "name": "Title",
-   "x": 26,
-   "y": 136,
-   "w": 188,
+   "x": 28,
+   "y": 138,
+   "w": 140,
    "h": 22,
    "rotation": 0,
    "opacity": 1,
@@ -288,7 +330,6 @@
     "font": "Fredoka",
     "size": 16,
     "weight": "600",
-    "align": "center",
     "color": "#ff6b3b55",
     "text": "{title}"
    },
@@ -301,9 +342,9 @@
   {
    "type": "text",
    "name": "Artist",
-   "x": 26,
-   "y": 158,
-   "w": 188,
+   "x": 28,
+   "y": 160,
+   "w": 140,
    "h": 17,
    "rotation": 0,
    "opacity": 1,
@@ -311,7 +352,6 @@
    "props": {
     "font": "Fredoka",
     "size": 12,
-    "align": "center",
     "color": "#ffc27a96",
     "text": "{artist}"
    },
@@ -323,9 +363,33 @@
   },
   {
    "type": "button",
+   "name": "Play / pause",
+   "x": 176,
+   "y": 140,
+   "w": 36,
+   "h": 36,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "bg": "#ffff94bd",
+    "color": "#ffffffff",
+    "iconScale": 0.5,
+    "press": "squish",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
    "name": "Like",
-   "x": 33,
-   "y": 184,
+   "x": 188,
+   "y": 186,
    "w": 26,
    "h": 26,
    "rotation": 0,
@@ -344,62 +408,22 @@
    "click": "none"
   },
   {
-   "type": "button",
-   "name": "Previous",
-   "x": 69,
-   "y": 184,
-   "w": 26,
-   "h": 26,
+   "type": "text",
+   "name": "Time",
+   "x": 60,
+   "y": 190,
+   "w": 120,
+   "h": 18,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "plain",
-    "color": "#ffe28aa2",
-    "action": "previous"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none"
-  },
-  {
-   "type": "button",
-   "name": "Play / pause",
-   "x": 105,
-   "y": 182,
-   "w": 30,
-   "h": 30,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "style": "circle",
-    "color": "#ffffffff",
-    "bg": "#ffff94bd",
-    "action": "playpause"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none"
-  },
-  {
-   "type": "button",
-   "name": "Next",
-   "x": 145,
-   "y": 184,
-   "w": 26,
-   "h": 26,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "style": "plain",
-    "color": "#ffe28aa2",
-    "action": "next"
+    "font": "Fredoka",
+    "size": 11,
+    "align": "center",
+    "color": "#ffc27a96",
+    "transition": "none",
+    "text": "{position} / {duration}"
    },
    "fx": {},
    "react": {},
@@ -410,8 +434,8 @@
   {
    "type": "volume",
    "name": "Volume",
-   "x": 181,
-   "y": 184,
+   "x": 26,
+   "y": 186,
    "w": 26,
    "h": 26,
    "rotation": 0,
@@ -424,7 +448,7 @@
     "bg": "#1aff94bd",
     "fillColor": "#ffff94bd",
     "track": "#26ff94bd",
-    "length": 90
+    "length": 86
    },
    "fx": {},
    "react": {},

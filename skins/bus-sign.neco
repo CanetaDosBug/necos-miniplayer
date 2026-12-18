@@ -4,7 +4,7 @@
  "meta": {
   "name": "Bus Destination Sign",
   "author": "Neco's Miniplayer",
-  "description": "The amber dot-matrix sign over a bus windscreen: the line being sung is the destination, decoding letter by letter when it changes, and the song and the artist run along the small row below. Turn lyrics on in Settings → Music.",
+  "description": "The amber dot-matrix sign over a bus windscreen: the line being sung is the destination, flipping over to the next one like the board's dots, and the song and the artist run along the small row below. Turn lyrics on in Settings → Music.",
   "tags": [
    "retro",
    "lyrics"
@@ -94,8 +94,8 @@
     "otherColor": "#ccd98a1e",
     "align": "center",
     "overflow": "wrap",
-    "transition": "scramble",
-    "transitionTime": 900,
+    "transition": "flip",
+    "transitionTime": 360,
     "highlight": "none"
    },
    "fx": {
@@ -122,7 +122,8 @@
     "font": "VT323",
     "size": 18,
     "color": "#ffffa524",
-    "transition": "scramble",
+    "transition": "flip",
+    "transitionTime": 360,
     "text": "{title}"
    },
    "fx": {
@@ -150,7 +151,8 @@
     "size": 18,
     "align": "right",
     "color": "#ccd98a1e",
-    "transition": "scramble",
+    "transition": "flip",
+    "transitionTime": 360,
     "text": "{artist}"
    },
    "fx": {

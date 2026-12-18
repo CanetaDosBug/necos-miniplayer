@@ -13,7 +13,9 @@
   "width": 388,
   "height": 204
  },
- "assets": {},
+ "assets": {
+  "blank-poster": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCI+CjxjaXJjbGUgY3g9IjY4IiBjeT0iMzYiIHI9IjM0IiBmaWxsPSIjMWMzZmQxIi8+CjxyZWN0IHg9Ii0xMCIgeT0iNTgiIHdpZHRoPSIxMjAiIGhlaWdodD0iMTQiIGZpbGw9IiMwMDAwMDAiIHRyYW5zZm9ybT0icm90YXRlKC0xOCA1MCA2NSkiLz4KPHJlY3QgeD0iMTIiIHk9IjEyIiB3aWR0aD0iMTQiIGhlaWdodD0iMTQiIGZpbGw9IiMwMDAwMDAiLz4KPHBhdGggZD0iTTEyIDg4IEg4OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjEiLz4KPGNpcmNsZSBjeD0iODgiIGN5PSI4OCIgcj0iMyIgZmlsbD0iIzAwMDAwMCIvPgo8L3N2Zz4="
+ },
  "elements": [
   {
    "type": "frame",
@@ -61,7 +63,8 @@
    "props": {
     "shape": "rounded",
     "radius": 0,
-    "placeholder": "#ffd9dfe8"
+    "placeholder": "#ffd9dfe8",
+    "placeholderImage": "asset:blank-poster"
    },
    "fx": {},
    "react": {},
