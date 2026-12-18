@@ -147,8 +147,10 @@ Item {
         horizontalAlignment: line.lyr.align === "left" ? Text.AlignLeft : line.lyr.align === "right" ? Text.AlignRight : Text.AlignHCenter
         style: line.lyr.outlineStyle
         styleColor: line.lyr.outlineColor
-        // Scaled and moving all the time: curves stay crisp at every size.
-        renderType: Text.CurveRendering
+        // Scaled and moving all the time: distance-field glyphs stay crisp at every size. (Not
+        // Text.CurveRendering: lines that keep moving, scaling and changing color with it made the
+        // app grow by about a megabyte a second, in GPU buffers that were never given back.)
+        renderType: Text.QtRendering
     }
 
     // Where every letter is (TextEdit can tell, Text can't): same font, width and wrapping.
@@ -352,7 +354,7 @@ Item {
         color: line.lyr.mainColor
         font.pixelSize: line.lyr.mainSize
         horizontalAlignment: base.horizontalAlignment
-        renderType: Text.CurveRendering
+        renderType: Text.QtRendering // (as the lines, see `base`)
         opacity: (0.45 + 0.55 * line.gapFill) * (1 - line.gapLeave)
         scale: (1 + 0.06 * line.breath) * (1 - 0.3 * line.gapLeave)
     }

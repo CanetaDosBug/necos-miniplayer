@@ -463,7 +463,7 @@ ElementBase {
         font.letterSpacing: root.letterSpacing
         wrapMode: TextEdit.WordWrap
         horizontalAlignment: root.align === "left" ? TextEdit.AlignLeft : root.align === "right" ? TextEdit.AlignRight : TextEdit.AlignHCenter
-        renderType: TextEdit.CurveRendering
+        renderType: current.renderType // (measured as the line is drawn)
         onContentHeightChanged: root.measureOneSoon()
         onTextChanged: root.measureOneSoon()
         onWidthChanged: root.measureOneSoon()
