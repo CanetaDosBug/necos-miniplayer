@@ -37,7 +37,9 @@ const QStringList kElementTypes = {
 };
 // Format 2: one "rect" frame shape with a corner radius (and optional per-corner radii) replaces
 // "rect"/"rounded"/"pill"; covers lose "square" (a rectangle with radius 0).
-constexpr int kFormatVersion = 2;
+// Format 3: your own SVG shapes fill like SVG does (nonzero unless "fillRule" says "evenodd"), and
+// without a viewBox they are measured along their arcs.
+constexpr int kFormatVersion = 3;
 
 void migrateFromV1(QJsonObject &el)
 {
@@ -57,6 +59,29 @@ void migrateFromV1(QJsonObject &el)
         props[QStringLiteral("shape")] = QStringLiteral("rounded");
         props[QStringLiteral("radius")] = 0;
     }
+    el[QStringLiteral("props")] = props;
+}
+
+// Your own SVG shapes from before format 3 keep their look: they were cut with even-odd, and without
+// a viewBox an arc counted as its end point ± its radius when the shape was fitted to its box.
+void migrateCustomShapes(QJsonObject &el)
+{
+    QJsonObject props = el.value(QStringLiteral("props")).toObject();
+    if (el.value(QStringLiteral("type")).toString() != QLatin1String("frame")
+        || props.value(QStringLiteral("shape")).toString() != QLatin1String("custom"))
+        return;
+    if (!props.contains(QStringLiteral("fillRule")))
+        props[QStringLiteral("fillRule")] = QStringLiteral("evenodd");
+    // (the same test as SvgPath.parseViewBox: four numbers, a width and a height above 0)
+    const QStringList vb = props.value(QStringLiteral("viewBox")).toString().trimmed().split(QRegularExpression(QStringLiteral("[\\s,]+")));
+    bool viewBox = vb.size() == 4;
+    for (int i = 0; viewBox && i < 4; ++i) {
+        bool ok = false;
+        const double n = vb[i].toDouble(&ok);
+        viewBox = ok && std::isfinite(n) && (i < 2 || n > 0);
+    }
+    if (!viewBox && props.value(QStringLiteral("path")).toString().contains(QRegularExpression(QStringLiteral("[Aa]"))))
+        props[QStringLiteral("legacyBounds")] = true;
     el[QStringLiteral("props")] = props;
 }
 
@@ -1187,6 +1212,11 @@ QVariantMap SkinManager::importPack(QFile &f)
             {QStringLiteral("count"), saved.size()}, {QStringLiteral("pack"), QFileInfo(f.fileName()).completeBaseName()}};
 }
 
+int SkinManager::formatVersion()
+{
+    return kFormatVersion;
+}
+
 QString SkinManager::validate(QJsonObject &skin)
 {
     const QString fmt = skin.value(QStringLiteral("format")).toString();
@@ -1293,6 +1323,8 @@ QString SkinManager::validate(QJsonObject &skin)
         }
         if (version < 2)
             migrateFromV1(el);
+        if (version < 3)
+            migrateCustomShapes(el);
         migrateLyrics(el);
         // The numbers inside: props by element type, the others by their own table.
         el[QStringLiteral("props")] = clampNumbers(el.value(QStringLiteral("props")).toObject(), el.value(QStringLiteral("type")).toString());

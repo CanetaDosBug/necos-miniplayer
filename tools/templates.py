@@ -124,7 +124,7 @@ def skin(id_, name, desc, tags, w, h, els, window=None, assets=None):
     used = json.dumps(els)
     assets.update({k: v for k, v in _BLANKS.items() if '"asset:%s"' % k in used})
     _BLANKS.clear()
-    data = {"format": "necos-miniplayer-skin", "version": 2,
+    data = {"format": "necos-miniplayer-skin", "version": 3,
             "meta": {"name": name, "author": AUTHOR, "description": desc, "tags": tags},
             "canvas": {"width": w, "height": h}, "assets": assets, "elements": els}
     if window:

@@ -148,7 +148,7 @@ ElementBase {
 
     readonly property string pathData: {
         if (shape === "custom")
-            return SvgPath.fit(raw("path"), raw("viewBox"), width, height, v("keepAspect"), sw / 2);
+            return SvgPath.fit(raw("path"), raw("viewBox"), width, height, v("keepAspect"), sw / 2, !!raw("legacyBounds"));
         if (maskShape)
             return Paths.rounded(0, 0, width, height, 0);
         return Paths.frame(shape, width, height, {

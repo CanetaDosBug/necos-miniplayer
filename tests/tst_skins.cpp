@@ -76,12 +76,59 @@ private slots:
             QCOMPARE(map.value("height").toDouble(), canvas.value("height").toDouble());
             if (canvas.value("width").toDouble() <= canvas.value("height").toDouble() * 1.15)
                 ++upright;
-            QCOMPARE(obj.value("version").toInt(), 2);
+            QCOMPARE(obj.value("version").toInt(), SkinManager::formatVersion());
             // No built-in template may need Chromium: the gallery has to stay light.
             for (const auto &e : obj.value("elements").toArray())
                 QVERIFY2(e.toObject().value("type").toString() != "html", qPrintable(id));
         }
         QVERIFY2(upright >= 8, "square and portrait templates");
+    }
+
+    // Your own SVG shapes in players made before format 3 keep their look: cut with even-odd, and
+    // (without a viewBox) measured the old way. Players made since are left as they are.
+    void customShapesKeepTheirLook()
+    {
+        QCOMPARE(SkinManager::formatVersion(), 3);
+        auto custom = [](QJsonObject props) {
+            props["shape"] = "custom";
+            return QJsonObject{{"type", "frame"}, {"x", 0}, {"y", 0}, {"w", 100}, {"h", 50}, {"props", props}};
+        };
+        const QString arc = QStringLiteral("M0 10 A10 10 0 0 1 10 0 Z");
+        QJsonObject old = minimalSkin();
+        old["version"] = 2;
+        old["elements"] = QJsonArray{
+            custom({{"path", arc}}),                             // no rule, no viewBox, arcs
+            custom({{"path", arc}, {"viewBox", "0 0 10 10"}}),   // a viewBox: measured by it already
+            custom({{"path", "M0 0 H10 V10 Z"}}),                // no arcs: measured the same either way
+            custom({{"path", arc}, {"fillRule", "nonzero"}, {"viewBox", "0 0 0 10"}}), // its own rule; an empty viewBox
+            QJsonObject{{"type", "frame"}, {"props", QJsonObject{{"shape", "cloud"}}}},
+        };
+        QVERIFY(SkinManager::validate(old).isEmpty());
+        QCOMPARE(old["version"].toInt(), 3);
+        const auto out = old["elements"].toArray();
+        auto props = [&out](int i) { return out.at(i).toObject().value("props").toObject(); };
+        QCOMPARE(props(0)["fillRule"].toString(), QStringLiteral("evenodd"));
+        QCOMPARE(props(0)["legacyBounds"].toBool(), true);
+        QCOMPARE(props(1)["fillRule"].toString(), QStringLiteral("evenodd"));
+        QVERIFY(!props(1).contains("legacyBounds"));
+        QCOMPARE(props(2)["fillRule"].toString(), QStringLiteral("evenodd"));
+        QVERIFY(!props(2).contains("legacyBounds"));
+        QCOMPARE(props(3)["fillRule"].toString(), QStringLiteral("nonzero"));
+        QCOMPARE(props(3)["legacyBounds"].toBool(), true);
+        QVERIFY(!props(4).contains("fillRule"));
+        // Brought up once: loading it again changes nothing.
+        QJsonObject again = old;
+        QVERIFY(SkinManager::validate(again).isEmpty());
+        QCOMPARE(again["elements"], old["elements"]);
+
+        // Made with this version: nonzero by default, measured along its arcs.
+        QJsonObject now = minimalSkin();
+        now["version"] = 3;
+        now["elements"] = QJsonArray{custom({{"path", arc}})};
+        QVERIFY(SkinManager::validate(now).isEmpty());
+        const auto p = now["elements"].toArray().at(0).toObject().value("props").toObject();
+        QVERIFY(!p.contains("fillRule"));
+        QVERIFY(!p.contains("legacyBounds"));
     }
 
     // Imported files are data: window settings and resize constraints only keep known values.

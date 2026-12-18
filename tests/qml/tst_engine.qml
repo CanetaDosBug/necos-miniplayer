@@ -110,6 +110,13 @@ TestCase {
         const q = SvgPath.bounds(SvgPath.parse("M0 10 A10 10 0 0 1 10 0"));
         fuzzyCompare(q.w, 10, 0.01);
         fuzzyCompare(q.h, 10, 0.01);
+        // Players made before format 3 keep the old measure (end point ± radius), and so their size.
+        const old = SvgPath.bounds(SvgPath.parse("M0 10 A10 10 0 0 1 10 0"), true);
+        compare([old.x, old.y, old.w, old.h], [0, -10, 20, 20]);
+        compare(SvgPath.fit("M0 10 A10 10 0 0 1 10 0", "", 20, 20, false, 0, true), "M0 20 A10 10 0 0 1 10 10");
+        compare(SvgPath.fit("M0 10 A10 10 0 0 1 10 0", "", 20, 20, false, 0), "M0 20 A20 20 0 0 1 20 0");
+        // A new player is written in the format this app writes.
+        compare(Schema.blankSkin("a", "b").version, Skins.formatVersion);
     }
 
     function test_linearGradientPoints() {

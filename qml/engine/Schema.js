@@ -607,7 +607,7 @@ function blankSkin(playerName, backgroundName) {
     var bg = create("frame", canvas, backgroundName || "Background");
     bg.x = 10; bg.y = 10; bg.w = 360; bg.h = 130;
     return {
-        format: "necos-miniplayer-skin", version: 1,
+        format: "necos-miniplayer-skin", version: 3, // (the format this app writes: Skins.formatVersion)
         meta: { name: playerName || "My player", author: "", description: "" },
         canvas: canvas, assets: {}, elements: [bg]
     };

@@ -224,13 +224,19 @@ TestCase {
             { tag: "dot cuts a hole", path: dotOnDisc, viewBox: "0 0 100 100", rule: "evenodd", inside: [[50, 20], [15, 50]], outside: [[50, 50]] },
             // no viewBox: the two circles fill the box (90 × 40 drawing in 100 × 100), so the
             // leftmost circle reaches the left edge and stays round enough to cover its middle
-            { tag: "no viewBox", path: twoCircles, viewBox: "", rule: "", inside: [[4, 50], [22, 50], [78, 50], [96, 50], [22, 10], [22, 90]], outside: [[50, 50]] }
+            { tag: "no viewBox", path: twoCircles, viewBox: "", rule: "", inside: [[4, 50], [22, 50], [78, 50], [96, 50], [22, 10], [22, 90]], outside: [[50, 50]] },
+            // a player made before format 3 keeps its old measure (arcs as end point ± radius:
+            // a 130 × 40 drawing), so its circles sit further in, as they always did
+            { tag: "made before format 3", path: twoCircles, viewBox: "", rule: "evenodd", legacy: true,
+              inside: [[31, 50], [69, 50]], outside: [[4, 50], [96, 50], [50, 50]] }
         ];
     }
     function test_customPathDrawsEveryArcCircle(data) {
         const props = { shape: "custom", path: data.path, viewBox: data.viewBox, fillType: "solid", fill: "#ffff0000", strokeType: "none" };
         if (data.rule)
             props.fillRule = data.rule;
+        if (data.legacy)
+            props.legacyBounds = true;
         const skin = skinWith({ type: "frame", x: 0, y: 0, w: 100, h: 100, props: props });
         skin.canvas = { width: 100, height: 100 };
         const r = createTemporaryObject(rendererComp, tc, { skin: skin });

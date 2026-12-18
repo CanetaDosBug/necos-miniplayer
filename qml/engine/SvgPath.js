@@ -125,12 +125,17 @@ function arcPoints(x0, y0, a, steps) {
     return out;
 }
 
-function bounds(cmds) {
+// The box the path takes. `legacyArcs`: an arc counts as its end point ± its radius, as players made
+// before format 3 were measured (their own shapes keep their size).
+function bounds(cmds, legacyArcs) {
     var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, px = 0, py = 0;
     function add(x, y) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
     for (var i = 0; i < cmds.length; ++i) {
         var c = cmds[i], a = c.a;
-        if (c.c === "A") {
+        if (c.c === "A" && legacyArcs) {
+            add(a[5] - a[0], a[6] - a[1]);
+            add(a[5] + a[0], a[6] + a[1]);
+        } else if (c.c === "A") {
             var pts = arcPoints(px, py, a, 48);
             for (var q = 0; q < pts.length; ++q) add(pts[q][0], pts[q][1]);
         } else {
@@ -154,7 +159,8 @@ function parseViewBox(vb) {
 var _cache = {};
 
 // Fits the path into (w × h), with an `inset` margin (half the border) and optional aspect ratio.
-function fit(d, viewBox, w, h, keepAspect, inset) {
+// Without a viewBox, the path's own box (measured the old way with `legacyBounds`).
+function fit(d, viewBox, w, h, keepAspect, inset, legacyBounds) {
     if (!d) return "";
     var cmds = _cache[d];
     if (!cmds) {
@@ -162,7 +168,7 @@ function fit(d, viewBox, w, h, keepAspect, inset) {
         _cache[d] = cmds;
     }
     if (!cmds.length) return "";
-    var box = parseViewBox(viewBox) || bounds(cmds);
+    var box = parseViewBox(viewBox) || bounds(cmds, !!legacyBounds);
     inset = inset || 0;
     var W = Math.max(1, w - 2 * inset), H = Math.max(1, h - 2 * inset);
     var kx = W / box.w, ky = H / box.h, ox = inset, oy = inset;

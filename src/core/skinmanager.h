@@ -26,6 +26,8 @@ class SkinManager : public QObject
     // What the player falls back to when the active one can't be loaded any more.
     Q_PROPERTY(QString defaultSkinId READ defaultSkinId CONSTANT)
     Q_PROPERTY(QString skinsFolder READ skinsFolder CONSTANT)
+    // The player file format this app writes (older files are brought up to it when loaded).
+    Q_PROPERTY(int formatVersion READ formatVersion CONSTANT)
     Q_PROPERTY(int revision READ revision NOTIFY skinsChanged)
     // Starred players: the only ones listed in the tray / player menu.
     Q_PROPERTY(QStringList favorites READ favorites NOTIFY favoritesChanged)
@@ -49,6 +51,7 @@ public:
     QString defaultSkinId() const { return kDefaultSkin; }
     QString skinsFolder() const { return m_dir; }
     int revision() const { return m_revision; }
+    static int formatVersion();
     bool webEnabled() const { return !qEnvironmentVariableIsSet("NECO_NO_WEB"); }
 
     Q_INVOKABLE QVariantList listSkins() const;
