@@ -4,7 +4,7 @@
  "meta": {
   "name": "Terminal",
   "author": "Neco's Miniplayer",
-  "description": "A tiny shell window: monospaced, green and blinking. Its traffic lights hide, shrink and open the menu.",
+  "description": "A system-info readout for the song: Neco in ASCII art, the title, artist, album and time beside it. [_] [≡] [x] shrink, open the menu and hide.",
   "tags": [
    "retro",
    "minimal"
@@ -12,7 +12,7 @@
  },
  "canvas": {
   "width": 380,
-  "height": 170
+  "height": 184
  },
  "assets": {},
  "elements": [
@@ -22,13 +22,13 @@
    "x": 10,
    "y": 10,
    "w": 360,
-   "h": 150,
+   "h": 164,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "shape": "rect",
-    "radius": 10,
+    "radius": 8,
     "fillType": "solid",
     "fill": "#f50c0f0c",
     "stroke": "#ff2b3a2b",
@@ -60,10 +60,10 @@
    "visible": true,
    "props": {
     "shape": "rect",
-    "radius": 9,
+    "radius": 7,
     "corners": [
-     9,
-     9,
+     7,
+     7,
      0,
      0
     ],
@@ -82,78 +82,22 @@
    }
   },
   {
-   "type": "button",
-   "name": "Close",
+   "type": "text",
+   "name": "Path",
    "x": 20,
-   "y": 16,
-   "w": 12,
-   "h": 12,
+   "y": 14,
+   "w": 180,
+   "h": 16,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "circle",
-    "bg": "#ffff5f57",
-    "color": "#aa4d0000",
-    "iconScale": 0.62,
-    "ripple": false,
-    "action": "hide"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "top"
-   }
-  },
-  {
-   "type": "button",
-   "name": "Minimize",
-   "x": 36,
-   "y": 16,
-   "w": 12,
-   "h": 12,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "style": "circle",
-    "bg": "#fffebc2e",
-    "color": "#aa5a3a00",
-    "iconScale": 0.62,
-    "ripple": false,
-    "action": "collapse"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "top"
-   }
-  },
-  {
-   "type": "button",
-   "name": "Menu",
-   "x": 52,
-   "y": 16,
-   "w": 12,
-   "h": 12,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "style": "circle",
-    "bg": "#ff28c840",
-    "color": "#aa003a00",
-    "iconScale": 0.62,
-    "ripple": false,
-    "action": "menu"
+    "font": "Adwaita Mono",
+    "size": 11,
+    "color": "#ff6b7d6b",
+    "transition": "none",
+    "overflow": "elide",
+    "text": "neco@music: ~"
    },
    "fx": {},
    "react": {},
@@ -167,28 +111,85 @@
   },
   {
    "type": "text",
-   "name": "Path",
-   "x": 120,
+   "name": "Minimize",
+   "x": 284,
    "y": 14,
-   "w": 140,
+   "w": 24,
    "h": 16,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "font": "Adwaita Mono",
-    "size": 10,
+    "size": 11,
     "align": "center",
     "color": "#ff6b7d6b",
-    "text": "~/music"
+    "transition": "none",
+    "text": "[_]"
    },
    "fx": {},
    "react": {},
    "anim": {},
    "show": "always",
-   "click": "none",
+   "click": "collapse",
    "pin": {
-    "h": "center",
+    "h": "right",
+    "v": "top"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Menu",
+   "x": 310,
+   "y": 14,
+   "w": 24,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 11,
+    "align": "center",
+    "color": "#ff6b7d6b",
+    "transition": "none",
+    "text": "[≡]"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "menu",
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Close",
+   "x": 336,
+   "y": 14,
+   "w": 24,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 11,
+    "align": "center",
+    "color": "#ff6b7d6b",
+    "transition": "none",
+    "text": "[x]"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "hide",
+   "pin": {
+    "h": "right",
     "v": "top"
    }
   },
@@ -196,9 +197,9 @@
    "type": "text",
    "name": "Prompt",
    "x": 26,
-   "y": 42,
-   "w": 100,
-   "h": 18,
+   "y": 38,
+   "w": 120,
+   "h": 16,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -206,8 +207,9 @@
     "font": "Adwaita Mono",
     "size": 12,
     "color": "#ff5fd35f",
+    "transition": "none",
     "overflow": "elide",
-    "text": "$ now-playing"
+    "text": "$ necofetch"
    },
    "fx": {},
    "react": {},
@@ -221,27 +223,254 @@
   },
   {
    "type": "text",
-   "name": "Cursor",
-   "x": 122,
-   "y": 42,
-   "w": 12,
-   "h": 18,
+   "name": "Neco",
+   "x": 26,
+   "y": 60,
+   "w": 84,
+   "h": 15,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "font": "Adwaita Mono",
     "size": 12,
+    "weight": "700",
     "color": "#ff5fd35f",
-    "text": "▋"
+    "transition": "none",
+    "overflow": "elide",
+    "text": "  /\\_/\\"
    },
    "fx": {},
    "react": {},
-   "anim": {
-    "type": "blink",
-    "speed": 0.5,
-    "amount": 1
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Neco",
+   "x": 26,
+   "y": 75,
+   "w": 84,
+   "h": 15,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 12,
+    "weight": "700",
+    "color": "#ff5fd35f",
+    "transition": "none",
+    "overflow": "elide",
+    "text": " ( -.- )"
    },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Neco",
+   "x": 26,
+   "y": 90,
+   "w": 84,
+   "h": 15,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 12,
+    "weight": "700",
+    "color": "#ff5fd35f",
+    "transition": "none",
+    "overflow": "elide",
+    "text": " /  ~  \\"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Neco",
+   "x": 26,
+   "y": 105,
+   "w": 84,
+   "h": 15,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 12,
+    "weight": "700",
+    "color": "#ff5fd35f",
+    "transition": "none",
+    "overflow": "elide",
+    "text": "( |   | )"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Neco",
+   "x": 26,
+   "y": 120,
+   "w": 84,
+   "h": 15,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 12,
+    "weight": "700",
+    "color": "#ff5fd35f",
+    "transition": "none",
+    "overflow": "elide",
+    "text": " (_)-(_)~~"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Title label",
+   "x": 122,
+   "y": 58,
+   "w": 58,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 12,
+    "weight": "700",
+    "color": "#ff5fd35f",
+    "transition": "none",
+    "text": "title:"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Artist label",
+   "x": 122,
+   "y": 74,
+   "w": 58,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 12,
+    "weight": "700",
+    "color": "#ff5fd35f",
+    "transition": "none",
+    "text": "artist:"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Album label",
+   "x": 122,
+   "y": 90,
+   "w": 58,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 12,
+    "weight": "700",
+    "color": "#ff5fd35f",
+    "transition": "none",
+    "text": "album:"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Time label",
+   "x": 122,
+   "y": 106,
+   "w": 58,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 12,
+    "weight": "700",
+    "color": "#ff5fd35f",
+    "transition": "none",
+    "text": "time:"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
    "show": "always",
    "click": "none",
    "pin": {
@@ -252,18 +481,19 @@
   {
    "type": "text",
    "name": "Title",
-   "x": 26,
-   "y": 60,
-   "w": 328,
-   "h": 20,
+   "x": 182,
+   "y": 58,
+   "w": 172,
+   "h": 16,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "font": "Adwaita Mono",
-    "size": 14,
-    "weight": "700",
-    "color": "#ffd2ffd2",
+    "size": 12,
+    "color": "#ffd6f5d6",
+    "transition": "typewriter",
+    "overflow": "marquee",
     "text": "{title}"
    },
    "fx": {},
@@ -279,18 +509,76 @@
   {
    "type": "text",
    "name": "Artist",
-   "x": 26,
-   "y": 80,
-   "w": 328,
-   "h": 18,
+   "x": 182,
+   "y": 74,
+   "w": 172,
+   "h": 16,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "font": "Adwaita Mono",
     "size": 12,
-    "color": "#ff7fbf7f",
-    "text": "by {artist}"
+    "color": "#ffd6f5d6",
+    "transition": "typewriter",
+    "overflow": "marquee",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Album",
+   "x": 182,
+   "y": 90,
+   "w": 172,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 12,
+    "color": "#ffd6f5d6",
+    "transition": "typewriter",
+    "overflow": "marquee",
+    "text": "{album}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Time",
+   "x": 182,
+   "y": 106,
+   "w": 172,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Adwaita Mono",
+    "size": 12,
+    "color": "#ffd6f5d6",
+    "transition": "none",
+    "overflow": "elide",
+    "text": "{position} / {duration}"
    },
    "fx": {},
    "react": {},
@@ -305,10 +593,10 @@
   {
    "type": "progress",
    "name": "Progress",
-   "x": 26,
-   "y": 104,
-   "w": 240,
-   "h": 10,
+   "x": 122,
+   "y": 124,
+   "w": 232,
+   "h": 8,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -329,38 +617,10 @@
    }
   },
   {
-   "type": "text",
-   "name": "Time",
-   "x": 272,
-   "y": 101,
-   "w": 82,
-   "h": 16,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "font": "Adwaita Mono",
-    "size": 10,
-    "align": "right",
-    "color": "#aa5fd35f",
-    "overflow": "elide",
-    "text": "{position}/{duration}"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "right",
-    "v": "center"
-   }
-  },
-  {
    "type": "button",
    "name": "Previous",
-   "x": 26,
-   "y": 122,
+   "x": 122,
+   "y": 136,
    "w": 20,
    "h": 20,
    "rotation": 0,
@@ -378,15 +638,15 @@
    "show": "always",
    "click": "none",
    "pin": {
-    "h": "left",
+    "h": "center",
     "v": "center"
    }
   },
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 50,
-   "y": 120,
+   "x": 146,
+   "y": 134,
    "w": 24,
    "h": 24,
    "rotation": 0,
@@ -404,15 +664,15 @@
    "show": "always",
    "click": "none",
    "pin": {
-    "h": "left",
+    "h": "center",
     "v": "center"
    }
   },
   {
    "type": "button",
    "name": "Next",
-   "x": 78,
-   "y": 122,
+   "x": 174,
+   "y": 136,
    "w": 20,
    "h": 20,
    "rotation": 0,
@@ -430,35 +690,38 @@
    "show": "always",
    "click": "none",
    "pin": {
-    "h": "left",
+    "h": "center",
     "v": "center"
    }
   },
   {
-   "type": "visualizer",
-   "name": "Meter",
-   "x": 286,
-   "y": 124,
-   "w": 68,
-   "h": 16,
+   "type": "text",
+   "name": "Cursor",
+   "x": 26,
+   "y": 136,
+   "w": 12,
+   "h": 18,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "dots",
-    "bands": 10,
+    "font": "Adwaita Mono",
+    "size": 12,
     "color": "#ff5fd35f",
-    "color2": "#ffd2ffd2",
-    "gap": 0.3,
-    "roundness": 0
+    "transition": "none",
+    "text": "▋"
    },
    "fx": {},
    "react": {},
-   "anim": {},
+   "anim": {
+    "type": "blink",
+    "speed": 0.5,
+    "amount": 1
+   },
    "show": "always",
    "click": "none",
    "pin": {
-    "h": "right",
+    "h": "left",
     "v": "center"
    }
   }
@@ -468,7 +731,7 @@
   "resize": "free",
   "minWidth": 323,
   "maxWidth": 760,
-  "minHeight": 170,
-  "maxHeight": 221
+  "minHeight": 184,
+  "maxHeight": 239
  }
 }

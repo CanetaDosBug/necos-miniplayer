@@ -425,20 +425,21 @@
   {
    "type": "volume",
    "name": "Volume",
-   "x": 290,
-   "y": 164,
-   "w": 52,
-   "h": 24,
+   "x": 316,
+   "y": 163,
+   "w": 26,
+   "h": 26,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "bars",
-    "steps": 6,
-    "barRadius": 3,
+    "style": "bubble",
+    "direction": "up",
     "color": "#ff40167a",
+    "bg": "#33ffffff",
     "fillColor": "#ffff5fc8",
-    "track": "#33402060"
+    "track": "#33402060",
+    "length": 110
    },
    "fx": {},
    "react": {},
@@ -543,29 +544,6 @@
     "type": "blink",
     "speed": 0.6,
     "amount": 1
-   },
-   "show": "always",
-   "click": "none"
-  },
-  {
-   "type": "sticker",
-   "name": "Heart",
-   "x": 336,
-   "y": 186,
-   "w": 18,
-   "h": 18,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "color": "#ffff5fc8",
-    "src": "builtin:heart"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {
-    "type": "heartbeat",
-    "speed": 1
    },
    "show": "always",
    "click": "none"

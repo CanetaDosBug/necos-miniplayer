@@ -4,7 +4,7 @@
  "meta": {
   "name": "Pixel Retro",
   "author": "Neco's Miniplayer",
-  "description": "Stair-stepped corners, a monospaced font and LEDs: an old handheld console.",
+  "description": "An old role-playing game's text box: the album art is the portrait, the title types itself out, hearts fill up as the song plays and the blinking arrow skips ahead.",
   "tags": [
    "retro",
    "cute"
@@ -12,19 +12,19 @@
  },
  "canvas": {
   "width": 380,
-  "height": 148
+  "height": 170
  },
  "assets": {
-  "blank-pixel": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPgo8ZyBmaWxsPSIjN2NmM2M5Ij48cmVjdCB4PSIzOCIgeT0iMTciIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI0NCIgeT0iMTciIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI1MCIgeT0iMTciIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzOCIgeT0iMjMiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI0NCIgeT0iMjMiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI1MCIgeT0iMjMiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI1NiIgeT0iMjMiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzOCIgeT0iMjkiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI1MCIgeT0iMjkiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI1NiIgeT0iMjkiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI2MiIgeT0iMjkiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzOCIgeT0iMzUiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI2MiIgeT0iMzUiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI2OCIgeT0iMzUiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzOCIgeT0iNDEiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI2OCIgeT0iNDEiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzOCIgeT0iNDciIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzOCIgeT0iNTMiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIyNiIgeT0iNTkiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzMiIgeT0iNTkiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzOCIgeT0iNTkiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIyMCIgeT0iNjUiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIyNiIgeT0iNjUiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzMiIgeT0iNjUiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzOCIgeT0iNjUiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIyMCIgeT0iNzEiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIyNiIgeT0iNzEiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzMiIgeT0iNzEiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzOCIgeT0iNzEiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIyNiIgeT0iNzciIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzMiIgeT0iNzciIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48L2c+Cjwvc3ZnPg=="
+  "blank-pixel": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPgo8ZyBmaWxsPSIjZjJlOGNmIj48cmVjdCB4PSIzOCIgeT0iMTciIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI0NCIgeT0iMTciIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI1MCIgeT0iMTciIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzOCIgeT0iMjMiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI0NCIgeT0iMjMiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI1MCIgeT0iMjMiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI1NiIgeT0iMjMiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzOCIgeT0iMjkiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI1MCIgeT0iMjkiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI1NiIgeT0iMjkiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI2MiIgeT0iMjkiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzOCIgeT0iMzUiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI2MiIgeT0iMzUiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI2OCIgeT0iMzUiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzOCIgeT0iNDEiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSI2OCIgeT0iNDEiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzOCIgeT0iNDciIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzOCIgeT0iNTMiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIyNiIgeT0iNTkiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzMiIgeT0iNTkiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzOCIgeT0iNTkiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIyMCIgeT0iNjUiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIyNiIgeT0iNjUiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzMiIgeT0iNjUiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzOCIgeT0iNjUiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIyMCIgeT0iNzEiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIyNiIgeT0iNzEiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzMiIgeT0iNzEiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzOCIgeT0iNzEiIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIyNiIgeT0iNzciIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48cmVjdCB4PSIzMiIgeT0iNzciIHdpZHRoPSI2LjA1IiBoZWlnaHQ9IjYuMDUiLz48L2c+Cjwvc3ZnPg=="
  },
  "elements": [
   {
    "type": "frame",
-   "name": "Pixel frame",
+   "name": "Text box",
    "x": 10,
    "y": 10,
    "w": 360,
-   "h": 128,
+   "h": 150,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -32,13 +32,15 @@
     "shape": "pixel",
     "bump": 6,
     "fillType": "solid",
-    "fill": "#ff17162a",
-    "stroke": "#ff7cf3c9",
+    "fill": "#ff141428",
+    "stroke": "#fff2e8cf",
     "strokeWidth": 4
    },
    "fx": {
-    "glow": 0.25,
-    "glowColor": "#887cf3c9"
+    "glow": 0.3,
+    "glowColor": "#99000000",
+    "blur": 10,
+    "shadowY": 4
    },
    "react": {},
    "anim": {},
@@ -50,12 +52,39 @@
    }
   },
   {
+   "type": "frame",
+   "name": "Inner edge",
+   "x": 18,
+   "y": 18,
+   "w": 344,
+   "h": 134,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "pixel",
+    "bump": 4,
+    "fillType": "none",
+    "stroke": "#4df2e8cf",
+    "strokeWidth": 2
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "stretch"
+   }
+  },
+  {
    "type": "cover",
-   "name": "Album art",
-   "x": 28,
-   "y": 34,
-   "w": 80,
-   "h": 80,
+   "name": "Portrait",
+   "x": 30,
+   "y": 38,
+   "w": 84,
+   "h": 84,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -63,8 +92,9 @@
     "shape": "rounded",
     "radius": 0,
     "borderWidth": 3,
-    "borderColor": "#ff7cf3c9",
-    "placeholder": "#ff3b2f63",
+    "borderColor": "#fff2e8cf",
+    "transition": "none",
+    "placeholder": "#ff2a2a52",
     "placeholderImage": "asset:blank-pixel"
    },
    "fx": {},
@@ -78,74 +108,20 @@
    }
   },
   {
-   "type": "sticker",
-   "name": "Heart",
-   "x": 122,
-   "y": 33,
-   "w": 16,
-   "h": 16,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "color": "#ffff6fae",
-    "src": "builtin:heart"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {
-    "type": "heartbeat",
-    "speed": 0.8,
-    "amount": 1.5
-   },
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
-  },
-  {
    "type": "text",
-   "name": "Title",
-   "x": 144,
-   "y": 32,
-   "w": 208,
-   "h": 18,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "font": "Press Start 2P",
-    "size": 11,
-    "uppercase": true,
-    "color": "#ff7cf3c9",
-    "text": "{title}"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
-  },
-  {
-   "type": "text",
-   "name": "Artist",
-   "x": 122,
-   "y": 52,
-   "w": 230,
-   "h": 18,
+   "name": "Name",
+   "x": 130,
+   "y": 28,
+   "w": 222,
+   "h": 23,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "font": "VT323",
-    "size": 14,
-    "color": "#ffff9ecb",
+    "size": 18,
+    "color": "#ffffc857",
+    "transition": "none",
     "text": "{artist}"
    },
    "fx": {},
@@ -159,20 +135,79 @@
    }
   },
   {
-   "type": "progress",
-   "name": "Progress",
-   "x": 122,
-   "y": 76,
-   "w": 170,
-   "h": 10,
+   "type": "text",
+   "name": "Title",
+   "x": 130,
+   "y": 52,
+   "w": 222,
+   "h": 22,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "segments",
-    "thickness": 8,
-    "color": "#ff7cf3c9",
-    "track": "#2e7cf3c9"
+    "font": "Press Start 2P",
+    "size": 11,
+    "color": "#fff2e8cf",
+    "transition": "typewriter",
+    "transitionTime": 1400,
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "progress",
+   "name": "Hearts",
+   "x": 130,
+   "y": 84,
+   "w": 178,
+   "h": 14,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "bar",
+    "thickness": 14,
+    "color": "#ffff4d5e",
+    "color2": "#ffff4d5e",
+    "track": "#ff47243a",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Heart cutouts",
+   "x": 129,
+   "y": 83,
+   "w": 180,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "custom",
+    "path": "M0 0 H178 V14 H0 Z M3 1 H7 V3 H3 Z M9 1 H13 V3 H9 Z M1 3 H15 V5 H1 Z M1 5 H15 V7 H1 Z M3 7 H13 V9 H3 Z M5 9 H11 V11 H5 Z M7 11 H9 V13 H7 Z M21 1 H25 V3 H21 Z M27 1 H31 V3 H27 Z M19 3 H33 V5 H19 Z M19 5 H33 V7 H19 Z M21 7 H31 V9 H21 Z M23 9 H29 V11 H23 Z M25 11 H27 V13 H25 Z M39 1 H43 V3 H39 Z M45 1 H49 V3 H45 Z M37 3 H51 V5 H37 Z M37 5 H51 V7 H37 Z M39 7 H49 V9 H39 Z M41 9 H47 V11 H41 Z M43 11 H45 V13 H43 Z M57 1 H61 V3 H57 Z M63 1 H67 V3 H63 Z M55 3 H69 V5 H55 Z M55 5 H69 V7 H55 Z M57 7 H67 V9 H57 Z M59 9 H65 V11 H59 Z M61 11 H63 V13 H61 Z M75 1 H79 V3 H75 Z M81 1 H85 V3 H81 Z M73 3 H87 V5 H73 Z M73 5 H87 V7 H73 Z M75 7 H85 V9 H75 Z M77 9 H83 V11 H77 Z M79 11 H81 V13 H79 Z M93 1 H97 V3 H93 Z M99 1 H103 V3 H99 Z M91 3 H105 V5 H91 Z M91 5 H105 V7 H91 Z M93 7 H103 V9 H93 Z M95 9 H101 V11 H95 Z M97 11 H99 V13 H97 Z M111 1 H115 V3 H111 Z M117 1 H121 V3 H117 Z M109 3 H123 V5 H109 Z M109 5 H123 V7 H109 Z M111 7 H121 V9 H111 Z M113 9 H119 V11 H113 Z M115 11 H117 V13 H115 Z M129 1 H133 V3 H129 Z M135 1 H139 V3 H135 Z M127 3 H141 V5 H127 Z M127 5 H141 V7 H127 Z M129 7 H139 V9 H129 Z M131 9 H137 V11 H131 Z M133 11 H135 V13 H133 Z M147 1 H151 V3 H147 Z M153 1 H157 V3 H153 Z M145 3 H159 V5 H145 Z M145 5 H159 V7 H145 Z M147 7 H157 V9 H147 Z M149 9 H155 V11 H149 Z M151 11 H153 V13 H151 Z M165 1 H169 V3 H165 Z M171 1 H175 V3 H171 Z M163 3 H177 V5 H163 Z M163 5 H177 V7 H163 Z M165 7 H175 V9 H165 Z M167 9 H173 V11 H167 Z M169 11 H171 V13 H169 Z",
+    "viewBox": "0 0 178 14",
+    "fillType": "solid",
+    "fill": "#ff141428",
+    "fillRule": "evenodd",
+    "strokeType": "none"
    },
    "fx": {},
    "react": {},
@@ -187,18 +222,19 @@
   {
    "type": "text",
    "name": "Time",
-   "x": 298,
-   "y": 73,
-   "w": 54,
-   "h": 16,
+   "x": 312,
+   "y": 81,
+   "w": 40,
+   "h": 20,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "font": "Press Start 2P",
-    "size": 8,
+    "font": "VT323",
+    "size": 16,
     "align": "right",
-    "color": "#997cf3c9",
+    "color": "#b3f2e8cf",
+    "transition": "none",
     "overflow": "elide",
     "text": "{position}"
    },
@@ -215,8 +251,8 @@
   {
    "type": "button",
    "name": "Previous",
-   "x": 122,
-   "y": 94,
+   "x": 130,
+   "y": 110,
    "w": 22,
    "h": 22,
    "rotation": 0,
@@ -224,8 +260,8 @@
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#ff7cf3c9",
-    "iconScale": 0.9,
+    "color": "#fff2e8cf",
+    "iconScale": 0.85,
     "action": "previous"
    },
    "fx": {},
@@ -241,8 +277,8 @@
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 150,
-   "y": 92,
+   "x": 158,
+   "y": 108,
    "w": 26,
    "h": 26,
    "rotation": 0,
@@ -250,8 +286,8 @@
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#ffff9ecb",
-    "iconScale": 0.95,
+    "color": "#ffffc857",
+    "iconScale": 0.9,
     "action": "playpause"
    },
    "fx": {},
@@ -267,8 +303,8 @@
   {
    "type": "button",
    "name": "Next",
-   "x": 182,
-   "y": 94,
+   "x": 190,
+   "y": 110,
    "w": 22,
    "h": 22,
    "rotation": 0,
@@ -276,8 +312,8 @@
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#ff7cf3c9",
-    "iconScale": 0.9,
+    "color": "#fff2e8cf",
+    "iconScale": 0.85,
     "action": "next"
    },
    "fx": {},
@@ -291,28 +327,32 @@
    }
   },
   {
-   "type": "visualizer",
-   "name": "LEDs",
-   "x": 280,
-   "y": 92,
-   "w": 72,
-   "h": 26,
+   "type": "text",
+   "name": "More",
+   "x": 330,
+   "y": 120,
+   "w": 22,
+   "h": 20,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "dots",
-    "bands": 12,
-    "color": "#ff7cf3c9",
-    "color2": "#ffff6fae",
-    "gap": 0.3,
-    "roundness": 0
+    "font": "Adwaita Mono",
+    "size": 14,
+    "align": "center",
+    "color": "#fff2e8cf",
+    "transition": "none",
+    "text": "▼"
    },
    "fx": {},
    "react": {},
-   "anim": {},
+   "anim": {
+    "type": "blink",
+    "speed": 0.7,
+    "amount": 1
+   },
    "show": "always",
-   "click": "none",
+   "click": "next",
    "pin": {
     "h": "right",
     "v": "center"
@@ -320,10 +360,12 @@
   }
  ],
  "window": {
+  "songChange": "none",
+  "clickEffect": "none",
   "resize": "free",
   "minWidth": 323,
   "maxWidth": 760,
-  "minHeight": 148,
-  "maxHeight": 192
+  "minHeight": 170,
+  "maxHeight": 221
  }
 }

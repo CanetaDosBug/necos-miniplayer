@@ -838,23 +838,55 @@ skin("ocean", "Porthole", "The sea at dusk through a riveted brass porthole: bub
     text("Artist", 50, 219, 220, 16, "{artist}", font=SERIF, size=11, italic=True, align="center", color="#ff6e5020", transition="fade"),
 ], window={"songChange": "wave", "songChangeStrength": 0.5, "clickEffect": "ring", "clickColor": "#99f6dc94"}, assets={"sea": photo("ocean-dusk.jpg")})
 
-# 21 ─ Pixel Retro ──────────────────────────────────────────────────────────────────────────
-P1, P2 = "#ff7cf3c9", "#ffff9ecb"
-skin("pixel-retro", "Pixel Retro", "Stair-stepped corners, a monospaced font and LEDs: an old handheld console.",
-     ["retro", "cute"], 380, 148, [
-    frame("Pixel frame", 10, 10, 360, 128, shape="pixel", bump=6, fillType="solid", fill="#ff17162a", stroke=P1, strokeWidth=4,
-          fx={"glow": 0.25, "glowColor": "#887cf3c9"}),
-    cover("Album art", 28, 34, 80, 80, shape="rounded", radius=0, borderWidth=3, borderColor=P1, **blank("pixel", "#ff3b2f63", P1)),
-    sticker("Heart", 122, 33, 16, 16, "builtin:heart", color="#ffff6fae", anim={"type": "heartbeat", "speed": 0.8, "amount": 1.5}),
-    text("Title", 144, 32, 208, 18, "{title}", font=ARCADE, size=11, uppercase=True, color=P1),
-    text("Artist", 122, 52, 230, 18, "{artist}", font=PIXEL, size=14, color=P2),
-    progress("Progress", 122, 76, 170, 10, style="segments", thickness=8, color=P1, track="#2e7cf3c9"),
-    text("Time", 298, 73, 54, 16, "{position}", font=ARCADE, size=8, align="right", color="#997cf3c9", overflow="elide"),
-    button("Previous", 122, 94, 22, "previous", style="plain", color=P1, iconScale=0.9),
-    button("Play / pause", 150, 92, 26, "playpause", style="plain", color=P2, iconScale=0.95),
-    button("Next", 182, 94, 22, "next", style="plain", color=P1, iconScale=0.9),
-    viz("LEDs", 280, 92, 72, 26, style="dots", bands=12, color=P1, color2="#ffff6fae", gap=0.3, roundness=0),
-])
+# 21 ─ Pixel Retro (an RPG dialogue box) ───────────────────────────────────────────────────
+# The song speaks in an old role-playing game's text box: the album art is the speaker's portrait,
+# the artist their name, the title is typed out letter by letter, a row of hearts fills up as the
+# song plays, and the blinking ▼ moves on to the next song.
+RPG_BOX, RPG_EDGE, RPG_GOLD, RPG_RED = "#ff141428", "#fff2e8cf", "#ffffc857", "#ffff4d5e"
+HEART_PIX = [".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."]
+
+
+def heart_stencil(n, px=2, gap=4, pad=1):
+    """A box with n pixel hearts cut out of it (even-odd): laid over a bar, the bar only shows
+    through the hearts."""
+    w = n * 7 * px + (n - 1) * gap
+    d = ["M0 0 H%g V%g H0 Z" % (w + 2 * pad, 6 * px + 2 * pad)]
+    for k in range(n):
+        x0 = pad + k * (7 * px + gap)
+        for y, row in enumerate(HEART_PIX):
+            x = 0
+            while x < 7:
+                if row[x] == "#":
+                    e = x
+                    while e < 7 and row[e] == "#":
+                        e += 1
+                    d.append("M%g %g H%g V%g H%g Z" % (x0 + x * px, pad + y * px, x0 + e * px, pad + (y + 1) * px, x0 + x * px))
+                    x = e
+                else:
+                    x += 1
+    return " ".join(d), w
+
+
+HEARTS_D, HEARTS_W = heart_stencil(10)
+skin("pixel-retro", "Pixel Retro", "An old role-playing game's text box: the album art is the portrait, the title types itself out, hearts fill up as the song plays and the blinking arrow skips ahead.",
+     ["retro", "cute"], 380, 170, [
+    frame("Text box", 10, 10, 360, 150, shape="pixel", bump=6, fillType="solid", fill=RPG_BOX, stroke=RPG_EDGE, strokeWidth=4,
+          fx={"glow": 0.3, "glowColor": "#99000000", "blur": 10, "shadowY": 4}),
+    frame("Inner edge", 18, 18, 344, 134, shape="pixel", bump=4, fillType="none", stroke="#4df2e8cf", strokeWidth=2),
+    cover("Portrait", 30, 38, 84, 84, shape="rounded", radius=0, borderWidth=3, borderColor=RPG_EDGE, transition="none",
+          **blank("pixel", "#ff2a2a52", RPG_EDGE)),
+    text("Name", 130, 28, 222, 23, "{artist}", font=PIXEL, size=18, color=RPG_GOLD, transition="none"),
+    text("Title", 130, 52, 222, 22, "{title}", font=ARCADE, size=11, color=RPG_EDGE, transition="typewriter", transitionTime=1400),
+    progress("Hearts", 130, 84, HEARTS_W + 2, 14, style="bar", thickness=14, color=RPG_RED, color2=RPG_RED, track="#ff47243a", knob=False),
+    frame("Heart cutouts", 129, 83, HEARTS_W + 4, 16, shape="custom", path=HEARTS_D, viewBox="0 0 %g 14" % (HEARTS_W + 2),
+          fillType="solid", fill=RPG_BOX, fillRule="evenodd", strokeType="none"),
+    text("Time", 312, 81, 40, 20, "{position}", font=PIXEL, size=16, align="right", color="#b3f2e8cf", transition="none", overflow="elide"),
+    button("Previous", 130, 110, 22, "previous", style="plain", color=RPG_EDGE, iconScale=0.85),
+    button("Play / pause", 158, 108, 26, "playpause", style="plain", color=RPG_GOLD, iconScale=0.9),
+    button("Next", 190, 110, 22, "next", style="plain", color=RPG_EDGE, iconScale=0.85),
+    text("More", 330, 120, 22, 20, "▼", font=MONO, size=14, align="center", color=RPG_EDGE, transition="none", click="next",
+         anim={"type": "blink", "speed": 0.7, "amount": 1}),
+], window={"songChange": "none", "clickEffect": "none"})
 
 # 22 ─ Keycaps (a corner of a mechanical keyboard; id "rgb-gamer") ───────────────────────────
 # The controls are keycaps, each lit from underneath in its own color, swelling with the music. The
@@ -1048,27 +1080,35 @@ skin("strawberry-milk", "Milk Carton", "A carton of strawberry milk: the album a
              rotation=-90),
 ], window={"songChange": "jelly", "songChangeStrength": 0.6, "clickEffect": "hearts", "clickColor": "#ccff8fae"})
 
-# 26 ─ Terminal (its title-bar lights are the window buttons) ───────────────────────────────
-T1 = "#ff5fd35f"
-skin("terminal", "Terminal", "A tiny shell window: monospaced, green and blinking. Its traffic lights hide, shrink and open the menu.",
-     ["retro", "minimal"], 380, 170, [
-    frame("Window", 10, 10, 360, 150, shape="rect", radius=10, fillType="solid", fill="#f50c0f0c", stroke="#ff2b3a2b", strokeWidth=1.5,
+# 26 ─ Terminal (a system-info readout; its own text buttons are the window buttons) ─────────
+# The kind of readout a terminal prints about the machine, here about the song: Neco drawn in
+# ASCII on the left, "title:", "artist:", "album:" and "time:" on the right, a block bar for the
+# progress. The title bar's [_] [≡] [x] shrink the player, open its menu and hide it.
+T1, T_TEXT, T_DIM = "#ff5fd35f", "#ffd6f5d6", "#ff6b7d6b"
+NECO_ASCII = ["  /\\_/\\", " ( -.- )", " /  ~  \\", "( |   | )", " (_)-(_)~~"]
+T_ROWS = [("title:", "{title}"), ("artist:", "{artist}"), ("album:", "{album}"), ("time:", "{position} / {duration}")]
+skin("terminal", "Terminal", "A system-info readout for the song: Neco in ASCII art, the title, artist, album and time beside it. [_] [≡] [x] shrink, open the menu and hide.",
+     ["retro", "minimal"], 380, 184, [
+    frame("Window", 10, 10, 360, 164, shape="rect", radius=8, fillType="solid", fill="#f50c0f0c", stroke="#ff2b3a2b", strokeWidth=1.5,
           fx={"glow": 0.35, "glowColor": "#88000000", "shadowY": 4}),
-    frame("Title bar", 11, 11, 358, 22, shape="rect", radius=9, corners=[9, 9, 0, 0], fillType="solid", fill="#ff161b16", strokeType="none"),
-    button("Close", 20, 16, 12, "hide", style="circle", bg="#ffff5f57", color="#aa4d0000", iconScale=0.62, ripple=False),
-    button("Minimize", 36, 16, 12, "collapse", style="circle", bg="#fffebc2e", color="#aa5a3a00", iconScale=0.62, ripple=False),
-    button("Menu", 52, 16, 12, "menu", style="circle", bg="#ff28c840", color="#aa003a00", iconScale=0.62, ripple=False),
-    text("Path", 120, 14, 140, 16, "~/music", font=MONO, size=10, align="center", color="#ff6b7d6b"),
-    text("Prompt", 26, 42, 100, 18, "$ now-playing", font=MONO, size=12, color=T1, overflow="elide"),
-    text("Cursor", 122, 42, 12, 18, "▋", font=MONO, size=12, color=T1, anim={"type": "blink", "speed": 0.5, "amount": 1}),
-    text("Title", 26, 60, 328, 20, "{title}", font=MONO, size=14, weight="700", color="#ffd2ffd2"),
-    text("Artist", 26, 80, 328, 18, "by {artist}", font=MONO, size=12, color="#ff7fbf7f"),
-    progress("Progress", 26, 104, 240, 10, style="segments", thickness=8, color=T1, track="#1f5fd35f"),
-    text("Time", 272, 101, 82, 16, "{position}/{duration}", font=MONO, size=10, align="right", color="#aa5fd35f", overflow="elide"),
-    button("Previous", 26, 122, 20, "previous", style="plain", color="#bb5fd35f", iconScale=0.8),
-    button("Play / pause", 50, 120, 24, "playpause", style="plain", color=T1, iconScale=0.85),
-    button("Next", 78, 122, 20, "next", style="plain", color="#bb5fd35f", iconScale=0.8),
-    viz("Meter", 286, 124, 68, 16, style="dots", bands=10, color=T1, color2="#ffd2ffd2", gap=0.3, roundness=0),
+    frame("Title bar", 11, 11, 358, 22, shape="rect", radius=7, corners=[7, 7, 0, 0], fillType="solid", fill="#ff161b16", strokeType="none"),
+    text("Path", 20, 14, 180, 16, "neco@music: ~", font=MONO, size=11, color=T_DIM, transition="none", overflow="elide"),
+    text("Minimize", 284, 14, 24, 16, "[_]", font=MONO, size=11, align="center", color=T_DIM, transition="none", click="collapse"),
+    text("Menu", 310, 14, 24, 16, "[≡]", font=MONO, size=11, align="center", color=T_DIM, transition="none", click="menu"),
+    text("Close", 336, 14, 24, 16, "[x]", font=MONO, size=11, align="center", color=T_DIM, transition="none", click="hide"),
+    text("Prompt", 26, 38, 120, 16, "$ necofetch", font=MONO, size=12, color=T1, transition="none", overflow="elide", pin=LEFT_MID),
+    *[text("Neco", 26, 60 + 15 * i, 84, 15, line, font=MONO, size=12, weight="700", color=T1, transition="none", overflow="elide", pin=LEFT_MID)
+      for i, line in enumerate(NECO_ASCII)],
+    *[text(label.rstrip(":").capitalize() + " label", 122, 58 + 16 * i, 58, 16, label, font=MONO, size=12, weight="700", color=T1,
+           transition="none", pin=LEFT_MID) for i, (label, _) in enumerate(T_ROWS)],
+    *[text(label.rstrip(":").capitalize(), 182, 58 + 16 * i, 172, 16, value, font=MONO, size=12, color=T_TEXT,
+           transition="typewriter" if i < 3 else "none", overflow="elide" if i == 3 else "marquee", pin=FILL_X) for i, (label, value) in enumerate(T_ROWS)],
+    progress("Progress", 122, 124, 232, 8, style="segments", thickness=8, color=T1, track="#1f5fd35f", pin=FILL_X),
+    button("Previous", 122, 136, 20, "previous", style="plain", color="#bb5fd35f", iconScale=0.8, pin=LEFT_MID),
+    button("Play / pause", 146, 134, 24, "playpause", style="plain", color=T1, iconScale=0.85, pin=LEFT_MID),
+    button("Next", 174, 136, 20, "next", style="plain", color="#bb5fd35f", iconScale=0.8, pin=LEFT_MID),
+    text("Cursor", 26, 136, 12, 18, "▋", font=MONO, size=12, color=T1, transition="none", anim={"type": "blink", "speed": 0.5, "amount": 1},
+         pin=LEFT_MID),
 ], window={"chrome": "never"})
 
 # 27 ─ Tiny Pill (free width) ───────────────────────────────────────────────────────────────
@@ -1756,9 +1796,11 @@ skin("lakeside", "Lakeside Postcard", "A postcard from the lake at dusk: the alb
 # 2000s devices and the old web, and the themes that had few players
 # =============================================================================================
 
-# 47 ─ Pocket MP3 (a 2005 flash player with a click pad) ────────────────────────────────────
+# 47 ─ Pocket MP3 (a 2005 flash player with a cross-shaped pad) ────────────────────────────────────
 MP3_INK, MP3_KEY = "#ff12304f", "#ff3a5f94"
-skin("pocket-mp3", "Pocket MP3", "A candy-blue flash MP3 player from 2005: a backlit pixel screen and a click pad, with volume on its top and bottom. Drag the edge to scale it.",
+DPAD = ("M37 0 H67 Q72 0 72 5 V32 H99 Q104 32 104 37 V67 Q104 72 99 72 H72 V99 Q72 104 67 104 H37 Q32 104 32 99 V72 H5 "
+        "Q0 72 0 67 V37 Q0 32 5 32 H32 V5 Q32 0 37 0 Z")
+skin("pocket-mp3", "Pocket MP3", "A candy-blue flash MP3 player from 2005: a backlit pixel screen and a cross-shaped pad, volume up and down, skipping left and right. Drag the edge to scale it.",
      ["retro", "cute"], 338, 152, [
     frame("Lanyard loop", 2, 62, 26, 28, shape="rect", radius=12, fillType="none", stroke="#ffb8c4d6", strokeWidth=4),
     frame("Body", 14, 12, 310, 128, shape="rect", radius=46, fillType="linear", angle=165, fill="#ff5aa8ff", fill2="#ff0c47c2",
@@ -1774,14 +1816,17 @@ skin("pocket-mp3", "Pocket MP3", "A candy-blue flash MP3 player from 2005: a bac
     text("Artist", 46, 73, 130, 17, "{artist}", font=PIXEL, size=13, color="#dd12304f"),
     progress("Progress", 46, 95, 84, 10, style="segments", thickness=8, color=MP3_INK, track="#2612304f"),
     text("Time", 132, 92, 44, 17, "{position}", font=PIXEL, size=13, align="right", color=MP3_INK, transition="none", overflow="elide"),
-    frame("Click pad", 210, 26, 100, 100, shape="circle", fillType="linear", angle=160, fill="#fffbfdff", fill2="#ffc4d3ea",
-          stroke="#ff8fb3e6", strokeWidth=1, gloss=0.45, glossSize=0.4, bevel=0.45, bevelSize=5,
+    # A rubbery cross-shaped pad: up and down are the volume, left and right skip, the middle plays.
+    frame("Pad", 208, 24, 104, 104, shape="custom", path=DPAD, viewBox="0 0 104 104", fillType="linear", angle=160, fill="#fffbfdff",
+          fill2="#ffc4d3ea", stroke="#ff8fb3e6", strokeWidth=1, gloss=0.45, glossSize=0.4, bevel=0.45, bevelSize=4,
           fx={"glow": 0.3, "glowColor": "#66001a4d", "blur": 8, "shadowY": 2}),
-    button("Volume up", 248, 30, 24, "volup", style="plain", icon="plus", color=MP3_KEY, iconScale=0.6, hover="glow"),
-    button("Previous", 214, 64, 24, "previous", style="plain", color=MP3_KEY, iconScale=0.6, hover="glow"),
-    button("Play / pause", 242, 58, 36, "playpause", style="glossy", bg="#ff1f6fe0", color="#ffffffff", iconScale=0.5, press="pop"),
-    button("Next", 282, 64, 24, "next", style="plain", color=MP3_KEY, iconScale=0.6, hover="glow"),
-    button("Volume down", 248, 98, 24, "voldown", style="plain", icon="minus", color=MP3_KEY, iconScale=0.6, hover="glow"),
+    frame("Pad dimple", 240, 56, 40, 40, shape="circle", fillType="radial", fill="#ffdbe5f3", fill2="#ffb7c8e2", strokeType="none",
+          bevel=0.5, bevelStyle="sunken", bevelSize=3),
+    button("Volume up", 248, 28, 24, "volup", style="plain", icon="plus", color=MP3_KEY, iconScale=0.6, hover="glow"),
+    button("Previous", 212, 64, 24, "previous", style="plain", color=MP3_KEY, iconScale=0.6, hover="glow"),
+    button("Play / pause", 245, 61, 30, "playpause", style="glossy", bg="#ff1f6fe0", color="#ffffffff", iconScale=0.5, press="pop"),
+    button("Next", 284, 64, 24, "next", style="plain", color=MP3_KEY, iconScale=0.6, hover="glow"),
+    button("Volume down", 248, 100, 24, "voldown", style="plain", icon="minus", color=MP3_KEY, iconScale=0.6, hover="glow"),
 ], window={"songChange": "flash", "songChangeStrength": 0.5, "clickEffect": "ring", "clickColor": "#ccffffff"})
 
 # 48 ─ Portable CD (seen from above, the album spinning as the disc) ────────────────────────
@@ -1843,13 +1888,14 @@ skin("chrome-y2k", "Chrome Y2K", "Maximalist 2000s: liquid chrome with a hologra
     button("Play / pause", 170, 156, 40, "playpause", style="glossy", bg=Y2K_PINK, color="#ffffffff", iconScale=0.48, press="jelly",
            fx={"glow": 0.4, "glowColor": "#99ff5fc8", "blur": 10}),
     button("Next", 216, 160, 32, "next", style="glossy", bg="#ffc9d0e0", color=Y2K_INK, iconScale=0.5),
-    volume("Volume", 290, 164, 24, w=52, style="bars", steps=6, barRadius=3, color=Y2K_INK, fillColor=Y2K_PINK, track="#33402060"),
+    # (a speaker that pops up its slider: rising bars here would only repeat the spectrum above)
+    volume("Volume", 316, 163, 26, style="bubble", direction="up", color=Y2K_INK, bg="#33ffffff", fillColor=Y2K_PINK, track="#33402060",
+           length=110),
     particles("Glitter", 24, 26, 340, 184, kind="sparkle", color="#ffffffff", direction="up", rate=3, size=9, speed=10, beatBurst=True, burstCount=3),
     sticker("Big star", 112, 28, 22, 22, "builtin:star", color="#ffffe45c", anim={"type": "pulse", "speed": 0.8, "amount": 1.2},
             fx={"glow": 0.5, "glowColor": "#ccffd23d", "blur": 6}),
     sticker("Sparkle", 336, 26, 20, 20, "builtin:sparkle", color="#ffffffff", anim={"type": "spin", "speed": 0.3}),
     sticker("Little star", 30, 120, 14, 14, "builtin:star", color=Y2K_CYAN, anim={"type": "blink", "speed": 0.6, "amount": 1}),
-    sticker("Heart", 336, 186, 18, 18, "builtin:heart", color=Y2K_PINK, anim={"type": "heartbeat", "speed": 1}),
 ], window={"songChange": "sparkles", "clickEffect": "stars", "clickColor": Y2K_PINK})
 
 # 50 ─ Car Stereo (a 2000s head unit; id "glossy-blue") ────────────────────────────────────
@@ -2224,8 +2270,8 @@ make_free("vinyl-deck", overrides={"Tonearm": {"h": "left", "v": "center"}, "Piv
 make_free("synthwave", overrides={**{n: {"h": "left", "v": "bottom"} for n in ("Album art", "Sun warmth", "Sun slices")},
                                   "Horizon": {"h": "stretch", "v": "bottom"},
                                   **{n: LEFT_MID for n in ("Previous", "Play / pause", "Next", "Like")}})
-make_free("terminal", min_w=0.85, title_bar=33, overrides={"Close": LEFT_TOP, "Minimize": LEFT_TOP, "Menu": LEFT_TOP,
-                                                "Path": {"h": "center", "v": "top"}})
+make_free("terminal", min_w=0.85, title_bar=33, overrides={"Close": RIGHT_TOP, "Minimize": RIGHT_TOP, "Menu": RIGHT_TOP,
+                                                "Path": LEFT_TOP})
 make_free("classic-98", min_w=0.85, title_bar=34, overrides={"Caption": STRETCH_TOP, "Menu": LEFT_TOP,
                                                                 "Grip": {"h": "right", "v": "bottom"}})
 # The screen and the playlist take the extra height; the rows stay at the top, the seek bar and

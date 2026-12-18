@@ -4,7 +4,7 @@
  "meta": {
   "name": "Pocket MP3",
   "author": "Neco's Miniplayer",
-  "description": "A candy-blue flash MP3 player from 2005: a backlit pixel screen and a click pad, with volume on its top and bottom. Drag the edge to scale it.",
+  "description": "A candy-blue flash MP3 player from 2005: a backlit pixel screen and a cross-shaped pad, volume up and down, skipping left and right. Drag the edge to scale it.",
   "tags": [
    "retro",
    "cute"
@@ -276,16 +276,18 @@
   },
   {
    "type": "frame",
-   "name": "Click pad",
-   "x": 210,
-   "y": 26,
-   "w": 100,
-   "h": 100,
+   "name": "Pad",
+   "x": 208,
+   "y": 24,
+   "w": 104,
+   "h": 104,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "shape": "circle",
+    "shape": "custom",
+    "path": "M37 0 H67 Q72 0 72 5 V32 H99 Q104 32 104 37 V67 Q104 72 99 72 H72 V99 Q72 104 67 104 H37 Q32 104 32 99 V72 H5 Q0 72 0 67 V37 Q0 32 5 32 H32 V5 Q32 0 37 0 Z",
+    "viewBox": "0 0 104 104",
     "fillType": "linear",
     "angle": 160,
     "fill": "#fffbfdff",
@@ -295,7 +297,7 @@
     "gloss": 0.45,
     "glossSize": 0.4,
     "bevel": 0.45,
-    "bevelSize": 5
+    "bevelSize": 4
    },
    "fx": {
     "glow": 0.3,
@@ -309,10 +311,36 @@
    "click": "none"
   },
   {
+   "type": "frame",
+   "name": "Pad dimple",
+   "x": 240,
+   "y": 56,
+   "w": 40,
+   "h": 40,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#ffdbe5f3",
+    "fill2": "#ffb7c8e2",
+    "strokeType": "none",
+    "bevel": 0.5,
+    "bevelStyle": "sunken",
+    "bevelSize": 3
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
    "type": "button",
    "name": "Volume up",
    "x": 248,
-   "y": 30,
+   "y": 28,
    "w": 24,
    "h": 24,
    "rotation": 0,
@@ -335,7 +363,7 @@
   {
    "type": "button",
    "name": "Previous",
-   "x": 214,
+   "x": 212,
    "y": 64,
    "w": 24,
    "h": 24,
@@ -358,10 +386,10 @@
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 242,
-   "y": 58,
-   "w": 36,
-   "h": 36,
+   "x": 245,
+   "y": 61,
+   "w": 30,
+   "h": 30,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -382,7 +410,7 @@
   {
    "type": "button",
    "name": "Next",
-   "x": 282,
+   "x": 284,
    "y": 64,
    "w": 24,
    "h": 24,
@@ -406,7 +434,7 @@
    "type": "button",
    "name": "Volume down",
    "x": 248,
-   "y": 98,
+   "y": 100,
    "w": 24,
    "h": 24,
    "rotation": 0,
