@@ -711,6 +711,10 @@
         <translation>Tranquilos</translation>
     </message>
     <message>
+        <source>Lyrics</source>
+        <translation>Letras</translation>
+    </message>
+    <message>
         <source>Square &amp; tall</source>
         <translation>Quadrados e em pé</translation>
     </message>
@@ -1778,6 +1782,10 @@
         <translation>Flores</translation>
     </message>
     <message>
+        <source>Board</source>
+        <translation>Painel</translation>
+    </message>
+    <message>
         <source>Bottom band</source>
         <translation>Faixa de baixo</translation>
     </message>
@@ -1806,6 +1814,18 @@
         <translation>Linhas do carimbo</translation>
     </message>
     <message>
+        <source>Caption box</source>
+        <translation>Recordatório</translation>
+    </message>
+    <message>
+        <source>Channel down</source>
+        <translation>Canal abaixo</translation>
+    </message>
+    <message>
+        <source>Channel up</source>
+        <translation>Canal acima</translation>
+    </message>
+    <message>
         <source>Cherry</source>
         <translation>Cereja</translation>
     </message>
@@ -1814,16 +1834,36 @@
         <translation>Cromado</translation>
     </message>
     <message>
+        <source>Clock window</source>
+        <translation>Visor do relógio</translation>
+    </message>
+    <message>
         <source>Collar</source>
         <translation>Anel</translation>
+    </message>
+    <message>
+        <source>Collar tag</source>
+        <translation>Plaquinha da coleira</translation>
+    </message>
+    <message>
+        <source>Counter window</source>
+        <translation>Visor do contador</translation>
     </message>
     <message>
         <source>Crown</source>
         <translation>Coroa</translation>
     </message>
     <message>
+        <source>Cut</source>
+        <translation>Picote</translation>
+    </message>
+    <message>
         <source>Date</source>
         <translation>Data</translation>
+    </message>
+    <message>
+        <source>Destination</source>
+        <translation>Destino</translation>
     </message>
     <message>
         <source>Disc</source>
@@ -1836,6 +1876,10 @@
     <message>
         <source>Divider</source>
         <translation>Divisória</translation>
+    </message>
+    <message>
+        <source>Doodle ring</source>
+        <translation>Rabisco em volta</translation>
     </message>
     <message>
         <source>Drop</source>
@@ -1862,6 +1906,10 @@
         <translation>Reflexo</translation>
     </message>
     <message>
+        <source>Glass bell</source>
+        <translation>Redoma de vidro</translation>
+    </message>
+    <message>
         <source>Glitter</source>
         <translation>Glitter</translation>
     </message>
@@ -1882,6 +1930,10 @@
         <translation>Chiclete</translation>
     </message>
     <message>
+        <source>Head</source>
+        <translation>Cabeça</translation>
+    </message>
+    <message>
         <source>Heart cutouts</source>
         <translation>Recortes de coração</translation>
     </message>
@@ -1900,6 +1952,10 @@
     <message>
         <source>Holo screen</source>
         <translation>Tela holográfica</translation>
+    </message>
+    <message>
+        <source>Housing</source>
+        <translation>Carcaça</translation>
     </message>
     <message>
         <source>Hull</source>
@@ -1936,6 +1992,10 @@
     <message>
         <source>Key dividers</source>
         <translation>Divisórias dos botões</translation>
+    </message>
+    <message>
+        <source>Lamps</source>
+        <translation>Pontos de luz</translation>
     </message>
     <message>
         <source>Lane dashes</source>
@@ -2026,6 +2086,10 @@
         <translation>Margem</translation>
     </message>
     <message>
+        <source>Margin line</source>
+        <translation>Linha da margem</translation>
+    </message>
+    <message>
         <source>Milk band</source>
         <translation>Faixa de leite</translation>
     </message>
@@ -2048,6 +2112,10 @@
     <message>
         <source>Mullion</source>
         <translation>Barra vertical</translation>
+    </message>
+    <message>
+        <source>Music cue</source>
+        <translation>Aviso de música</translation>
     </message>
     <message>
         <source>Name</source>
@@ -2186,8 +2254,16 @@
         <translation>Moldura do retrato</translation>
     </message>
     <message>
+        <source>Post</source>
+        <translation>Haste</translation>
+    </message>
+    <message>
         <source>Power</source>
         <translation>Poder</translation>
+    </message>
+    <message>
+        <source>Power key</source>
+        <translation>Botão liga/desliga</translation>
     </message>
     <message>
         <source>Previous key</source>
@@ -2258,12 +2334,20 @@
         <translation>Linha 2</translation>
     </message>
     <message>
+        <source>Ruled lines</source>
+        <translation>Pauta</translation>
+    </message>
+    <message>
         <source>Ruler</source>
         <translation>Régua</translation>
     </message>
     <message>
         <source>Ruler marks</source>
         <translation>Marcas da régua</translation>
+    </message>
+    <message>
+        <source>Scan lines</source>
+        <translation>Linhas de varredura</translation>
     </message>
     <message>
         <source>Scanlines</source>
@@ -2286,8 +2370,24 @@
         <translation>Tubo do letreiro</translation>
     </message>
     <message>
+        <source>Singer</source>
+        <translation>Intérprete</translation>
+    </message>
+    <message>
+        <source>Slot</source>
+        <translation>Fenda</translation>
+    </message>
+    <message>
         <source>Small sign</source>
         <translation>Letreiro pequeno</translation>
+    </message>
+    <message>
+        <source>Song</source>
+        <translation>Música</translation>
+    </message>
+    <message>
+        <source>Song name</source>
+        <translation>Nome da música</translation>
     </message>
     <message>
         <source>Spine</source>
@@ -2296,6 +2396,10 @@
     <message>
         <source>Stacking ring</source>
         <translation>Anel de empilhar</translation>
+    </message>
+    <message>
+        <source>Subtitle</source>
+        <translation>Legenda</translation>
     </message>
     <message>
         <source>Sun path</source>
@@ -2318,6 +2422,14 @@
         <translation>Aba</translation>
     </message>
     <message>
+        <source>Tail</source>
+        <translation>Rabo</translation>
+    </message>
+    <message>
+        <source>Tape 2</source>
+        <translation>Fita adesiva 2</translation>
+    </message>
+    <message>
         <source>Tape left</source>
         <translation>Fita da esquerda</translation>
     </message>
@@ -2330,6 +2442,10 @@
         <translation>Caixa de texto</translation>
     </message>
     <message>
+        <source>Ticker tape</source>
+        <translation>Fita impressa</translation>
+    </message>
+    <message>
         <source>Time label</source>
         <translation>Rótulo do tempo</translation>
     </message>
@@ -2338,12 +2454,24 @@
         <translation>Rótulo do título</translation>
     </message>
     <message>
+        <source>Type wheel</source>
+        <translation>Roda de tipos</translation>
+    </message>
+    <message>
+        <source>Underline</source>
+        <translation>Sublinhado</translation>
+    </message>
+    <message>
         <source>Wax pool</source>
         <translation>Poça de cera</translation>
     </message>
     <message>
         <source>Windows</source>
         <translation>Janelas</translation>
+    </message>
+    <message>
+        <source>Words</source>
+        <translation>Fala</translation>
     </message>
     <message>
         <source>Photo</source>
@@ -4836,6 +4964,18 @@
         <translation>Cor das palavras já cantadas</translation>
     </message>
     <message>
+        <source>The sung words get</source>
+        <translation>As palavras cantadas ganham</translation>
+    </message>
+    <message>
+        <source>That color</source>
+        <translation>Essa cor</translation>
+    </message>
+    <message>
+        <source>A highlighter mark of that color behind them</source>
+        <translation>Um risco de marca-texto dessa cor por trás</translation>
+    </message>
+    <message>
         <source>When the line changes</source>
         <translation>Quando a linha muda</translation>
     </message>
@@ -4846,6 +4986,10 @@
     <message>
         <source>Float</source>
         <translation>Flutuar</translation>
+    </message>
+    <message>
+        <source>For a moment when the song changes (and on hover)</source>
+        <translation>Por um instante quando a música muda (e com o mouse em cima)</translation>
     </message>
     <message>
         <source>Bounce</source>
@@ -6125,6 +6269,54 @@
     <message>
         <source>A see-through blue ring binder from the mid-2000s: the album art is a sticker, the song is handwritten on the insert card, stickers all over and a ruler that a pink pen marks as the song plays.</source>
         <translation>Um fichário azul transparente de meados dos anos 2000: a capa do álbum é um adesivo, a música vem escrita à mão na folha da capa, adesivos pra todo lado e uma régua que uma caneta rosa vai marcando enquanto a música toca.</translation>
+    </message>
+    <message>
+        <source>Karaoke TV</source>
+        <translation>TV de Karaokê</translation>
+    </message>
+    <message>
+        <source>A little karaoke TV: the lyrics run along the bottom of the picture in white with a thick blue edge and fill in yellow as they are sung, the song&apos;s name opens each song like a title card, and the side keys change the channel. Turn lyrics on in Settings → Music.</source>
+        <translation>Uma TVzinha de karaokê: a letra corre na parte de baixo da imagem, branca com uma borda azul grossa, e vai ficando amarela conforme é cantada; o nome da música abre cada faixa como uma vinheta e os botões do lado trocam de canal. Ligue as letras em Configurações → Música.</translation>
+    </message>
+    <message>
+        <source>Notebook Lyric Sheet</source>
+        <translation>Letra no Caderno</translation>
+    </message>
+    <message>
+        <source>The lyrics copied into a school notebook: handwritten on the ruled lines, the line being sung gets a pink highlighter stroke as it is sung, the album art is a photo taped in the corner and the controls are doodled in the margin. Turn lyrics on in Settings → Music.</source>
+        <translation>A letra copiada no caderno da escola: escrita à mão nas linhas, a frase cantada ganha um risco de marca-texto rosa enquanto é cantada, a capa é uma foto colada com fita no canto e os controles são rabiscos na margem. Ligue as letras em Configurações → Música.</translation>
+    </message>
+    <message>
+        <source>Neco Says</source>
+        <translation>Neco Diz</translation>
+    </message>
+    <message>
+        <source>Neco sings along in a comic panel: the line being sung types itself into a speech bubble over its head, it bobs its head on the beat and the song&apos;s name is on its collar tag. Turn lyrics on in Settings → Music.</source>
+        <translation>O Neco canta junto num quadrinho: a frase cantada vai se digitando num balão de fala em cima da cabeça dele, ele balança a cabeça na batida e o nome da música fica na plaquinha da coleira. Ligue as letras em Configurações → Música.</translation>
+    </message>
+    <message>
+        <source>Subtitle Strip</source>
+        <translation>Faixa de Legenda</translation>
+    </message>
+    <message>
+        <source>The lyrics as film subtitles at the bottom of your screen: white with a black edge, one line at a time, a note in the corner naming the song when it changes. Controls come with the mouse; drag the edge to widen it. Turn lyrics on in Settings → Music.</source>
+        <translation>A letra como legenda de filme na parte de baixo da tela: branca com borda preta, uma frase por vez, e uma nota no canto com o nome da música quando ela muda. Os controles aparecem com o mouse em cima; arraste a borda pra alargar. Ligue as letras em Configurações → Música.</translation>
+    </message>
+    <message>
+        <source>Bus Destination Sign</source>
+        <translation>Letreiro de Ônibus</translation>
+    </message>
+    <message>
+        <source>The amber dot-matrix sign over a bus windscreen: the line being sung is the destination, decoding letter by letter when it changes, and the song and the artist run along the small row below. Turn lyrics on in Settings → Music.</source>
+        <translation>O letreiro de pontinhos âmbar em cima do para-brisa do ônibus: a frase cantada é o destino, que se decifra letra por letra quando muda, e a música e o artista passam na linha pequena embaixo. Ligue as letras em Configurações → Música.</translation>
+    </message>
+    <message>
+        <source>Edge Ticker</source>
+        <translation>Ticker de Borda</translation>
+    </message>
+    <message>
+        <source>A stock ticker for the edge of your screen: the album art turns as the type wheel under the glass bell, and the line being sung is printed up the tape hanging from it. Drag the edge to scale it. Turn lyrics on in Settings → Music.</source>
+        <translation>Um ticker de cotações pra borda da tela: a capa gira como a roda de tipos debaixo da redoma de vidro, e a frase cantada sai impressa, de baixo pra cima, na fita pendurada. Arraste a borda pra mudar o tamanho. Ligue as letras em Configurações → Música.</translation>
     </message>
     <message>
         <source>Teeny tiny: the controls only show up when the mouse comes by. Drag the edge to widen it.</source>

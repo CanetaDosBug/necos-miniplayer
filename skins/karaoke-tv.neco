@@ -81,7 +81,7 @@
   },
   {
    "type": "frame",
-   "name": "Picture",
+   "name": "Screen",
    "x": 30,
    "y": 30,
    "w": 266,
@@ -373,7 +373,7 @@
   },
   {
    "type": "button",
-   "name": "Power",
+   "name": "Power key",
    "x": 325,
    "y": 198,
    "w": 32,

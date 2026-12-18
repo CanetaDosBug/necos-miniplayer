@@ -2145,7 +2145,7 @@ skin("karaoke-tv", "Karaoke TV", "A little karaoke TV: the lyrics run along the 
           stroke="#ff0e0e10", strokeWidth=1, bevel=0.35, bevelSize=4, fx={"glow": 0.45, "glowColor": "#99000000", "blur": 14, "shadowY": 6}),
     frame("Bezel", 22, 22, 282, 212, shape="rect", radius=16, fillType="linear", angle=180, fill="#ff121316", fill2="#ff1b1c20",
           strokeType="none", bevel=0.5, bevelStyle="sunken", bevelSize=3),
-    frame("Picture", 30, 30, 266, 196, shape="rect", radius=11, fillType="image", fillImage="asset:sea", fillBlur=0, fillDim=0.12,
+    frame("Screen", 30, 30, 266, 196, shape="rect", radius=11, fillType="image", fillImage="asset:sea", fillBlur=0, fillDim=0.12,
           strokeType="none", gloss=0.16, glossSize=0.32),
     frame("Scan lines", 30, 30, 266, 196, shape="custom", path=" ".join("M0 %g H266" % y for y in range(1, 196, 3)), viewBox="0 0 266 196",
           fillType="none", stroke="#1f000000", strokeWidth=1),
@@ -2166,7 +2166,7 @@ skin("karaoke-tv", "Karaoke TV", "A little karaoke TV: the lyrics run along the 
          fx={"glow": 0.5, "glowColor": "#ccff2a1a", "blur": 4}, transition="none"),
     button("Channel up", 327, 134, 28, "next", icon="next", **KTV_KEY),
     button("Channel down", 327, 166, 28, "previous", icon="previous", **KTV_KEY),
-    button("Power", 325, 198, 32, "playpause", style="circle", bg="#ff2b2c31", color="#ffc9ccd4", iconScale=0.46, bevel=0.6,
+    button("Power key", 325, 198, 32, "playpause", style="circle", bg="#ff2b2c31", color="#ffc9ccd4", iconScale=0.46, bevel=0.6,
            hover="none", ripple=False),
 ], window={"songChange": "glitch", "songChangeStrength": 0.45, "clickEffect": "none"}, assets={"sea": photo("ocean-dusk.jpg")})
 
@@ -2280,7 +2280,7 @@ def torn_end(w, h, tooth=6, depth=4):
 
 skin("edge-ticker", "Edge Ticker", "A stock ticker for the edge of your screen: the album art turns as the type wheel under the glass bell, and the line being sung is printed up the tape hanging from it. Drag the edge to scale it. Turn lyrics on in Settings → Music.",
      ["retro", "lyrics"], 80, 360, [
-    frame("Tape", 14, 104, 52, 248, shape="custom", path=torn_end(52, 248), viewBox="0 0 52 248", fillType="linear", angle=90,
+    frame("Ticker tape", 14, 104, 52, 248, shape="custom", path=torn_end(52, 248), viewBox="0 0 52 248", fillType="linear", angle=90,
           fill="#ffe6e2d6", fill2=TT_PAPER, fill3="#ffe9e5da", strokeType="none",
           fx={"glow": 0.3, "glowColor": "#59000000", "blur": 6, "shadowX": 1, "shadowY": 2}),
     lyrics("Lyrics", -46, 175, 172, 42, rotation=-90, linesBefore=0, linesAfter=0, font=MONO, size=14, weight="700", uppercase=True,
