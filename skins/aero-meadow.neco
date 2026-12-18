@@ -167,7 +167,7 @@
     "font": "Selawik",
     "size": 12,
     "weight": "700",
-    "color": "#ff52f252",
+    "color": "#ffffffff",
     "text": "{title} — {artist}"
    },
    "fx": {},

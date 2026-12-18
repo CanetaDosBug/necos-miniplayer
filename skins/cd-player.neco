@@ -13,7 +13,9 @@
   "width": 264,
   "height": 264
  },
- "assets": {},
+ "assets": {
+  "blank-vinyl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KPGNpcmNsZSBjeD0iNTAiIGN5PSI1MCIgcj0iNDkiIGZpbGw9IiNlZWYxZjYiLz4KPGNpcmNsZSBjeD0iNTAiIGN5PSI1MCIgcj0iNDQuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOWFhNGI1IiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLW9wYWNpdHk9IjAuNTUiLz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzEuNSA2KSBzY2FsZSgwLjQpIj48cGF0aCBkPSJNMjcgNzMgQzIyIDU4IDMzIDQxIDUzIDM5IEM3MiAzNyA4NiA0OSA4NSA2MyBDODQgNzIgNzggNzcgNjkgNzcgTDM0IDc3IEMzMCA3NyAyOCA3NS41IDI3IDczIFoiIGZpbGw9IiM5YWE0YjUiLz4KPHBhdGggZD0iTTE3IDc2IEMxMyA3MCAxNCA2MiAxOCA1NyBMMTcuNSA0NS41IEMxNy40IDQ0IDE4LjYgNDMuNCAxOS42IDQ0LjMgTDI2LjUgNTAuMyBDMjkgNDkuNiAzMiA0OS42IDM0LjYgNTAuMyBMNDEuNCA0NC4zIEM0Mi40IDQzLjQgNDMuNiA0NCA0My41IDQ1LjUgTDQzLjIgNTcgQzQ2LjYgNjEuNiA0Ny4zIDY5IDQ0IDc1IEM0MS42IDc4LjYgMzcgODAgMzAuNSA4MCBDMjQgODAgMTkuNiA3OSAxNyA3NiBaIiBmaWxsPSIjZWVmMWY2IiBzdHJva2U9IiNlZWYxZjYiIHN0cm9rZS13aWR0aD0iNC40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0xNyA3NiBDMTMgNzAgMTQgNjIgMTggNTcgTDE3LjUgNDUuNSBDMTcuNCA0NCAxOC42IDQzLjQgMTkuNiA0NC4zIEwyNi41IDUwLjMgQzI5IDQ5LjYgMzIgNDkuNiAzNC42IDUwLjMgTDQxLjQgNDQuMyBDNDIuNCA0My40IDQzLjYgNDQgNDMuNSA0NS41IEw0My4yIDU3IEM0Ni42IDYxLjYgNDcuMyA2OSA0NCA3NSBDNDEuNiA3OC42IDM3IDgwIDMwLjUgODAgQzI0IDgwIDE5LjYgNzkgMTcgNzYgWiIgZmlsbD0iIzlhYTRiNSIvPgo8cGF0aCBkPSJNODQgNjQgQzkwIDc0IDg0IDg1IDY4IDg2IEM1NSA4Ni44IDQ0IDg1LjYgMzYgODMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzlhYTRiNSIgc3Ryb2tlLXdpZHRoPSI3LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8ZyBmaWxsPSJub25lIiBzdHJva2U9IiNlZWYxZjYiIHN0cm9rZS13aWR0aD0iMS45IiBzdHJva2UtbGluZWNhcD0icm91bmQiPgo8cGF0aCBkPSJNMjIuNiA2Ni4zIFEyNS40IDY4LjYgMjguMiA2Ni4zIi8+CjxwYXRoIGQ9Ik0zMy40IDY2LjMgUTM2LjIgNjguNiAzOSA2Ni4zIi8+CjwvZz4KPHBhdGggZD0iTTI5LjYgNzEgTDMxLjQgNzEgTDMwLjUgNzIuMiBaIiBmaWxsPSIjZWVmMWY2Ii8+PC9nPgo8cmVjdCB4PSIyOCIgeT0iNjIiIHdpZHRoPSIxOCIgaGVpZ2h0PSIzIiByeD0iMS41IiBmaWxsPSIjOWFhNGI1IiBmaWxsLW9wYWNpdHk9IjAuNiIvPgo8cmVjdCB4PSI1NCIgeT0iNjIiIHdpZHRoPSIxOCIgaGVpZ2h0PSIzIiByeD0iMS41IiBmaWxsPSIjOWFhNGI1IiBmaWxsLW9wYWNpdHk9IjAuNiIvPgo8cmVjdCB4PSIzNiIgeT0iNjkiIHdpZHRoPSIyOCIgaGVpZ2h0PSIzIiByeD0iMS41IiBmaWxsPSIjOWFhNGI1IiBmaWxsLW9wYWNpdHk9IjAuNDUiLz4KPHJlY3QgeD0iNDIiIHk9Ijc2IiB3aWR0aD0iMTYiIGhlaWdodD0iMyIgcng9IjEuNSIgZmlsbD0iIzlhYTRiNSIgZmlsbC1vcGFjaXR5PSIwLjMiLz4KPGNpcmNsZSBjeD0iNTAiIGN5PSI1MCIgcj0iNC42IiBmaWxsPSIjZDlkZWU2Ii8+Cjwvc3ZnPg=="
+ },
  "elements": [
   {
    "type": "frame",
@@ -122,8 +124,9 @@
     "hole": true,
     "holeSize": 0.2,
     "holeColor": "#ffd9dee6",
-    "placeholder": "#ffb9c4d6",
-    "transition": "spin"
+    "transition": "spin",
+    "placeholder": "#ffd9dee6",
+    "placeholderImage": "asset:blank-vinyl"
    },
    "fx": {},
    "react": {},
@@ -139,7 +142,7 @@
    "w": 152,
    "h": 152,
    "rotation": 0,
-   "opacity": 0.45,
+   "opacity": 0.35,
    "visible": true,
    "props": {
     "shape": "circle",
@@ -149,6 +152,78 @@
     "fill3": "#6660e0ff",
     "spin": 3,
     "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Mirror band",
+   "x": 98,
+   "y": 82,
+   "w": 68,
+   "h": 68,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "conic",
+    "fill": "#fff4f6fa",
+    "fill2": "#ffb9c1cf",
+    "fill3": "#fffcfdff",
+    "angle": 30,
+    "stroke": "#66ffffff",
+    "strokeWidth": 1
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Clear hub",
+   "x": 106,
+   "y": 90,
+   "w": 52,
+   "h": 52,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "radial",
+    "fill": "#d9e8edf4",
+    "fill2": "#b3cdd4df",
+    "stroke": "#80ffffff",
+    "strokeWidth": 1
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Stacking ring",
+   "x": 113,
+   "y": 97,
+   "w": 38,
+   "h": 38,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "none",
+    "stroke": "#59ffffff",
+    "strokeWidth": 1.5
    },
    "fx": {},
    "react": {},

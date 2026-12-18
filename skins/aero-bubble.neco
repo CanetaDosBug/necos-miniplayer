@@ -126,21 +126,21 @@
   },
   {
    "type": "visualizer",
-   "name": "LCD spectrum",
-   "x": 48,
-   "y": 40,
-   "w": 198,
-   "h": 16,
-   "rotation": 0,
+   "name": "Level meter",
+   "x": 139,
+   "y": -51,
+   "w": 16,
+   "h": 198,
+   "rotation": 90,
    "opacity": 1,
    "visible": true,
    "props": {
     "style": "dots",
-    "bands": 22,
-    "color": "#5584e0ff",
+    "bands": 4,
+    "color": "#6684e0ff",
     "color2": "#ffbff0ff",
     "gap": 0.3,
-    "roundness": 1
+    "roundness": 0.3
    },
    "fx": {},
    "react": {},
@@ -148,7 +148,7 @@
    "show": "always",
    "click": "none",
    "pin": {
-    "h": "stretch",
+    "h": "left",
     "v": "center"
    }
   },

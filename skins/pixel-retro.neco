@@ -186,7 +186,7 @@
    "show": "always",
    "click": "none",
    "pin": {
-    "h": "stretch",
+    "h": "left",
     "v": "center"
    }
   },
@@ -215,7 +215,7 @@
    "show": "always",
    "click": "none",
    "pin": {
-    "h": "stretch",
+    "h": "left",
     "v": "center"
    }
   },
@@ -363,7 +363,7 @@
   "songChange": "none",
   "clickEffect": "none",
   "resize": "free",
-  "minWidth": 323,
+  "minWidth": 380,
   "maxWidth": 760,
   "minHeight": 170,
   "maxHeight": 221

@@ -638,7 +638,7 @@
    "show": "always",
    "click": "none",
    "pin": {
-    "h": "center",
+    "h": "left",
     "v": "center"
    }
   },
@@ -664,7 +664,7 @@
    "show": "always",
    "click": "none",
    "pin": {
-    "h": "center",
+    "h": "left",
     "v": "center"
    }
   },
@@ -690,7 +690,7 @@
    "show": "always",
    "click": "none",
    "pin": {
-    "h": "center",
+    "h": "left",
     "v": "center"
    }
   },

@@ -4,7 +4,7 @@
  "meta": {
   "name": "Neon Sign",
   "author": "Neco's Miniplayer",
-  "description": "A glowing neon tube sign that flickers ever so slightly. Controls show up on hover.",
+  "description": "A glowing neon tube sign that stutters on like a real tube when the song changes. Controls show up on hover.",
   "tags": [
    "retro",
    "futuristic"
@@ -248,6 +248,8 @@
   }
  ],
  "window": {
+  "songChange": "flicker",
+  "songChangeStrength": 0.8,
   "resize": "free",
   "minWidth": 323,
   "maxWidth": 760,

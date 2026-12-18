@@ -757,7 +757,7 @@ skin("mini-bubble", "Mini Bubble", "A round mini player: album art and a progres
 ], window={"resize": "scale", "minWidth": 100, "maxWidth": 320})
 
 # 19 ─ Neon Sign ────────────────────────────────────────────────────────────────────────────
-skin("neon-sign", "Neon Sign", "A glowing neon tube sign that flickers ever so slightly. Controls show up on hover.",
+skin("neon-sign", "Neon Sign", "A glowing neon tube sign that stutters on like a real tube when the song changes. Controls show up on hover.",
      ["retro", "futuristic"], 380, 158, [
     frame("Wall", 10, 10, 360, 138, shape="rect", radius=22, fillType="solid", fill="#c70a0912", strokeType="none"),
     frame("Tube", 26, 24, 328, 110, shape="rect", radius=18, fillType="none", stroke="#ffff4fd8", strokeWidth=3,
@@ -770,7 +770,7 @@ skin("neon-sign", "Neon Sign", "A glowing neon tube sign that flickers ever so s
     button("Previous", 143, 98, 26, "previous", style="plain", color="#ffffffff", show="hover"),
     button("Play / pause", 175, 96, 30, "playpause", style="circle", color="#ffffffff", bg="#e6ff4fd8", show="hover"),
     button("Next", 211, 98, 26, "next", style="plain", color="#ffffffff", show="hover"),
-])
+], window={"songChange": "flicker", "songChangeStrength": 0.8})
 
 # 20 ─ Porthole (a brass porthole in a ship's cabin; id "ocean") ────────────────────────────
 # The sea at dusk through a riveted brass porthole, bubbles rising past the glass and the waterline
@@ -877,9 +877,10 @@ skin("pixel-retro", "Pixel Retro", "An old role-playing game's text box: the alb
           **blank("pixel", "#ff2a2a52", RPG_EDGE)),
     text("Name", 130, 28, 222, 23, "{artist}", font=PIXEL, size=18, color=RPG_GOLD, transition="none"),
     text("Title", 130, 52, 222, 22, "{title}", font=ARCADE, size=11, color=RPG_EDGE, transition="typewriter", transitionTime=1400),
-    progress("Hearts", 130, 84, HEARTS_W + 2, 14, style="bar", thickness=14, color=RPG_RED, color2=RPG_RED, track="#ff47243a", knob=False),
+    progress("Hearts", 130, 84, HEARTS_W + 2, 14, style="bar", thickness=14, color=RPG_RED, color2=RPG_RED, track="#ff47243a", knob=False,
+             pin=LEFT_MID),
     frame("Heart cutouts", 129, 83, HEARTS_W + 4, 16, shape="custom", path=HEARTS_D, viewBox="0 0 %g 14" % (HEARTS_W + 2),
-          fillType="solid", fill=RPG_BOX, fillRule="evenodd", strokeType="none"),
+          fillType="solid", fill=RPG_BOX, fillRule="evenodd", strokeType="none", pin=LEFT_MID),
     text("Time", 312, 81, 40, 20, "{position}", font=PIXEL, size=16, align="right", color="#b3f2e8cf", transition="none", overflow="elide"),
     button("Previous", 130, 110, 22, "previous", style="plain", color=RPG_EDGE, iconScale=0.85),
     button("Play / pause", 158, 108, 26, "playpause", style="plain", color=RPG_GOLD, iconScale=0.9),
@@ -1447,7 +1448,10 @@ skin("aero-bubble", "Aero Bubble", "A glossy blue shell with a glass LCD screen 
           stroke="#ff0b4d9e", strokeWidth=1, gloss=0.7, glossSize=0.4, bevel=0.6, bevelSize=8, innerGlow=0.35, innerGlowColor="#cc9fe3ff"),
     frame("LCD", 34, 30, 226, 110, shape="rect", radius=22, fillType="linear", angle=180, fill="#ff0d3a6e", fill2="#ff06203d",
           strokeType="none", bevel=0.85, bevelStyle="sunken", bevelSize=6, gloss=0.16, glossSize=0.3),
-    viz("LCD spectrum", 48, 40, 198, 16, style="dots", bands=22, color="#5584e0ff", color2=BLUE_LCD, gap=0.3, roundness=1),
+    # A level meter: rows of LCD segments that light up from the left as the music gets louder
+    # (low notes on the top row, high ones at the bottom), turned a quarter so the bars lie down.
+    viz("Level meter", 139, -51, 16, 198, style="dots", bands=4, color="#6684e0ff", color2=BLUE_LCD, gap=0.3, roundness=0.3, rotation=90,
+        pin=LEFT_MID),
     text("Label", 48, 60, 120, 13, "NOW PLAYING", font=AERO, size=9, weight="700", spacing=1.5, color="#9984d6ff"),
     text("Title", 48, 72, 198, 20, "{title}", font=AERO, size=15, weight="700", color="#ffe6f7ff"),
     text("Time ghost", 48, 94, 116, 32, "88:88", font=LCD, size=24, color="#1f84d6ff", transition="none"),
@@ -1540,7 +1544,7 @@ skin("aero-meadow", "Aero Meadow", "A silver media window looking out on a green
           stroke="#ff5d6f8f", strokeWidth=1, bevel=0.5, bevelStyle="sunken", bevelSize=3),
     particles("Notes", 230, 30, 120, 66, kind="notes", color="#e6ffffff", direction="up", rate=1.5, size=12, speed=16, beatBurst=True, burstCount=2),
     frame("Status bar", 26, 100, 336, 22, shape="rect", radius=6, corners=[0, 0, 6, 6], fillType="solid", fill="#d9000000", strokeType="none"),
-    text("Now playing", 34, 102, 320, 18, "{title} — {artist}", font=AERO, size=12, weight="700", color="#ff52f252"),
+    text("Now playing", 34, 102, 320, 18, "{title} — {artist}", font=AERO, size=12, weight="700", color="#ffffffff"),
     progress("Progress", 26, 128, 336, 10, style="bar", thickness=4, color="#ff52c452", color2="#ff3ea83e", track="#337a8aa6", knob=True,
              knobColor="#ffffffff"),
     button("Play / pause", 26, 144, 30, "playpause", style="glossy", bg="#ff2a7de0", color="#ffffffff", iconScale=0.5, press="pop"),
@@ -1839,10 +1843,17 @@ skin("cd-player", "Portable CD", "A silver portable CD player seen from above: t
           strokeType="none"),
     frame("Well", 48, 32, 168, 168, shape="circle", fillType="radial", fill="#ff2a2f3a", fill2="#ff0d1015", strokeType="none",
           bevel=0.6, bevelStyle="sunken", bevelSize=5),
+    # A printed CD: the album art is printed on the disc, with the clear plastic ring around its
+    # hole and a mirror-bright band between the two.
     cover("Disc", 56, 40, 152, 152, shape="circle", spin=True, spinSeconds=2.5, hole=True, holeSize=0.2, holeColor="#ffd9dee6",
-          placeholder="#ffb9c4d6", transition="spin"),
+          transition="spin", **blank("vinyl", "#ffd9dee6", "#ff9aa4b5", accent="#ffeef1f6", base="#ffd9dee6")),
     frame("Rainbow sheen", 56, 40, 152, 152, shape="circle", fillType="conic", fill="#00ffffff", fill2="#66ff9be6", fill3="#6660e0ff", spin=3,
-          strokeType="none", opacity=0.45),
+          strokeType="none", opacity=0.35),
+    frame("Mirror band", 98, 82, 68, 68, shape="circle", fillType="conic", fill="#fff4f6fa", fill2="#ffb9c1cf", fill3="#fffcfdff", angle=30,
+          stroke="#66ffffff", strokeWidth=1),
+    frame("Clear hub", 106, 90, 52, 52, shape="circle", fillType="radial", fill="#d9e8edf4", fill2="#b3cdd4df", stroke="#80ffffff",
+          strokeWidth=1),
+    frame("Stacking ring", 113, 97, 38, 38, shape="circle", fillType="none", stroke="#59ffffff", strokeWidth=1.5),
     frame("Spindle", 120, 104, 24, 24, shape="circle", fillType="radial", fill="#fffdfdff", fill2="#ff9aa3b2", stroke="#ff7a8496", strokeWidth=1,
           gloss=0.5),
     frame("Lid", 48, 32, 168, 168, shape="circle", fillType="linear", angle=160, fill="#38ffffff", fill2="#08ffffff",
@@ -2264,14 +2275,14 @@ LEFT_TOP, RIGHT_TOP, STRETCH_TOP = {"h": "left", "v": "top"}, {"h": "right", "v"
 # The ones whose rows are already tight only grow; the rest can also get a bit narrower.
 for _id in ["fluffy-cloud", "neon-hud", "aero-bubble", "lcd-deck", "lofi-cafe"]:
     make_free(_id)
-for _id in ["neon-sign", "pixel-retro"]:
-    make_free(_id, min_w=0.85)
+make_free("neon-sign", min_w=0.85)
+make_free("pixel-retro")   # (no narrower: the row of hearts keeps its size)
 make_free("vinyl-deck", overrides={"Tonearm": {"h": "left", "v": "center"}, "Pivot": {"h": "left", "v": "center"}})
 make_free("synthwave", overrides={**{n: {"h": "left", "v": "bottom"} for n in ("Album art", "Sun warmth", "Sun slices")},
                                   "Horizon": {"h": "stretch", "v": "bottom"},
                                   **{n: LEFT_MID for n in ("Previous", "Play / pause", "Next", "Like")}})
 make_free("terminal", min_w=0.85, title_bar=33, overrides={"Close": RIGHT_TOP, "Minimize": RIGHT_TOP, "Menu": RIGHT_TOP,
-                                                "Path": LEFT_TOP})
+                                                "Path": LEFT_TOP, **{n: LEFT_MID for n in ("Previous", "Play / pause", "Next")}})
 make_free("classic-98", min_w=0.85, title_bar=34, overrides={"Caption": STRETCH_TOP, "Menu": LEFT_TOP,
                                                                 "Grip": {"h": "right", "v": "bottom"}})
 # The screen and the playlist take the extra height; the rows stay at the top, the seek bar and
