@@ -26,13 +26,15 @@ ElementBase {
     readonly property real holeSize: v("hole") ? v("holeSize") : 0
     readonly property size texSize: Qt.size(Math.max(1, Math.ceil(width * texScale)), Math.max(1, Math.ceil(height * texScale)))
     readonly property real borderW: v("borderWidth")
+    // The software renderer (no GPU) can't run the shader below: there, a canvas paints the art.
+    readonly property bool software: root.GraphicsInfo.api === GraphicsInfo.Software
 
     Item {
         id: art
         width: root.width
         height: root.height
         visible: false
-        layer.enabled: true
+        layer.enabled: !root.software
         layer.smooth: true
         layer.textureSize: root.texSize
 
@@ -126,12 +128,74 @@ ElementBase {
 
         ShaderEffect {
             anchors.fill: parent
+            visible: !root.software
             readonly property var source: art
             readonly property vector4d radii: Qt.vector4d(root.radii[0], root.radii[1], root.radii[2], root.radii[3])
             readonly property size size: Qt.size(width, height)
             readonly property real aa: 1 / Math.max(0.25, Screen.devicePixelRatio * Math.max(0.25, root.pixelScale))
             readonly property real ellipse: root.circle ? 1 : 0
             fragmentShader: "qrc:/shaders/roundmask.frag.qsb"
+        }
+        // Without a GPU: the same picture painted on a canvas, cut to the same shape (no transition).
+        Canvas {
+            id: softArt
+            anchors.fill: parent
+            visible: root.software
+            enabled: false
+            // (a canvas draws pictures it loaded itself, by address)
+            readonly property url artSrc: img.status === Image.Ready ? img.source : ""
+            readonly property url placeholderSrc: placeholderImg.source
+            property int loads: 0
+            onImageLoaded: loads++
+            readonly property var deps: [width, height, root.radii, root.circle, root.v("placeholder"), artSrc, placeholderSrc, loads, visible]
+            onDepsChanged: if (visible) requestPaint()
+            // Ready to draw, or asked for (it paints again once it has it).
+            function ready(src) {
+                if (src.toString() === "")
+                    return false;
+                if (isImageLoaded(src))
+                    return true;
+                if (!isImageLoading(src) && !isImageError(src))
+                    loadImage(src);
+                return false;
+            }
+            function cover(ctx, src, iw, ih) { // fill the box, cropping what sticks out (like the GPU path)
+                if (iw <= 0 || ih <= 0)
+                    iw = ih = 1;
+                const k = Math.max(width / iw, height / ih), w = iw * k, h = ih * k;
+                ctx.drawImage(src, (width - w) / 2, (height - h) / 2, w, h);
+            }
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.reset();
+                ctx.beginPath();
+                if (root.circle) {
+                    ctx.ellipse(0, 0, width, height);
+                } else {
+                    const r = root.radii;
+                    ctx.moveTo(r[0], 0);
+                    ctx.lineTo(width - r[1], 0);
+                    ctx.arcTo(width, 0, width, r[1], r[1]);
+                    ctx.lineTo(width, height - r[2]);
+                    ctx.arcTo(width, height, width - r[2], height, r[2]);
+                    ctx.lineTo(r[3], height);
+                    ctx.arcTo(0, height, 0, height - r[3], r[3]);
+                    ctx.lineTo(0, r[0]);
+                    ctx.arcTo(0, 0, r[0], 0, r[0]);
+                    ctx.closePath();
+                }
+                ctx.clip();
+                const g = ctx.createLinearGradient(0, 0, 0, height);
+                g.addColorStop(0, Qt.lighter(root.v("placeholder"), 1.35));
+                g.addColorStop(1, root.v("placeholder"));
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, width, height);
+                const placeholderReady = ready(placeholderSrc); // (asked for early: it is there when the art goes)
+                if (ready(artSrc))
+                    cover(ctx, artSrc, img.implicitWidth, img.implicitHeight);
+                else if (placeholderReady)
+                    cover(ctx, placeholderSrc, 1, 1);
+            }
         }
         Rectangle { // record hole
             visible: root.holeSize > 0

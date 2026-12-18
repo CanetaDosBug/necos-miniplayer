@@ -24,8 +24,11 @@ ElementBase {
     readonly property real fadeLeft: scrolling ? Math.min(fadeSize, Math.max(0, -label.x)) : 0
     readonly property real fadeRight: scrolling ? Math.min(fadeSize, Math.max(0, label.x + label.implicitWidth - width)) : 0
     property real offset: 0
+    // Monospaced, pixel and segment faces keep one letter per cell: no "fi" ligature in "lofi".
+    readonly property bool fixedPitch: /mono|vt323|press start|dseg|pixel/i.test(String(label.font.family))
 
-    // ---- song change: the old line leaves while the new one comes in ----
+    // ---- song change: the old line leaves first, then the new one comes in ----
+    // (two lines never sit on top of each other: the new one starts once the old one is gone)
     // Texts with a clock in them ({position}, {time}…) change every second: they just switch.
     readonly property string transition: v("transition")
     readonly property bool transitionable: !/\{(position|remaining|time|date|volume|status)\}/.test(String(raw("text")))
@@ -64,36 +67,43 @@ ElementBase {
     function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
     function easeBack(t) { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
     readonly property real tIn: moving ? enterT : 1
-    readonly property real e: easeOut(tIn)
+    readonly property bool letterByLetter: transition === "typewriter" || transition === "scramble" || transition === "wave"
+    // The handoff: the old line has the first part of the time to leave (a short, soft exit), the
+    // new one the rest. A flip turns the old line edge-on, then the new one round; letter-by-letter
+    // lines clear the old one quickly and spend the time on the letters.
+    readonly property real handoff: transition === "flip" ? 0.5 : letterByLetter ? 0.2 : 0.42
+    readonly property real outT: !moving ? 1 : Math.min(1, tIn / handoff)
+    readonly property real inT: !moving ? 1 : Math.max(0, Math.min(1, (tIn - handoff) / (1 - handoff)))
+    readonly property real e: easeOut(inT)
+    readonly property real eOut: easeOut(outT)
     readonly property real travel: Math.max(12, Math.min(36, height * 0.9))
     readonly property real sideTravel: Math.max(24, Math.min(80, width * 0.3))
-    readonly property bool letterByLetter: transition === "typewriter" || transition === "scramble" || transition === "wave"
 
     // The new line
-    readonly property real inOpacity: !moving ? 1 : letterByLetter ? 1 : transition === "flip" ? (tIn < 0.5 ? 0 : 1) : e
+    readonly property real inOpacity: !moving ? 1 : inT <= 0 ? 0 : letterByLetter ? 1 : transition === "flip" ? 1 : e
     readonly property real inX: !moving ? 0 : transition === "slideleft" ? (1 - e) * sideTravel : transition === "slideright" ? -(1 - e) * sideTravel : 0
     readonly property real inY: !moving ? 0 : transition === "slide" ? (1 - e) * travel : transition === "slidedown" ? -(1 - e) * travel
-                                : transition === "bounce" ? (1 - easeBack(tIn)) * travel : 0
+                                : transition === "bounce" ? (1 - easeBack(inT)) * travel : 0
     readonly property real inScale: !moving ? 1 : transition === "zoom" ? 0.55 + 0.45 * e : transition === "zoomout" ? 1.6 - 0.6 * e : 1
-    readonly property real inFlip: !moving || transition !== "flip" ? 0 : tIn < 0.5 ? -90 : -90 + easeOut((tIn - 0.5) * 2) * 90
+    readonly property real inFlip: !moving || transition !== "flip" ? 0 : -90 + e * 90
     readonly property real inBlur: moving && transition === "blur" ? 1 - e : 0
-    // The old line
-    readonly property real outOpacity: letterByLetter ? Math.max(0, 1 - tIn * 4) : transition === "flip" ? (tIn < 0.5 ? 1 : 0) : 1 - e
-    readonly property real outX: transition === "slideleft" ? -e * sideTravel : transition === "slideright" ? e * sideTravel : 0
-    readonly property real outY: transition === "slide" || transition === "bounce" ? -e * travel : transition === "slidedown" ? e * travel : 0
-    readonly property real outScale: transition === "zoom" ? 1 + 0.5 * e : transition === "zoomout" ? 1 - 0.45 * e : 1
-    readonly property real outFlip: transition === "flip" ? (tIn < 0.5 ? easeOut(tIn * 2) * 90 : 90) : 0
-    readonly property real outBlur: transition === "blur" ? e : 0
+    // The old line: it moves only part of the way (exits are softer than entrances).
+    readonly property real outOpacity: transition === "flip" ? (outT < 1 ? 1 : 0) : 1 - eOut
+    readonly property real outX: transition === "slideleft" ? -eOut * sideTravel * 0.4 : transition === "slideright" ? eOut * sideTravel * 0.4 : 0
+    readonly property real outY: transition === "slide" || transition === "bounce" ? -eOut * travel * 0.4 : transition === "slidedown" ? eOut * travel * 0.4 : 0
+    readonly property real outScale: transition === "zoom" ? 1 + 0.3 * eOut : transition === "zoomout" ? 1 - 0.3 * eOut : 1
+    readonly property real outFlip: transition === "flip" ? eOut * 90 : 0
+    readonly property real outBlur: transition === "blur" ? eOut : 0
 
     // Typewriter and "decode": the new line builds up letter by letter.
     readonly property string shownStr: {
         if (!moving)
             return str;
         if (transition === "typewriter")
-            return str.slice(0, Math.ceil(str.length * tIn));
+            return str.slice(0, Math.ceil(str.length * inT));
         if (transition === "scramble") {
             const glyphs = "#%&*+=?@ABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
-            const solved = Math.floor(str.length * tIn), frame = Math.floor(tIn * 28);
+            const solved = Math.floor(str.length * inT), frame = Math.floor(inT * 28);
             let out = str.slice(0, solved);
             for (let i = solved; i < str.length; ++i)
                 out += str[i] === " " ? " " : glyphs[Math.abs(Math.floor(Math.sin(i * 7.31 + frame * 3.77) * 997)) % glyphs.length];
@@ -123,8 +133,9 @@ ElementBase {
         height: root.height * 3
         clip: root.scrolling
         opacity: root.inOpacity
+        // (a scrolling line slides inside its lane: it comes in through the box's edge, not over it)
         transform: [
-            Translate { x: root.inX; y: root.inY },
+            Translate { x: root.scrolling ? 0 : root.inX; y: root.inY },
             Scale { origin.x: lane.width / 2; origin.y: lane.height / 2; xScale: root.inScale; yScale: root.inScale },
             Rotation { origin.x: lane.width / 2; origin.y: lane.height / 2; axis { x: 1; y: 0; z: 0 } angle: root.inFlip }
         ]
@@ -136,7 +147,7 @@ ElementBase {
         layer.effect: root.inBlur > 0.01 ? blurEffect : fadeEffect
     Text {
         id: label
-        x: root.scrolling ? Math.round(root.offset * 2) / 2 : 0
+        x: root.scrolling ? Math.round(root.offset * 2) / 2 + root.inX : 0
         y: root.height
         width: root.scrolling ? implicitWidth : root.width
         height: root.height
@@ -155,7 +166,8 @@ ElementBase {
         font.weight: Number(root.v("weight"))
         font.italic: root.v("italic")
         font.letterSpacing: root.v("spacing")
-        font.features: root.tabularDigits ? { "tnum": 1 } : ({})
+        font.features: root.fixedPitch ? (root.tabularDigits ? { "tnum": 1, "liga": 0, "calt": 0 } : { "liga": 0, "calt": 0 })
+                                       : root.tabularDigits ? { "tnum": 1 } : ({})
         style: root.v("outline") === "outline" ? Text.Outline : root.v("outline") === "raised" ? Text.Raised
              : root.v("outline") === "sunken" ? Text.Sunken : Text.Normal
         styleColor: root.v("outlineColor")
@@ -205,13 +217,17 @@ ElementBase {
         id: waveRow
         visible: root.moving && root.transition === "wave"
         y: 0
-        x: root.v("align") === "center" ? (root.width - width) / 2 : root.v("align") === "right" ? root.width - width : 0
+        // A text that shrinks to fit waves in at the size it will settle at.
+        readonly property real fitK: root.overflowMode === "shrink" ? Math.min(1, root.width / Math.max(1, childrenRect.width)) : 1
+        scale: fitK
+        transformOrigin: Item.Left
+        x: root.v("align") === "center" ? (root.width - width * fitK) / 2 : root.v("align") === "right" ? root.width - width * fitK : 0
         height: root.height
         Repeater {
             model: waveRow.visible ? root.str.length : 0
             Text {
                 required property int index
-                readonly property real ti: Math.max(0, Math.min(1, root.tIn * 1.7 - index / Math.max(1, root.str.length) * 0.7))
+                readonly property real ti: Math.max(0, Math.min(1, root.inT * 1.7 - index / Math.max(1, root.str.length) * 0.7))
                 text: root.str[index]
                 height: root.height
                 y: (1 - root.easeBack(ti)) * root.travel * 0.8

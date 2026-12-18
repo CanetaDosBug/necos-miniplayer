@@ -54,6 +54,8 @@ ElementBase {
     readonly property string fontRef: String(raw("font"))
     readonly property string fontFamily: fontRef.startsWith("asset:") ? (fontLoader.status === FontLoader.Ready ? fontLoader.font.family : appFont.font.family)
                                                                       : (fontRef || appFont.font.family)
+    // Monospaced, pixel and segment faces keep one letter per cell (no "fi" ligature).
+    readonly property var fontFeatures: /mono|vt323|press start|dseg|pixel/i.test(fontFamily) ? { "liga": 0, "calt": 0 } : ({})
     TextMetrics { id: appFont }
     FontLoader { id: fontLoader; source: root.fontRef.startsWith("asset:") ? root.assetUrl(root.fontRef) : "" }
 
@@ -323,8 +325,11 @@ ElementBase {
             contentHeight = y - lineSpacing;
         } else {
             // Upper third: the line being sung starts right under room for the lines before it
-            // (one text line each); in the middle: centered.
-            ys[f] = upperFocus ? Math.min(height * 0.45, linesBefore * (Math.ceil(mainSize * 1.4) * otherScale + lineSpacing))
+            // (one row each, as tall as the rows really are, so no row is sliced at the top); in
+            // the middle: centered.
+            const fh = rep.itemAt(f), fl = fh ? fh.item : null;
+            const row = fl && !items[f].gap ? fl.rowH : Math.ceil(mainSize * 1.4);
+            ys[f] = upperFocus ? Math.min(height * 0.45, linesBefore * (row * otherScale + lineSpacing))
                                : focusY - hs[f] / 2;
             for (let j = f + 1; j < n; ++j)
                 ys[j] = ys[j - 1] + hs[j - 1] + (hs[j - 1] > 0 ? lineSpacing : 0);
@@ -534,6 +539,7 @@ ElementBase {
         font.weight: root.fontWeight
         font.italic: root.italic
         font.letterSpacing: root.letterSpacing
+        font.features: root.fontFeatures
         wrapMode: TextEdit.WordWrap
         horizontalAlignment: root.align === "left" ? TextEdit.AlignLeft : root.align === "right" ? TextEdit.AlignRight : TextEdit.AlignHCenter
         renderType: current.renderType // (measured as the line is drawn)

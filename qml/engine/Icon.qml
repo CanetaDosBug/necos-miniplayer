@@ -105,6 +105,11 @@ Item {
         alignBottom: "M2 18h20v2H2zM7 4h4v12H7zM13 9h4v7h-4z"
     })
     readonly property var oddEven: ({ ghost: true })
+    // The software renderer paints shapes straight onto the window, past any clip (a scrolled
+    // list would draw its icons over the header above it): there, the icon goes through a
+    // texture, which clips like any picture.
+    layer.enabled: icon.GraphicsInfo.api === GraphicsInfo.Software
+    layer.smooth: true
 
     Shape {
         width: 24

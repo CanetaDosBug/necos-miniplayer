@@ -27,6 +27,8 @@ Item {
     readonly property string overflow: lyr.overflowMode
     readonly property real fit: overflow === "shrink" && !isGap ? Math.min(1, lyr.width / Math.max(1, base.implicitWidth)) : 1
     readonly property real layoutH: isGap ? Math.ceil(lyr.mainSize * 1.1) : Math.max(1, Math.ceil(base.contentHeight)) * fit
+    // One row of this line (as laid out): the view keeps room for whole rows above the line sung.
+    readonly property real rowH: isGap || base.lineCount < 1 ? Math.ceil(lyr.mainSize * 1.4) : base.contentHeight / base.lineCount * fit
     onLayoutHChanged: lyr.relayoutSoon()
     width: lyr.width / fit
     height: isGap ? layoutH : Math.max(1, Math.ceil(base.contentHeight))
@@ -143,6 +145,7 @@ Item {
         font.italic: line.lyr.italic
         font.letterSpacing: line.lyr.letterSpacing
         font.capitalization: line.lyr.uppercase ? Font.AllUppercase : Font.MixedCase
+        font.features: line.lyr.fontFeatures
         wrapMode: line.overflow === "wrap" ? Text.Wrap : Text.NoWrap
         elide: line.overflow === "elide" ? Text.ElideRight : Text.ElideNone
         maximumLineCount: line.overflow === "wrap" ? 100 : 1

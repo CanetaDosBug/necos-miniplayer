@@ -84,6 +84,9 @@ Rectangle {
         unit: card.k
         originX: fit.x
         originY: fit.y
+        // The software renderer draws shapes past any clip: there, the mat goes through a texture,
+        // so a player never paints over the toolbar when the gallery scrolls.
+        layer.enabled: mat.GraphicsInfo.api === GraphicsInfo.Software
 
         Item {
             id: fit
