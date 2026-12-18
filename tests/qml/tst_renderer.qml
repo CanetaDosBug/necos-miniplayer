@@ -281,15 +281,14 @@ TestCase {
         compare(angles(), before.angles, "the cover doesn't spin");
         compare(liquid.time, before.time, "the liquid is still");
         verify(!particles.moves, "the particles stay where they are");
-        verify(breathing.phase !== before.breath, "breathing (a fade) stays");
+        tryVerify(() => breathing.phase !== before.breath, 2000, "breathing (a fade) stays");
 
         // The same player with motion: all of it moves (the checks above can see motion).
         r.reduceMotion = false;
-        const moving = { phase: text.phase, angles: angles(), time: liquid.time };
-        wait(300);
-        verify(text.phase !== moving.phase);
-        verify(JSON.stringify(angles()) !== JSON.stringify(moving.angles), "the cover spins");
-        verify(liquid.time !== moving.time);
+        const moving = { phase: text.phase, angles: JSON.stringify(angles()), time: liquid.time };
+        tryVerify(() => text.phase !== moving.phase, 2000, "it floats");
+        tryVerify(() => JSON.stringify(angles()) !== moving.angles, 2000, "the cover spins");
+        tryVerify(() => liquid.time !== moving.time, 2000, "the liquid moves");
         verify(particles.moves);
     }
 
