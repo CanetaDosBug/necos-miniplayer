@@ -47,8 +47,11 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
   cor são escolha sua, e o **Testar troca de música** do editor mostra tudo enquanto você cria. Prefere
   tudo mais parado? **Reduzir movimento** (Configurações → Geral, já vem ligado se a sua área de
   trabalho desliga as animações) pula esses efeitos.
-- **55 modelos caprichados**, deitados, **quadrados e em pé**: fofos, futuristas, minimalistas,
-  um **Cartão de Letra** pra cantar junto, e uma leva direto dos anos 2000: vidro e brilho **Frutiger Aero**, uma janela do fim dos anos
+- **61 modelos caprichados**, deitados, **quadrados e em pé**: fofos, futuristas, minimalistas,
+  **sete pra cantar junto** (um **Cartão de Letra**, uma **TV de karaokê** com a letra branca e
+  azul ficando amarela, **legendas de filme** pra parte de baixo da tela, um **caderno** com a
+  letra nas linhas e marca-texto rosa, o **Neco cantando** num balão de quadrinho, um **letreiro
+  de ônibus** e uma **fita de ticker** pra borda da tela), e uma leva direto dos anos 2000: vidro e brilho **Frutiger Aero**, uma janela do fim dos anos
   90, uma janela brilhante do começo dos 2000, um fichário transparente, um som com LCD, um
   **MP3 de bolso** com direcional em cruz, um **CD portátil**, um player **cromado Y2K** maximalista, a
   música de um perfil cheio de glitter e uma página **webcore** com contador de visitas. Os
@@ -75,7 +78,7 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
 
 ## Players prontos
 
-![Os 55 modelos prontos](docs/templates.png)
+![Os 61 modelos prontos](docs/templates.png)
 
 | Players | Editor |
 |---|---|
@@ -158,7 +161,8 @@ navegador da sua música pausada, o player continua mostrando a música em vez d
 
 ## Letras
 
-Coloque um elemento **Letra** num player (ou use o modelo **Cartão de Letra**) e ligue
+Coloque um elemento **Letra** num player (ou escolha um dos modelos do filtro **Letras** da
+galeria) e ligue
 Configurações → Música → **Buscar letras na internet (lrclib.net)**. Isso vem **desligado**: só
 com ele ligado, e só enquanto uma letra está na tela (no player ou no palco do editor), o
 título, o artista, o álbum e a duração da música vão pro [LRCLIB](https://lrclib.net), uma
@@ -172,8 +176,9 @@ o tempo de cada palavra; senão, uma estimativa, então uma linha seguida de um 
 não fica acendendo durante o solo inteiro). Pausas longas mostram três pontinhos se enchendo;
 letras sem tempo marcado rolam devagar junto com a música. No editor você escolhe quantas linhas
 aparecem antes e depois da que está sendo cantada (0 e 0 = só ela, trocando com as transições de
-texto), como as palavras acendem (conforme são cantadas, varredura suave, palavra por palavra, a
-linha inteira ou nada), as cores das próximas linhas e das já cantadas, a duração e o movimento
+texto e continuando em mais linhas quando é comprida), como as palavras acendem (conforme são
+cantadas, varredura suave, palavra por palavra, a linha inteira ou nada) e se elas mudam de cor
+ou ganham um **risco de marca-texto** por trás, as cores das próximas linhas e das já cantadas, a duração e o movimento
 da rolagem, o espaço entre as linhas, onde fica a linha cantada, bordas esmaecidas, esmaecer ou
 desfocar as linhas mais distantes, brilho, tudo em maiúsculas e o espaçamento entre letras.
 Linhas de exemplo mostram como fica.

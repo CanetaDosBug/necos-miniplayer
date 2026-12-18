@@ -52,8 +52,11 @@ anyone as a single `.neco` file.
   **Try a song change** in the editor shows them while you design. Prefer things still?
   **Reduce motion** (Settings → General, on by itself if your desktop turns animations off)
   skips them.
-- **55 polished templates**, landscape, **square and portrait**: cute, futuristic, minimal, a
-  **Lyrics Card** to sing along to, and
+- **61 polished templates**, landscape, **square and portrait**: cute, futuristic, minimal,
+  **seven to sing along to** (a **Lyrics Card**, a **karaoke TV** with the lyrics in white and
+  blue filling in yellow, **film subtitles** for the bottom of the screen, a **notebook** with
+  the lyrics on ruled lines and a pink highlighter, **Neco singing** in a comic speech bubble, a
+  **bus destination sign** and a **ticker tape** for the edge of the screen), and
   a set straight out of the 2000s: **Frutiger Aero** glass and gloss, a late-90s window, a
   glossy early-2000s window, a see-through school binder, a hi-fi LCD, a pocket **MP3 player**
   with a cross-shaped pad, a portable **CD player**, a maximalist **Y2K chrome** player, the song on a
@@ -80,7 +83,7 @@ anyone as a single `.neco` file.
 
 ## Built-in players
 
-![All 55 built-in templates](docs/templates.png)
+![All 61 built-in templates](docs/templates.png)
 
 | Players | Editor |
 |---|---|
@@ -172,7 +175,8 @@ as your paused song, the player keeps showing the song instead of vanishing.
 
 ## Lyrics
 
-Add a **Lyrics** element to a player (or use the **Lyrics Card** template) and turn on
+Add a **Lyrics** element to a player (or pick one of the templates in the gallery's **Lyrics**
+filter) and turn on
 Settings → Music → **Fetch lyrics online (lrclib.net)**. It is **off by default**: only while it
 is on, and only while lyrics are on screen (in the player or on the editor's stage), the song's
 title, artist, album and length are sent to [LRCLIB](https://lrclib.net), a free and open lyrics
@@ -185,8 +189,9 @@ reaching the end of the line right when the singing does (word by word when the 
 timing; otherwise an estimate, so a line followed by a guitar solo doesn't light up over the whole
 solo). Long breaks show three dots filling up; lyrics without timing scroll slowly with the song.
 In the editor you choose how many lines show before and after the one being sung (0 and 0 = only
-that line, changing with the text transitions), how the words light up (as sung, a smooth
-sweep, word by word, the whole line, or not at all), the colors of the lines to come and the ones
+that line, changing with the text transitions and going on over more rows when it is long), how
+the words light up (as sung, a smooth sweep, word by word, the whole line, or not at all) and
+whether they change color or get a **highlighter mark** behind them, the colors of the lines to come and the ones
 already sung, the scroll length and motion, line spacing, where the line being sung sits, faded
 edges, fading or blurring the lines further away, glow, all caps and letter spacing. Sample lines
 show how it looks.
@@ -234,7 +239,7 @@ player is made of layers, and there are 13 kinds of element:
 | **Shape** | 17 ready-made shapes (rectangle with **each corner rounded on its own**, squircle, cloud, scallop, sci-fi HUD, pixel art, ticket, speech bubble, heart, star…), a **shape that morphs on the beat** (floral, geometric, bubbly…), a blob that **dances with the music**, **any SVG path**, or a shape cut out by an image. Solid, linear, radial or **spinning conic** fills, images, the **blurred album art**. Solid, gradient or **spinning neon** borders, dashed, dotted or marching, with adjustable dash lengths. **Glass and depth**: a glossy sheen, 3D edges (soft or classic, raised or sunken), inner glow. **Frosted glass** on KDE. |
 | **Album art** | Rectangle (any corner rounding) or circle, with a glassy sheen if you like; spins like vinyl, with a hole of any size and color; 9 transitions to the next cover (crossfade, slide, push, flip, spin, blur…); your own image when there is no art |
 | **Text** | `{title}` `{artist}` `{album}` `{position}` `{duration}` `{remaining}` `{player}` `{status}` `{time}` `{date}` `{volume}`, any font (14 are bundled, and you can embed your own), marquee, wrap, line height, outline; fades, slides or zooms to the next song |
-| **Lyrics** | The song's synced lyrics, **scrolling** with as many lines before and after the one being sung as you like (or just that line, with the text transitions); words that **light up as they are sung**, letter by letter; dots during long breaks; any font |
+| **Lyrics** | The song's synced lyrics, **scrolling** with as many lines before and after the one being sung as you like (or just that line, with the text transitions); words that **light up as they are sung**, letter by letter, in a color of their own or with a **highlighter mark**; dots during long breaks; any font |
 | **Progress bar** | Bar, line, neon, **animated wave**, **ring**, dots, pixel blocks; song time, **the music app's volume** or the system volume; knob of any size |
 | **Button** | Play/pause, previous/next, ±10 s, shuffle, repeat, volume, mute, **like**, **sleep timer**, open the music app, shrink to bubble, hide, open the menu… with a built-in icon **or your own image/GIF**; plain, circle, rounded, outline or a **glossy glass orb**; squish, bounce, pop, spin or jelly when pressed |
 | **Volume control** | A button that grows into a slider, a button with a pop-up slider card, a slider that is always there, a **rotary knob** or a row of **rising bars**; controls only the music app (or the whole system) |
