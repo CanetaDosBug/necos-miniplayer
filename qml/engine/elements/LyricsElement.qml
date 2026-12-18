@@ -96,6 +96,15 @@ ElementBase {
         return ranks[j] - ranks[f] + (j > f && items[f].gap ? 1 : 0);
     }
 
+    // Lines without timing are all shown (they scroll by as one list); timed ones near the line
+    // being sung (see the view).
+    function near(j) {
+        if (plain)
+            return true;
+        const dl = lineDistance(j);
+        return dl >= -linesBefore - 2 && dl <= linesAfter + 2;
+    }
+
     // Only in the editor: why it is empty. The player itself stays quiet.
     readonly property string hint: {
         if (!editMode || realLyrics || plain || !now)
@@ -297,8 +306,8 @@ ElementBase {
         const f = Math.max(0, Math.min(n - 1, focusIndex));
         const hs = new Array(n), ss = new Array(n), ys = new Array(n);
         for (let j = 0; j < n; ++j) {
-            const it = rep.itemAt(j);
-            let h = it ? it.layoutH : Math.ceil(mainSize * 1.4);
+            const holder = rep.itemAt(j), it = holder ? holder.item : null;
+            let h = it ? it.layoutH : Math.ceil(mainSize * 1.4); // (not made yet: about one row)
             const s = plain || (j === f && !waiting) ? 1 : j === f && waiting ? 1 : otherScale;
             if (items[j].gap && (j !== f || waiting))
                 h = 0; // a break takes room only while it is on
@@ -401,11 +410,19 @@ ElementBase {
             width: parent.width
             height: parent.height
             y: root.plain ? -root.plainOffset : 0
+            // Only the lines on screen and two more each way are made: a song with hundreds of
+            // lines changes as fast as a short one. A line is made two lines before it comes into
+            // view, and stays the same object for as long as it is in view.
             Repeater {
                 id: rep
                 model: root.showing && (!root.oneLine || root.plain) ? root.items.length : 0
-                LyricLine { lyr: root }
-                onItemAdded: root.relayoutSoon()
+                Loader {
+                    id: holder
+                    required property int index
+                    active: root.near(index)
+                    sourceComponent: LyricLine { index: holder.index; lyr: root }
+                    onLoaded: root.relayoutSoon()
+                }
             }
         }
     }

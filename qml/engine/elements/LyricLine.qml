@@ -160,7 +160,9 @@ Item {
         readOnly: true
         textFormat: TextEdit.PlainText
         width: base.width
-        text: line.lights ? base.text : ""
+        // (only the lines next to the one being sung light up letter by letter; a highlighter
+        // mark stays on the lines sung before)
+        text: line.lights && (Math.abs(line.d) <= 1 || line.marker) ? base.text : ""
         font: base.font
         wrapMode: base.wrapMode === Text.Wrap ? TextEdit.Wrap : TextEdit.NoWrap
         horizontalAlignment: base.horizontalAlignment

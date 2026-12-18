@@ -81,14 +81,18 @@ TestCase {
         waitForRendering(r);
         return r;
     }
-    function lineFor(r, index) {
-        const content = r.lyr.children[0].children[0];
+    // The lines made so far (only those near the one being sung are).
+    function lines(r) {
+        const content = r.lyr.children[0].children[0], out = [];
         for (let i = 0; i < content.children.length; ++i) {
-            const c = content.children[i];
-            if (c.litPos !== undefined && c.index === index)
-                return c;
+            const c = content.children[i].item;
+            if (c && c.litPos !== undefined)
+                out.push(c);
         }
-        return null;
+        return out;
+    }
+    function lineFor(r, index) {
+        return lines(r).find(c => c.index === index) || null;
     }
     // Waits (frames, not a fixed time) until a line is in place, its letters are measured and its
     // light has finished fading in or out: pixel checks then see the settled picture, however
@@ -207,12 +211,27 @@ TestCase {
         tryCompare(next, "scale", 1);
         verify(minOpacity >= 0.99, "the line coming in never dips: " + minOpacity);
         // Only one copy of each line in the view.
-        const content = r.lyr.children[0].children[0];
-        let copies = 0;
-        for (let i = 0; i < content.children.length; ++i)
-            if (content.children[i].text === song[1].text && content.children[i].visible)
-                ++copies;
-        compare(copies, 1);
+        compare(lines(r).filter(c => c.text === song[1].text && c.visible).length, 1);
+    }
+
+    // A long song: only the lines near the one being sung are made (a song change stays quick),
+    // and a line coming into view was made before it shows: it glides in, as the same object.
+    function test_longSongsMakeOnlyTheLinesNearby() {
+        const many = [];
+        for (let i = 0; i < 300; ++i)
+            many.push(entry(1000 + i * 2000, 3000 + i * 2000, "Line number " + i));
+        const r = make({}, many);
+        seek(100500);
+        tryCompare(r.lyr, "focusIndex", 49);
+        tryVerify(() => lines(r).length === 7, 2000, "the line being sung, one each way in view, two more each way: " + lines(r).length);
+        const coming = lineFor(r, 51);
+        verify(coming, "two lines ahead: made already");
+        verify(!coming.inWindow && !coming.visible, "but not in view yet");
+        fake.pos = 101000 - 150;
+        tryCompare(r.lyr, "focusIndex", 50);
+        verify(lineFor(r, 51) === coming, "the same object as it comes into view");
+        tryVerify(() => coming.opacity > 0.99, 2000, "it fades in");
+        verify(!lineFor(r, 46), "lines left far behind are let go");
     }
 
     function test_seeksJumpAtOnce() {
