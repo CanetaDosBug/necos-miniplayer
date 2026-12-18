@@ -70,7 +70,6 @@ NOT_CENTERED = {
 SCENES = {
     "lava-lamp": "a lamp: cap, glass and a flared base, with the song and the controls on the base",
     "bass-orb": "an orb on its own over the wallpaper, the song under it: there is no panel",
-    "bass-orb": "an orb on its own over the wallpaper, the song under it: there is no panel",
     "album-card": "the sleeve and the record half out of it sit side by side",
     "bubblegum": "a glass globe on a stand: the controls are on the stand, the art inside the globe",
     "glossy-green": "a can standing up: the ring-pull is on its lid and the song is printed up its side",
