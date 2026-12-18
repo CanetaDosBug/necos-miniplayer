@@ -44,6 +44,7 @@ qt_add_library(necos_core STATIC
     src/core/autoswitch.h src/core/autoswitch.cpp
     src/core/updatechecker.h src/core/updatechecker.cpp
     src/core/necopack.h src/core/necopack.cpp
+    src/core/singleinstance.h src/core/singleinstance.cpp
 )
 configure_file(src/core/buildconfig.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/buildconfig.h @ONLY)
 target_include_directories(necos_core PUBLIC src/core ${CMAKE_CURRENT_BINARY_DIR}/generated)

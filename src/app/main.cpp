@@ -5,6 +5,7 @@
 #include "lyrics.h"
 #include "mediacontroller.h"
 #include "overlaycontroller.h"
+#include "singleinstance.h"
 #include "skinmanager.h"
 #include "streamshare.h"
 #include "updatechecker.h"
@@ -19,7 +20,6 @@
 #include <QFontDatabase>
 #include <QIcon>
 #include <QImage>
-#include <QCryptographicHash>
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QLockFile>
@@ -39,8 +39,6 @@
 #include <memory>
 #ifdef Q_OS_WIN
 #include <windows.h>
-#else
-#include <unistd.h>
 #endif
 
 Q_IMPORT_QML_PLUGIN(NecosPlugin)
@@ -142,44 +140,6 @@ int diagnose(MediaController &media, SkinManager &skins, OverlayController &over
         print(QStringLiteral("Audio capture: FAILED — %1").arg(probe.value(QStringLiteral("error")).toString()));
     print(QStringLiteral("System volume: %1%").arg(qRound(media.systemVolume() * 100)));
     return 0;
-}
-
-// Where the running player listens for other launches ("--use neon-hud", opening a .neco…) and
-// the lock that makes sure only one of them gets to be the player. Both are per user: in the
-// private runtime folder (and named after the uid) on Linux; the user's own name on Windows.
-QString instanceSocketName()
-{
-#ifdef Q_OS_WIN
-    QString user = qEnvironmentVariable("USERNAME");
-    if (user.isEmpty()) // (unlikely) the home folder is just as unique per user
-        user = QString::fromLatin1(QCryptographicHash::hash(QDir::homePath().toUtf8(), QCryptographicHash::Sha1).toHex().left(16));
-    return QStringLiteral("necos-miniplayer-") + user;
-#else
-    // A socket's path can't be longer than about 100 bytes: if the runtime folder is that deep,
-    // the temporary folder (the socket itself is only open to this user either way).
-    const QString name = QStringLiteral("necos-miniplayer-%1.socket").arg(getuid());
-    for (const QString &dir : {QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation), QDir::tempPath()}) {
-        if (!dir.isEmpty() && (dir + QLatin1Char('/') + name).toLocal8Bit().size() < 100)
-            return dir + QLatin1Char('/') + name;
-    }
-    return QStringLiteral("/tmp/") + name;
-#endif
-}
-
-QString instanceLockPath()
-{
-#ifdef Q_OS_WIN
-    // (RuntimeLocation is the home folder on Windows: the lock goes with the app's local data)
-    QString dir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
-    if (dir.isEmpty() || !QDir().mkpath(dir))
-        dir = QDir::tempPath();
-    return dir + QStringLiteral("/necos-miniplayer.lock");
-#else
-    QString dir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
-    if (dir.isEmpty())
-        dir = QDir::tempPath();
-    return dir + QStringLiteral("/necos-miniplayer-%1.lock").arg(getuid());
-#endif
 }
 
 // Hands the requests over to the player that is already running. false = nobody answered.
@@ -382,11 +342,11 @@ int main(int argc, char *argv[])
     if (cli.isSet(galleryOpt) || (messages.isEmpty() && !cli.isSet(snapshotOpt)))
         messages << QStringLiteral("gallery");
 
-    const QString socketName = instanceSocketName();
+    const QString socketName = SingleInstance::socketName();
     // Only the launch holding this lock becomes the player. Two launches at the same moment (a
     // double click, autostart plus a click) both find nobody listening yet: the one that loses
     // the race waits for the winner to listen and hands its requests over.
-    QLockFile instanceLock(instanceLockPath());
+    QLockFile instanceLock(SingleInstance::lockPath());
     instanceLock.setStaleLockTime(0); // stale only when its process is gone (a crash)
     if (!cli.isSet(snapshotOpt)) {
         if (sendToRunningPlayer(socketName, messages))
@@ -398,7 +358,7 @@ int main(int argc, char *argv[])
                     return 0;
                 QThread::msleep(300);
             }
-            qCritical("Neco's Miniplayer is already running but doesn't answer (lock: %s)", qPrintable(instanceLockPath()));
+            qCritical("Neco's Miniplayer is already running but doesn't answer (lock: %s)", qPrintable(SingleInstance::lockPath()));
             return 1;
         }
     }
@@ -406,8 +366,12 @@ int main(int argc, char *argv[])
     instanceServer.setSocketOptions(QLocalServer::UserAccessOption);
     // `--snapshot` may run next to your real player: it never touches its socket (removing it
     // would make the next launch start a second player instead of talking to the first one).
-    if (!cli.isSet(snapshotOpt)) {
-        QLocalServer::removeServer(socketName); // we hold the lock: a socket left there is from a crash
+    if (!cli.isSet(snapshotOpt) && !socketName.isEmpty()) {
+        // We hold the lock, but a player that still answers on the socket keeps it (one started
+        // with another runtime folder finds the same one): it gets the requests.
+        if (sendToRunningPlayer(socketName, messages))
+            return 0;
+        QLocalServer::removeServer(socketName); // nobody answers: a socket left there is from a crash
         if (!instanceServer.listen(socketName))
             qWarning("Could not open the single-instance socket (%s): a second launch will start another player",
                      qPrintable(instanceServer.errorString()));
@@ -467,7 +431,7 @@ int main(int argc, char *argv[])
 #ifndef Q_OS_WIN
     // If something wipes the socket file (a /tmp cleaner…), put it back, or the next launch would
     // start a second player instead of talking to this one.
-    if (!cli.isSet(snapshotOpt)) {
+    if (!cli.isSet(snapshotOpt) && !socketName.isEmpty()) {
         auto *socketGuard = new QTimer(&app);
         QObject::connect(socketGuard, &QTimer::timeout, &app, [&instanceServer, socketName] {
             if (!QFile::exists(instanceServer.fullServerName())) {

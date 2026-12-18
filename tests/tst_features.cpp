@@ -5,20 +5,26 @@
 #include "localization.h"
 #include "lyrics.h"
 #include "necopack.h"
+#include "singleinstance.h"
 #include "skinmanager.h"
 #include "streamshare.h"
 #include "updatechecker.h"
 
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QScopeGuard>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QtEndian>
 #include <QtTest>
+#ifndef Q_OS_WIN
+#include <unistd.h>
+#endif
 
 namespace {
 QJsonObject player(const QString &name)
@@ -663,6 +669,47 @@ private slots:
         skin["window"] = QJsonObject{{"albumTint", "yes"}};
         QVERIFY(SkinManager::validate(skin).isEmpty());
         QVERIFY(!skin.contains("window"));
+    }
+
+    // The socket other launches talk to, and the lock next to it, are in a folder only this user
+    // can open: the runtime folder, or (too deep for a socket) a private one in the temporary one.
+    void instanceSocketIsPrivate()
+    {
+#ifdef Q_OS_WIN
+        QSKIP("named pipes are per user on Windows");
+#else
+        const QByteArray oldRuntime = qgetenv("XDG_RUNTIME_DIR"), oldTmp = qgetenv("TMPDIR");
+        const bool hadRuntime = qEnvironmentVariableIsSet("XDG_RUNTIME_DIR"), hadTmp = qEnvironmentVariableIsSet("TMPDIR");
+        const auto restore = qScopeGuard([&] {
+            hadRuntime ? qputenv("XDG_RUNTIME_DIR", oldRuntime) : qunsetenv("XDG_RUNTIME_DIR");
+            hadTmp ? qputenv("TMPDIR", oldTmp) : qunsetenv("TMPDIR");
+        });
+        const auto ownerOnly = QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner;
+        const auto others = QFile::ReadGroup | QFile::WriteGroup | QFile::ExeGroup | QFile::ReadOther | QFile::WriteOther | QFile::ExeOther;
+        QTemporaryDir runtime(QStringLiteral("/tmp/neco-rt-XXXXXX")), tmp(QStringLiteral("/tmp/neco-tmp-XXXXXX"));
+        QVERIFY(runtime.isValid() && tmp.isValid());
+        QVERIFY(QFile::setPermissions(runtime.path(), ownerOnly));
+        const QString uid = QString::number(::getuid());
+
+        qputenv("XDG_RUNTIME_DIR", QFile::encodeName(runtime.path()));
+        qputenv("TMPDIR", QFile::encodeName(tmp.path()));
+        QCOMPARE(SingleInstance::socketName(), runtime.path() + "/necos-miniplayer-" + uid + ".socket");
+        QCOMPARE(SingleInstance::lockPath(), runtime.path() + "/necos-miniplayer-" + uid + ".lock");
+
+        // A runtime folder too deep for a socket: not the shared temporary folder itself.
+        const QString deep = runtime.path() + "/" + QString(60, 'a') + "/" + QString(60, 'b');
+        QVERIFY(QDir().mkpath(deep));
+        QVERIFY(QFile::setPermissions(deep, ownerOnly));
+        qputenv("XDG_RUNTIME_DIR", QFile::encodeName(deep));
+        const QString own = tmp.path() + "/necos-miniplayer-" + uid;
+        QCOMPARE(SingleInstance::socketName(), own + "/necos-miniplayer-" + uid + ".socket");
+        QCOMPARE(SingleInstance::lockPath(), own + "/necos-miniplayer-" + uid + ".lock");
+        QVERIFY(!(QFileInfo(own).permissions() & others));
+        // Opened up behind our back: made private again before it is used.
+        QVERIFY(QFile::setPermissions(own, ownerOnly | QFile::ReadOther | QFile::ExeOther | QFile::ReadGroup | QFile::ExeGroup));
+        QCOMPARE(SingleInstance::socketName(), own + "/necos-miniplayer-" + uid + ".socket");
+        QVERIFY(!(QFileInfo(own).permissions() & others));
+#endif
     }
 };
 
