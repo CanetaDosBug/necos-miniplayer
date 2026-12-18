@@ -4,14 +4,14 @@
  "meta": {
   "name": "Swiss",
   "author": "Neco's Miniplayer",
-  "description": "A poster grid: off-white paper, one red block, big tight type and nothing else. Resize it freely.",
+  "description": "A poster grid: cool white paper, cobalt ink, the time played set huge and nothing else. Resize it freely.",
   "tags": [
    "minimal"
   ]
  },
  "canvas": {
   "width": 388,
-  "height": 188
+  "height": 204
  },
  "assets": {},
  "elements": [
@@ -21,21 +21,21 @@
    "x": 10,
    "y": 10,
    "w": 368,
-   "h": 168,
+   "h": 184,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "shape": "rect",
-    "radius": 4,
+    "radius": 3,
     "fillType": "solid",
-    "fill": "#fff4f1ea",
-    "stroke": "#1a111111",
+    "fill": "#fff1f4f8",
+    "stroke": "#14000000",
     "strokeWidth": 1
    },
    "fx": {
     "glow": 0.25,
-    "glowColor": "#55000000",
+    "glowColor": "#4d0a1a40",
     "blur": 12,
     "shadowY": 4
    },
@@ -53,15 +53,15 @@
    "name": "Album art",
    "x": 26,
    "y": 26,
-   "w": 100,
-   "h": 100,
+   "w": 96,
+   "h": 96,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "shape": "rounded",
     "radius": 0,
-    "placeholder": "#ffd8d3c8"
+    "placeholder": "#ffd9dfe8"
    },
    "fx": {},
    "react": {},
@@ -74,50 +74,24 @@
    }
   },
   {
-   "type": "frame",
-   "name": "Red block",
+   "type": "text",
+   "name": "Time",
    "x": 26,
-   "y": 134,
+   "y": 122,
    "w": 100,
-   "h": 28,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "shape": "rect",
-    "radius": 0,
-    "fillType": "solid",
-    "fill": "#ffe3311d",
-    "strokeType": "none"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
-  },
-  {
-   "type": "text",
-   "name": "Now playing",
-   "x": 34,
-   "y": 140,
-   "w": 88,
-   "h": 16,
+   "h": 55,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "font": "Manrope",
-    "size": 10,
+    "size": 44,
     "weight": "800",
-    "spacing": 1.5,
-    "color": "#fffff8f0",
+    "spacing": -1.5,
+    "color": "#ff1c3fd1",
+    "overflow": "shrink",
     "transition": "none",
-    "text": "NOW PLAYING"
+    "text": "{position}"
    },
    "fx": {},
    "react": {},
@@ -126,73 +100,15 @@
    "click": "none",
    "pin": {
     "h": "left",
-    "v": "center"
-   }
-  },
-  {
-   "type": "frame",
-   "name": "Rule",
-   "x": 142,
-   "y": 26,
-   "w": 220,
-   "h": 2,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "shape": "rect",
-    "radius": 0,
-    "fillType": "solid",
-    "fill": "#ff111111",
-    "strokeType": "none"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
-  },
-  {
-   "type": "text",
-   "name": "Label",
-   "x": 142,
-   "y": 34,
-   "w": 220,
-   "h": 14,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "font": "Manrope",
-    "size": 10,
-    "weight": "700",
-    "uppercase": true,
-    "spacing": 1.5,
-    "color": "#ffe3311d",
-    "transition": "none",
-    "overflow": "elide",
-    "text": "{player}"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
     "v": "center"
    }
   },
   {
    "type": "text",
    "name": "Title",
-   "x": 142,
-   "y": 48,
-   "w": 220,
+   "x": 138,
+   "y": 26,
+   "w": 224,
    "h": 32,
    "rotation": 0,
    "opacity": 1,
@@ -202,7 +118,7 @@
     "size": 25,
     "weight": "800",
     "spacing": -0.5,
-    "color": "#ff111111",
+    "color": "#ff000000",
     "transition": "slideleft",
     "text": "{title}"
    },
@@ -219,9 +135,9 @@
   {
    "type": "text",
    "name": "Artist",
-   "x": 142,
-   "y": 80,
-   "w": 220,
+   "x": 138,
+   "y": 58,
+   "w": 224,
    "h": 18,
    "rotation": 0,
    "opacity": 1,
@@ -230,7 +146,7 @@
     "font": "Manrope",
     "size": 13,
     "weight": "500",
-    "color": "#ff5a554d",
+    "color": "#a6000000",
     "transition": "slideleft",
     "text": "{artist}"
    },
@@ -247,9 +163,9 @@
   {
    "type": "progress",
    "name": "Progress",
-   "x": 142,
-   "y": 104,
-   "w": 220,
+   "x": 138,
+   "y": 110,
+   "w": 224,
    "h": 10,
    "rotation": 0,
    "opacity": 1,
@@ -257,11 +173,11 @@
    "props": {
     "style": "line",
     "thickness": 2,
-    "color": "#ff111111",
-    "color2": "#ff111111",
-    "track": "#26111111",
+    "color": "#ff000000",
+    "color2": "#ff000000",
+    "track": "#1f000000",
     "knob": true,
-    "knobColor": "#ffe3311d",
+    "knobColor": "#ff1c3fd1",
     "knobSize": 0.9
    },
    "fx": {},
@@ -276,38 +192,9 @@
   },
   {
    "type": "text",
-   "name": "Elapsed",
-   "x": 142,
-   "y": 116,
-   "w": 60,
-   "h": 15,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "font": "Manrope",
-    "size": 10,
-    "weight": "600",
-    "color": "#ff111111",
-    "transition": "none",
-    "overflow": "elide",
-    "text": "{position}"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
-  },
-  {
-   "type": "text",
    "name": "Length",
    "x": 302,
-   "y": 116,
+   "y": 122,
    "w": 60,
    "h": 15,
    "rotation": 0,
@@ -316,9 +203,9 @@
    "props": {
     "font": "Manrope",
     "size": 10,
-    "weight": "600",
+    "weight": "700",
     "align": "right",
-    "color": "#995a554d",
+    "color": "#8c000000",
     "transition": "none",
     "overflow": "elide",
     "text": "{duration}"
@@ -336,8 +223,8 @@
   {
    "type": "button",
    "name": "Previous",
-   "x": 142,
-   "y": 136,
+   "x": 138,
+   "y": 153,
    "w": 22,
    "h": 22,
    "rotation": 0,
@@ -345,7 +232,7 @@
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#ff111111",
+    "color": "#ff000000",
     "action": "previous"
    },
    "fx": {},
@@ -354,15 +241,15 @@
    "show": "always",
    "click": "none",
    "pin": {
-    "h": "left",
+    "h": "center",
     "v": "center"
    }
   },
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 170,
-   "y": 133,
+   "x": 166,
+   "y": 150,
    "w": 28,
    "h": 28,
    "rotation": 0,
@@ -371,8 +258,8 @@
    "props": {
     "style": "rounded",
     "radius": 0,
-    "bg": "#ff111111",
-    "color": "#fff4f1ea",
+    "bg": "#ff1c3fd1",
+    "color": "#fff1f4f8",
     "iconScale": 0.5,
     "action": "playpause"
    },
@@ -382,15 +269,15 @@
    "show": "always",
    "click": "none",
    "pin": {
-    "h": "left",
+    "h": "center",
     "v": "center"
    }
   },
   {
    "type": "button",
    "name": "Next",
-   "x": 204,
-   "y": 136,
+   "x": 200,
+   "y": 153,
    "w": 22,
    "h": 22,
    "rotation": 0,
@@ -398,7 +285,7 @@
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#ff111111",
+    "color": "#ff000000",
     "action": "next"
    },
    "fx": {},
@@ -407,7 +294,7 @@
    "show": "always",
    "click": "none",
    "pin": {
-    "h": "left",
+    "h": "center",
     "v": "center"
    }
   },
@@ -415,7 +302,7 @@
    "type": "volume",
    "name": "Volume",
    "x": 256,
-   "y": 136,
+   "y": 153,
    "w": 70,
    "h": 22,
    "rotation": 0,
@@ -424,9 +311,9 @@
    "props": {
     "style": "slider",
     "direction": "right",
-    "color": "#ff111111",
-    "fillColor": "#ffe3311d",
-    "track": "#26111111"
+    "color": "#ff000000",
+    "fillColor": "#ff1c3fd1",
+    "track": "#1f000000"
    },
    "fx": {},
    "react": {},
@@ -442,7 +329,7 @@
    "type": "button",
    "name": "Like",
    "x": 340,
-   "y": 136,
+   "y": 153,
    "w": 22,
    "h": 22,
    "rotation": 0,
@@ -450,8 +337,8 @@
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#ff111111",
-    "activeColor": "#ffe3311d",
+    "color": "#ff000000",
+    "activeColor": "#ff1c3fd1",
     "action": "like"
    },
    "fx": {},
@@ -471,7 +358,7 @@
   "resize": "free",
   "minWidth": 388,
   "maxWidth": 776,
-  "minHeight": 188,
-  "maxHeight": 244
+  "minHeight": 204,
+  "maxHeight": 265
  }
 }

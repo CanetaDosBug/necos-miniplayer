@@ -280,18 +280,19 @@ skin("prism", "Holo Card", "A holographic trading card: the foil turns slowly ov
 ], window={"songChange": "shine", "clickEffect": "sparkles", "clickColor": "#ccffc2e0"})
 
 # 6 ─ Frosted Glass (free resize) ───────────────────────────────────────────────────────────
-skin("frosted-glass", "Frosted Glass", "Real frosted glass on KDE Plasma. It doesn't listen to the audio, so it barely uses any CPU.",
-     ["minimal"], 360, 112, [
-    frame("Glass", 10, 10, 340, 92, shape="rect", radius=24, fillType="linear", angle=180, fill="#5c2a2a36", fill2="#5c16161e",
+# One line of frosted glass: the title on the left, the artist and the time played tucked against
+# the controls on the right. Nothing listens to the audio, so it costs next to no CPU.
+skin("frosted-glass", "Frosted Glass", "One line of real frosted glass on KDE Plasma: the song, the time and the controls. It doesn't listen to the audio, so it barely uses any CPU.",
+     ["minimal"], 380, 80, [
+    frame("Glass", 10, 10, 360, 60, shape="rect", radius=30, fillType="linear", angle=180, fill="#5c2a2a36", fill2="#5c16161e",
           stroke="#40ffffff", strokeWidth=1, blurBehind=True, fx={"glow": 0.35, "glowColor": "#88000000", "shadowY": 5}, pin=STRETCH),
-    cover("Album art", 26, 26, 60, 60, shape="rounded", radius=14, placeholder="#ff4b4b5a", pin=LEFT_MID),
-    text("Title", 100, 28, 136, 20, "{title}", size=14, weight="700", color="#ffffffff", pin=FILL_X),
-    text("Artist", 100, 48, 136, 17, "{artist}", size=12, color="#b8ffffff", pin=FILL_X),
-    progress("Progress", 100, 74, 234, 8, style="line", thickness=4, color="#ffffffff", color2="#ffffffff", track="#30ffffff", knob=False, pin=FILL_X),
-    button("Previous", 248, 44, 24, "previous", style="plain", color="#ccffffff", iconScale=0.8, pin=RIGHT_MID),
-    button("Play / pause", 276, 41, 30, "playpause", style="plain", color="#ffffffff", iconScale=0.85, pin=RIGHT_MID),
-    button("Next", 310, 44, 24, "next", style="plain", color="#ccffffff", iconScale=0.8, pin=RIGHT_MID),
-], window={"resize": "free", "minWidth": 290, "maxWidth": 640, "minHeight": 92, "maxHeight": 140})
+    text("Title", 32, 30, 124, 20, "{title}", size=14, weight="700", color="#ffffffff", transition="fade", pin=FILL_X),
+    text("Artist", 162, 30, 70, 20, "{artist}", size=12, align="right", color="#b8ffffff", overflow="elide", transition="fade", pin=RIGHT_MID),
+    text("Time", 238, 30, 34, 20, "{position}", size=12, weight="500", align="right", color="#8cffffff", transition="none", pin=RIGHT_MID),
+    button("Previous", 278, 29, 22, "previous", style="plain", color="#ccffffff", iconScale=0.8, pin=RIGHT_MID),
+    button("Play / pause", 302, 26, 28, "playpause", style="plain", color="#ffffffff", iconScale=0.85, pin=RIGHT_MID),
+    button("Next", 332, 29, 22, "next", style="plain", color="#ccffffff", iconScale=0.8, pin=RIGHT_MID),
+], window={"resize": "free", "minWidth": 320, "maxWidth": 640, "minHeight": 80, "maxHeight": 80})
 
 # 7 ─ Vinyl Deck ────────────────────────────────────────────────────────────────────────────
 skin("vinyl-deck", "Vinyl Deck", "A record player in warm wood: the album art spins as the label, at 33 rpm.",
@@ -1179,10 +1180,13 @@ skin("jelly", "Jelly", "A layered jelly on a plate: lemon, lime and strawberry. 
            track="#26e8344e", length=110),
 ], window={"songChange": "jelly"})
 
-# 31 ─ Polaroid (portrait) ──────────────────────────────────────────────────────────────────
-skin("polaroid", "Polaroid", "An instant photo of the album with a handwritten caption. Hover the photo for the controls.",
+# 31 ─ Instant Photo (portrait; id "polaroid") ──────────────────────────────────────────────
+# The album as an instant photo taped to the wall, the song written on the white strip under it
+# in marker, a little crooked, underlined as far as the song has played.
+MARKER = "#ff23233a"
+skin("polaroid", "Instant Photo", "An instant photo of the album, the song written under it in marker. Hover the photo for the controls.",
      ["cute", "retro"], 216, 264, [
-    frame("Paper", 10, 12, 196, 244, shape="rect", radius=6, fillType="linear", angle=180, fill="#fffffdf8", fill2="#fff4f0e8",
+    frame("Paper", 10, 12, 196, 244, shape="rect", radius=4, fillType="linear", angle=180, fill="#fffffdf8", fill2="#fff4f0e8",
           stroke="#ffe6e0d4", strokeWidth=1, fx={"glow": 0.35, "glowColor": "#66000000", "shadowY": 5}),
     frame("Tape", 80, 2, 56, 20, shape="rect", radius=2, fillType="solid", fill="#a6f3e3b8", strokeType="none", rotation=-4),
     cover("Photo", 30, 28, 156, 156, shape="rounded", radius=2, **blank("instant", "#ff9fb7c9", "#ff3a3550", accent="#ffe9f0f2")),
@@ -1191,9 +1195,10 @@ skin("polaroid", "Polaroid", "An instant photo of the album with a handwritten c
     button("Play / pause", 86, 84, 44, "playpause", style="circle", bg="#e6ffffff", color="#ff2f2a40", show="hover"),
     button("Next", 140, 91, 30, "next", style="plain", color="#ffffffff", show="hover"),
     button("Like", 152, 36, 26, "like", style="plain", color="#ffffffff", activeColor="#ffff6f91", show="hover"),
-    progress("Progress", 30, 190, 156, 6, style="line", thickness=3, color="#ff4a4458", color2="#ff4a4458", track="#1f4a4458", knob=False),
-    text("Title", 26, 199, 164, 22, "{title}", font=FUN, size=16, align="center", color="#ff2f2a40"),
-    text("Artist", 26, 220, 164, 18, "{artist}", font=FUN, size=12, align="center", color="#ff7d7690"),
+    text("Title", 28, 192, 160, 24, "{title}", font=COMIC, size=18, weight="700", align="center", color=MARKER, rotation=-2, transition="fade"),
+    progress("Progress", 46, 215, 124, 6, style="line", thickness=2, color="#b323233a", color2="#b323233a", track="#00000000", knob=False,
+             rotation=-2),
+    text("Artist", 28, 221, 160, 18, "{artist}", font=COMIC, size=13, weight="700", align="center", color="#cc23233a", rotation=-2, transition="fade"),
 ])
 
 # 32 ─ Retro Radio (square-ish) ─────────────────────────────────────────────────────────────
@@ -1218,15 +1223,13 @@ skin("retro-radio", "Retro Radio", "A 50s tabletop radio: the speaker grille dan
 ])
 
 # 33 ─ Square Widget ────────────────────────────────────────────────────────────────────────
-skin("square-widget", "Square Widget", "A home-screen style square: the art, the app it plays from, like and volume, over the art's own colors.",
+skin("square-widget", "Square Widget", "A home-screen style square: the art, like and volume beside it, over the art's own colors.",
      ["minimal"], 248, 248, [
     frame("Widget", 10, 10, 228, 228, shape="rect", radius=30, fillType="cover", fillBlur=0.85, fillDim=0.5, stroke="auto:light/25",
           strokeWidth=1, fx={"glow": 0.45, "glowColor": "#aa000000", "shadowY": 6}),
     cover("Album art", 26, 26, 92, 92, shape="rounded", radius=18, placeholder="auto:main", fx={"glow": 0.35, "glowColor": "auto:dark/90", "shadowY": 3}),
-    text("App", 132, 28, 90, 16, "{player}", size=10, weight="600", uppercase=True, spacing=1, align="right", color="auto:light/70",
-         overflow="elide"),
-    button("Like", 196, 56, 26, "like", style="plain", color="auto:light/85", activeColor="auto:light"),
-    volume("Volume", 132, 92, 24, w=90, style="slider", direction="right", color="auto:light/85", bg="#33000000", fillColor="auto:light", track="auto:light/25"),
+    button("Like", 196, 26, 26, "like", style="plain", color="auto:light/85", activeColor="auto:light"),
+    volume("Volume", 132, 94, 24, w=90, style="slider", direction="right", color="auto:light/85", bg="#33000000", fillColor="auto:light", track="auto:light/25"),
     text("Title", 26, 128, 196, 22, "{title}", size=16, weight="700", color="#ffffffff"),
     text("Artist", 26, 150, 196, 17, "{artist}", size=12, color="auto:light/80"),
     progress("Progress", 26, 173, 196, 10, style="bar", thickness=4, color="auto:light", color2="auto:light", track="auto:light/20", knob=True,
@@ -1863,29 +1866,29 @@ skin("neon-alley", "Neon Alley", "A street of neon signs on a warm night, the so
    assets={"alley": photo("neon-street.jpg")})
 
 # 53 ─ Swiss (a poster grid) ───────────────────────────────────────────────────────────────
-SW_RED, SW_INK = "#ffe3311d", "#ff111111"
-skin("swiss", "Swiss", "A poster grid: off-white paper, one red block, big tight type and nothing else. Resize it freely.",
-     ["minimal"], 388, 188, [
-    frame("Paper", 10, 10, 368, 168, shape="rect", radius=4, fillType="solid", fill="#fff4f1ea", stroke="#1a111111", strokeWidth=1,
-          fx={"glow": 0.25, "glowColor": "#55000000", "blur": 12, "shadowY": 4}),
-    cover("Album art", 26, 26, 100, 100, shape="rounded", radius=0, placeholder="#ffd8d3c8"),
-    frame("Red block", 26, 134, 100, 28, shape="rect", radius=0, fillType="solid", fill=SW_RED, strokeType="none"),
-    text("Now playing", 34, 140, 88, 16, "NOW PLAYING", font=GROTESK, size=10, weight="800", spacing=1.5, color="#fffff8f0", transition="none"),
-    frame("Rule", 142, 26, 220, 2, shape="rect", radius=0, fillType="solid", fill=SW_INK, strokeType="none"),
-    text("Label", 142, 34, 220, 14, "{player}", font=GROTESK, size=10, weight="700", uppercase=True, spacing=1.5, color=SW_RED,
-         transition="none", overflow="elide"),
-    text("Title", 142, 48, 220, 32, "{title}", font=GROTESK, size=25, weight="800", spacing=-0.5, color=SW_INK, transition="slideleft"),
-    text("Artist", 142, 80, 220, 18, "{artist}", font=GROTESK, size=13, weight="500", color="#ff5a554d", transition="slideleft"),
-    progress("Progress", 142, 104, 220, 10, style="line", thickness=2, color=SW_INK, color2=SW_INK, track="#26111111", knob=True,
-             knobColor=SW_RED, knobSize=0.9),
-    text("Elapsed", 142, 116, 60, 15, "{position}", font=GROTESK, size=10, weight="600", color=SW_INK, transition="none", overflow="elide"),
-    text("Length", 302, 116, 60, 15, "{duration}", font=GROTESK, size=10, weight="600", align="right", color="#995a554d", transition="none",
+# A two-column poster: the art and, under it, the time played set huge in heavy grotesque as the
+# poster's one big element; the song, the bar and the controls in the right column. Cool white
+# paper and cobalt ink instead of the cream-and-red everyone reaches for: the blue of offset
+# printing, crisp against a cold sheet, with true black for the type.
+SW_PAPER, SW_COBALT, SW_INK = "#fff1f4f8", "#ff1c3fd1", "#ff000000"
+skin("swiss", "Swiss", "A poster grid: cool white paper, cobalt ink, the time played set huge and nothing else. Resize it freely.",
+     ["minimal"], 388, 204, [
+    frame("Paper", 10, 10, 368, 184, shape="rect", radius=3, fillType="solid", fill=SW_PAPER, stroke="#14000000", strokeWidth=1,
+          fx={"glow": 0.25, "glowColor": "#4d0a1a40", "blur": 12, "shadowY": 4}),
+    cover("Album art", 26, 26, 96, 96, shape="rounded", radius=0, placeholder="#ffd9dfe8"),
+    text("Time", 26, 122, 100, 55, "{position}", font=GROTESK, size=44, weight="800", spacing=-1.5, color=SW_COBALT, overflow="shrink",
+         transition="none"),
+    text("Title", 138, 26, 224, 32, "{title}", font=GROTESK, size=25, weight="800", spacing=-0.5, color=SW_INK, transition="slideleft"),
+    text("Artist", 138, 58, 224, 18, "{artist}", font=GROTESK, size=13, weight="500", color="#a6000000", transition="slideleft"),
+    progress("Progress", 138, 110, 224, 10, style="line", thickness=2, color=SW_INK, color2=SW_INK, track="#1f000000", knob=True,
+             knobColor=SW_COBALT, knobSize=0.9),
+    text("Length", 302, 122, 60, 15, "{duration}", font=GROTESK, size=10, weight="700", align="right", color="#8c000000", transition="none",
          overflow="elide"),
-    button("Previous", 142, 136, 22, "previous", style="plain", color=SW_INK),
-    button("Play / pause", 170, 133, 28, "playpause", style="rounded", radius=0, bg=SW_INK, color="#fff4f1ea", iconScale=0.5),
-    button("Next", 204, 136, 22, "next", style="plain", color=SW_INK),
-    volume("Volume", 256, 136, 22, w=70, style="slider", direction="right", color=SW_INK, fillColor=SW_RED, track="#26111111"),
-    button("Like", 340, 136, 22, "like", style="plain", color=SW_INK, activeColor=SW_RED),
+    button("Previous", 138, 153, 22, "previous", style="plain", color=SW_INK),
+    button("Play / pause", 166, 150, 28, "playpause", style="rounded", radius=0, bg=SW_COBALT, color=SW_PAPER, iconScale=0.5),
+    button("Next", 200, 153, 22, "next", style="plain", color=SW_INK),
+    volume("Volume", 256, 153, 22, w=70, style="slider", direction="right", color=SW_INK, fillColor=SW_COBALT, track="#1f000000"),
+    button("Like", 340, 153, 22, "like", style="plain", color=SW_INK, activeColor=SW_COBALT),
 ], window={"songChange": "none", "clickEffect": "none"})
 
 # 54 ─ Glitter Profile (the song on a 2000s profile page) ──────────────────────────────────

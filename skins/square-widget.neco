@@ -4,7 +4,7 @@
  "meta": {
   "name": "Square Widget",
   "author": "Neco's Miniplayer",
-  "description": "A home-screen style square: the art, the app it plays from, like and volume, over the art's own colors.",
+  "description": "A home-screen style square: the art, like and volume beside it, over the art's own colors.",
   "tags": [
    "minimal"
   ]
@@ -70,36 +70,10 @@
    "click": "none"
   },
   {
-   "type": "text",
-   "name": "App",
-   "x": 132,
-   "y": 28,
-   "w": 90,
-   "h": 16,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "size": 10,
-    "weight": "600",
-    "uppercase": true,
-    "spacing": 1,
-    "align": "right",
-    "color": "auto:light/70",
-    "overflow": "elide",
-    "text": "{player}"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none"
-  },
-  {
    "type": "button",
    "name": "Like",
    "x": 196,
-   "y": 56,
+   "y": 26,
    "w": 26,
    "h": 26,
    "rotation": 0,
@@ -121,7 +95,7 @@
    "type": "volume",
    "name": "Volume",
    "x": 132,
-   "y": 92,
+   "y": 94,
    "w": 90,
    "h": 24,
    "rotation": 0,

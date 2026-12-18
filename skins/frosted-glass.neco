@@ -4,14 +4,14 @@
  "meta": {
   "name": "Frosted Glass",
   "author": "Neco's Miniplayer",
-  "description": "Real frosted glass on KDE Plasma. It doesn't listen to the audio, so it barely uses any CPU.",
+  "description": "One line of real frosted glass on KDE Plasma: the song, the time and the controls. It doesn't listen to the audio, so it barely uses any CPU.",
   "tags": [
    "minimal"
   ]
  },
  "canvas": {
-  "width": 360,
-  "height": 112
+  "width": 380,
+  "height": 80
  },
  "assets": {},
  "elements": [
@@ -20,14 +20,14 @@
    "name": "Glass",
    "x": 10,
    "y": 10,
-   "w": 340,
-   "h": 92,
+   "w": 360,
+   "h": 60,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "shape": "rect",
-    "radius": 24,
+    "radius": 30,
     "fillType": "linear",
     "angle": 180,
     "fill": "#5c2a2a36",
@@ -51,36 +51,11 @@
    }
   },
   {
-   "type": "cover",
-   "name": "Album art",
-   "x": 26,
-   "y": 26,
-   "w": 60,
-   "h": 60,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "shape": "rounded",
-    "radius": 14,
-    "placeholder": "#ff4b4b5a"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
-  },
-  {
    "type": "text",
    "name": "Title",
-   "x": 100,
-   "y": 28,
-   "w": 136,
+   "x": 32,
+   "y": 30,
+   "w": 124,
    "h": 20,
    "rotation": 0,
    "opacity": 1,
@@ -89,6 +64,7 @@
     "size": 14,
     "weight": "700",
     "color": "#ffffffff",
+    "transition": "fade",
     "text": "{title}"
    },
    "fx": {},
@@ -104,16 +80,19 @@
   {
    "type": "text",
    "name": "Artist",
-   "x": 100,
-   "y": 48,
-   "w": 136,
-   "h": 17,
+   "x": 162,
+   "y": 30,
+   "w": 70,
+   "h": 20,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "size": 12,
+    "align": "right",
     "color": "#b8ffffff",
+    "overflow": "elide",
+    "transition": "fade",
     "text": "{artist}"
    },
    "fx": {},
@@ -122,27 +101,27 @@
    "show": "always",
    "click": "none",
    "pin": {
-    "h": "stretch",
+    "h": "right",
     "v": "center"
    }
   },
   {
-   "type": "progress",
-   "name": "Progress",
-   "x": 100,
-   "y": 74,
-   "w": 234,
-   "h": 8,
+   "type": "text",
+   "name": "Time",
+   "x": 238,
+   "y": 30,
+   "w": 34,
+   "h": 20,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "line",
-    "thickness": 4,
-    "color": "#ffffffff",
-    "color2": "#ffffffff",
-    "track": "#30ffffff",
-    "knob": false
+    "size": 12,
+    "weight": "500",
+    "align": "right",
+    "color": "#8cffffff",
+    "transition": "none",
+    "text": "{position}"
    },
    "fx": {},
    "react": {},
@@ -150,17 +129,17 @@
    "show": "always",
    "click": "none",
    "pin": {
-    "h": "stretch",
+    "h": "right",
     "v": "center"
    }
   },
   {
    "type": "button",
    "name": "Previous",
-   "x": 248,
-   "y": 44,
-   "w": 24,
-   "h": 24,
+   "x": 278,
+   "y": 29,
+   "w": 22,
+   "h": 22,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -183,10 +162,10 @@
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 276,
-   "y": 41,
-   "w": 30,
-   "h": 30,
+   "x": 302,
+   "y": 26,
+   "w": 28,
+   "h": 28,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -209,10 +188,10 @@
   {
    "type": "button",
    "name": "Next",
-   "x": 310,
-   "y": 44,
-   "w": 24,
-   "h": 24,
+   "x": 332,
+   "y": 29,
+   "w": 22,
+   "h": 22,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -235,9 +214,9 @@
  ],
  "window": {
   "resize": "free",
-  "minWidth": 290,
+  "minWidth": 320,
   "maxWidth": 640,
-  "minHeight": 112,
-  "maxHeight": 140
+  "minHeight": 80,
+  "maxHeight": 80
  }
 }
