@@ -181,9 +181,11 @@ void MediaController::connectBackend()
         it->positionMs = reported;
         it->positionClock.restart();
         // Close enough: keep showing where we were and drift onto the player's clock. Fading over
-        // at least twice the difference keeps the position moving forward the whole time.
-        it->skewMs = jump ? 0 : double(diff);
-        it->skewDurMs = std::max<qint64>(500, 2 * std::abs(diff));
+        // at least twice the difference (in song time: longer at a slower speed) keeps the
+        // position moving forward the whole time. Stopped (speed 0): straight to the player's.
+        const double rate = it->flags.rate;
+        it->skewMs = jump || rate <= 0 ? 0 : double(diff);
+        it->skewDurMs = rate > 0 ? std::max<qint64>(500, qint64(std::ceil(2 * std::abs(diff) / rate))) : 0;
         if (id == m_active && !m_demoMode) {
             emit positionChanged();
             if (jump && std::abs(diff) >= 1000)

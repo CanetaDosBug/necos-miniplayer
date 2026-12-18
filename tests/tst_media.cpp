@@ -225,6 +225,25 @@ private slots:
         QVERIFY(std::abs(mc.position() - atRate) < 30);
         QTest::qWait(200);
         QVERIFY(mc.position() - atRate >= 380);
+
+        // Slowed down to a quarter: drifting back onto a player that is behind still never goes
+        // backwards (the fade takes longer, as the song does).
+        flags.rate = 0.25;
+        emit backend->flagsChanged(id, flags);
+        QTest::qWait(100);
+        const qint64 slowBefore = mc.position();
+        emit backend->positionReported(id, slowBefore - 300, 0);
+        QCOMPARE(jumps.size(), 2);
+        last = mc.position();
+        QVERIFY(last >= slowBefore);
+        clock.restart();
+        while (clock.elapsed() < 800) {
+            const qint64 now = mc.position();
+            QVERIFY2(now >= last, qPrintable(QStringLiteral("slow: went back from %1 to %2").arg(last).arg(now)));
+            last = now;
+            QTest::qWait(5);
+        }
+        QVERIFY(last > slowBefore);
         mc.setFilterSources(filtered);
     }
 
