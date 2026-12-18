@@ -586,6 +586,9 @@ private slots:
         QVERIFY(d.contains("A5 5 0 1 1 55 25"));  // circle
         QVERIFY(d.contains("M60 0 L70 10 L60 10 Z"));
         QVERIFY(!d.contains("H1 V1"));         // the clipPath rect is ignored
+        QCOMPARE(r["fillRule"].toString(), QStringLiteral("nonzero")); // SVG's own default
+        const auto holes = SkinManager::svgToPath("<svg viewBox=\"0 0 10 10\"><path fill-rule=\"evenodd\" d=\"M0 0 H9 V9 Z\"/></svg>");
+        QCOMPARE(holes["fillRule"].toString(), QStringLiteral("evenodd"));
 
         QVERIFY(!SkinManager::svgToPath("<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>")["ok"].toBool());
         QVERIFY(!SkinManager::svgToPath("<svg><path d=")["ok"].toBool());

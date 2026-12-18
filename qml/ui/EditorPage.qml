@@ -450,7 +450,7 @@ Item {
         if (f.t === "path") {
             const r = Skins.importSvgShape(url);
             if (!r.ok) { toast.show(r.error, true); return; }
-            mutate(e => { e.props.shape = "custom"; e.props.path = r.path; e.props.viewBox = r.viewBox; }, "svg");
+            mutate(e => { e.props.shape = "custom"; e.props.path = r.path; e.props.viewBox = r.viewBox; e.props.fillRule = r.fillRule; }, "svg");
             toast.show(r.warning ? r.warning : qsTr("Shape imported from the SVG"), !!r.warning);
             return;
         }

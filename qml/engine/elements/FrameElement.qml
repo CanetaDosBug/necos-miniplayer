@@ -156,6 +156,9 @@ ElementBase {
             exponent: v("exponent"), strokeWidth: sw, t: phase, energy: 0, organic: organicOpts
         });
     }
+    // Your own SVG fills like SVG does (nonzero, or even-odd when asked); the built-in shapes cut
+    // their holes with even-odd.
+    readonly property int fillRule: shape === "custom" && v("fillRule") !== "evenodd" ? ShapePath.WindingFill : ShapePath.OddEvenFill
     readonly property var dashes: dash === "dotted" ? [0.01, Math.max(0.5, v("dashGap"))] : [Math.max(0.5, v("dashLength")), Math.max(0.5, v("dashGap"))]
     readonly property var lin: Paths.linearPoints(v("angle"), width, height)
 
@@ -198,6 +201,7 @@ ElementBase {
             strokeColor: "transparent"
             fillColor: root.fillType === "solid" ? root.c1 : "transparent"
             fillGradient: root.activeFillGradient
+            fillRule: root.fillRule
             PathSvg { path: root.vectorFill ? root.pathData : "" }
         }
     }
@@ -301,6 +305,7 @@ ElementBase {
                         strokeWidth: -1
                         strokeColor: "transparent"
                         fillColor: "white"
+                        fillRule: root.fillRule
                         PathSvg { path: root.maskShape ? "" : root.pathData }
                     }
                 }

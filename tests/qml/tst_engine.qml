@@ -98,6 +98,18 @@ TestCase {
         // Without a viewBox, the drawing's own bounds are used.
         compare(SvgPath.fit("M5 5 L15 5", "", 100, 10, false, 0), "M0 0 L100 0");
         compare(SvgPath.fit("", "", 10, 10, false, 0), "");
+        // An arc only reaches as far as it goes round: two circles drawn with half-turn arcs
+        // measure 90 × 40, not as if every arc were a whole ellipse around its end point.
+        const two = SvgPath.parse("M5 50 A20 20 0 1 0 45 50 A20 20 0 1 0 5 50 Z M55 50 a20 20 0 1 0 40 0 a20 20 0 1 0 -40 0 z");
+        const b = SvgPath.bounds(two);
+        fuzzyCompare(b.x, 5, 0.01);
+        fuzzyCompare(b.y, 30, 0.01);
+        fuzzyCompare(b.w, 90, 0.01);
+        fuzzyCompare(b.h, 40, 0.01);
+        // A quarter turn stays in its quarter.
+        const q = SvgPath.bounds(SvgPath.parse("M0 10 A10 10 0 0 1 10 0"));
+        fuzzyCompare(q.w, 10, 0.01);
+        fuzzyCompare(q.h, 10, 0.01);
     }
 
     function test_linearGradientPoints() {

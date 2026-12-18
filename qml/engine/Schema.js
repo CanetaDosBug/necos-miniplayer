@@ -118,6 +118,10 @@ var types = {
               when: function (p) { return p.shape === "custom"; } },
             { k: "viewBox", l: QT_TR_NOOP("viewBox (optional)"), t: "text", d: "", g: "shape", when: function (p) { return p.shape === "custom"; } },
             { k: "keepAspect", l: QT_TR_NOOP("Keep proportions"), t: "bool", d: false, g: "shape", when: function (p) { return p.shape === "custom"; } },
+            // Like SVG: parts drawn over each other stay filled unless told otherwise.
+            { k: "fillRule", l: QT_TR_NOOP("Where parts overlap"), t: "enum", d: "nonzero", g: "shape", opts: [
+                ["nonzero", QT_TR_NOOP("Stay filled (holes go the other way round)")], ["evenodd", QT_TR_NOOP("Cut a hole")]],
+              when: function (p) { return p.shape === "custom"; } },
             { k: "maskImage", l: QT_TR_NOOP("Cut-out image (uses its transparency)"), t: "image", d: "", assetsOnly: true, g: "shape",
               when: function (p) { return p.shape === "mask"; } },
 

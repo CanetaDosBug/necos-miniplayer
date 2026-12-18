@@ -1372,6 +1372,7 @@ QVariantMap SkinManager::svgToPath(const QByteArray &svg)
     QXmlStreamReader xml(svg);
     QStringList parts;
     QString viewBox, warning;
+    bool evenOdd = false; // fill-rule="evenodd" somewhere: overlaps cut holes, as in the file
     QList<QPointF> offsets{QPointF()};
     int hiddenDepth = 0; // inside <defs>, <clipPath>… nothing is visible
     static const QStringList hiddenTags = {QStringLiteral("defs"), QStringLiteral("clipPath"), QStringLiteral("mask"),
@@ -1416,6 +1417,10 @@ QVariantMap SkinManager::svgToPath(const QByteArray &svg)
 
         QString d;
         const double ox = off.x(), oy = off.y();
+        const QString style = a.value(QStringLiteral("style")).toString();
+        if (a.value(QStringLiteral("fill-rule")) == QLatin1String("evenodd") || style.contains(QLatin1String("fill-rule:evenodd"))
+            || style.contains(QLatin1String("fill-rule: evenodd")))
+            evenOdd = true;
         if (tag == QLatin1String("path")) {
             d = a.value(QStringLiteral("d")).toString().simplified();
             if (!off.isNull())
@@ -1469,7 +1474,8 @@ QVariantMap SkinManager::svgToPath(const QByteArray &svg)
     if (parts.isEmpty())
         return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("No shape found in this SVG")}};
     return {{QStringLiteral("ok"), true}, {QStringLiteral("path"), parts.join(QLatin1Char(' '))},
-            {QStringLiteral("viewBox"), viewBox}, {QStringLiteral("warning"), warning}};
+            {QStringLiteral("viewBox"), viewBox}, {QStringLiteral("warning"), warning},
+            {QStringLiteral("fillRule"), evenOdd ? QStringLiteral("evenodd") : QStringLiteral("nonzero")}};
 }
 
 QUrl SkinManager::assetUrl(const QString &dataUri)

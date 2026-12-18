@@ -176,6 +176,46 @@ TestCase {
         return { format: "necos-miniplayer-skin", version: 1, meta: { name: "t" }, canvas: { width: 200, height: 80 }, assets: {}, elements: [el] };
     }
 
+    // Your own SVG path draws every circle in it, like an SVG viewer: two circles side by side, a
+    // dot drawn over a disc (it stays filled, SVG's nonzero rule) and, when asked, the same dot
+    // cutting a hole (even-odd). Without a viewBox, arcs measure as far as they really reach.
+    function test_customPathDrawsEveryArcCircle_data() {
+        const circle = (cx, cy, r) => "M" + (cx - r) + " " + cy + " A" + r + " " + r + " 0 1 0 " + (cx + r) + " " + cy
+                                      + " A" + r + " " + r + " 0 1 0 " + (cx - r) + " " + cy + " Z";
+        const twoCircles = circle(25, 50, 20) + " " + circle(75, 50, 20);
+        const dotOnDisc = circle(50, 50, 45) + " " + circle(50, 50, 15);
+        return [
+            { tag: "side by side", path: twoCircles, viewBox: "0 0 100 100", rule: "", inside: [[25, 50], [75, 50], [10, 50], [90, 50]], outside: [[50, 50], [25, 20]] },
+            { tag: "relative arcs", path: "M5 50 a20 20 0 1 0 40 0 a20 20 0 1 0 -40 0 z M55 50 a20 20 0 1 0 40 0 a20 20 0 1 0 -40 0 z",
+              viewBox: "0 0 100 100", rule: "", inside: [[25, 50], [75, 50]], outside: [[50, 50]] },
+            { tag: "dot on a disc", path: dotOnDisc, viewBox: "0 0 100 100", rule: "", inside: [[50, 50], [50, 20], [15, 50]], outside: [[3, 3]] },
+            { tag: "dot cuts a hole", path: dotOnDisc, viewBox: "0 0 100 100", rule: "evenodd", inside: [[50, 20], [15, 50]], outside: [[50, 50]] },
+            // no viewBox: the two circles fill the box (90 × 40 drawing in 100 × 100), so the
+            // leftmost circle reaches the left edge and stays round enough to cover its middle
+            { tag: "no viewBox", path: twoCircles, viewBox: "", rule: "", inside: [[4, 50], [22, 50], [78, 50], [96, 50], [22, 10], [22, 90]], outside: [[50, 50]] }
+        ];
+    }
+    function test_customPathDrawsEveryArcCircle(data) {
+        const props = { shape: "custom", path: data.path, viewBox: data.viewBox, fillType: "solid", fill: "#ffff0000", strokeType: "none" };
+        if (data.rule)
+            props.fillRule = data.rule;
+        const skin = skinWith({ type: "frame", x: 0, y: 0, w: 100, h: 100, props: props });
+        skin.canvas = { width: 100, height: 100 };
+        const r = createTemporaryObject(rendererComp, tc, { skin: skin });
+        wait(100);
+        const img = grabImage(r);
+        const k = img.width / r.width;
+        // (the stage behind the player is white: red is the shape, white is nothing drawn)
+        for (const [x, y] of data.inside) {
+            const c = img.pixel(Math.floor(x * k), Math.floor(y * k));
+            verify(c.r > 0.9 && c.g < 0.15, data.tag + ": filled at " + x + "," + y + " (" + c + ")");
+        }
+        for (const [x, y] of data.outside) {
+            const c = img.pixel(Math.floor(x * k), Math.floor(y * k));
+            verify(c.g > 0.85, data.tag + ": empty at " + x + "," + y + " (" + c + ")");
+        }
+    }
+
     // "Only animate when it should": pausing keeps the pose, resuming goes on from there (no jump).
     function test_animationsPauseWithoutJumping() {
         const el = { type: "text", x: 10, y: 10, w: 150, h: 30, props: { text: "hi" }, anim: { type: "float", speed: 1 } };

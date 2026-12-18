@@ -35,7 +35,7 @@ function parse(d) {
         var rel = cmd !== cmd.toUpperCase(), C = cmd.toUpperCase(), a;
         var ox = rel ? cx : 0, oy = rel ? cy : 0;
         if (C === "Z") {
-            out.push({ c: "Z", a: [] });
+            out.push({ c: "Z", a: [], start: [sx, sy] });
             cx = sx; cy = sy; lastC = lastQ = null;
             cmd = "";
             continue;
@@ -97,13 +97,48 @@ function parse(d) {
     return out;
 }
 
+// Points along an elliptical arc from (x0, y0), as the SVG spec draws it (radii that are too small
+// grow until they reach). Used to measure the shape: an arc only reaches as far as it goes round.
+function arcPoints(x0, y0, a, steps) {
+    var rx = a[0], ry = a[1], phi = a[2] * Math.PI / 180, laf = a[3], sf = a[4], x1 = a[5], y1 = a[6];
+    if (rx === 0 || ry === 0 || (x0 === x1 && y0 === y1))
+        return [[x1, y1]];
+    var cp = Math.cos(phi), sp = Math.sin(phi);
+    var dx = (x0 - x1) / 2, dy = (y0 - y1) / 2;
+    var xp = cp * dx + sp * dy, yp = -sp * dx + cp * dy;
+    var grow = xp * xp / (rx * rx) + yp * yp / (ry * ry);
+    if (grow > 1) { rx *= Math.sqrt(grow); ry *= Math.sqrt(grow); }
+    var num = rx * rx * ry * ry - rx * rx * yp * yp - ry * ry * xp * xp;
+    var k = Math.sqrt(Math.max(0, num / (rx * rx * yp * yp + ry * ry * xp * xp))) * (laf === sf ? -1 : 1);
+    var cxp = k * rx * yp / ry, cyp = -k * ry * xp / rx;
+    var cx = cp * cxp - sp * cyp + (x0 + x1) / 2, cy = sp * cxp + cp * cyp + (y0 + y1) / 2;
+    function ang(ux, uy, vx, vy) { return Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy); }
+    var t0 = ang(1, 0, (xp - cxp) / rx, (yp - cyp) / ry);
+    var dt = ang((xp - cxp) / rx, (yp - cyp) / ry, (-xp - cxp) / rx, (-yp - cyp) / ry);
+    if (!sf && dt > 0) dt -= 2 * Math.PI;
+    else if (sf && dt < 0) dt += 2 * Math.PI;
+    var out = [];
+    for (var s = 1; s <= steps; ++s) {
+        var t = t0 + dt * s / steps, ex = rx * Math.cos(t), ey = ry * Math.sin(t);
+        out.push([cp * ex - sp * ey + cx, sp * ex + cp * ey + cy]);
+    }
+    return out;
+}
+
 function bounds(cmds) {
-    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, px = 0, py = 0;
     function add(x, y) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
     for (var i = 0; i < cmds.length; ++i) {
         var c = cmds[i], a = c.a;
-        if (c.c === "A") { add(a[5] - a[0], a[6] - a[1]); add(a[5] + a[0], a[6] + a[1]); }
-        else for (var j = 0; j + 1 < a.length; j += 2) add(a[j], a[j + 1]);
+        if (c.c === "A") {
+            var pts = arcPoints(px, py, a, 48);
+            for (var q = 0; q < pts.length; ++q) add(pts[q][0], pts[q][1]);
+        } else {
+            for (var j = 0; j + 1 < a.length; j += 2) add(a[j], a[j + 1]);
+        }
+        if (c.c === "A") { px = a[5]; py = a[6]; }
+        else if (a.length >= 2) { px = a[a.length - 2]; py = a[a.length - 1]; }
+        else if (c.c === "Z") { px = c.start[0]; py = c.start[1]; }
     }
     if (!isFinite(x0)) return { x: 0, y: 0, w: 1, h: 1 };
     return { x: x0, y: y0, w: Math.max(1e-6, x1 - x0), h: Math.max(1e-6, y1 - y0) };
