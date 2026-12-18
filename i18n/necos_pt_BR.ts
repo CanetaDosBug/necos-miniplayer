@@ -31,10 +31,6 @@
 <context>
     <name>AppWindow</name>
     <message>
-        <source>Save the changes to &quot;%1&quot; before closing?</source>
-        <translation>Salvar as alterações em &quot;%1&quot; antes de fechar?</translation>
-    </message>
-    <message>
         <source>Save</source>
         <translation>Salvar</translation>
     </message>
@@ -88,6 +84,10 @@
     <message>
         <source>Couldn&apos;t import it</source>
         <translation>Não deu pra importar</translation>
+    </message>
+    <message>
+        <source>Save the changes to “%1” before closing?</source>
+        <translation>Salvar as alterações em “%1” antes de fechar?</translation>
     </message>
     <message>
         <source>Players</source>
@@ -497,6 +497,10 @@
         <translation>Testando em %1 × %2 (feito em %3 × %4)</translation>
     </message>
     <message>
+        <source>Try sizes</source>
+        <translation>Testar tamanhos</translation>
+    </message>
+    <message>
         <source>Add image or GIF…</source>
         <translation>Adicionar imagem ou GIF…</translation>
     </message>
@@ -749,6 +753,14 @@
         </translation>
     </message>
     <message>
+        <source>Pick a look below. No music on? Try them with a sample song.</source>
+        <translation>Escolha um visual aqui embaixo. Sem música tocando? Teste com uma música de exemplo.</translation>
+    </message>
+    <message>
+        <source>Play the sample song</source>
+        <translation>Tocar a música de exemplo</translation>
+    </message>
+    <message>
         <source>Nothing here yet</source>
         <translation>Nada por aqui ainda</translation>
     </message>
@@ -815,10 +827,6 @@
     <message>
         <source>Pick a look below and press Use.</source>
         <translation>Escolha um visual aqui embaixo e clique em Usar.</translation>
-    </message>
-    <message>
-        <source>Pick a look below. No music on? Turn on Sample song, top right.</source>
-        <translation>Escolha um visual aqui embaixo. Sem música? Ligue Música de exemplo, lá em cima à direita.</translation>
     </message>
     <message>
         <source>No music playing. Open Spotify, YouTube, VLC… and the player finds it on its own.</source>
@@ -1611,7 +1619,7 @@
     </message>
     <message>
         <source>Dial</source>
-        <translation>Dial</translation>
+        <translation>Mostrador</translation>
     </message>
     <message>
         <source>Distance</source>
@@ -1986,14 +1994,6 @@
         <translation>Item</translation>
     </message>
     <message>
-        <source>Key capsule</source>
-        <translation>Cápsula dos botões</translation>
-    </message>
-    <message>
-        <source>Key dividers</source>
-        <translation>Divisórias dos botões</translation>
-    </message>
-    <message>
         <source>Lamps</source>
         <translation>Pontos de luz</translation>
     </message>
@@ -2102,6 +2102,10 @@
         <translation>Faixa espelhada</translation>
     </message>
     <message>
+        <source>Model plate</source>
+        <translation>Plaqueta do modelo</translation>
+    </message>
+    <message>
         <source>Moon</source>
         <translation>Lua</translation>
     </message>
@@ -2124,6 +2128,10 @@
     <message>
         <source>Name plate</source>
         <translation>Placa de nome</translation>
+    </message>
+    <message>
+        <source>Name tag</source>
+        <translation>Plaquinha do nome</translation>
     </message>
     <message>
         <source>Neco</source>
@@ -2236,6 +2244,10 @@
     <message>
         <source>Plate screw</source>
         <translation>Parafuso da placa</translation>
+    </message>
+    <message>
+        <source>Plate stripe</source>
+        <translation>Listra da plaqueta</translation>
     </message>
     <message>
         <source>Playlist</source>
@@ -2894,10 +2906,6 @@
         <translation>Barra de título</translation>
     </message>
     <message>
-        <source>Title strip</source>
-        <translation>Faixa do título</translation>
-    </message>
-    <message>
         <source>Tonearm</source>
         <translation>Braço</translation>
     </message>
@@ -2924,10 +2932,6 @@
     <message>
         <source>Transom</source>
         <translation>Barra horizontal</translation>
-    </message>
-    <message>
-        <source>Transport</source>
-        <translation>Controles</translation>
     </message>
     <message>
         <source>Tube</source>
@@ -5415,24 +5419,8 @@
         <translation>Botões da janela (encolher, esconder, menu, redimensionar)</translation>
     </message>
     <message>
-        <source>Up to the player (double click by default)</source>
-        <translation>O player decide (clique duplo por padrão)</translation>
-    </message>
-    <message>
-        <source>Double click the player</source>
-        <translation>Clique duplo no player</translation>
-    </message>
-    <message>
         <source>When the mouse is over it</source>
         <translation>Com o mouse em cima</translation>
-    </message>
-    <message>
-        <source>Never (use the menu and the tray)</source>
-        <translation>Nunca (use o menu e a bandeja)</translation>
-    </message>
-    <message>
-        <source>Right click always opens the menu. Ctrl + mouse wheel resizes the player.</source>
-        <translation>O clique direito sempre abre o menu. Ctrl + rodinha do mouse redimensiona o player.</translation>
     </message>
     <message>
         <source>General</source>
@@ -5465,6 +5453,22 @@
     <message>
         <source>You can also just drag the player to another monitor.</source>
         <translation>Você também pode só arrastar o player pra outro monitor.</translation>
+    </message>
+    <message>
+        <source>“As the player says” shows them the way each player asks (on a double click if it doesn&apos;t say). Right click always opens the menu. Ctrl + mouse wheel resizes the player.</source>
+        <translation>“Como o player pedir” mostra os botões do jeito que cada player pede (com clique duplo, se ele não disser). O clique direito sempre abre o menu. Ctrl + rodinha do mouse redimensiona o player.</translation>
+    </message>
+    <message>
+        <source>As the player says</source>
+        <translation>Como o player pedir</translation>
+    </message>
+    <message>
+        <source>On a double click</source>
+        <translation>Com clique duplo</translation>
+    </message>
+    <message>
+        <source>Never (menu and tray)</source>
+        <translation>Nunca (menu e bandeja)</translation>
     </message>
     <message>
         <source>Show it only while music is playing or paused</source>
@@ -5539,16 +5543,16 @@
         <translation>Se a letra sempre vem antes do canto (ou depois), ajuste aqui. Pra acertar só uma música, use o menu do player: Esta música → Letra.</translation>
     </message>
     <message>
+        <source>Keeps two files up to date in a folder: now-playing.txt (“Artist — Title”) and now-playing.json (everything else). In OBS, add a Text source, tick “Read from file” and pick now-playing.txt.</source>
+        <translation>Mantém dois arquivos atualizados numa pasta: now-playing.txt (“Artista — Título”) e now-playing.json (todo o resto). No OBS, adicione uma fonte de Texto, marque “Ler do arquivo” e escolha o now-playing.txt.</translation>
+    </message>
+    <message>
         <source>Sound sensitivity</source>
         <translation>Sensibilidade ao som</translation>
     </message>
     <message>
         <source>Couldn&apos;t capture the system audio, so visualizers dance to a pretend beat.</source>
         <translation>Não deu pra capturar o áudio do sistema, então os visualizadores dançam numa batida de mentirinha.</translation>
-    </message>
-    <message>
-        <source>Free and open source (MIT license), made by CanetaDosBug and contributors. Built with Qt.</source>
-        <translation>Livre e de código aberto (licença MIT), feito por CanetaDosBug e colaboradores. Feito com Qt.</translation>
     </message>
     <message>
         <source>Website</source>
@@ -5699,10 +5703,6 @@
         <translation>Compartilhar o que está tocando com apps de transmissão</translation>
     </message>
     <message>
-        <source>Keeps two files up to date in a folder: now-playing.txt (&quot;Artist — Title&quot;) and now-playing.json (everything else). In OBS, add a Text source, tick &quot;Read from file&quot; and pick now-playing.txt.</source>
-        <translation>Mantém dois arquivos atualizados numa pasta: now-playing.txt (&quot;Artista — Título&quot;) e now-playing.json (todo o resto). No OBS, adicione uma fonte de Texto, marque &quot;Ler do arquivo&quot; e escolha o now-playing.txt.</translation>
-    </message>
-    <message>
         <source>Open folder</source>
         <translation>Abrir pasta</translation>
     </message>
@@ -5729,6 +5729,10 @@
     <message>
         <source>Version %1</source>
         <translation>Versão %1</translation>
+    </message>
+    <message>
+        <source>Free and open source (MIT license), made by CanetaDosBug and contributors. Built with&#xa0;Qt.</source>
+        <translation>Livre e de código aberto (licença MIT), feito por CanetaDosBug e colaboradores. Feito com&#xa0;Qt.</translation>
     </message>
     <message>
         <source>Report a problem</source>
@@ -5959,6 +5963,14 @@
         <translation>Um painel de ficção científica com borda neon girando que brilha com o grave.</translation>
     </message>
     <message>
+        <source>A late-90s desktop program in beige plastic: a model plate pressed into the top, round window keys, chunky beveled keys, a mint liquid-crystal display and a status bar. Resize it freely.</source>
+        <translation>Um programa de computador do fim dos anos 90 em plástico bege: uma plaqueta do modelo prensada no topo, botões de janela redondos, teclas grossas em relevo, um visor de cristal líquido verde-menta e barra de status. Redimensione à vontade.</translation>
+    </message>
+    <message>
+        <source>An early-2000s media window: a glossy silver-blue slab with a glass tab naming the album, the song as the selected row of a playlist, a dark screen with the art and round glass keys. Resize it freely.</source>
+        <translation>Uma janela de player do começo dos anos 2000: uma placa prateada e azul brilhante com uma aba de vidro com o nome do álbum, a música como a linha selecionada de uma playlist, uma telinha escura com a capa e botões redondos de vidro. Redimensione à vontade.</translation>
+    </message>
+    <message>
         <source>Living Cover</source>
         <translation>Capa Viva</translation>
     </message>
@@ -6163,12 +6175,20 @@
         <translation>Uma máquina de chiclete: a capa do álbum é o chiclete premiado, os outros chacoalham com a música e a manivela da moeda toca e pausa.</translation>
     </message>
     <message>
+        <source>Neco sings along in a comic panel: the line being sung types itself into a speech bubble over its head, it bobs its head on the beat and the song&apos;s name is in the caption box. Turn lyrics on in Settings → Music.</source>
+        <translation>O Neco canta junto num quadrinho: a frase cantada vai se digitando num balão de fala em cima da cabeça dele, ele balança a cabeça na batida e o nome da música fica no quadro amarelo da legenda. Ligue as letras em Configurações → Música.</translation>
+    </message>
+    <message>
         <source>Tea Tin</source>
         <translation>Lata de Chá</translation>
     </message>
     <message>
         <source>A tin of matcha with a washi label wrapped round it: the song written down it in two columns, the album art as its round seal, and the lid&apos;s seam fills in gold as the song plays.</source>
         <translation>Uma lata de matcha com um rótulo de papel washi em volta: a música escrita de cima pra baixo em duas colunas, a capa do álbum como selo redondo e a emenda da tampa vai ficando dourada enquanto a música toca.</translation>
+    </message>
+    <message>
+        <source>The amber dot-matrix sign over a bus windscreen: the line being sung is the destination, flipping over to the next one like the board&apos;s dots, and the song and the artist run along the small row below. Turn lyrics on in Settings → Music.</source>
+        <translation>O letreiro de pontinhos âmbar em cima do para-brisa do ônibus: a frase cantada é o destino, que vira pra próxima como os pontinhos do painel, e a música e o artista passam na linha pequena embaixo. Ligue as letras em Configurações → Música.</translation>
     </message>
     <message>
         <source>Tombstone</source>
@@ -6215,16 +6235,8 @@
         <translation>Janela Bege</translation>
     </message>
     <message>
-        <source>A late-90s program window in beige plastic: a teal title strip, chunky beveled keys, a mint liquid-crystal display and a status bar. Resize it freely.</source>
-        <translation>Uma janela de programa do fim dos anos 90 em plástico bege: faixa de título azul-petróleo, teclas grossas em relevo, um visor de cristal líquido verde-menta e barra de status. Redimensione à vontade.</translation>
-    </message>
-    <message>
         <source>Glossy Desk Window</source>
         <translation>Janela Brilhante</translation>
-    </message>
-    <message>
-        <source>An early-2000s media window: a glossy sky-to-sea title bar, the song as the selected row of a playlist, a dark screen with the art and a green orb to play. Resize it freely.</source>
-        <translation>Uma janela de player do começo dos anos 2000: barra de título brilhante do céu ao mar, a música como a linha selecionada de uma playlist, uma telinha escura com a capa e uma bolinha verde pra tocar. Redimensione à vontade.</translation>
     </message>
     <message>
         <source>Lakeside Postcard</source>
@@ -6291,10 +6303,6 @@
         <translation>Neco Diz</translation>
     </message>
     <message>
-        <source>Neco sings along in a comic panel: the line being sung types itself into a speech bubble over its head, it bobs its head on the beat and the song&apos;s name is on its collar tag. Turn lyrics on in Settings → Music.</source>
-        <translation>O Neco canta junto num quadrinho: a frase cantada vai se digitando num balão de fala em cima da cabeça dele, ele balança a cabeça na batida e o nome da música fica na plaquinha da coleira. Ligue as letras em Configurações → Música.</translation>
-    </message>
-    <message>
         <source>Subtitle Strip</source>
         <translation>Faixa de Legenda</translation>
     </message>
@@ -6305,10 +6313,6 @@
     <message>
         <source>Bus Destination Sign</source>
         <translation>Letreiro de Ônibus</translation>
-    </message>
-    <message>
-        <source>The amber dot-matrix sign over a bus windscreen: the line being sung is the destination, decoding letter by letter when it changes, and the song and the artist run along the small row below. Turn lyrics on in Settings → Music.</source>
-        <translation>O letreiro de pontinhos âmbar em cima do para-brisa do ônibus: a frase cantada é o destino, que se decifra letra por letra quando muda, e a música e o artista passam na linha pequena embaixo. Ligue as letras em Configurações → Música.</translation>
     </message>
     <message>
         <source>Edge Ticker</source>
