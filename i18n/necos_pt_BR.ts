@@ -5447,6 +5447,10 @@
         <translation>Procurar atualizações</translation>
     </message>
     <message>
+        <source>Keeps things still: no zooms or slides in this window. On the floating player and the gallery cards, no song-change or click effects, nothing floats, spins, sways, drifts or grows with the music, and lyrics jump to the next line instead of scrolling. Fades stay, and the editor still plays what you design.</source>
+        <translation>Deixa tudo mais parado: sem zoom nem deslizar nesta janela. No player flutuante e nos cartões da galeria, sem efeitos de troca de música ou de clique, nada flutua, gira, balança, deriva ou cresce com a música, e a letra pula pra próxima linha em vez de rolar. Os esmaecimentos continuam, e o editor ainda mostra o que você cria.</translation>
+    </message>
+    <message>
         <source>Getting started</source>
         <translation>Primeiros passos</translation>
     </message>
@@ -5597,10 +5601,6 @@
     <message>
         <source>Reduce motion</source>
         <translation>Reduzir movimento</translation>
-    </message>
-    <message>
-        <source>Keeps things still: no zooms or slides in this window, no song-change or click effects on the floating player, and lyrics jump to the next line instead of scrolling. Fades stay.</source>
-        <translation>Deixa tudo mais parado: sem zoom nem deslizar nesta janela, sem efeitos de troca de música ou de clique no player flutuante, e a letra pula pra próxima linha em vez de rolar. Os esmaecimentos continuam.</translation>
     </message>
     <message>
         <source>Show me my player</source>

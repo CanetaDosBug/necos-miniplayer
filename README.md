@@ -51,7 +51,7 @@ anyone as a single `.neco` file.
   click effects and press animations. Strength, length and color are yours to pick, and
   **Try a song change** in the editor shows them while you design. Prefer things still?
   **Reduce motion** (Settings → General, on by itself if your desktop turns animations off)
-  skips them.
+  skips them and keeps the decorations still.
 - **61 polished templates**, landscape, **square and portrait**: cute, futuristic, minimal,
   **seven to sing along to** (a **Lyrics Card**, a **karaoke TV** with the lyrics in white and
   blue filling in yellow, **film subtitles** for the bottom of the screen, a **notebook** with

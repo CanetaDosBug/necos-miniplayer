@@ -237,7 +237,7 @@ Dialog {
                     }
                     Toggle {
                         text: qsTr("Reduce motion")
-                        help: qsTr("Keeps things still: no zooms or slides in this window, no song-change or click effects on the floating player, and lyrics jump to the next line instead of scrolling. Fades stay.")
+                        help: qsTr("Keeps things still: no zooms or slides in this window. On the floating player and the gallery cards, no song-change or click effects, nothing floats, spins, sways, drifts or grows with the music, and lyrics jump to the next line instead of scrolling. Fades stay, and the editor still plays what you design.")
                         checked: AppInfo.reduceMotion
                         onToggled: AppInfo.reduceMotion = checked
                     }

@@ -16,7 +16,7 @@ Item {
     property real pixelScale: 1  // outside zoom (editor/player scale/gallery), keeps textures sharp
     property bool hovered: false
     property bool preview: false // gallery thumbnail
-    property bool reduceMotion: false // no song-change or click effects, no text transitions
+    property bool reduceMotion: false // no song-change or click effects, no text transitions, still decorations
     // Resizable players: the size it is shown at (defaults to the designed size).
     property real viewWidth: designWidth
     property real viewHeight: designHeight

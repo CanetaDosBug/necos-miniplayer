@@ -254,6 +254,45 @@ TestCase {
         }
     }
 
+    // "Reduce motion": decorations keep still (nothing floats, spins, drifts or waves, the music
+    // doesn't move or grow anything), while the music can still fade things and breathing stays.
+    function test_reduceMotionKeepsDecorationsStill() {
+        const skin = { canvas: { width: 300, height: 120 }, elements: [
+            { type: "text", x: 10, y: 10, w: 100, h: 30, props: { text: "hi" }, anim: { type: "float", speed: 4 },
+              react: { source: "bass", scale: 1, rotate: 20, bounce: 10, opacity: 0.5 } },
+            { type: "cover", x: 120, y: 10, w: 60, h: 60, props: { spin: true, spinSeconds: 1 } },
+            { type: "liquid", x: 190, y: 10, w: 50, h: 60, props: { speed: 5 } },
+            { type: "particles", x: 10, y: 50, w: 100, h: 60, props: { rate: 30 } },
+            { type: "text", x: 250, y: 10, w: 40, h: 30, props: { text: "b" }, anim: { type: "breathe", speed: 4 } }
+        ] };
+        const r = createTemporaryObject(rendererComp, tc, { skin: skin, forceDemo: true, running: true, reduceMotion: true });
+        const text = r.hostAt(0), cover = r.hostAt(1).content, liquid = r.hostAt(2).content, particles = r.hostAt(3).content;
+        const breathing = r.hostAt(4);
+        tryVerify(() => r.now.playing, 2000, "the sample song plays");
+        const angles = () => cover.children.map(c => c.rotation);
+        const before = { phase: text.phase, angles: angles(), time: liquid.time, breath: breathing.phase };
+        wait(300);
+        compare(text.animType, "none");
+        compare(text.phase, before.phase);
+        compare(text.animY, 0);
+        compare(text.rotation, 0);
+        compare(text.scale, 1);
+        compare(text.rc.opacity, 0.5); // the music still fades it
+        compare(angles(), before.angles, "the cover doesn't spin");
+        compare(liquid.time, before.time, "the liquid is still");
+        verify(!particles.moves, "the particles stay where they are");
+        verify(breathing.phase !== before.breath, "breathing (a fade) stays");
+
+        // The same player with motion: all of it moves (the checks above can see motion).
+        r.reduceMotion = false;
+        const moving = { phase: text.phase, angles: angles(), time: liquid.time };
+        wait(300);
+        verify(text.phase !== moving.phase);
+        verify(JSON.stringify(angles()) !== JSON.stringify(moving.angles), "the cover spins");
+        verify(liquid.time !== moving.time);
+        verify(particles.moves);
+    }
+
     // "Only animate when it should": pausing keeps the pose, resuming goes on from there (no jump).
     function test_animationsPauseWithoutJumping() {
         const el = { type: "text", x: 10, y: 10, w: 150, h: 30, props: { text: "hi" }, anim: { type: "float", speed: 1 } };

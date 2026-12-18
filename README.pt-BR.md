@@ -46,7 +46,7 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
   as capas com 9, e os botões têm efeitos de clique e animações próprias. Intensidade, duração e
   cor são escolha sua, e o **Testar troca de música** do editor mostra tudo enquanto você cria. Prefere
   tudo mais parado? **Reduzir movimento** (Configurações → Geral, já vem ligado se a sua área de
-  trabalho desliga as animações) pula esses efeitos.
+  trabalho desliga as animações) pula esses efeitos e deixa os enfeites parados.
 - **61 modelos caprichados**, deitados, **quadrados e em pé**: fofos, futuristas, minimalistas,
   **sete pra cantar junto** (um **Cartão de Letra**, uma **TV de karaokê** com a letra branca e
   azul ficando amarela, **legendas de filme** pra parte de baixo da tela, um **caderno** com a

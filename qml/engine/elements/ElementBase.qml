@@ -13,6 +13,9 @@ Item {
     property bool steady: true
     // Gallery thumbnail: visualizers show a sample spectrum when there is no sound.
     property bool preview: false
+    // Decorations may move (spin, sway, drift, wave): live, and "Reduce motion" is off. What shows
+    // the music itself (visualizers, the orb, lyrics, progress) is not a decoration.
+    readonly property bool moves: live && !(now && now.reduceMotion)
 
     readonly property var p: el && el.props ? el.props : ({})
     // Pixels per logical pixel for offscreen textures: exactly what ends up on screen (zoom ×

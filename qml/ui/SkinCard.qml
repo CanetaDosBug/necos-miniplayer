@@ -100,6 +100,7 @@ Rectangle {
                 running: card.lively && card.visible
                 active: card.visible
                 hovered: card.lively
+                reduceMotion: AppInfo.reduceMotion
                 pixelScale: card.k
                 scale: card.k
                 transformOrigin: Item.TopLeft

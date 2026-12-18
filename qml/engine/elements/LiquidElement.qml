@@ -9,14 +9,14 @@ ElementBase {
     property real time: 0
     NumberAnimation on time {
         running: true
-        paused: !root.live
+        paused: !root.moves
         from: 0
         to: 1
         duration: 600 * 1000 / Math.max(0.05, root.v("speed"))
         loops: Animation.Infinite
     }
     // The sound only pushes the blobs while the player is live, and lets go smoothly.
-    property real soundGain: root.live ? 1 : 0
+    property real soundGain: root.moves ? 1 : 0
     Behavior on soundGain { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
 
     ShaderEffect {

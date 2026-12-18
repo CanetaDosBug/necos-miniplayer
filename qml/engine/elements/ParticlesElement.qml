@@ -31,7 +31,7 @@ ElementBase {
     ParticleSystem {
         id: sys
         anchors.fill: parent
-        paused: !root.live
+        paused: !root.moves
     }
     // A ListView that lets a gallery card go invalidates its QML context before the items die;
     // a system still ticking then makes ItemParticle create delegates in a dead context (a
@@ -111,7 +111,7 @@ ElementBase {
 
     Connections {
         target: Audio
-        enabled: root.live && root.visible && root.v("beatBurst")
+        enabled: root.moves && root.visible && root.v("beatBurst")
         function onBeatDetected(strength) {
             emitter.burst(Math.max(1, Math.min(60, Math.round(root.v("burstCount") * Math.min(1, strength)))));
         }

@@ -26,7 +26,13 @@ Item {
 
     readonly property string type: el ? el.type : ""
     readonly property var fx: el && el.fx ? el.fx : ({})
-    readonly property var rc: el && el.react ? el.react : ({})
+    // "Reduce motion": the music can still brighten, fade or light it up, but nothing moves it, and
+    // of its own animations only breathing (a fade) stays.
+    readonly property bool still: !!now && !!now.reduceMotion
+    readonly property var rc: {
+        const r = el && el.react ? el.react : ({});
+        return still ? Object.assign({}, r, { scale: 0, rotate: 0, bounce: 0 }) : r;
+    }
     readonly property var an: el && el.anim ? el.anim : ({})
     readonly property string showMode: el && el.show ? el.show : "always"
     readonly property string clickAction: el && el.click ? el.click : "none"
@@ -79,7 +85,7 @@ Item {
 
     // ---- continuous animation ----
     // Pausing (instead of stopping) keeps the pose: nothing jumps when the player starts moving again.
-    readonly property string animType: an.type || "none"
+    readonly property string animType: still && an.type !== "breathe" ? "none" : an.type || "none"
     readonly property real animAmount: (an.amount === undefined ? 1 : an.amount) * (an.beatSync ? 0.3 + Audio.bass * 1.4 : 1)
     property real phase: 0
     NumberAnimation on phase {

@@ -29,7 +29,7 @@ ElementBase {
     property real wavePhase: 0
     NumberAnimation on wavePhase {
         running: root.style === "wave"
-        paused: running && !(root.live && !!root.now && root.now.playing)
+        paused: running && !(root.moves && !!root.now && root.now.playing)
         from: 0; to: Math.PI * 2
         duration: 1600
         loops: Animation.Infinite

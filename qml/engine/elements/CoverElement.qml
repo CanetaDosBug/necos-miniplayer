@@ -148,7 +148,7 @@ ElementBase {
         // Spins only while the music plays; pausing keeps the angle (no jump back to 0°).
         RotationAnimation on rotation {
             running: root.spin
-            paused: running && !(root.live && root.now && root.now.playing)
+            paused: running && !(root.moves && root.now && root.now.playing)
             from: 0
             to: 360
             duration: Math.max(200, root.v("spinSeconds") * 1000)

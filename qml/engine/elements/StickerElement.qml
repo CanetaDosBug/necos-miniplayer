@@ -13,7 +13,7 @@ ElementBase {
     readonly property string fit: v("fit")
     readonly property bool pixelated: !builtin && v("pixelated")
     readonly property string playback: v("playback")
-    readonly property bool animating: live && (playback === "always" || (playback === "music" && !!now && now.playing))
+    readonly property bool animating: moves && (playback === "always" || (playback === "music" && !!now && now.playing))
 
     property real hueKick: 0
     Behavior on hueKick { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
@@ -53,7 +53,7 @@ ElementBase {
                 accent: root.v("color2")
                 speed: root.v("speed")
                 dance: root.v("beatSync")
-                live: root.live
+                live: root.moves
             }
         }
         Icon {

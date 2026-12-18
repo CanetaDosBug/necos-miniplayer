@@ -61,7 +61,7 @@ ElementBase {
     property real phase: 0
     NumberAnimation on phase {
         running: root.organic
-        paused: running && !root.live
+        paused: running && !root.moves
         from: 0; to: Math.PI * 20
         duration: 70000
         loops: Animation.Infinite
@@ -69,7 +69,7 @@ ElementBase {
     property real fillSpin: 0
     NumberAnimation on fillSpin {
         running: root.fillType === "conic" && root.v("spin") > 0
-        paused: running && !root.live
+        paused: running && !root.moves
         from: 0; to: 360
         duration: Math.max(200, root.v("spin") * 1000)
         loops: Animation.Infinite
@@ -77,7 +77,7 @@ ElementBase {
     property real strokeSpin: 0
     NumberAnimation on strokeSpin {
         running: root.sw > 0 && root.strokeType === "conic"
-        paused: running && !root.live
+        paused: running && !root.moves
         from: 0; to: 360
         duration: Math.max(200, root.v("strokeSpin") * 1000)
         loops: Animation.Infinite
@@ -85,7 +85,7 @@ ElementBase {
     property real dashOffset: 0
     NumberAnimation on dashOffset {
         running: root.sw > 0 && root.dash !== "none" && root.v("dashSpeed") > 0
-        paused: running && !root.live
+        paused: running && !root.moves
         from: 0; to: root.dash === "dotted" ? -2 : -5.5
         duration: 1000 / Math.max(0.05, root.v("dashSpeed"))
         loops: Animation.Infinite
@@ -94,7 +94,7 @@ ElementBase {
     // ---- shapes that transform with the music ----
     // The sound only drives the outline while the player is live; when it pauses, the shape
     // relaxes smoothly instead of freezing mid-wobble (and costs nothing afterwards).
-    property real soundGain: root.live ? 1 : 0
+    property real soundGain: root.moves ? 1 : 0
     Behavior on soundGain { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
     readonly property var zeroEnergy: [0, 0, 0, 0, 0, 0, 0, 0]
     readonly property var energyNow: organic && soundGain > 0.001 ? Audio.energy : zeroEnergy
@@ -130,20 +130,20 @@ ElementBase {
     }
     Connections { // morph on strong beats
         target: Audio
-        enabled: root.morphing && root.live && root.v("morphTrigger") === "beat"
+        enabled: root.morphing && root.moves && root.v("morphTrigger") === "beat"
         function onBeatDetected(strength) { if (strength > 0.35) root.nextForm(); }
     }
     Timer { // or every few seconds
         interval: Math.max(500, root.v("morphSeconds") * 1000)
         repeat: true
-        running: root.morphing && root.live && root.v("morphTrigger") === "time"
+        running: root.morphing && root.moves && root.v("morphTrigger") === "time"
         onTriggered: root.nextForm()
     }
     Binding { // or follow the bass, between the first two forms
         target: root
         property: "morphPos"
         value: Math.min(0.999, (root.soundGain > 0.001 ? Audio.bass : 0) * root.soundGain * 1.3)
-        when: root.morphing && root.v("morphTrigger") === "bass"
+        when: root.morphing && root.moves && root.v("morphTrigger") === "bass"
     }
 
     readonly property string pathData: {

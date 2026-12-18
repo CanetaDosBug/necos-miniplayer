@@ -24,7 +24,8 @@ class AppInfo : public QObject
     // After your third own player: a one-time, gentle "you can support the app" note.
     Q_PROPERTY(bool supportNudge READ supportNudge NOTIFY supportNudgeChanged)
     // Settings → General → "Reduce motion": the app's windows and the floating player keep still
-    // (no slides, zooms, song-change or click effects; fades stay). Starts as the desktop says.
+    // (no slides, zooms, song-change or click effects, no moving decorations; fades stay). Starts
+    // as the desktop says.
     Q_PROPERTY(bool reduceMotion READ reduceMotion WRITE setReduceMotion NOTIFY reduceMotionChanged)
 
 public:
