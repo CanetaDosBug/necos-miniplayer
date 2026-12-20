@@ -32,7 +32,10 @@ anyone as a single `.neco` file.
 - **Volume of the music app only.** The mouse wheel on the player, and the volume buttons and
   sliders, change Spotify's (or the browser's) volume, not your whole system's.
 - **Likes from any app.** A ♥ button saves the song to your **Liked songs**, wherever it plays;
-  open it later on Spotify, YouTube Music or YouTube, or export a `.csv`.
+  open it later on Spotify, YouTube Music or YouTube, or export a `.csv`. With the
+  [browser extension](#browser-extension), the ♥, shuffle and repeat also work on **Spotify Web,
+  YouTube Music, YouTube and SoundCloud**, liking the song in the account you're signed in to
+  there, and those sites take your player's colors.
 - **Sing along.** A **Lyrics** element scrolls through the song's synced lyrics, lighting up
   the words as they are sung (from the free [LRCLIB](https://lrclib.net) library; off until you
   turn it on, see [Lyrics](#lyrics)).
@@ -118,7 +121,8 @@ makepkg -si
 You need CMake ≥ 3.21, a C++17 compiler and Qt ≥ 6.8 (Base, Declarative, SVG, ShaderTools,
 Tools, Wayland). Optional but recommended: `libpulse` (sound-reactive visuals),
 `layer-shell-qt` (always on top on Wayland), `kglobalaccel` (global shortcut on KDE),
-`kwindowsystem` (frosted glass on KDE) and `qt6-webengine` (the HTML/CSS element).
+`kwindowsystem` (frosted glass on KDE), `qt6-websockets` (the [browser
+extension](#browser-extension)) and `qt6-webengine` (the HTML/CSS element).
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -173,6 +177,67 @@ something, with a rule for each:
 A browser has one set of media controls for all its tabs: if a video starts in the same browser
 as your paused song, the player keeps showing the song instead of vanishing.
 
+## Browser extension
+
+Browsers tell the system what plays, but keep **shuffle, repeat and the like button** to
+themselves: from outside, nobody can press them. The extension (in [`extension/`](extension))
+runs inside the music site's tab and presses the site's own buttons when you press the player's,
+with the account you're already signed in to there. No login, no token, nothing to authorize:
+you press ♥ on the player and the song is liked on Spotify. It also paints Spotify and YouTube
+Music with the colors, corners and font of the player you use (following the album colors when
+the player does); the extension's window turns that off.
+
+Without the extension, everything else works as before; with music from a browser, the
+player's shuffle and repeat buttons are faded and a click says why, and the ♥ keeps the song in
+Liked songs only.
+
+**Install** (once):
+
+- **Chrome, Brave, Edge, Opera, Vivaldi**: open `chrome://extensions` (or `brave://extensions`…),
+  turn on **Developer mode**, click **Load unpacked** and pick the extension's folder.
+- **Firefox** (121 or newer): open `about:debugging#/runtime/this-firefox`, click **Load
+  Temporary Add-on…** and pick `manifest.json` in the extension's folder. Firefox only keeps
+  unsigned extensions until it closes, so this has to be repeated after a restart (Firefox
+  Developer Edition and Nightly can keep it with `xpinstall.signatures.required` set to `false`).
+
+The folder: Settings → Music → **Extension folder** opens it. It is
+`/usr/share/necos-miniplayer/extension` (or `~/.local/share/…` if you installed there) on Linux,
+and the `extension` folder next to the app on Windows. Browsers installed as Flatpaks work too.
+
+**Pair** (once per browser): click the extension's icon in the toolbar and type the code from
+Settings → Music → **Browser extension**. A code pairs one browser and changes every 10 minutes.
+
+**Privacy**: the extension only talks to the app on your computer (`127.0.0.1`, port 47811),
+never to a server. Only browser extensions can connect (a web page can't: its origin is
+checked), and only after pairing; the app keeps just a fingerprint of each browser's key.
+**Forget browsers** in Settings unpairs them all.
+
+What works where (✅ tried on the real site · ⚠️ written but not tried, or partly · ❌ the site
+has no such thing). Play, pause, skip and seek go through the browser's media controls, as
+before; this is what the extension adds:
+
+| Where | Shuffle | Repeat | ♥ in your account | Site colors |
+|---|---|---|---|---|
+| **Spotify Web** | ⚠️ found by its test id; not tried signed in | ⚠️ read on the page signed out; pressing it not tried signed in | ⚠️ not tried signed in (unliking goes through Spotify's “Save in” menu) | ✅ |
+| **YouTube Music** | ⚠️ shuffles the queue once: YouTube Music has no shuffle *mode* | ✅ off, all, one | ⚠️ read on the page; pressing needs an account, not tried | ✅ |
+| **YouTube** | ✅ in playlists (there is none outside them) | ✅ playlist: off, all, one; single video: loop | ⚠️ read on the page; pressing needs an account, not tried | — |
+| **SoundCloud** | ✅ | ✅ off, one, all | ⚠️ SoundCloud asks to sign in to play: not tried | — |
+| **Deezer** | ⚠️ not tried (needs an account) | ⚠️ not tried | ⚠️ not tried | — |
+| **Apple Music** (web) | ⚠️ not tried (needs an account) | ⚠️ not tried | ❌ (favorites live in a menu) | — |
+| **Tidal** (web) | ⚠️ not tried (needs an account) | ⚠️ not tried | ⚠️ not tried | — |
+
+The apps themselves don't need the extension:
+
+| App | Shuffle | Repeat | ♥ |
+|---|---|---|---|
+| **Spotify** (desktop, Linux) | ✅ MPRIS | ✅ MPRIS | in Liked songs here only: Spotify doesn't let other programs like |
+| **VLC, Rhythmbox, Strawberry, Elisa…** | when the player offers it over MPRIS (the button fades when it doesn't); not tried here | same | in Liked songs here |
+| **Windows** apps | when the app offers it to Windows' media controls | same | in Liked songs here |
+
+Sites change their pages from time to time: if a button stops responding after a site update,
+please [open an issue](https://github.com/CanetaDosBug/necos-miniplayer/issues) saying which
+site and which button. The adapters are short files in `extension/content/sites/`.
+
 ## Lyrics
 
 Add a **Lyrics** element to a player (or pick one of the templates in the gallery's **Lyrics**
@@ -224,10 +289,12 @@ pick comes back.
 
 ## Liked songs
 
-Music apps don't let other programs like songs in your account, so Neco's Miniplayer keeps its
-own list, from every app together: add a **♥ button** to your player (several templates have
-one), and find your likes in **Liked songs** (Ctrl+3), with links to look each one up on
-Spotify, YouTube Music or YouTube, and a `.csv` export.
+Add a **♥ button** to your player (several templates have one), and find your likes in **Liked
+songs** (Ctrl+3), from every app together, with links to look each one up on Spotify, YouTube
+Music or YouTube, and a `.csv` export. Music apps don't let other programs like songs in your
+account, so the list lives here; with the [browser extension](#browser-extension), the ♥ also
+likes the song on the site playing it (Spotify Web, YouTube Music, YouTube, SoundCloud…) and
+shows whether it already is.
 
 ## Make your own player
 
@@ -318,7 +385,9 @@ filter and likes), dragging between monitors on a virtual two-monitor layout, ev
 template rendering, album art fitting its frame at any zoom, morphing shapes staying in their
 box, resize constraints, the editor (undo/redo, layers, copy/paste) and real key presses in the
 editor window, LRC lyrics parsing and line timing, the streaming files, the auto-switch rules,
-version comparison for the update check, and template packs (including hostile ones).
+version comparison for the update check, template packs (including hostile ones), and the
+browser extension's bridge (who may connect, pairing, shuffle / repeat / ♥ reaching the tab, the
+sites' colors).
 
 The built-in templates are generated by `tools/templates.py` and checked by
 `tools/lint_templates.py`, which measures every element against the real outline of its panel

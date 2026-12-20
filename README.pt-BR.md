@@ -28,6 +28,9 @@ você compartilha com qualquer pessoa num único arquivo `.neco`.
   mudam o volume do Spotify (ou do navegador), não o do sistema todo.
 - **Curtidas de qualquer app.** Um botão ♥ salva a música nas suas **Músicas curtidas**, venha de
   onde vier; depois é só abrir no Spotify, YouTube Music ou YouTube, ou exportar um `.csv`.
+  Com a [extensão do navegador](#extensão-do-navegador), o ♥, o aleatório e o repetir também
+  funcionam no **Spotify Web, YouTube Music, YouTube e SoundCloud**, curtindo a música na conta
+  em que você já entrou lá, e esses sites ganham as cores do seu player.
 - **Pra cantar junto.** Um elemento **Letra** rola pela letra sincronizada da música,
   acendendo as palavras conforme são cantadas (da biblioteca livre
   [LRCLIB](https://lrclib.net); fica desligado até você ligar, veja [Letras](#letras)).
@@ -113,7 +116,8 @@ makepkg -si
 Precisa de CMake ≥ 3.21, um compilador C++17 e Qt ≥ 6.8 (Base, Declarative, SVG, ShaderTools,
 Tools, Wayland). Opcionais, mas recomendados: `libpulse` (visuais que reagem ao som),
 `layer-shell-qt` (sempre por cima no Wayland), `kglobalaccel` (atalho global no KDE),
-`kwindowsystem` (vidro fosco no KDE) e `qt6-webengine` (o elemento HTML/CSS).
+`kwindowsystem` (vidro fosco no KDE), `qt6-websockets` (a [extensão do
+navegador](#extensão-do-navegador)) e `qt6-webengine` (o elemento HTML/CSS).
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -158,6 +162,69 @@ que já tocou alguma coisa, com uma regra pra cada um:
 
 O navegador tem um único controle de mídia pra todas as abas: se um vídeo começar no mesmo
 navegador da sua música pausada, o player continua mostrando a música em vez de sumir.
+
+## Extensão do navegador
+
+O navegador conta pro sistema o que está tocando, mas guarda **o aleatório, o repetir e o botão
+de curtir** só pra ele: de fora, ninguém consegue apertar. A extensão (em [`extension/`](extension))
+roda dentro da aba do site de música e aperta os botões do próprio site quando você aperta os do
+player, com a conta em que você já entrou lá. Sem login, sem token, nada pra autorizar: você
+aperta ♥ no player e a música é curtida no Spotify. Ela também pinta o Spotify e o YouTube Music
+com as cores, os cantos e a fonte do player que você usa (seguindo as cores do álbum quando o
+player segue); a janelinha da extensão desliga isso.
+
+Sem a extensão, o resto funciona como antes; com música vindo do navegador, os botões de
+aleatório e repetir do player ficam apagados e um clique explica o porquê, e o ♥ guarda a música
+só nas Músicas curtidas.
+
+**Instalar** (uma vez):
+
+- **Chrome, Brave, Edge, Opera, Vivaldi**: abra `chrome://extensions` (ou `brave://extensions`…),
+  ligue o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta da
+  extensão.
+- **Firefox** (121 ou mais novo): abra `about:debugging#/runtime/this-firefox`, clique em
+  **Carregar extensão temporária…** e escolha o `manifest.json` da pasta da extensão. O Firefox só
+  mantém extensões sem assinatura até fechar, então isso precisa ser repetido depois de reabrir
+  (o Firefox Developer Edition e o Nightly mantêm com `xpinstall.signatures.required` em `false`).
+
+A pasta: Configurações → Música → **Pasta da extensão** abre ela. No Linux é
+`/usr/share/necos-miniplayer/extension` (ou `~/.local/share/…` se você instalou lá); no Windows, a
+pasta `extension` ao lado do app. Navegadores instalados como Flatpak também funcionam.
+
+**Parear** (uma vez por navegador): clique no ícone da extensão na barra do navegador e digite o
+código de Configurações → Música → **Extensão do navegador**. Cada código pareia um navegador e
+muda a cada 10 minutos.
+
+**Privacidade**: a extensão só conversa com o app no seu computador (`127.0.0.1`, porta 47811),
+nunca com um servidor. Só extensões de navegador conseguem se conectar (uma página da web não:
+a origem é conferida), e só depois de parear; o app guarda só uma impressão digital da chave de
+cada navegador. **Esquecer navegadores** em Configurações desfaz todos os pareamentos.
+
+O que funciona onde (✅ testado no site de verdade · ⚠️ escrito mas não testado, ou em parte ·
+❌ o site não tem isso). Tocar, pausar, pular e avançar passam pelos controles de mídia do
+navegador, como antes; isto é o que a extensão acrescenta:
+
+| Onde | Aleatório | Repetir | ♥ na sua conta | Cores do site |
+|---|---|---|---|---|
+| **Spotify Web** | ⚠️ achado pelo id de teste; não testado com login | ⚠️ lido na página sem login; apertar não foi testado com login | ⚠️ não testado com login (descurtir passa pelo menu “Salvar em” do Spotify) | ✅ |
+| **YouTube Music** | ⚠️ embaralha a fila uma vez: o YouTube Music não tem *modo* aleatório | ✅ desligado, tudo, uma | ⚠️ lido na página; apertar precisa de conta, não testado | ✅ |
+| **YouTube** | ✅ em playlists (fora delas não existe) | ✅ playlist: desligado, tudo, uma; vídeo solto: repetir | ⚠️ lido na página; apertar precisa de conta, não testado | — |
+| **SoundCloud** | ✅ | ✅ desligado, uma, tudo | ⚠️ o SoundCloud pede login pra tocar: não testado | — |
+| **Deezer** | ⚠️ não testado (precisa de conta) | ⚠️ não testado | ⚠️ não testado | — |
+| **Apple Music** (web) | ⚠️ não testado (precisa de conta) | ⚠️ não testado | ❌ (os favoritos ficam num menu) | — |
+| **Tidal** (web) | ⚠️ não testado (precisa de conta) | ⚠️ não testado | ⚠️ não testado | — |
+
+Os próprios apps não precisam da extensão:
+
+| App | Aleatório | Repetir | ♥ |
+|---|---|---|---|
+| **Spotify** (desktop, Linux) | ✅ MPRIS | ✅ MPRIS | só nas Músicas curtidas daqui: o Spotify não deixa outros programas curtirem |
+| **VLC, Rhythmbox, Strawberry, Elisa…** | quando o player oferece pelo MPRIS (o botão fica apagado quando não); não testado aqui | igual | nas Músicas curtidas daqui |
+| Apps do **Windows** | quando o app oferece aos controles de mídia do Windows | igual | nas Músicas curtidas daqui |
+
+Os sites mudam as páginas de vez em quando: se um botão parar de responder depois de uma
+atualização do site, [abra um problema](https://github.com/CanetaDosBug/necos-miniplayer/issues)
+dizendo qual site e qual botão. Os adaptadores são arquivos curtos em `extension/content/sites/`.
 
 ## Letras
 
@@ -212,10 +279,12 @@ escolha volta.
 
 ## Músicas curtidas
 
-Os apps de música não deixam outros programas curtirem músicas na sua conta, então o Neco's
-Miniplayer guarda a própria lista, de todos os apps juntos: coloque um **botão ♥** no seu player
-(vários modelos já têm) e veja suas curtidas em **Músicas curtidas** (Ctrl+3), com atalhos pra
-procurar cada uma no Spotify, YouTube Music ou YouTube, e exportação em `.csv`.
+Coloque um **botão ♥** no seu player (vários modelos já têm) e veja suas curtidas em **Músicas
+curtidas** (Ctrl+3), de todos os apps juntos, com atalhos pra procurar cada uma no Spotify,
+YouTube Music ou YouTube, e exportação em `.csv`. Os apps de música não deixam outros programas
+curtirem na sua conta, então a lista fica aqui; com a [extensão do
+navegador](#extensão-do-navegador), o ♥ também curte a música no site que está tocando (Spotify
+Web, YouTube Music, YouTube, SoundCloud…) e mostra se ela já está curtida.
 
 ## Crie o seu player
 
