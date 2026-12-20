@@ -421,6 +421,84 @@ Dialog {
                         text: qsTr("Apps show up here as soon as they play something.")
                     }
 
+                    Heading { text: qsTr("Browser extension") }
+                    Hint {
+                        text: qsTr("Browsers don't let other apps use their shuffle, repeat or ♥. With the extension, the player's buttons press the site's own (Spotify, YouTube Music, YouTube, SoundCloud…), with the account you're signed in to there, and the sites take your player's colors.")
+                    }
+                    Toggle {
+                        text: qsTr("Connect to the browser extension")
+                        help: qsTr("The extension talks to the app on this computer only (127.0.0.1, port %1), never over the internet. Only browser extensions can connect, and only after pairing once with the code below.").arg(Bridge.port)
+                        checked: Bridge.enabled
+                        onToggled: Bridge.enabled = checked
+                    }
+                    RowLayout {
+                        visible: Bridge.enabled
+                        Layout.fillWidth: true
+                        Layout.minimumHeight: Theme.hit
+                        Layout.leftMargin: 12
+                        spacing: 10
+                        Rectangle {
+                            Layout.preferredWidth: 8
+                            Layout.preferredHeight: 8
+                            radius: 4
+                            color: Bridge.connected ? Theme.ok : Bridge.listening ? Theme.wait : Theme.disabled
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            wrapMode: Text.Wrap
+                            color: Theme.text
+                            text: !Bridge.listening ? qsTr("Can't wait for the extension: port %1 is taken by another program.").arg(Bridge.port)
+                                : Bridge.connected ? qsTr("Connected: %1").arg(Bridge.browsers.join(", "))
+                                : Bridge.pairedCount > 0 ? qsTr("Waiting for the browser (paired before)")
+                                : qsTr("Waiting for the extension")
+                        }
+                    }
+                    SettingRow {
+                        visible: Bridge.enabled && Bridge.listening
+                        label: qsTr("Pairing code")
+                        help: qsTr("Type it in the extension's window (its icon in the browser's toolbar). Each code pairs one browser and changes every 10 minutes.")
+                        Label {
+                            text: Bridge.pairingCode.slice(0, 3) + " " + Bridge.pairingCode.slice(3)
+                            color: Theme.text
+                            font.pixelSize: Theme.title
+                            font.weight: Font.DemiBold
+                            font.features: { "tnum": 1 }
+                            font.letterSpacing: 2
+                            Accessible.name: qsTr("Pairing code %1").arg(Bridge.pairingCode)
+                        }
+                        Item { Layout.fillWidth: true }
+                        ThemeButton { compact: true; quiet: true; text: qsTr("New code"); onClicked: Bridge.newPairingCode() }
+                    }
+                    Toggle {
+                        visible: Bridge.enabled
+                        text: qsTr("Paint music sites like my player")
+                        help: qsTr("Spotify and YouTube Music take the colors, corners and font of the player you use, and follow the album colors when the player does. The extension's window can turn it off in one browser.")
+                        checked: Bridge.themeSites
+                        onToggled: Bridge.themeSites = checked
+                    }
+                    RowLayout {
+                        visible: Bridge.enabled
+                        Layout.fillWidth: true
+                        spacing: 8
+                        Hint {
+                            text: Bridge.extensionFolder !== ""
+                                ? qsTr("To install it: open the browser's extensions page, turn on developer mode and load the extension folder.")
+                                : qsTr("The extension's folder wasn't found next to the app: see the README.")
+                        }
+                        ThemeButton {
+                            visible: Bridge.extensionFolder !== ""
+                            compact: true; quiet: true; iconName: "folder"
+                            text: qsTr("Extension folder")
+                            onClicked: Bridge.openExtensionFolder()
+                        }
+                        ThemeButton {
+                            visible: Bridge.pairedCount > 0
+                            compact: true; quiet: true
+                            text: qsTr("Forget browsers")
+                            onClicked: Bridge.forgetBrowsers()
+                        }
+                    }
+
                     Heading { text: qsTr("Lyrics") }
                     Toggle {
                         text: qsTr("Fetch lyrics online (lrclib.net)")

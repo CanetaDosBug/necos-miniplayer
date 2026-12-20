@@ -30,6 +30,7 @@ Item {
     signal hideRequested()
     signal collapseRequested()
     signal menuRequested(point scenePos)
+    signal hintRequested(string text)
 
     width: viewWidth
     height: viewHeight
@@ -85,6 +86,7 @@ Item {
         onHideRequested: renderer.hideRequested()
         onCollapseRequested: renderer.collapseRequested()
         onMenuRequested: (p) => renderer.menuRequested(p)
+        onHintRequested: (text) => renderer.hintRequested(text)
         onRippleRequested: (p, tint) => renderer.clickFx(p, tint)
         // A new song: the player greets it with the effect the player chose.
         onTrackSerialChanged: {

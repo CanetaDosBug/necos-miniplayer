@@ -340,6 +340,45 @@ QtObject {
                 onHideRequested: Floating.shown = false
                 onCollapseRequested: app.setCollapsed(true)
                 onMenuRequested: (p) => Floating.showMenu(p.x, p.y)
+                onHintRequested: (text) => hintBubble.show(text)
+            }
+
+            // A short note over the player (why a button can't do anything here), gone in a moment.
+            Rectangle {
+                id: hintBubble
+                function show(text) {
+                    hintText.text = text;
+                    hintTimer.restart();
+                }
+                readonly property real s: 1 / Math.max(0.5, app.totalScale) // same size on screen at any scale
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 6 * s
+                width: Math.min(parent.width / s - 12, hintText.implicitWidth + 20)
+                height: hintText.implicitHeight + 12
+                scale: s
+                transformOrigin: Item.Bottom
+                radius: Theme.radius
+                color: "#ee1e1f21"
+                border.color: Theme.ringStrong
+                border.width: 1
+                opacity: hintTimer.running ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: Theme.enter; easing.type: Easing.OutCubic } }
+                Text {
+                    id: hintText
+                    anchors.fill: parent
+                    anchors.margins: 6
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 10
+                    wrapMode: Text.WordWrap
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    color: "#f2f2f2"
+                    font.pixelSize: 11
+                    font.family: "Adwaita Sans"
+                }
+                Timer { id: hintTimer; interval: 3500 }
             }
 
             // Window buttons: shrink to a bubble, hide, menu (+ a resize grip for resizable players).

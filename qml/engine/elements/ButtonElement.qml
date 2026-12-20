@@ -13,6 +13,10 @@ ElementBase {
         : action === "sleep" ? now.sleepMinutes > 0
         : action === "playpause" ? now.playing : false) : false
     readonly property bool highlightOn: on && action !== "playpause"
+    // Shuffle / repeat with a music app that won't take them (a browser without the extension):
+    // shown faded, and a click explains why instead of seeming to work.
+    readonly property bool unavailable: !!now && !editMode && ((action === "shuffle" && !now.canShuffle) || (action === "repeat" && !now.canLoop))
+    opacity: unavailable ? 0.4 : 1
     readonly property string iconName: {
         const chosen = v("icon");
         if (chosen && chosen !== "auto")
@@ -145,6 +149,10 @@ ElementBase {
             }
         }
         onClicked: {
+            if (root.unavailable) {
+                root.now.hintRequested(root.now.unavailableHint(root.action));
+                return;
+            }
             if (root.action === "menu" && root.now && !root.editMode) {
                 const p = mapToItem(null, width / 2, height);
                 root.now.menuRequested(Qt.point(p.x, p.y));

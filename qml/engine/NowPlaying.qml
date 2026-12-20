@@ -37,6 +37,10 @@ QtObject {
     readonly property real rate: useDemo ? 1 : Media.rate
     readonly property bool shuffle: useDemo ? demoShuffle : Media.shuffle
     readonly property string loopStatus: useDemo ? demoLoop : Media.loopStatus
+    // Browsers don't take shuffle and repeat from other programs: only through the extension.
+    readonly property bool canShuffle: useDemo || Media.canShuffle
+    readonly property bool canLoop: useDemo || Media.canLoop
+    readonly property bool needsExtension: !useDemo && Media.needsExtension
     readonly property string playerName: useDemo ? qsTr("Sample") : Media.playerName
     readonly property real volume: Media.systemVolume
     readonly property bool muted: Media.systemMuted
@@ -226,6 +230,17 @@ QtObject {
     signal menuRequested(point scenePos)
     // A wave across the whole player, from a point in scene coordinates.
     signal rippleRequested(point scenePos, color tint)
+    // A short note on the player (why a button can't do anything here).
+    signal hintRequested(string text)
+
+    // Why shuffle / repeat do nothing with the music playing now.
+    function unavailableHint(action) {
+        if (needsExtension)
+            return Bridge.connected
+                ? qsTr("This site doesn't let the extension reach its %1 button").arg(action === "shuffle" ? qsTr("shuffle") : qsTr("repeat"))
+                : qsTr("Browsers keep shuffle and repeat to themselves: install the browser extension (Settings → Music)");
+        return qsTr("%1 doesn't let other apps change this").arg(playerName || qsTr("This app"));
+    }
 
     function act(action) {
         switch (action) {
