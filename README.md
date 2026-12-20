@@ -187,6 +187,11 @@ you press ♥ on the player and the song is liked on Spotify. It also paints Spo
 Music with the colors, corners and font of the player you use (following the album colors when
 the player does); the extension's window turns that off.
 
+**Each tab is a source of its own**: with Spotify and YouTube Music open in the same browser,
+the player's menu (right click → Music source) and Settings → Music list “Spotify (Brave)” and
+“YouTube Music (Brave)”, so you pick the one you want; left on Automatic, the one playing wins.
+Play, pause, skip and seek go straight to that tab too.
+
 Without the extension, everything else works as before; with music from a browser, the
 player's shuffle and repeat buttons are faded and a click says why, and the ♥ keeps the song in
 Liked songs only.
@@ -213,8 +218,8 @@ checked), and only after pairing; the app keeps just a fingerprint of each brows
 **Forget browsers** in Settings unpairs them all.
 
 What works where (✅ tried on the real site · ⚠️ written but not tried, or partly · ❌ the site
-has no such thing). Play, pause, skip and seek go through the browser's media controls, as
-before; this is what the extension adds:
+has no such thing). Play, pause and skipping work on every site below; this is what the
+extension adds on top:
 
 | Where | Shuffle | Repeat | ♥ in your account | Site colors |
 |---|---|---|---|---|

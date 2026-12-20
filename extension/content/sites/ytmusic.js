@@ -41,6 +41,13 @@
     async act(action, value) {
       const b = bar();
       if (!b) return false;
+      const control = { playpause: "#play-pause-button", next: ".next-button", previous: ".previous-button" }[action];
+      if (control) {
+        const el = b.querySelector(control);
+        if (!Neco.usable(el)) return false;
+        el.click();
+        return true;
+      }
       if (action === "shuffle") {
         if (value) b.querySelector(".shuffle")?.click();
         return true;

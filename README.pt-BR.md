@@ -173,6 +173,11 @@ aperta ♥ no player e a música é curtida no Spotify. Ela também pinta o Spot
 com as cores, os cantos e a fonte do player que você usa (seguindo as cores do álbum quando o
 player segue); a janelinha da extensão desliga isso.
 
+**Cada aba é uma fonte própria**: com o Spotify e o YouTube Music abertos no mesmo navegador, o
+menu do player (clique direito → Fonte da música) e Configurações → Música mostram “Spotify
+(Brave)” e “YouTube Music (Brave)”, e você escolhe qual quer; no Automático, vale a que estiver
+tocando. Tocar, pausar, pular e avançar também vão direto pra aquela aba.
+
 Sem a extensão, o resto funciona como antes; com música vindo do navegador, os botões de
 aleatório e repetir do player ficam apagados e um clique explica o porquê, e o ♥ guarda a música
 só nas Músicas curtidas.
@@ -201,8 +206,8 @@ a origem é conferida), e só depois de parear; o app guarda só uma impressão 
 cada navegador. **Esquecer navegadores** em Configurações desfaz todos os pareamentos.
 
 O que funciona onde (✅ testado no site de verdade · ⚠️ escrito mas não testado, ou em parte ·
-❌ o site não tem isso). Tocar, pausar, pular e avançar passam pelos controles de mídia do
-navegador, como antes; isto é o que a extensão acrescenta:
+❌ o site não tem isso). Tocar, pausar e pular funcionam em todos os sites abaixo; isto é o que a
+extensão acrescenta:
 
 | Onde | Aleatório | Repetir | ♥ na sua conta | Cores do site |
 |---|---|---|---|---|

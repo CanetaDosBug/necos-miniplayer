@@ -73,6 +73,26 @@ Neco.mediaMeta = () => {
   }
 };
 
+// The page's main audio/video (the longest one that has a length), if it has one in the page.
+Neco.mediaElement = () => {
+  let best = null;
+  for (const m of document.querySelectorAll("audio, video")) {
+    if (!isFinite(m.duration) || m.duration <= 0) continue;
+    if (!best || (!m.paused && best.paused) || m.duration > best.duration) best = m;
+  }
+  return best;
+};
+
+// "1:23" / "1:02:03" → ms ("-0:42", time left, → -42000).
+Neco.clock = (text) => {
+  const t = (text || "").trim();
+  const m = t.match(/^(-)?(\d+):(\d{2})(?::(\d{2}))?$/);
+  if (!m) return null;
+  const parts = m[4] !== undefined ? [m[2], m[3], m[4]] : [m[2], m[3]];
+  const sec = parts.reduce((acc, p) => acc * 60 + Number(p), 0);
+  return (m[1] ? -1 : 1) * sec * 1000;
+};
+
 // Playing or not, from the media session, else from the page's audio/video.
 Neco.mediaPlaying = () => {
   try {
@@ -128,6 +148,12 @@ Neco.genericSite = (cfg) => {
       };
     },
     async act(action, value) {
+      if (action === "playpause" || action === "next" || action === "previous") {
+        const b = btn(action);
+        if (!Neco.usable(b)) return false;
+        b.click();
+        return true;
+      }
       if (action === "shuffle") return Neco.pressUntil(() => btn("shuffle"), readShuffle, !!value, 1);
       if (action === "repeat") return Neco.pressUntil(() => btn("repeat"), readRepeat, value, 3);
       if (action === "like") return Neco.pressUntil(() => btn("like"), readLiked, !!value, 1);

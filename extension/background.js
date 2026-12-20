@@ -99,8 +99,16 @@ async function onApp(msg) {
     theme = { on: !!msg.on, theme: msg.theme || null };
     paintTabs(true);
   } else if (msg.t === "cmd") {
-    const t = tabs.get(Number(msg.tab));
-    if (t) t.port.postMessage({ t: "cmd", action: msg.action, value: msg.value });
+    const id = Number(msg.tab);
+    const t = tabs.get(id);
+    if (!t) return;
+    if (msg.action === "raise") {
+      // The player's "open the music app": bring this tab (and its window) to the front.
+      api.tabs.update(id, { active: true }).catch(() => {});
+      if (t.port.sender.tab.windowId !== undefined) api.windows.update(t.port.sender.tab.windowId, { focused: true }).catch(() => {});
+      return;
+    }
+    t.port.postMessage({ t: "cmd", action: msg.action, value: msg.value });
   }
 }
 

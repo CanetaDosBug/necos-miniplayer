@@ -17,22 +17,46 @@
       '[data-testid="player-controls"] button[aria-label*="repeat" i]',
       '[data-testid="player-controls"] button[aria-label*="repet" i]',
     ]);
-  // The ♥ (a "+" / ✓ in the newer design) next to the song in the bar.
+  // The ♥ (a "+" / ✓ in the newer design) next to the song in the bar: by test id, else the
+  // checkable button there that talks about Liked Songs / a playlist / the library.
+  const likeLabel = /liked songs|músicas curtidas|curtid|curtir|like|playlist|biblioteca|library|salvar|save/i;
   const likeButton = () => {
-    const w = widget() || bar();
+    const w = widget() || Neco.find(['[data-testid="now-playing-bar"]']);
     if (!w) return null;
-    return Neco.find(
-      [
-        'button[data-testid="add-button"]',
-        'button[data-testid="add-to-liked-songs-button"]',
-        "button[aria-checked][aria-label*='Liked Songs' i]",
-        "button[aria-checked][aria-label*='Músicas Curtidas' i]",
-        "button[aria-checked][aria-label*='playlist' i]",
-      ],
-      w,
-    );
+    const byId = Neco.find(['button[data-testid="add-button"]', 'button[data-testid="add-to-liked-songs-button"]'], w);
+    if (byId) return byId;
+    return [...w.querySelectorAll("button[aria-checked]")].find(
+      (b) => !b.closest('[data-testid="player-controls"]') && likeLabel.test(b.getAttribute("aria-label") || ""),
+    ) || null;
   };
   const playButton = () => Neco.find(['[data-testid="control-button-playpause"]']);
+  const controls = {
+    playpause: playButton,
+    next: () => Neco.find(['[data-testid="control-button-skip-forward"]']),
+    previous: () => Neco.find(['[data-testid="control-button-skip-back"]']),
+  };
+  const progress = () => Neco.find(['[data-testid="playback-progressbar"] input[type="range"]']);
+
+  // Where the song is, from the clock under the bar ("-1:23" when it shows the time left).
+  function clock() {
+    const pos = Neco.clock(Neco.text(Neco.find(['[data-testid="playback-position"]'])));
+    const dur = Neco.clock(Neco.text(Neco.find(['[data-testid="playback-duration"]'])));
+    if (pos === null) return {};
+    return { position: pos, length: dur === null ? 0 : dur < 0 ? pos - dur : dur };
+  }
+
+  // The bar is a range input React listens to: set it the way typing would, then tell React.
+  function seek(ms) {
+    const input = progress();
+    if (!Neco.usable(input)) return false;
+    const max = Number(input.max) || 0;
+    const length = clock().length || 0;
+    const value = max > 0 && length > 0 ? (ms / length) * max : ms;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, String(Math.round(value)));
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    return true;
+  }
 
   function readShuffle() {
     const b = shuffleButton();
@@ -88,12 +112,21 @@
         playing: ["playing", "paused"].includes(navigator.mediaSession.playbackState)
           ? navigator.mediaSession.playbackState === "playing"
           : Neco.usable(play) && Neco.labelIs(play, /^(pause|pausar|pausa)/i),
+        ...clock(),
+        canSeek: Neco.usable(progress()),
         shuffle: readShuffle(),
         repeat: readRepeat(),
         liked: readLiked(),
       };
     },
     async act(action, value) {
+      if (controls[action]) {
+        const b = controls[action]();
+        if (!Neco.usable(b)) return false;
+        b.click();
+        return true;
+      }
+      if (action === "seek") return seek(Number(value) || 0);
       if (action === "shuffle") return Neco.pressUntil(shuffleButton, readShuffle, !!value, 3);
       if (action === "repeat") return Neco.pressUntil(repeatButton, readRepeat, value, 3);
       if (action === "like") {

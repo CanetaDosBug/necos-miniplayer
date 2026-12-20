@@ -24,14 +24,21 @@
     }
     if (!s) return null;
     const meta = Neco.mediaMeta();
+    const media = Neco.mediaElement();
+    const position = s.position ?? (media ? media.currentTime * 1000 : null);
+    const length = s.length ?? (media && isFinite(media.duration) ? media.duration * 1000 : 0);
     // The media session is what the system's media controls (and so the app) see: prefer it.
     return {
       site: site.id,
+      url: location.href,
       title: (meta && meta.title) || s.title || "",
       artist: (meta && meta.artist) || s.artist || "",
       album: (meta && meta.album) || s.album || "",
       art: (meta && meta.art) || s.art || "",
       playing: s.playing ?? Neco.mediaPlaying(),
+      position: typeof position === "number" && isFinite(position) ? Math.round(position) : null,
+      length: Math.round(length || 0),
+      canSeek: !!(s.canSeek ?? (media && isFinite(media.duration))),
       shuffle: typeof s.shuffle === "boolean" ? s.shuffle : null,
       repeat: ["None", "Playlist", "Track"].includes(s.repeat) ? s.repeat : null,
       liked: typeof s.liked === "boolean" ? s.liked : null,
@@ -42,9 +49,11 @@
     pending = null;
     if (!port) return;
     const s = state();
-    const text = JSON.stringify(s);
+    // The position moves all the time: only the rest counts as a change (the app keeps the
+    // clock; it asks for the position now and then, and gets it with every report).
+    const text = JSON.stringify(s && { ...s, position: undefined });
     // Unchanged: only a heartbeat now and then (keeps the extension awake while music plays).
-    if (!force && text === last && Date.now() - lastSent < 15000) return;
+    if (!force && text === last && Date.now() - lastSent < 5000) return;
     last = text;
     lastSent = Date.now();
     port.postMessage(s && s.title ? { t: "tab", ...s } : { t: "gone" });
@@ -54,9 +63,21 @@
     if (!pending) pending = setTimeout(report, 200);
   }
 
+  // What the site's adapter can't do itself, the page's audio/video does.
+  async function fallback(action, value) {
+    const media = Neco.mediaElement();
+    if (!media) return false;
+    if (action === "playpause") media.paused ? await media.play() : media.pause();
+    else if (action === "seek") media.currentTime = Math.max(0, Number(value) || 0) / 1000;
+    else return false;
+    return true;
+  }
+
   async function act(action, value) {
+    if (action === "report") return report(true);
     try {
-      await site.act(action, value);
+      const done = await site.act(action, value);
+      if (!done) await fallback(action, value);
     } catch (e) {
       console.debug("[Neco] couldn't", action, e);
     }
@@ -123,7 +144,7 @@
     attributes: true,
     attributeFilter: ["aria-checked", "aria-pressed", "aria-label", "title", "class", "src", "like-status", "repeat-mode"],
   });
-  for (const ev of ["play", "pause", "ended", "loadedmetadata"]) document.addEventListener(ev, soon, true);
+  for (const ev of ["play", "pause", "ended", "loadedmetadata", "seeked"]) document.addEventListener(ev, () => setTimeout(() => report(true), 150), true);
   setInterval(() => report(false), 5000);
   connect();
 })();

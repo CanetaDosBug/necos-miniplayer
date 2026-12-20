@@ -36,12 +36,22 @@
         artist: Neco.text(document.querySelector(".playbackSoundBadge__lightLink")),
         art: artUrl.replace(/-t\d+x\d+\./, "-t500x500."),
         playing: play ? play.classList.contains("playing") : undefined,
+        position: Neco.clock(Neco.text(document.querySelector('.playbackTimeline__timePassed span[aria-hidden="true"]'))),
+        length: Neco.clock(Neco.text(document.querySelector('.playbackTimeline__duration span[aria-hidden="true"]'))) || 0,
+        canSeek: false,
         shuffle: readShuffle(),
         repeat: readRepeat(),
         liked: readLiked(),
       };
     },
     async act(action, value) {
+      const control = { playpause: ".playControls__play", next: ".skipControl__next", previous: ".skipControl__previous" }[action];
+      if (control) {
+        const b = document.querySelector(".playControls " + control);
+        if (!Neco.usable(b)) return false;
+        b.click();
+        return true;
+      }
       if (action === "shuffle") return Neco.pressUntil(shuffleButton, readShuffle, !!value, 1);
       if (action === "repeat") return Neco.pressUntil(repeatButton, readRepeat, value, 3);
       if (action === "like") return Neco.pressUntil(likeButton, readLiked, !!value, 1);

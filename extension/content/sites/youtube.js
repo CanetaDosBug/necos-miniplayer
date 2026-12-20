@@ -60,6 +60,13 @@
       };
     },
     async act(action, value) {
+      // Play / pause and seeking: the video itself (the bridge's fallback); skipping: its buttons.
+      if (action === "next" || action === "previous") {
+        const b = document.querySelector(action === "next" ? ".ytp-next-button" : ".ytp-prev-button");
+        if (!Neco.usable(b) || b.offsetParent === null) return false;
+        b.click();
+        return true;
+      }
       if (action === "shuffle") return Neco.pressUntil(shuffleButton, readShuffle, !!value, 1);
       if (action === "repeat") {
         if (loopButton()) return Neco.pressUntil(loopButton, readRepeat, value, 3);
