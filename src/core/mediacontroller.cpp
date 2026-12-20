@@ -212,8 +212,12 @@ void MediaController::connectBackend(MediaBackend *backend)
         if (flags.rate != it->flags.rate)
             it->settle();
         it->flags = flags;
-        if (id == m_active && !m_demoMode)
+        if (id == m_active && !m_demoMode) {
             emit statusChanged();
+            emit likedChanged();
+            if (flags.canVolume)
+                emit appVolumeChanged();
+        }
     });
 }
 
@@ -452,6 +456,8 @@ void MediaController::chooseActive()
     if (pick != m_active) {
         m_active = pick;
         retargetAppVolume();
+        emit appVolumeChanged();
+        emit likedChanged();
         emit activePlayerChanged();
         emit metadataChanged();
         emit statusChanged();
@@ -724,12 +730,38 @@ void MediaController::retargetAppVolume()
     m_appVolume->setTarget(SourceFilter::appKey(m_active), p->identity, backendFor(m_active) ? backendFor(m_active)->processId(m_active) : 0);
 }
 
-bool MediaController::appVolumeAvailable() const { return m_appVolume && m_appVolume->available(); }
-double MediaController::appVolume() const { return m_appVolume ? m_appVolume->volume() : 1.0; }
-bool MediaController::appMuted() const { return m_appVolume && m_appVolume->muted(); }
+// A browser tab tells its site's own volume: the player's volume controls are that one (the
+// site's slider moves with them), not the whole browser's sound.
+bool MediaController::appVolumeAvailable() const
+{
+    return (cur() && cur()->flags.canVolume) || (m_appVolume && m_appVolume->available());
+}
+
+double MediaController::appVolume() const
+{
+    if (cur() && cur()->flags.canVolume)
+        return cur()->flags.volume;
+    return m_appVolume ? m_appVolume->volume() : 1.0;
+}
+
+bool MediaController::appMuted() const
+{
+    if (cur() && cur()->flags.canVolume)
+        return cur()->flags.muted;
+    return m_appVolume && m_appVolume->muted();
+}
 
 void MediaController::setAppVolume(double v)
 {
+    if (auto *b = cur() && cur()->flags.canVolume ? backendFor(m_active) : nullptr) {
+        v = qBound(0.0, v, 1.0);
+        b->setVolume(m_active, v);
+        PlayerFlags &f = m_players[m_active].flags;
+        f.volume = v; // shown right away; the tab's report follows
+        f.muted = false;
+        emit appVolumeChanged();
+        return;
+    }
     if (m_appVolume && m_appVolume->available())
         m_appVolume->setVolume(v);
     else
@@ -738,6 +770,13 @@ void MediaController::setAppVolume(double v)
 
 void MediaController::toggleAppMute()
 {
+    if (auto *b = cur() && cur()->flags.canVolume ? backendFor(m_active) : nullptr) {
+        PlayerFlags &f = m_players[m_active].flags;
+        f.muted = !f.muted;
+        b->setMuted(m_active, f.muted);
+        emit appVolumeChanged();
+        return;
+    }
     if (m_appVolume && m_appVolume->available())
         m_appVolume->toggleMute();
     else

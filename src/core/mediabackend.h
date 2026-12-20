@@ -26,6 +26,10 @@ struct PlayerFlags {
     // The ♥ of the music site itself (browser tabs, through the extension): -1 = the player has
     // none (the app keeps its own list), 0 / 1 = not liked / liked in your account there.
     int liked = -1;
+    // The player's own volume can be set (a site's volume, through the extension): the player
+    // controls it instead of the whole app's sound stream.
+    bool canVolume = false;
+    bool muted = false;
 };
 
 // Platform backend. All signals are emitted on the GUI thread.
@@ -45,6 +49,7 @@ public:
     virtual void setVolume(const QString &id, double volume) = 0;
     // Likes (or unlikes) the song in the player's own account (players with flags.liked >= 0).
     virtual void setLiked(const QString &id, bool liked) { Q_UNUSED(id) Q_UNUSED(liked) }
+    virtual void setMuted(const QString &id, bool muted) { Q_UNUSED(id) Q_UNUSED(muted) }
     virtual void raise(const QString &id) = 0;
     virtual void refreshPosition(const QString &id) = 0;
     // Process that owns the player (0 = unknown); helps find its audio stream for per-app volume.

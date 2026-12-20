@@ -66,6 +66,8 @@ public:
         std::optional<bool> shuffle;
         QString repeat; // None / Playlist / Track, "" = the site has no repeat
         std::optional<bool> liked;
+        double volume = -1; // the site's own, 0…1 (-1 = it doesn't tell)
+        bool muted = false;
     };
 
     // No default argument for `parent` on purpose (see MediaController).

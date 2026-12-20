@@ -137,7 +137,8 @@ public:
     void setShuffle(const QString &id, bool on) override { m_bridge->command(id, QStringLiteral("shuffle"), on); }
     void setLoop(const QString &id, const QString &mode) override { m_bridge->command(id, QStringLiteral("repeat"), mode); }
     void setLiked(const QString &id, bool liked) override { m_bridge->command(id, QStringLiteral("like"), liked); }
-    void setVolume(const QString &, double) override {} // the browser's own volume (per-app volume) is used
+    void setVolume(const QString &id, double volume) override { m_bridge->command(id, QStringLiteral("volume"), volume); }
+    void setMuted(const QString &id, bool muted) override { m_bridge->command(id, QStringLiteral("mute"), muted); }
     void raise(const QString &id) override { m_bridge->command(id, QStringLiteral("raise")); }
     void refreshPosition(const QString &id) override { m_bridge->command(id, QStringLiteral("report")); }
 
@@ -656,6 +657,9 @@ void BrowserBridge::updateTab(QWebSocket *socket, const QJsonObject &msg)
         t.repeat = repeat;
     if (msg.value(QStringLiteral("liked")).isBool())
         t.liked = msg.value(QStringLiteral("liked")).toBool();
+    if (msg.value(QStringLiteral("volume")).isDouble())
+        t.volume = std::clamp(msg.value(QStringLiteral("volume")).toDouble(), 0.0, 1.0);
+    t.muted = msg.value(QStringLiteral("muted")).toBool();
     if (t.title.isEmpty()) {
         removeTab(t.key);
         return;
@@ -666,7 +670,7 @@ void BrowserBridge::updateTab(QWebSocket *socket, const QJsonObject &msg)
     const bool trackSame = !isNew && old->title == t.title && old->artist == t.artist && old->album == t.album
                            && old->art == t.art && old->lengthMs == t.lengthMs && old->url == t.url;
     const bool flagsSame = !isNew && old->shuffle == t.shuffle && old->repeat == t.repeat && old->liked == t.liked
-                           && old->canSeek == t.canSeek;
+                           && old->canSeek == t.canSeek && old->volume == t.volume && old->muted == t.muted;
     const bool playingSame = !isNew && old->playing == t.playing;
     const bool matchSame = trackSame && playingSame;
     m_tabs.insert(t.key, t);
@@ -700,6 +704,9 @@ void BrowserBridge::updateTab(QWebSocket *socket, const QJsonObject &msg)
         f.canLoop = !t.repeat.isEmpty();
         f.liked = t.liked ? int(*t.liked) : -1;
         f.canSeek = t.canSeek;
+        f.canVolume = t.volume >= 0;
+        f.volume = t.volume >= 0 ? t.volume : 1.0;
+        f.muted = t.muted;
         emit m_backend->flagsChanged(t.key, f);
     }
     if (!playingSame)

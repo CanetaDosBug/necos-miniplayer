@@ -89,6 +89,7 @@ QJsonObject tab(const QString &title, const QString &artist, const QJsonValue &s
             {QStringLiteral("url"), QStringLiteral("https://open.spotify.com/")},
             {QStringLiteral("title"), title}, {QStringLiteral("artist"), artist}, {QStringLiteral("playing"), playing},
             {QStringLiteral("position"), 61000}, {QStringLiteral("length"), 180000}, {QStringLiteral("canSeek"), true},
+            {QStringLiteral("volume"), 0.4}, {QStringLiteral("muted"), false},
             {QStringLiteral("shuffle"), shuffle}, {QStringLiteral("repeat"), repeat}, {QStringLiteral("liked"), liked}};
 }
 } // namespace
@@ -255,6 +256,16 @@ private slots:
         media.seek(90000);
         expect("seek", 90000);
         QCOMPARE(backend->shuffleCalls + backend->loopCalls, 0);
+
+        // The volume controls are the site's own volume.
+        QVERIFY(media.appVolumeAvailable());
+        QCOMPARE(media.appVolume(), 0.4);
+        media.setAppVolume(0.7);
+        expect("volume", 0.7);
+        QCOMPARE(media.appVolume(), 0.7);
+        media.toggleAppMute();
+        expect("mute", true);
+        QVERIFY(media.appMuted());
 
         // ♥: liked on the site (shown right away), and kept in the list here too.
         const int before = media.likedSongs().size();
