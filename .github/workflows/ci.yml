@@ -31,7 +31,7 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: ${{ env.QT_VERSION }}
-          modules: 'qtshadertools qtimageformats'
+          modules: 'qtshadertools qtimageformats qtwebsockets'
           cache: true
 
       # The About page links and the update check point at this repository (the support link is
@@ -67,7 +67,7 @@ jobs:
           version: ${{ env.QT_VERSION }}
           arch: win64_msvc2022_64
           # WebEngine powers the HTML/CSS element (it only loads when a player uses it).
-          modules: 'qtshadertools qtimageformats qtwebengine qtwebchannel qtpositioning'
+          modules: 'qtshadertools qtimageformats qtwebsockets qtwebengine qtwebchannel qtpositioning'
           cache: true
 
       - name: Configure
