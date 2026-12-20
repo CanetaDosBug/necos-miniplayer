@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// One player in the gallery, sitting at its real size on the cutting mat (big players at 3/4),
-// with its size in pixels and ruler marks on the mat's edges. Still at rest, alive under the
+// One player in the gallery, sitting at its real size on a plain dark mat (big players at 3/4),
+// with its size in pixels. Still at rest, alive under the
 // mouse. Below: its name and description, which give way to the actions on hover or focus.
 // Keyboard: Tab reaches the tile, Enter uses the player, Space customizes it, the menu key (or
 // Shift+F10) opens "More".
@@ -28,7 +28,7 @@ Rectangle {
     signal exportSkin()
     signal remove()
 
-    // Mat margins: the ruler marks above and left, the size tag below.
+    // Mat margins: room for the star above, the size tag below.
     readonly property int padTop: 18
     readonly property int padBottom: 22
     readonly property bool focusInside: activeFocus || useButton.activeFocus || editButton.activeFocus
@@ -80,7 +80,7 @@ Rectangle {
         width: parent.width - 12
         height: card.matHeight
         radius: Theme.radiusTile - 6
-        ticks: true
+        grid: false // a plain stage: the player is the picture (the editor keeps the grid to measure)
         unit: card.k
         originX: fit.x
         originY: fit.y
@@ -123,7 +123,7 @@ Rectangle {
             width: sizeLabel.implicitWidth + 10
             height: 16
             radius: Theme.radiusTag
-            color: "#1c3832"
+            color: Theme.matTag
             Text {
                 id: sizeLabel
                 anchors.centerIn: parent

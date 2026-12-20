@@ -2,8 +2,8 @@ pragma Singleton
 import QtQuick
 
 // The app's design tokens ("Neco's cutting mat"): a quiet graphite workbench, one accent, and a
-// green self-healing mat wherever a player sits. Skins bring the colour; the app frame stays out
-// of the way.
+// near-black mat wherever a player sits, neutral so any player's colors look true on it. Skins
+// bring the colour; the app frame stays out of the way.
 QtObject {
     // ---- surfaces ----
     readonly property color bg: "#1e1f21"       // graphite: the app background
@@ -15,9 +15,13 @@ QtObject {
     readonly property color ringStrong: "#24ffffff"
 
     // ---- the mat (only where a player sits) ----
-    readonly property color mat: "#24463d"
-    readonly property color matLine: "#3a6356"
-    readonly property color matInk: "#cfe0d6"   // numbers and tags on the mat (7:1)
+    readonly property color mat: "#151517"
+    readonly property color matLine: "#2e2e33"
+    readonly property color matInk: "#c9c9ce"   // numbers and tags on the mat (11:1)
+    readonly property color matTick: "#5c5c63"  // ruler marks
+    readonly property color matTag: "#26262b"   // the size tag on a gallery tile
+    readonly property color ruler: "#1d1d20"    // the editor's rulers…
+    readonly property color rulerSpan: "#2a2a2f" // …and the stretch the player covers on them
 
     // ---- ink ----
     readonly property color text: "#edebe4"     // chalk

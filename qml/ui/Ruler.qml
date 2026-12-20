@@ -18,9 +18,9 @@ Item {
     }
     readonly property real tickStep: labelStep / (labelStep % 25 === 0 && labelStep % 50 !== 0 ? 5 : labelStep >= 100 && labelStep * unit / 10 < 5 ? 5 : 10)
 
-    Rectangle { anchors.fill: parent; color: "#1c3832" }
+    Rectangle { anchors.fill: parent; color: Theme.ruler }
     Rectangle { // the span the player covers
-        color: "#2b5348"
+        color: Theme.rulerSpan
         x: ruler.vertical ? 0 : Math.round(ruler.origin)
         y: ruler.vertical ? Math.round(ruler.origin) : 0
         width: ruler.vertical ? parent.width : Math.round(ruler.extent * ruler.unit)
@@ -39,7 +39,7 @@ Item {
             const t = ruler.tickStep * ruler.unit;
             if (t <= 0)
                 return;
-            ctx.strokeStyle = "#6f9c8c";
+            ctx.strokeStyle = Theme.matTick;
             ctx.lineWidth = 1;
             ctx.beginPath();
             let i = Math.ceil(-ruler.origin / t);

@@ -1,9 +1,10 @@
 import QtQuick
 
-// The cutting mat a player sits on (gallery tiles, editor stage): dark green with a faint grid
-// measured in the player's own pixels, counted from the player's top-left corner. `originX/Y` is
-// where that corner is (in this item), `unit` how many screen pixels one player pixel takes.
-// `ticks` adds ruler marks along the top and left edges (every 10 px, longer every 50 and 100).
+// The mat a player sits on (gallery tiles, editor stage): near black, with a faint grid measured
+// in the player's own pixels, counted from the player's top-left corner (`grid: false` leaves it
+// plain). `originX/Y` is where that corner is (in this item), `unit` how many screen pixels one
+// player pixel takes. `ticks` adds ruler marks along the top and left edges (every 10 px, longer
+// every 50 and 100).
 Canvas {
     id: mat
     property real originX: 0
@@ -11,6 +12,7 @@ Canvas {
     property real unit: 1
     property real radius: 0
     property bool ticks: false
+    property bool grid: true
     property color color: Theme.mat
     // Grid spacing in player pixels: the smallest round step that stays at least 24 px apart.
     readonly property real step: {
@@ -19,7 +21,7 @@ Canvas {
                 return s;
         return 1000;
     }
-    readonly property var repaintKey: [width, height, originX, originY, unit, radius, ticks, color]
+    readonly property var repaintKey: [width, height, originX, originY, unit, radius, ticks, grid, color]
     onRepaintKeyChanged: requestPaint()
     renderStrategy: Canvas.Immediate
 
@@ -47,8 +49,9 @@ Canvas {
         const s = step * unit, major = step < 100 ? Math.round(100 / step) : 1; // a stronger line every 100 px
         ctx.lineWidth = 1;
         // minor lines, then the major ones (every 5th) on top
-        for (const pass of [0, 1]) {
-            ctx.strokeStyle = pass === 0 ? Qt.rgba(0.227, 0.388, 0.337, 0.4) : Qt.rgba(0.227, 0.388, 0.337, 0.95);
+        const line = Theme.matLine;
+        for (const pass of grid ? [0, 1] : []) {
+            ctx.strokeStyle = Qt.rgba(line.r, line.g, line.b, pass === 0 ? 0.45 : 1);
             ctx.beginPath();
             lines(ctx, 0, width, originX, s, (x, i) => {
                 if ((i % major === 0) === (pass === 1)) { ctx.moveTo(x, 0); ctx.lineTo(x, height); }
@@ -61,7 +64,7 @@ Canvas {
 
         if (ticks) {
             const t = 10 * unit; // a mark every 10 player pixels
-            ctx.strokeStyle = "#6f9c8c";
+            ctx.strokeStyle = Theme.matTick;
             ctx.beginPath();
             lines(ctx, 0, width, originX, t, (x, i) => {
                 const len = i % 10 === 0 ? 9 : i % 5 === 0 ? 6 : 3;

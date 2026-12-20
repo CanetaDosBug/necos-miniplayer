@@ -513,7 +513,7 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 0
-                Rectangle { Layout.preferredWidth: 22; Layout.preferredHeight: 22; color: "#1c3832" }
+                Rectangle { Layout.preferredWidth: 22; Layout.preferredHeight: 22; color: Theme.ruler }
                 Ruler {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 22
