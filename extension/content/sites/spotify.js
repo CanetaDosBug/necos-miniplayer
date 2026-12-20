@@ -4,7 +4,7 @@
 
 (() => {
   const bar = () => Neco.find(['[data-testid="now-playing-bar"]', "footer[data-testadtype]", "aside[aria-label] footer", "footer"]);
-  const widget = () => Neco.find(['[data-testid="now-playing-widget"]', '[data-testid="now-playing-bar"] [aria-label]']);
+  const widget = () => Neco.find(['[data-testid="now-playing-widget"]']);
   const shuffleButton = () =>
     Neco.find([
       '[data-testid="control-button-shuffle"]',
@@ -84,7 +84,10 @@
         title: Neco.text(Neco.find(['[data-testid="context-item-info-title"]', '[data-testid="context-item-link"]'], w || document)),
         artist: Neco.text(Neco.find(['[data-testid="context-item-info-subtitles"]', '[data-testid="context-item-info-artist"]'], w || document)),
         art: (Neco.find(['[data-testid="cover-art-image"]', "img"], w || document) || {}).src || "",
-        playing: play ? Neco.labelIs(play, /^(pause|pausar|pausa)/i) : undefined,
+        // The media session first: signed out, the (disabled) button says "Pause" over nothing.
+        playing: ["playing", "paused"].includes(navigator.mediaSession.playbackState)
+          ? navigator.mediaSession.playbackState === "playing"
+          : Neco.usable(play) && Neco.labelIs(play, /^(pause|pausar|pausa)/i),
         shuffle: readShuffle(),
         repeat: readRepeat(),
         liked: readLiked(),
@@ -141,10 +144,25 @@ html[data-neco-theme] .encore-bright-accent-set, html[data-neco-theme] .encore-i
 html[data-neco-theme], html[data-neco-theme] body, html[data-neco-theme] #main {
   background: linear-gradient(160deg, ${t.bg}, ${t.base} 60%) fixed !important;
 }
-html[data-neco-theme] .Root__top-container, html[data-neco-theme] #main > div {
+/* What Spotify paints black or dark gray by hand, not through its variables: the frame around
+   the panels, the top bar, the bottom bar's strip, the page headers and the carousels' edges. */
+html[data-neco-theme] [data-testid="root"] > div,
+html[data-neco-theme] #global-nav-bar,
+html[data-neco-theme] [data-testid="root"] > div > div:has(> [data-testid="now-playing-bar"]) {
   background: transparent !important;
 }
-${font.family ? `html[data-neco-theme] [data-encore-id="text"], html[data-neco-theme] [class*="encore-text-title"], html[data-neco-theme] [data-testid="context-item-info-title"] { font-family: ${font.family}, var(--font-family, sans-serif) !important; }` : ""}
+html[data-neco-theme] [data-testid="footer-div"] { background: var(--background-base) !important; }
+html[data-neco-theme] #main-view [style*="background-color"] {
+  background-color: ${t.surface} !important;
+  background-image: linear-gradient(color-mix(in srgb, ${t.accent} 22%, transparent), transparent) !important;
+}
+html[data-neco-theme] div:has(> [data-testid="carousel-scroller"])::before {
+  background-image: linear-gradient(90deg, color-mix(in srgb, ${t.surface} 70%, transparent), transparent) !important;
+}
+html[data-neco-theme] div:has(> [data-testid="carousel-scroller"])::after {
+  background-image: linear-gradient(-90deg, color-mix(in srgb, ${t.surface} 70%, transparent), transparent) !important;
+}
+${font.family ? `html[data-neco-theme] h1, html[data-neco-theme] h2, html[data-neco-theme] [class*="encore-text-title"], html[data-neco-theme] [data-testid="context-item-info-title"] { font-family: ${font.family}, var(--font-family, sans-serif) !important; }` : ""}
 `;
     },
   };
