@@ -176,7 +176,8 @@ player segue); a janelinha da extensão desliga isso.
 **Cada aba é uma fonte própria**: com o Spotify e o YouTube Music abertos no mesmo navegador, o
 menu do player (clique direito → Fonte da música) e Configurações → Música mostram “Spotify
 (Brave)” e “YouTube Music (Brave)”, e você escolhe qual quer; no Automático, vale a que estiver
-tocando. Tocar, pausar, pular e avançar também vão direto pra aquela aba.
+tocando. Tocar, pausar, pular, avançar e o volume (o controle de volume do próprio site, que se mexe
+junto) também vão direto pra aquela aba.
 
 Sem a extensão, o resto funciona como antes; com música vindo do navegador, os botões de
 aleatório e repetir do player ficam apagados e um clique explica o porquê, e o ♥ guarda a música

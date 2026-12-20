@@ -18,18 +18,23 @@
       '[data-testid="player-controls"] button[aria-label*="repeat" i]',
       '[data-testid="player-controls"] button[aria-label*="repet" i]',
     ]);
-  // The ♥ (a "+" / ✓ in the newer design) next to the song in the bar: by test id, else the
-  // checkable button there that talks about Liked Songs / a playlist / the library.
+  // The ♥ (a "+" / ✓ in the newer design) next to the song in the bar: by test id, else by its
+  // label, else by its place (the first button after the song's cover, before the controls).
+  // Liked or not, the label changes ("Add to Liked Songs" → "Add to playlist"), and the
+  // checked state isn't always there.
   const likeLabel = /liked songs|músicas curtidas|curtid|curtir|like|playlist|biblioteca|library|salvar|save/i;
   const likeButton = () => {
-    // The whole bar: the ♥ isn't always inside the song's own widget.
     const w = Neco.find(['[data-testid="now-playing-bar"]']) || widget();
     if (!w) return null;
     const byId = Neco.find(['button[data-testid="add-button"]', 'button[data-testid="add-to-liked-songs-button"]'], w);
     if (byId) return byId;
-    return [...w.querySelectorAll("button[aria-checked]")].find(
-      (b) => !b.closest('[data-testid="player-controls"]') && likeLabel.test(b.getAttribute("aria-label") || ""),
-    ) || null;
+    const buttons = [...w.querySelectorAll("button")].filter((b) => !b.closest('[data-testid="player-controls"]'));
+    const byLabel = buttons.find((b) => likeLabel.test(b.getAttribute("aria-label") || ""));
+    if (byLabel) return byLabel;
+    const cover = w.querySelector('[data-testid="cover-art-button"]');
+    const i = cover ? buttons.indexOf(cover.closest("button") || cover) : -1;
+    const next = i >= 0 ? buttons[i + 1] : null;
+    return next && !next.dataset.testid ? next : null;
   };
   const playButton = () => Neco.find(['[data-testid="control-button-playpause"]']);
   const controls = {
@@ -47,16 +52,42 @@
     return { position: pos, length: dur === null ? 0 : dur < 0 ? pos - dur : dur };
   }
 
-  // The bar is a range input React listens to: set it the way typing would, then tell React.
+  // The bars are range inputs React listens to: set them the way dragging would, then tell React.
+  function setRange(input, value) {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, String(value));
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
   function seek(ms) {
     const input = progress();
     if (!Neco.usable(input)) return false;
     const max = Number(input.max) || 0;
     const length = clock().length || 0;
-    const value = max > 0 && length > 0 ? (ms / length) * max : ms;
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, String(Math.round(value)));
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    input.dispatchEvent(new Event("change", { bubbles: true }));
+    setRange(input, Math.round(max > 0 && length > 0 ? (ms / length) * max : ms));
+    return true;
+  }
+
+  // Spotify's own volume (its bar, 0…max) and mute button ("Mute" / "Unmute").
+  const volumeBar = () => Neco.find(['[data-testid="volume-bar"] input[type="range"]']);
+  const muteButton = () => Neco.find(['[data-testid="volume-bar-toggle-mute-button"]']);
+  function readVolume() {
+    const input = volumeBar();
+    const max = input ? Number(input.max) || 1 : 0;
+    return input ? Math.min(1, Math.max(0, Number(input.value) / max)) : null;
+  }
+  const readMuted = () => {
+    const b = muteButton();
+    return b ? Neco.labelIs(b, /^(unmute|ativar som|ativar o som|reativar)/i) : null;
+  };
+  function setVolume(v) {
+    const input = volumeBar();
+    if (!Neco.usable(input)) return false;
+    if (readMuted()) muteButton().click(); // turning it up means hearing it
+    const max = Number(input.max) || 1;
+    const step = Number(input.step) || 0;
+    const raw = Math.min(1, Math.max(0, v)) * max;
+    setRange(input, step > 0 ? Math.round(raw / step) * step : raw);
     return true;
   }
 
@@ -85,24 +116,37 @@
 
   function readLiked() {
     const b = likeButton();
-    return b ? Neco.ariaState(b) === true : null;
+    if (!b) return null;
+    const s = Neco.ariaState(b);
+    if (s !== null) return s === true;
+    // No checked state: "Add to Liked Songs" means not yet; anything else ("Add to playlist")
+    // is the button of a liked song.
+    return !Neco.labelIs(b, /^(add to liked|adicionar às músicas curtidas|adicionar a músicas curtidas|añadir a canciones|save to your|salvar na sua)/i);
   }
 
-  // Taking a song out of Liked Songs opens a little "Save in" menu: untick Liked Songs there.
+  const visible = (el) => !!el && el.getClientRects().length > 0;
+
+  // Taking a song out of Liked Songs opens a little "Save in" menu: untick Liked Songs there,
+  // then Done. (The page keeps other dialogs around, hidden, like the language picker: only the
+  // visible row counts.)
   async function unlike(button) {
     button.click();
-    const menu = await Neco.until(() => Neco.find(['[data-testid="context-menu"]', "#context-menu", '[role="dialog"]', '[role="menu"]']), 1500);
-    if (!menu) return readLiked() === false;
     const liked = /liked songs|músicas curtidas|canciones que te gustan|titres likés|lieblingssongs/i;
-    const rows = [...menu.querySelectorAll('[role="checkbox"], input[type="checkbox"], [role="menuitemcheckbox"], li, button')];
-    const row = rows.find((r) => liked.test(Neco.text(r.closest("li") || r) + " " + (r.getAttribute("aria-label") || "")));
-    const box = row && (row.matches('[role="checkbox"], input, [role="menuitemcheckbox"]') ? row : row.querySelector('[role="checkbox"], input[type="checkbox"], button[aria-checked]'));
-    if (box) box.click();
-    await Neco.sleep(150);
-    const done = [...menu.querySelectorAll("button")].find((b) => /^(done|concluído|concluir|pronto|ok|listo|fertig|terminé)$/i.test(Neco.text(b)));
+    const row = await Neco.until(
+      () => [...document.querySelectorAll('[aria-checked="true"]')].find((el) => el !== button && visible(el) && liked.test(Neco.text(el))),
+      2000,
+    );
+    if (!row) {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      return readLiked() === false;
+    }
+    row.click();
+    const done = await Neco.until(
+      () => [...document.querySelectorAll("button")].find((b) => visible(b) && /^(done|concluído|concluir|pronto|ok|listo|fertig|terminé|salvar|save)$/i.test(Neco.text(b))),
+      1500,
+    );
     if (done) done.click();
-    else document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-    return !!(await Neco.until(() => readLiked() === false, 1500));
+    return !!(await Neco.until(() => readLiked() === false, 2000));
   }
 
   Neco.site = {
@@ -121,6 +165,8 @@
           : Neco.usable(play) && Neco.labelIs(play, /^(pause|pausar|pausa)/i),
         ...clock(),
         canSeek: Neco.usable(progress()),
+        volume: readVolume(),
+        muted: readMuted(),
         shuffle: readShuffle(),
         repeat: readRepeat(),
         liked: readLiked(),
@@ -134,6 +180,8 @@
         return true;
       }
       if (action === "seek") return seek(Number(value) || 0);
+      if (action === "volume") return setVolume(Number(value) || 0);
+      if (action === "mute") return readMuted() === !!value || (muteButton()?.click(), true);
       if (action === "shuffle") return Neco.pressUntil(shuffleButton, readShuffle, !!value, 3);
       if (action === "repeat") return Neco.pressUntil(repeatButton, readRepeat, value, 3);
       if (action === "like") {

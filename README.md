@@ -190,7 +190,8 @@ the player does); the extension's window turns that off.
 **Each tab is a source of its own**: with Spotify and YouTube Music open in the same browser,
 the player's menu (right click → Music source) and Settings → Music list “Spotify (Brave)” and
 “YouTube Music (Brave)”, so you pick the one you want; left on Automatic, the one playing wins.
-Play, pause, skip and seek go straight to that tab too.
+Play, pause, skip, seek and the volume (the site's own volume slider, which moves along) go
+straight to that tab too.
 
 Without the extension, everything else works as before; with music from a browser, the
 player's shuffle and repeat buttons are faded and a click says why, and the ♥ keeps the song in

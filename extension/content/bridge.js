@@ -13,6 +13,7 @@
   let last = "";
   let lastSent = 0;
   let pending = null;
+  let busy = 0; // actions running: the page is half-way, its state would only mislead the app
   let theme = null;
 
   function state() {
@@ -39,6 +40,8 @@
       position: typeof position === "number" && isFinite(position) ? Math.round(position) : null,
       length: Math.round(length || 0),
       canSeek: !!(s.canSeek ?? (media && isFinite(media.duration))),
+      volume: typeof s.volume === "number" ? s.volume : media ? media.volume : null,
+      muted: typeof s.muted === "boolean" ? s.muted : media ? media.muted : null,
       shuffle: typeof s.shuffle === "boolean" ? s.shuffle : null,
       repeat: ["None", "Playlist", "Track"].includes(s.repeat) ? s.repeat : null,
       liked: typeof s.liked === "boolean" ? s.liked : null,
@@ -47,7 +50,7 @@
 
   function report(force = false) {
     pending = null;
-    if (!port) return;
+    if (!port || busy) return;
     const s = state();
     // The position moves all the time: only the rest counts as a change (the app keeps the
     // clock; it asks for the position now and then, and gets it with every report).
@@ -69,19 +72,25 @@
     if (!media) return false;
     if (action === "playpause") media.paused ? await media.play() : media.pause();
     else if (action === "seek") media.currentTime = Math.max(0, Number(value) || 0) / 1000;
+    else if (action === "volume") media.volume = Math.min(1, Math.max(0, Number(value) || 0));
+    else if (action === "mute") media.muted = !!value;
     else return false;
     return true;
   }
 
   async function act(action, value) {
     if (action === "report") return report(true);
+    busy++;
     try {
       const done = await site.act(action, value);
       if (!done) await fallback(action, value);
     } catch (e) {
       console.debug("[Neco] couldn't", action, e);
+    } finally {
+      busy--;
     }
-    report(true);
+    // A moment for the page to show the result, then the truth.
+    setTimeout(() => report(true), 250);
   }
 
   // ---- the player's look ----
@@ -144,7 +153,7 @@
     attributes: true,
     attributeFilter: ["aria-checked", "aria-pressed", "aria-label", "title", "class", "src", "like-status", "repeat-mode"],
   });
-  for (const ev of ["play", "pause", "ended", "loadedmetadata", "seeked"]) document.addEventListener(ev, () => setTimeout(() => report(true), 150), true);
+  for (const ev of ["play", "pause", "ended", "loadedmetadata", "seeked", "volumechange"]) document.addEventListener(ev, () => setTimeout(() => report(true), 150), true);
   setInterval(() => report(false), 5000);
   connect();
 })();

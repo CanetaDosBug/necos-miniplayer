@@ -36,6 +36,7 @@
         shuffle: b.querySelector(".shuffle") ? false : null,
         repeat: readRepeat(),
         liked: readLiked(),
+        volume: Neco.sliderValue(b.querySelector("#volume-slider")) ?? undefined,
       };
     },
     async act(action, value) {
@@ -48,6 +49,7 @@
         el.click();
         return true;
       }
+      if (action === "volume") return Neco.setSlider(b.querySelector("#volume-slider"), Number(value) || 0);
       if (action === "shuffle") {
         if (value) b.querySelector(".shuffle")?.click();
         return true;

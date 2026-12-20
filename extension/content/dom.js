@@ -73,6 +73,35 @@ Neco.mediaMeta = () => {
   }
 };
 
+// A site's own volume slider (role="slider", aria-valuenow): 0…1, and set by pressing the
+// arrow keys on it, the way the site expects, so its slider, its saved volume and the sound
+// agree (setting the video's volume directly is undone by the site at the next song).
+Neco.sliderValue = (el) => {
+  if (!el || el.getAttribute("aria-valuenow") === null) return null;
+  return Number(el.getAttribute("aria-valuenow")) / (Number(el.getAttribute("aria-valuemax")) || 100);
+};
+Neco.setSlider = async (el, fraction) => {
+  if (!el) return false;
+  const max = Number(el.getAttribute("aria-valuemax")) || 100;
+  const target = Math.min(1, Math.max(0, fraction)) * max;
+  const press = (key) =>
+    el.dispatchEvent(new KeyboardEvent("keydown", { key, code: key, keyCode: key === "ArrowRight" ? 39 : 37, bubbles: true, composed: true }));
+  for (let i = 0, stuck = 0; i < 120 && stuck < 2; i++) {
+    const now = Number(el.getAttribute("aria-valuenow"));
+    const up = target > now;
+    press(up ? "ArrowRight" : "ArrowLeft");
+    await Neco.sleep(10);
+    const after = Number(el.getAttribute("aria-valuenow"));
+    if (after === now) stuck++;
+    // Stop on the step closest to the target.
+    if (up ? after >= target : after <= target) {
+      if (Math.abs(after - target) > Math.abs(now - target)) press(up ? "ArrowLeft" : "ArrowRight");
+      break;
+    }
+  }
+  return true;
+};
+
 // The page's main audio/video (the longest one that has a length), if it has one in the page.
 Neco.mediaElement = () => {
   let best = null;

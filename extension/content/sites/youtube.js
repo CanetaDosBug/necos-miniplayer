@@ -57,6 +57,7 @@
         shuffle: readShuffle(),
         repeat: readRepeat(),
         liked: readLiked(),
+        volume: Neco.sliderValue(document.querySelector(".ytp-volume-panel")) ?? undefined,
       };
     },
     async act(action, value) {
@@ -65,6 +66,11 @@
         const b = document.querySelector(action === "next" ? ".ytp-next-button" : ".ytp-prev-button");
         if (!Neco.usable(b) || b.offsetParent === null) return false;
         b.click();
+        return true;
+      }
+      if (action === "volume") return Neco.setSlider(document.querySelector(".ytp-volume-panel"), Number(value) || 0);
+      if (action === "mute") {
+        if (video() && video().muted !== !!value) document.querySelector(".ytp-mute-button")?.click();
         return true;
       }
       if (action === "shuffle") return Neco.pressUntil(shuffleButton, readShuffle, !!value, 1);
