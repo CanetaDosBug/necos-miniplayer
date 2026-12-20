@@ -9,6 +9,7 @@
     Neco.find([
       '[data-testid="control-button-shuffle"]',
       '[data-testid="player-controls"] button[aria-label*="shuffle" i]',
+      '[data-testid="now-playing-bar"] button[aria-label*="shuffle" i]',
       '[data-testid="player-controls"] button[aria-label*="aleat" i]',
     ]);
   const repeatButton = () =>
@@ -21,7 +22,8 @@
   // checkable button there that talks about Liked Songs / a playlist / the library.
   const likeLabel = /liked songs|músicas curtidas|curtid|curtir|like|playlist|biblioteca|library|salvar|save/i;
   const likeButton = () => {
-    const w = widget() || Neco.find(['[data-testid="now-playing-bar"]']);
+    // The whole bar: the ♥ isn't always inside the song's own widget.
+    const w = Neco.find(['[data-testid="now-playing-bar"]']) || widget();
     if (!w) return null;
     const byId = Neco.find(['button[data-testid="add-button"]', 'button[data-testid="add-to-liked-songs-button"]'], w);
     if (byId) return byId;
@@ -62,7 +64,12 @@
     const b = shuffleButton();
     if (!b) return null;
     const s = Neco.ariaState(b);
-    return s === null ? null : s !== false; // "mixed" = smart shuffle: still shuffling
+    if (s !== null) return s !== false; // "mixed" = smart shuffle: still shuffling
+    // Newer Spotify: no aria-checked, the label says what a press does ("Enable Shuffle for…",
+    // "Enable Smart Shuffle for…" while shuffling, "Disable Shuffle for…" in smart shuffle).
+    if (Neco.labelIs(b, /smart|inteligente/i, /^(disable|desativar|desactivar)/i)) return true;
+    if (Neco.labelIs(b, /^(enable|ativar|activar)/i)) return false;
+    return null;
   }
 
   function readRepeat() {
