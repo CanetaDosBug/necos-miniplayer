@@ -1,18 +1,56 @@
 {
-  "extName": { "message": "Neco's Miniplayer" },
-  "extDescription": { "message": "Conecta sites de música ao Neco's Miniplayer: aleatório, repetir e ♥ pelo player, e os sites pintados como o seu player." },
-  "statusConnected": { "message": "Conectado ao Neco's Miniplayer" },
-  "statusUnpaired": { "message": "App encontrado: pareie uma vez para conectar" },
-  "statusNoApp": { "message": "App não encontrado" },
-  "statusConnecting": { "message": "Procurando o app…" },
-  "noAppHelp": { "message": "Abra o Neco's Miniplayer neste computador. A extensão só conversa com o app aqui (127.0.0.1), nunca com a internet." },
-  "retry": { "message": "Tentar de novo" },
-  "pairHelp": { "message": "No app, abra Configurações → Música → Extensão do navegador e digite o código que aparece lá." },
-  "pairCode": { "message": "Código de pareamento" },
-  "pair": { "message": "Parear" },
-  "pairError": { "message": "Esse código não deu certo. Confira no app (ele muda a cada 10 minutos)." },
-  "themeSites": { "message": "Pintar os sites de música como o meu player" },
-  "themeFrom": { "message": "Cores de “$1”" },
-  "musicTabs": { "message": "Abas de música" },
-  "noTabs": { "message": "Abra o Spotify, YouTube Music, SoundCloud… numa aba." }
+  "extName": {
+    "message": "Neco's Miniplayer"
+  },
+  "extDescription": {
+    "message": "Conecta sites de música ao Neco's Miniplayer: aleatório, repetir e ♥ pelo player, e os sites pintados como o seu player."
+  },
+  "statusConnected": {
+    "message": "Conectado ao Neco's Miniplayer"
+  },
+  "statusUnpaired": {
+    "message": "App encontrado: pareie uma vez para conectar"
+  },
+  "statusNoApp": {
+    "message": "App não encontrado"
+  },
+  "statusConnecting": {
+    "message": "Procurando o app…"
+  },
+  "noAppHelp": {
+    "message": "Abra o Neco's Miniplayer neste computador. A extensão só conversa com o app aqui (127.0.0.1), nunca com a internet."
+  },
+  "retry": {
+    "message": "Tentar de novo"
+  },
+  "pairHelp": {
+    "message": "No app, abra Configurações → Música → Extensão do navegador e digite o código que aparece lá."
+  },
+  "pairCode": {
+    "message": "Código de pareamento"
+  },
+  "pair": {
+    "message": "Parear"
+  },
+  "pairError": {
+    "message": "Esse código não deu certo. Confira no app (ele muda a cada 10 minutos)."
+  },
+  "themeSites": {
+    "message": "Pintar os sites de música como o meu player"
+  },
+  "themeFrom": {
+    "message": "Cores de “$PLAYER$”",
+    "placeholders": {
+      "player": {
+        "content": "$1",
+        "example": "Fluffy Cloud"
+      }
+    }
+  },
+  "musicTabs": {
+    "message": "Abas de música"
+  },
+  "noTabs": {
+    "message": "Abra o Spotify, YouTube Music, SoundCloud… numa aba."
+  }
 }

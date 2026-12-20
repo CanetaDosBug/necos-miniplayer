@@ -2,7 +2,7 @@
 
 const api = globalThis.browser ?? globalThis.chrome;
 const $ = (id) => document.getElementById(id);
-const msg = (key) => api.i18n.getMessage(key) || key;
+const msg = (key, ...subs) => api.i18n.getMessage(key, subs) || key;
 const sites = { spotify: "Spotify", ytmusic: "YouTube Music", youtube: "YouTube", soundcloud: "SoundCloud", deezer: "Deezer", applemusic: "Apple Music", tidal: "Tidal" };
 
 for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = msg(el.dataset.i18n);
@@ -18,7 +18,7 @@ async function refresh() {
   $("pair-error").hidden = !s.pairError;
   $("connected").hidden = s.status !== "connected";
   $("theme-on").checked = s.themeOn;
-  $("theme-name").textContent = s.themeOn && s.themeName ? msg("themeFrom").replace("$1", s.themeName) : "";
+  $("theme-name").textContent = s.themeOn && s.themeName ? msg("themeFrom", s.themeName) : "";
   const list = $("tabs");
   list.replaceChildren(
     ...s.tabs.map((t) => {
