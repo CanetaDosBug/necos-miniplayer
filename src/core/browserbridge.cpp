@@ -9,6 +9,8 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QGuiApplication>
+#include <QClipboard>
 #include <QJSEngine>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -271,6 +273,12 @@ void BrowserBridge::newPairingCode()
     for (auto &c : m_clients)
         c.failedCodes = 0;
     emit pairingCodeChanged();
+}
+
+void BrowserBridge::copyPairingCode() const
+{
+    if (auto *clipboard = QGuiApplication::clipboard())
+        clipboard->setText(m_code);
 }
 
 void BrowserBridge::forgetBrowsers()

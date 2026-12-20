@@ -198,8 +198,10 @@ A pasta: Configurações → Música → **Pasta da extensão** abre ela. No Lin
 pasta `extension` ao lado do app. Navegadores instalados como Flatpak também funcionam.
 
 **Parear** (uma vez por navegador): clique no ícone da extensão na barra do navegador e digite o
-código de Configurações → Música → **Extensão do navegador**. Cada código pareia um navegador e
-muda a cada 10 minutos.
+código de Configurações → Música → **Extensão do navegador** (ou aperte **Copiar** lá e cole:
+ele pareia assim que é colado). Cada código pareia um navegador e
+muda a cada 10 minutos; depois de pareado, o navegador continua pareado mesmo reiniciando o app
+e o navegador.
 
 **Privacidade**: a extensão só conversa com o app no seu computador (`127.0.0.1`, porta 47811),
 nunca com um servidor. Só extensões de navegador conseguem se conectar (uma página da web não:

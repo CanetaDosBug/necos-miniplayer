@@ -468,6 +468,16 @@ Dialog {
                             Accessible.name: qsTr("Pairing code %1").arg(Bridge.pairingCode)
                         }
                         Item { Layout.fillWidth: true }
+                        ThemeButton {
+                            id: copyCode
+                            compact: true
+                            quiet: true
+                            iconName: copiedTimer.running ? "check" : "copy"
+                            text: copiedTimer.running ? qsTr("Copied") : qsTr("Copy")
+                            Accessible.name: qsTr("Copy the pairing code")
+                            onClicked: { Bridge.copyPairingCode(); copiedTimer.restart(); }
+                            Timer { id: copiedTimer; interval: 1600 }
+                        }
                         ThemeButton { compact: true; quiet: true; text: qsTr("New code"); onClicked: Bridge.newPairingCode() }
                     }
                     Toggle {

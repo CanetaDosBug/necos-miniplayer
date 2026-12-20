@@ -5618,6 +5618,18 @@
         <translation>Código de pareamento %1</translation>
     </message>
     <message>
+        <source>Copied</source>
+        <translation>Copiado</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copiar</translation>
+    </message>
+    <message>
+        <source>Copy the pairing code</source>
+        <translation>Copiar o código de pareamento</translation>
+    </message>
+    <message>
         <source>New code</source>
         <translation>Novo código</translation>
     </message>

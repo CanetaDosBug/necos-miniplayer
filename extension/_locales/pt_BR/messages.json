@@ -24,7 +24,7 @@
     "message": "Tentar de novo"
   },
   "pairHelp": {
-    "message": "No app, abra Configurações → Música → Extensão do navegador e digite o código que aparece lá."
+    "message": "No app, abra Configurações → Música → Extensão do navegador, aperte Copiar e cole o código aqui."
   },
   "pairCode": {
     "message": "Código de pareamento"

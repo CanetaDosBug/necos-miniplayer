@@ -46,6 +46,10 @@ $("pair-form").addEventListener("submit", (e) => {
   api.runtime.sendMessage({ t: "pair", code: $("code").value });
   $("code").value = "";
 });
+// A pasted code (Copy in the app's Settings) pairs right away.
+$("code").addEventListener("input", (e) => {
+  if (e.target.value.replace(/\D/g, "").length === 6) $("pair-form").requestSubmit();
+});
 $("retry").addEventListener("click", () => api.runtime.sendMessage({ t: "retry" }));
 $("theme-on").addEventListener("change", (e) => api.runtime.sendMessage({ t: "theme-on", on: e.target.checked }).then(refresh));
 api.runtime.onMessage.addListener((m) => {

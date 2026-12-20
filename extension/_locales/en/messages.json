@@ -24,7 +24,7 @@
     "message": "Try again"
   },
   "pairHelp": {
-    "message": "In the app, open Settings → Music → Browser extension and type the code shown there."
+    "message": "In the app, open Settings → Music → Browser extension, press Copy and paste the code here."
   },
   "pairCode": {
     "message": "Pairing code"

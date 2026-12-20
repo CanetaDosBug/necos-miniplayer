@@ -95,6 +95,8 @@ public:
     void activate();
 
     Q_INVOKABLE void newPairingCode();
+    // Puts the code on the clipboard, to paste in the extension's window.
+    Q_INVOKABLE void copyPairingCode() const;
     Q_INVOKABLE void forgetBrowsers();
     Q_INVOKABLE void openExtensionFolder() const;
 

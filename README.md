@@ -211,7 +211,9 @@ The folder: Settings → Music → **Extension folder** opens it. It is
 and the `extension` folder next to the app on Windows. Browsers installed as Flatpaks work too.
 
 **Pair** (once per browser): click the extension's icon in the toolbar and type the code from
-Settings → Music → **Browser extension**. A code pairs one browser and changes every 10 minutes.
+Settings → Music → **Browser extension** (or press **Copy** there and paste it: it pairs as soon as
+it is pasted). A code pairs one browser and changes every 10 minutes; once paired, the browser
+stays paired, through restarts of the app and the browser.
 
 **Privacy**: the extension only talks to the app on your computer (`127.0.0.1`, port 47811),
 never to a server. Only browser extensions can connect (a web page can't: its origin is
