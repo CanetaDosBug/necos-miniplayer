@@ -199,9 +199,13 @@ ApplicationWindow {
             spacing: 8
 
             Image {
-                source: "qrc:/icons/necos-miniplayer-128.png"
+                // Decoded at the size it is shown (times the screen's scale), averaged down from the
+                // big icon: a mipmap would do that too, but the software renderer ignores mipmaps
+                // and picks scattered pixels, breaking the cat's thin outline.
+                source: "qrc:/icons/necos-miniplayer-256.png"
+                sourceSize: Qt.size(28, 28)
                 fillMode: Image.PreserveAspectFit
-                mipmap: true
+                smooth: true
                 Layout.preferredWidth: 28
                 Layout.preferredHeight: 28
                 Accessible.ignored: true

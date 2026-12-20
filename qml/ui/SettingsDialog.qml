@@ -616,8 +616,9 @@ Dialog {
                         spacing: 16
                         Image {
                             source: "qrc:/icons/necos-miniplayer-256.png"
+                            sourceSize: Qt.size(64, 64) // see the header's icon (AppWindow)
                             fillMode: Image.PreserveAspectFit
-                            mipmap: true
+                            smooth: true
                             Layout.preferredWidth: 64
                             Layout.preferredHeight: 64
                             Accessible.ignored: true
