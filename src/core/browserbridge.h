@@ -30,8 +30,11 @@ class BrowserBridge : public QObject
     QML_NAMED_ELEMENT(Bridge)
     QML_SINGLETON
 
-    // Built with Qt WebSockets and listening.
+    // Built with Qt WebSockets (else the extension can't connect at all).
+    Q_PROPERTY(bool available READ available CONSTANT)
     Q_PROPERTY(bool listening READ listening NOTIFY listeningChanged)
+    // Another program holds the port.
+    Q_PROPERTY(bool portBusy READ portBusy NOTIFY listeningChanged)
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY enabledChanged)
     Q_PROPERTY(int port READ port CONSTANT)
     // Paired browsers connected right now ("Brave", "Firefox"…).
@@ -67,7 +70,9 @@ public:
     static BrowserBridge *instance() { return s_instance; }
     static BrowserBridge *create(QQmlEngine *, QJSEngine *);
 
+    static bool available();
     bool listening() const;
+    bool portBusy() const { return m_portBusy; }
     bool enabled() const { return m_enabled; }
     void setEnabled(bool on);
     int port() const { return m_port; }
@@ -118,6 +123,7 @@ private:
     void start();
     void stop();
     bool m_active = false;
+    bool m_portBusy = false;
     void onConnection();
     void onMessage(QWebSocket *socket, const QString &text);
     void onGone(QWebSocket *socket);

@@ -441,20 +441,21 @@ Dialog {
                             Layout.preferredWidth: 8
                             Layout.preferredHeight: 8
                             radius: 4
-                            color: Bridge.connected ? Theme.ok : Bridge.listening ? Theme.wait : Theme.disabled
+                            color: Bridge.connected ? Theme.ok : Bridge.available && !Bridge.portBusy ? Theme.wait : Theme.danger
                         }
                         Label {
                             Layout.fillWidth: true
                             wrapMode: Text.Wrap
                             color: Theme.text
-                            text: !Bridge.listening ? qsTr("Can't wait for the extension: port %1 is taken by another program.").arg(Bridge.port)
+                            text: !Bridge.available ? qsTr("This copy of the app was built without Qt WebSockets: the extension can't connect.")
+                                : Bridge.portBusy ? qsTr("Can't wait for the extension: port %1 is taken by another program.").arg(Bridge.port)
                                 : Bridge.connected ? qsTr("Connected: %1").arg(Bridge.browsers.join(", "))
                                 : Bridge.pairedCount > 0 ? qsTr("Waiting for the browser (paired before)")
                                 : qsTr("Waiting for the extension")
                         }
                     }
                     SettingRow {
-                        visible: Bridge.enabled && Bridge.listening
+                        visible: Bridge.enabled && Bridge.available && !Bridge.portBusy
                         label: qsTr("Pairing code")
                         help: qsTr("Type it in the extension's window (its icon in the browser's toolbar). Each code pairs one browser and changes every 10 minutes.")
                         Label {

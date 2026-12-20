@@ -160,6 +160,15 @@ BrowserBridge::~BrowserBridge()
         s_instance = nullptr;
 }
 
+bool BrowserBridge::available()
+{
+#ifdef HAVE_WEBSOCKETS
+    return true;
+#else
+    return false;
+#endif
+}
+
 bool BrowserBridge::listening() const
 {
 #ifdef HAVE_WEBSOCKETS
@@ -413,7 +422,8 @@ void BrowserBridge::start()
         auth->setAllowed(allowedOrigin(auth->origin()));
     });
     connect(m_server, &QWebSocketServer::newConnection, this, &BrowserBridge::onConnection);
-    if (!m_server->listen(QHostAddress::LocalHost, m_port))
+    m_portBusy = !m_server->listen(QHostAddress::LocalHost, m_port);
+    if (m_portBusy)
         qWarning("Browser extension bridge: can't listen on 127.0.0.1:%d (%s)", int(m_port), qPrintable(m_server->errorString()));
     else
         m_port = m_server->serverPort();
@@ -436,6 +446,7 @@ void BrowserBridge::stop()
     m_server->close();
     m_server->deleteLater();
     m_server = nullptr;
+    m_portBusy = false;
     emit listeningChanged();
     emit browsersChanged();
     if (hadTabs)
