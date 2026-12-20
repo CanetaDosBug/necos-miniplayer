@@ -276,8 +276,14 @@ if(WIN32)
     install(DIRECTORY extension/ DESTINATION extension)
 else()
     install(TARGETS necos-miniplayer RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-    configure_file(data/necos-miniplayer.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/necos-miniplayer.desktop @ONLY)
-    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/necos-miniplayer.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    # The launcher names the installed program by its full path: written when installing, so a
+    # different prefix then (`cmake --install build --prefix ~/.local`) is followed too.
+    install(CODE "
+        set(CMAKE_INSTALL_FULL_BINDIR \"\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}\")
+        configure_file(\"${CMAKE_CURRENT_SOURCE_DIR}/data/necos-miniplayer.desktop.in\"
+                       \"${CMAKE_CURRENT_BINARY_DIR}/install/necos-miniplayer.desktop\" @ONLY)
+    ")
+    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/install/necos-miniplayer.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
     foreach(_s IN LISTS NECO_ICON_SIZES)
         install(FILES data/icons/necos-miniplayer-${_s}.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${_s}x${_s}/apps
                 RENAME necos-miniplayer.png)
