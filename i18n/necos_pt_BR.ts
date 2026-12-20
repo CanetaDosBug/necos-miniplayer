@@ -314,6 +314,13 @@
     </message>
 </context>
 <context>
+    <name>BrowserBridge</name>
+    <message>
+        <source>Browser</source>
+        <translation>Navegador</translation>
+    </message>
+</context>
+<context>
     <name>ColorField</name>
     <message>
         <source>Pick a color</source>
@@ -3295,6 +3302,30 @@
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
+    <message>
+        <source>This site doesn&apos;t let the extension reach its %1 button</source>
+        <translation>Este site não deixa a extensão alcançar o botão de %1</translation>
+    </message>
+    <message>
+        <source>shuffle</source>
+        <translation>aleatório</translation>
+    </message>
+    <message>
+        <source>repeat</source>
+        <translation>repetir</translation>
+    </message>
+    <message>
+        <source>Browsers keep shuffle and repeat to themselves: install the browser extension (Settings → Music)</source>
+        <translation>Navegadores não deixam outros apps mexerem no aleatório e no repetir: instale a extensão do navegador (Configurações → Música)</translation>
+    </message>
+    <message>
+        <source>%1 doesn&apos;t let other apps change this</source>
+        <translation>%1 não deixa outros apps mudarem isso</translation>
+    </message>
+    <message>
+        <source>This app</source>
+        <translation>Este app</translation>
+    </message>
 </context>
 <context>
     <name>OverlayController</name>
@@ -5537,6 +5568,82 @@
     <message>
         <source>Apps show up here as soon as they play something.</source>
         <translation>Os apps aparecem aqui assim que tocam alguma coisa.</translation>
+    </message>
+    <message>
+        <source>Browser extension</source>
+        <translation>Extensão do navegador</translation>
+    </message>
+    <message>
+        <source>Browsers don&apos;t let other apps use their shuffle, repeat or ♥. With the extension, the player&apos;s buttons press the site&apos;s own (Spotify, YouTube Music, YouTube, SoundCloud…), with the account you&apos;re signed in to there, and the sites take your player&apos;s colors.</source>
+        <translation>Navegadores não deixam outros apps usarem o aleatório, o repetir nem o ♥ deles. Com a extensão, os botões do player apertam os do próprio site (Spotify, YouTube Music, YouTube, SoundCloud…), com a conta em que você já entrou lá, e os sites ganham as cores do seu player.</translation>
+    </message>
+    <message>
+        <source>Connect to the browser extension</source>
+        <translation>Conectar à extensão do navegador</translation>
+    </message>
+    <message>
+        <source>The extension talks to the app on this computer only (127.0.0.1, port %1), never over the internet. Only browser extensions can connect, and only after pairing once with the code below.</source>
+        <translation>A extensão só conversa com o app neste computador (127.0.0.1, porta %1), nunca pela internet. Só extensões de navegador conseguem se conectar, e só depois de parear uma vez com o código abaixo.</translation>
+    </message>
+    <message>
+        <source>This copy of the app was built without Qt WebSockets: the extension can&apos;t connect.</source>
+        <translation>Esta cópia do app foi compilada sem o Qt WebSockets: a extensão não consegue se conectar.</translation>
+    </message>
+    <message>
+        <source>Can&apos;t wait for the extension: port %1 is taken by another program.</source>
+        <translation>Não dá pra esperar a extensão: a porta %1 está sendo usada por outro programa.</translation>
+    </message>
+    <message>
+        <source>Connected: %1</source>
+        <translation>Conectado: %1</translation>
+    </message>
+    <message>
+        <source>Waiting for the browser (paired before)</source>
+        <translation>Esperando o navegador (já pareado antes)</translation>
+    </message>
+    <message>
+        <source>Waiting for the extension</source>
+        <translation>Esperando a extensão</translation>
+    </message>
+    <message>
+        <source>Pairing code</source>
+        <translation>Código de pareamento</translation>
+    </message>
+    <message>
+        <source>Type it in the extension&apos;s window (its icon in the browser&apos;s toolbar). Each code pairs one browser and changes every 10 minutes.</source>
+        <translation>Digite na janelinha da extensão (o ícone dela na barra do navegador). Cada código pareia um navegador e muda a cada 10 minutos.</translation>
+    </message>
+    <message>
+        <source>Pairing code %1</source>
+        <translation>Código de pareamento %1</translation>
+    </message>
+    <message>
+        <source>New code</source>
+        <translation>Novo código</translation>
+    </message>
+    <message>
+        <source>Paint music sites like my player</source>
+        <translation>Pintar os sites de música como o meu player</translation>
+    </message>
+    <message>
+        <source>Spotify and YouTube Music take the colors, corners and font of the player you use, and follow the album colors when the player does. The extension&apos;s window can turn it off in one browser.</source>
+        <translation>O Spotify e o YouTube Music ganham as cores, os cantos e a fonte do player que você usa, e seguem as cores do álbum quando o player segue. A janelinha da extensão desliga isso num navegador só.</translation>
+    </message>
+    <message>
+        <source>To install it: open the browser&apos;s extensions page, turn on developer mode and load the extension folder.</source>
+        <translation>Pra instalar: abra a página de extensões do navegador, ligue o modo de desenvolvedor e carregue a pasta da extensão.</translation>
+    </message>
+    <message>
+        <source>The extension&apos;s folder wasn&apos;t found next to the app: see the README.</source>
+        <translation>A pasta da extensão não foi encontrada junto do app: veja o README.</translation>
+    </message>
+    <message>
+        <source>Extension folder</source>
+        <translation>Pasta da extensão</translation>
+    </message>
+    <message>
+        <source>Forget browsers</source>
+        <translation>Esquecer navegadores</translation>
     </message>
     <message>
         <source>If the lyrics always run ahead of the singing (or behind it), move them here. A single song can be fixed from the player&apos;s menu: This song → Lyrics.</source>
