@@ -1,0 +1,140 @@
+#pragma once
+
+#include "mediabackend.h"
+
+#include <QHash>
+#include <QJsonObject>
+#include <QObject>
+#include <QPointer>
+#include <QStringList>
+#include <QTimer>
+#include <QtQml/qqmlregistration.h>
+#include <optional>
+
+class QJSEngine;
+class QQmlEngine;
+class QWebSocket;
+class QWebSocketServer;
+
+// The bridge to the browser extension: a WebSocket on 127.0.0.1 that only browser extensions
+// reach. Browsers tell the system (MPRIS, SMTC) what plays, but not shuffle, repeat or the ♥:
+// the extension, inside the music site's tab, reads those from the page and presses the page's
+// own buttons, with the account the person is already signed in with. It also paints the site
+// with the colors of the player.
+//
+// Only extensions get in (the Origin is checked: a web page can't pretend to be one), and only
+// after pairing once with a code shown in Settings: then they present a token kept by both.
+class BrowserBridge : public QObject
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(Bridge)
+    QML_SINGLETON
+
+    // Built with Qt WebSockets and listening.
+    Q_PROPERTY(bool listening READ listening NOTIFY listeningChanged)
+    Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY enabledChanged)
+    Q_PROPERTY(int port READ port CONSTANT)
+    // Paired browsers connected right now ("Brave", "Firefox"…).
+    Q_PROPERTY(QStringList browsers READ browsers NOTIFY browsersChanged)
+    Q_PROPERTY(bool connected READ connected NOTIFY browsersChanged)
+    Q_PROPERTY(int pairedCount READ pairedCount NOTIFY pairedChanged)
+    // The code an extension types once to pair (changes after use, and every 10 minutes).
+    Q_PROPERTY(QString pairingCode READ pairingCode NOTIFY pairingCodeChanged)
+    // Paint the music sites with the player's colors.
+    Q_PROPERTY(bool themeSites READ themeSites WRITE setThemeSites NOTIFY themeSitesChanged)
+    // Where the extension's files are (to load it unpacked), "" when not found.
+    Q_PROPERTY(QString extensionFolder READ extensionFolder CONSTANT)
+
+public:
+    static constexpr quint16 kDefaultPort = 47811;
+
+    // What a tab says about what it plays (unknown flags are empty).
+    struct Tab {
+        QString key;  // "<socket>/<tab id>"
+        QString site; // "spotify", "ytmusic"…
+        QString title, artist, album, art;
+        bool playing = false;
+        qint64 updatedAt = 0;
+        std::optional<bool> shuffle;
+        QString repeat; // None / Playlist / Track, "" = the site has no repeat
+        std::optional<bool> liked;
+    };
+
+    // No default argument for `parent` on purpose (see MediaController).
+    // `port`: -1 = the one in the settings (47811 unless changed), 0 = any free one (tests).
+    explicit BrowserBridge(QObject *parent, int port = -1);
+    ~BrowserBridge() override;
+    static BrowserBridge *instance() { return s_instance; }
+    static BrowserBridge *create(QQmlEngine *, QJSEngine *);
+
+    bool listening() const;
+    bool enabled() const { return m_enabled; }
+    void setEnabled(bool on);
+    int port() const { return m_port; }
+    QStringList browsers() const;
+    bool connected() const { return !browsers().isEmpty(); }
+    int pairedCount() const;
+    QString pairingCode() const { return m_code; }
+    bool themeSites() const { return m_themeSites; }
+    void setThemeSites(bool on);
+    QString extensionFolder() const;
+
+    // Starts listening (when on). Pictures of the app (--render, --snapshot) never do.
+    void activate();
+
+    Q_INVOKABLE void newPairingCode();
+    Q_INVOKABLE void forgetBrowsers();
+    Q_INVOKABLE void openExtensionFolder() const;
+
+    // The tab playing this song (matched by title, and artist when both tell), or nullptr.
+    const Tab *match(const TrackInfo &track) const;
+    // shuffle: value = on/off; repeat: None/Playlist/Track; like: true/false.
+    void command(const QString &tabKey, const QString &action, const QVariant &value);
+    // The player's look for the sites ({} = nothing to paint).
+    void setTheme(const QJsonObject &theme);
+    QJsonObject theme() const { return m_theme; }
+    // Colors, corners and font of a player (.neco JSON), for the sites. `autoColors` resolves
+    // "auto:main" and friends (the album colors): {main, second, dark, light, text}.
+    static QJsonObject themeFromSkin(const QJsonObject &skin, const QHash<QString, QString> &autoColors = {});
+
+signals:
+    void listeningChanged();
+    void enabledChanged();
+    void browsersChanged();
+    void pairedChanged();
+    void pairingCodeChanged();
+    void themeSitesChanged();
+    // A tab's song or flags changed, or a tab went away.
+    void tabsChanged();
+
+private:
+    struct Client {
+        QPointer<QWebSocket> socket;
+        QString browser;
+        bool paired = false;
+        int failedCodes = 0;
+    };
+
+    void start();
+    void stop();
+    bool m_active = false;
+    void onConnection();
+    void onMessage(QWebSocket *socket, const QString &text);
+    void onGone(QWebSocket *socket);
+    void send(QWebSocket *socket, const QJsonObject &msg) const;
+    void sendTheme(QWebSocket *socket) const;
+    bool tokenKnown(const QString &token) const;
+    QString issueToken(const QString &browser);
+    void updateTab(QWebSocket *socket, const QJsonObject &msg);
+
+    static BrowserBridge *s_instance;
+    QWebSocketServer *m_server = nullptr;
+    quint16 m_port = kDefaultPort;
+    bool m_enabled = true;
+    bool m_themeSites = true;
+    QHash<QWebSocket *, Client> m_clients;
+    QHash<QString, Tab> m_tabs;
+    QString m_code;
+    QTimer m_codeTimer;
+    QJsonObject m_theme;
+};

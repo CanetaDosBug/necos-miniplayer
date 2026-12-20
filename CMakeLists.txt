@@ -45,12 +45,24 @@ qt_add_library(necos_core STATIC
     src/core/updatechecker.h src/core/updatechecker.cpp
     src/core/necopack.h src/core/necopack.cpp
     src/core/singleinstance.h src/core/singleinstance.cpp
+    src/core/browserbridge.h src/core/browserbridge.cpp
 )
 configure_file(src/core/buildconfig.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/buildconfig.h @ONLY)
 target_include_directories(necos_core PUBLIC src/core ${CMAKE_CURRENT_BINARY_DIR}/generated)
 target_compile_definitions(necos_core PUBLIC PROJECT_VERSION="${PROJECT_VERSION}")
 target_link_libraries(necos_core PUBLIC
     Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Svg Qt6::Network)
+# The browser extension talks to the app over a WebSocket on 127.0.0.1 (shuffle, repeat and the
+# ♥ in music sites, and the sites painted like the player). Without Qt WebSockets it is left out.
+find_package(Qt6 QUIET COMPONENTS WebSockets)
+if(Qt6WebSockets_FOUND)
+    target_link_libraries(necos_core PUBLIC Qt6::WebSockets)
+    target_compile_definitions(necos_core PUBLIC HAVE_WEBSOCKETS)
+else()
+    message(WARNING "Qt WebSockets not found: the browser extension won't be able to connect")
+endif()
+# Running from the build folder, the app finds the extension's files in the sources.
+target_compile_definitions(necos_core PRIVATE NECO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 
 set(QML_SOURCES
     qml/Main.qml
@@ -261,6 +273,7 @@ endif()
 include(GNUInstallDirs)
 if(WIN32)
     install(TARGETS necos-miniplayer RUNTIME DESTINATION .)
+    install(DIRECTORY extension/ DESTINATION extension)
 else()
     install(TARGETS necos-miniplayer RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     configure_file(data/necos-miniplayer.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/necos-miniplayer.desktop @ONLY)
@@ -269,6 +282,7 @@ else()
         install(FILES data/icons/necos-miniplayer-${_s}.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${_s}x${_s}/apps
                 RENAME necos-miniplayer.png)
     endforeach()
+    install(DIRECTORY extension/ DESTINATION ${CMAKE_INSTALL_DATADIR}/necos-miniplayer/extension)
     install(FILES data/necos-miniplayer-mime.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/mime/packages RENAME necos-miniplayer.xml)
     install(FILES data/necos-miniplayer.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo RENAME io.github.necos_miniplayer.metainfo.xml OPTIONAL)
 endif()
@@ -288,6 +302,9 @@ if(NECO_BUILD_TESTS)
         set(NECO_TEST_LAUNCHER ${DBUS_RUN_SESSION} --)
     endif()
     set(NECO_TESTS skins audio overlay liked features)
+    if(Qt6WebSockets_FOUND)
+        list(APPEND NECO_TESTS bridge) # the browser extension's WebSocket
+    endif()
     if(UNIX AND NOT APPLE)
         list(APPEND NECO_TESTS media) # fake MPRIS players on D-Bus
     endif()
@@ -296,6 +313,13 @@ if(NECO_BUILD_TESTS)
         target_link_libraries(tst_${_t} PRIVATE necos_core necos_coreplugin Qt6::Test)
         add_test(NAME ${_t} COMMAND ${NECO_TEST_LAUNCHER} $<TARGET_FILE:tst_${_t}>)
         set_tests_properties(${_t} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1;NECO_TEST_DATA=${CMAKE_CURRENT_SOURCE_DIR}/tests/data")
+    endforeach()
+
+    # These share the liked-songs file of the test data folder: one at a time.
+    foreach(_t IN ITEMS liked media bridge)
+        if(_t IN_LIST NECO_TESTS)
+            set_tests_properties(${_t} PROPERTIES RESOURCE_LOCK liked-songs)
+        endif()
     endforeach()
 
     # The same overlay tests on a virtual two-monitor layout (dragging between monitors).

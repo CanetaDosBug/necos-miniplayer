@@ -19,6 +19,8 @@ public:
     // "org.mpris.MediaPlayer2.brave.instance2" → "brave"; Windows "Spotify.exe" → "spotify".
     static QString appKey(const QString &playerId);
     static Rule defaultRule(const QString &appKey);
+    // Chrome, Firefox, Brave, Edge…: one media player for every tab.
+    static bool isBrowser(const QString &appKey);
     static bool looksLikeMusic(const TrackInfo &track);
     static QString ruleName(Rule r);
     static Rule ruleFromName(const QString &name, Rule fallback);

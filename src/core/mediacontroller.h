@@ -19,6 +19,7 @@ class QNetworkAccessManager;
 class QNetworkReply;
 class QQmlEngine;
 class AppVolume;
+class BrowserBridge;
 class LikedSongs;
 class SystemVolume;
 
@@ -55,6 +56,12 @@ class MediaController : public QObject
     Q_PROPERTY(QString loopStatus READ loopStatus NOTIFY statusChanged)
     Q_PROPERTY(double volume READ volume NOTIFY statusChanged)
     Q_PROPERTY(bool canSeek READ canSeek NOTIFY statusChanged)
+    // Shuffle and repeat reach the music app (browsers only take them through the extension).
+    Q_PROPERTY(bool canShuffle READ canShuffle NOTIFY statusChanged)
+    Q_PROPERTY(bool canLoop READ canLoop NOTIFY statusChanged)
+    // The music plays in a browser that the extension doesn't reach (yet): it would add shuffle,
+    // repeat and the site's own ♥.
+    Q_PROPERTY(bool needsExtension READ needsExtension NOTIFY statusChanged)
     // How fast the song plays (1 = normal): the lyrics time their next change with it.
     Q_PROPERTY(double rate READ rate NOTIFY statusChanged)
 
@@ -75,6 +82,8 @@ class MediaController : public QObject
 
     // ♥: the current song is in your liked songs; the whole list.
     Q_PROPERTY(bool liked READ liked NOTIFY likedChanged)
+    // The ♥ also likes the song in the music site's own account (through the extension).
+    Q_PROPERTY(bool likesInApp READ likesInApp NOTIFY likedChanged)
     // Sleep timer: minutes left before the music pauses by itself (0 = off).
     Q_PROPERTY(int sleepMinutes READ sleepMinutes NOTIFY sleepChanged)
     Q_PROPERTY(QVariantList likedSongs READ likedSongs NOTIFY likedChanged)
@@ -117,6 +126,12 @@ public:
     double volume() const;
     bool canSeek() const;
     double rate() const;
+    bool canShuffle() const;
+    bool canLoop() const;
+    bool needsExtension() const;
+    bool likesInApp() const;
+    // Shuffle, repeat and the ♥ of browser tabs go through the extension's bridge.
+    void setBridge(BrowserBridge *bridge);
 
     QColor coverColor() const { return m_palette.main; }
     QColor coverColor2() const { return m_palette.second; }
@@ -232,6 +247,7 @@ private:
     SystemVolume *m_systemVolume = nullptr;
     AppVolume *m_appVolume = nullptr;
     LikedSongs *m_liked = nullptr;
+    BrowserBridge *m_bridge = nullptr;
     SourceFilter m_filter;
     bool m_filterSources = true;
     QHash<QString, Player> m_players;

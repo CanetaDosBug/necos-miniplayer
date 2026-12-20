@@ -20,6 +20,9 @@ struct PlayerFlags {
     double volume = 1.0;
     bool canSeek = false;
     double rate = 1.0;
+    // The player takes shuffle / repeat from other programs (browsers don't: see BrowserBridge).
+    bool canShuffle = false;
+    bool canLoop = false;
 };
 
 // Platform backend. All signals are emitted on the GUI thread.

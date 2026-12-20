@@ -1,5 +1,6 @@
 #include "mediacontroller.h"
 #include "appvolume.h"
+#include "browserbridge.h"
 #include "likedsongs.h"
 #include "systemvolume.h"
 
@@ -293,8 +294,80 @@ qint64 MediaController::position() const
 }
 
 bool MediaController::playing() const { return cur() && cur()->shownStatus() == QLatin1String("Playing"); }
-bool MediaController::shuffle() const { return cur() && cur()->flags.shuffle; }
-QString MediaController::loopStatus() const { return cur() ? cur()->flags.loop : QStringLiteral("None"); }
+// The browser tab playing the active song, when the extension reaches it.
+static const BrowserBridge::Tab *bridgeTab(const BrowserBridge *bridge, const QString &id, const TrackInfo &track)
+{
+    if (!bridge || !SourceFilter::isBrowser(SourceFilter::appKey(id)))
+        return nullptr;
+    return bridge->match(track);
+}
+
+bool MediaController::shuffle() const
+{
+    const Player *p = cur();
+    if (!p)
+        return false;
+    if (const auto *t = bridgeTab(m_bridge, m_active, p->shownTrack()); t && t->shuffle)
+        return *t->shuffle;
+    return p->flags.shuffle;
+}
+
+QString MediaController::loopStatus() const
+{
+    const Player *p = cur();
+    if (!p)
+        return QStringLiteral("None");
+    if (const auto *t = bridgeTab(m_bridge, m_active, p->shownTrack()); t && !t->repeat.isEmpty())
+        return t->repeat;
+    return p->flags.loop;
+}
+
+bool MediaController::canShuffle() const
+{
+    const Player *p = cur();
+    if (!p)
+        return false;
+    const auto *t = bridgeTab(m_bridge, m_active, p->shownTrack());
+    return (t && t->shuffle) || p->flags.canShuffle;
+}
+
+bool MediaController::canLoop() const
+{
+    const Player *p = cur();
+    if (!p)
+        return false;
+    const auto *t = bridgeTab(m_bridge, m_active, p->shownTrack());
+    return (t && !t->repeat.isEmpty()) || p->flags.canLoop;
+}
+
+bool MediaController::needsExtension() const
+{
+    const Player *p = cur();
+    return p && SourceFilter::isBrowser(SourceFilter::appKey(m_active)) && !bridgeTab(m_bridge, m_active, p->shownTrack());
+}
+
+bool MediaController::likesInApp() const
+{
+    const Player *p = cur();
+    const auto *t = p ? bridgeTab(m_bridge, m_active, p->shownTrack()) : nullptr;
+    return t && t->liked;
+}
+
+void MediaController::setBridge(BrowserBridge *bridge)
+{
+    if (m_bridge)
+        m_bridge->disconnect(this);
+    m_bridge = bridge;
+    if (!bridge)
+        return;
+    connect(bridge, &QObject::destroyed, this, [this] { m_bridge = nullptr; });
+    connect(bridge, &BrowserBridge::tabsChanged, this, [this] {
+        if (cur()) {
+            emit statusChanged();
+            emit likedChanged();
+        }
+    });
+}
 double MediaController::volume() const { return cur() ? cur()->flags.volume : 1.0; }
 bool MediaController::canSeek() const { return cur() && !cur()->holding && cur()->flags.canSeek; }
 double MediaController::rate() const { return cur() ? cur()->flags.rate : 1.0; }
@@ -335,17 +408,27 @@ void MediaController::seekBy(qint64 deltaMs) { seek(position() + deltaMs); }
 
 void MediaController::toggleShuffle()
 {
-    if (m_backend && cur())
+    const Player *p = cur();
+    if (!p)
+        return;
+    if (const auto *t = bridgeTab(m_bridge, m_active, p->shownTrack()); t && t->shuffle)
+        m_bridge->command(t->key, QStringLiteral("shuffle"), !*t->shuffle);
+    else if (m_backend && p->flags.canShuffle)
         m_backend->setShuffle(m_active, !shuffle());
 }
 
 void MediaController::cycleLoop()
 {
-    if (!m_backend || !cur())
+    const Player *p = cur();
+    if (!p)
         return;
     const auto l = loopStatus();
-    m_backend->setLoop(m_active, l == QLatin1String("None") ? QStringLiteral("Playlist")
-                               : l == QLatin1String("Playlist") ? QStringLiteral("Track") : QStringLiteral("None"));
+    const QString next = l == QLatin1String("None") ? QStringLiteral("Playlist")
+                       : l == QLatin1String("Playlist") ? QStringLiteral("Track") : QStringLiteral("None");
+    if (const auto *t = bridgeTab(m_bridge, m_active, p->shownTrack()); t && !t->repeat.isEmpty())
+        m_bridge->command(t->key, QStringLiteral("repeat"), next);
+    else if (m_backend && p->flags.canLoop)
+        m_backend->setLoop(m_active, next);
 }
 
 void MediaController::setVolume(double v)
@@ -765,15 +848,32 @@ void MediaController::searchSong(const QString &site) const
 bool MediaController::liked() const
 {
     const Player *p = cur();
-    return p && !m_demoMode && m_liked->contains(p->shownTrack().title, p->shownTrack().artist);
+    if (!p || m_demoMode)
+        return false;
+    // The site's own ♥ when the extension reads it: what the account really has.
+    if (const auto *t = bridgeTab(m_bridge, m_active, p->shownTrack()); t && t->liked)
+        return *t->liked;
+    return m_liked->contains(p->shownTrack().title, p->shownTrack().artist);
 }
 
 QVariantList MediaController::likedSongs() const { return m_liked->list(); }
 
 void MediaController::toggleLike()
 {
-    if (const Player *p = cur(); p && !m_demoMode)
-        m_liked->toggle(p->shownTrack(), p->identity);
+    const Player *p = cur();
+    if (!p || m_demoMode)
+        return;
+    const TrackInfo &track = p->shownTrack();
+    if (const auto *t = bridgeTab(m_bridge, m_active, track); t && t->liked) {
+        // Liked on the site, with the account already signed in there; the list here follows,
+        // so Liked songs keeps every song liked from the player, wherever it played.
+        const bool want = !*t->liked;
+        m_bridge->command(t->key, QStringLiteral("like"), want);
+        if (want != m_liked->contains(track.title, track.artist))
+            m_liked->toggle(track, p->identity);
+        return;
+    }
+    m_liked->toggle(track, p->identity);
 }
 
 void MediaController::removeLiked(int index) { m_liked->remove(index); }

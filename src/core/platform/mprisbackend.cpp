@@ -235,9 +235,11 @@ private:
                 flagsTouched = true;
             } else if (k == QLatin1String("Shuffle")) {
                 flags.shuffle = v.toBool();
+                flags.canShuffle = true; // players without shuffle (browsers) leave the property out
                 flagsTouched = true;
             } else if (k == QLatin1String("LoopStatus")) {
                 flags.loop = v.toString();
+                flags.canLoop = true;
                 flagsTouched = true;
             } else if (k == QLatin1String("Volume")) {
                 flags.volume = v.toDouble();

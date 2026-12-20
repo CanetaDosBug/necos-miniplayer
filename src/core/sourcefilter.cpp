@@ -33,6 +33,14 @@ const QStringList kVideoHosts = {
     QStringLiteral("vimeo.com"), QStringLiteral("dailymotion.com"), QStringLiteral("kick.com"),
 };
 
+const QStringList kBrowsers = {
+    QStringLiteral("chrome"), QStringLiteral("chromium"), QStringLiteral("brave"), QStringLiteral("firefox"),
+    QStringLiteral("msedge"), QStringLiteral("vivaldi"), QStringLiteral("opera"), QStringLiteral("librewolf"),
+    QStringLiteral("waterfox"), QStringLiteral("floorp"), QStringLiteral("zen"), QStringLiteral("thorium"),
+    QStringLiteral("yandex"), QStringLiteral("arc"), QStringLiteral("epiphany"), QStringLiteral("falkon"),
+    QStringLiteral("qutebrowser"), QStringLiteral("helium"),
+};
+
 bool hostIn(const QString &host, const QStringList &list)
 {
     for (const auto &h : list) {
@@ -87,6 +95,11 @@ SourceFilter::Rule SourceFilter::defaultRule(const QString &appKey)
 {
     // Unknown apps and browsers: only when it looks like music. Music apps: always.
     return kMusicApps.contains(appKey) ? Always : MusicOnly;
+}
+
+bool SourceFilter::isBrowser(const QString &appKey)
+{
+    return kBrowsers.contains(appKey) || appKey.startsWith(QLatin1String("chrome")) || appKey.startsWith(QLatin1String("firefox"));
 }
 
 bool SourceFilter::looksLikeMusic(const TrackInfo &t)

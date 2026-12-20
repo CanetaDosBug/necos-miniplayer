@@ -1,6 +1,7 @@
 #include "appinfo.h"
 #include "audioanalyzer.h"
 #include "autoswitch.h"
+#include "browserbridge.h"
 #include "localization.h"
 #include "lyrics.h"
 #include "mediacontroller.h"
@@ -19,6 +20,8 @@
 #include <QFileInfo>
 #include <QFontDatabase>
 #include <QIcon>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QImage>
 #include <QLocalServer>
 #include <QLocalSocket>
@@ -242,6 +245,8 @@ int main(int argc, char *argv[])
     StreamShare streaming(nullptr);
     AutoSwitch autoSwitch(nullptr);
     UpdateChecker updates(nullptr);
+    BrowserBridge bridge(nullptr);
+    media.setBridge(&bridge);
     // Pictures (--render, --snapshot) may be taken next to the real player: they show these
     // settings but never act on them (no lookups, no now-playing files, no switching players).
     if (cli.isSet(renderOpt) || cli.isSet(snapshotOpt) || cli.isSet(diagnoseOpt)) {
@@ -387,6 +392,20 @@ int main(int argc, char *argv[])
     if (!cli.isSet(snapshotOpt)) {
         overlay.initTray();
         updates.start();
+        // The music sites take the look of the player you use (and its album colors).
+        auto paintSites = [&bridge, &skins, &media] {
+            const QJsonObject skin = QJsonDocument::fromJson(skins.loadSkin(skins.activeSkinId()).toUtf8()).object();
+            const QHash<QString, QString> album = {
+                {QStringLiteral("main"), media.coverColor().name()}, {QStringLiteral("second"), media.coverColor2().name()},
+                {QStringLiteral("dark"), media.coverDark().name()}, {QStringLiteral("light"), media.coverLight().name()},
+                {QStringLiteral("text"), media.coverText().name()}};
+            bridge.setTheme(BrowserBridge::themeFromSkin(skin, album));
+        };
+        QObject::connect(&skins, &SkinManager::activeSkinIdChanged, &bridge, paintSites);
+        QObject::connect(&skins, &SkinManager::skinsChanged, &bridge, paintSites);
+        QObject::connect(&media, &MediaController::paletteChanged, &bridge, paintSites);
+        paintSites();
+        bridge.activate();
     }
     overlay.initGlobalShortcut();
     root->setProperty("ready", true);

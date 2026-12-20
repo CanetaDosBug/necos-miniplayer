@@ -236,7 +236,10 @@ private:
             }
             if (const auto rate = info.PlaybackRate())
                 flags.rate = rate.Value() > 0 ? rate.Value() : 1.0;
-            flags.canSeek = info.Controls().IsPlaybackPositionEnabled();
+            const auto controls = info.Controls();
+            flags.canSeek = controls.IsPlaybackPositionEnabled();
+            flags.canShuffle = controls.IsShuffleEnabled();
+            flags.canLoop = controls.IsRepeatEnabled();
             emit statusChanged(id, status);
             emit flagsChanged(id, flags);
         } catch (const winrt::hresult_error &) {
