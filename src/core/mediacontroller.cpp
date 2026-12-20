@@ -17,6 +17,9 @@
 
 MediaController *MediaController::s_instance = nullptr;
 
+// A browser tab reported by the extension (its app, for the source rules, is the browser).
+static bool isTab(const QString &id) { return id.startsWith(QLatin1String("neco-tab:")); }
+
 MediaController *MediaController::create(QQmlEngine *, QJSEngine *)
 {
     if (!s_instance)
@@ -38,8 +41,8 @@ MediaController::MediaController(QObject *parent, MediaBackend *backend)
     connect(&m_tick, &QTimer::timeout, this, &MediaController::positionChanged);
     m_poll.setInterval(1000);
     connect(&m_poll, &QTimer::timeout, this, [this] {
-        if (m_backend && !m_active.isEmpty())
-            m_backend->refreshPosition(m_active);
+        if (auto *b = backendFor(m_active))
+            b->refreshPosition(m_active);
     });
     connect(this, &MediaController::metadataChanged, this, &MediaController::updatePalette);
 
@@ -54,10 +57,17 @@ MediaController::MediaController(QObject *parent, MediaBackend *backend)
     connect(m_liked, &LikedSongs::changed, this, &MediaController::likedChanged);
     connect(this, &MediaController::metadataChanged, this, &MediaController::likedChanged);
 
-    m_backend = backend ? backend : createMediaBackend(this);
-    if (m_backend && !m_backend->parent())
-        m_backend->setParent(this);
-    connectBackend();
+    addBackend(backend ? backend : createMediaBackend(this));
+}
+
+void MediaController::addBackend(MediaBackend *backend)
+{
+    if (!backend || m_backends.contains(backend))
+        return;
+    if (!backend->parent())
+        backend->setParent(this);
+    m_backends << backend;
+    connectBackend(backend);
 }
 
 MediaController::~MediaController()
@@ -66,31 +76,32 @@ MediaController::~MediaController()
         s_instance = nullptr;
 }
 
-void MediaController::connectBackend()
+void MediaController::connectBackend(MediaBackend *backend)
 {
-    if (!m_backend)
-        return;
-    connect(m_backend, &MediaBackend::playerAdded, this, [this](const QString &id, const QString &identity) {
+    connect(backend, &MediaBackend::playerAdded, this, [this, backend](const QString &id, const QString &identity) {
+        m_owner.insert(id, backend);
         Player &p = m_players[id];
         if (p.identity.isEmpty())
             p.identity = identity;
-        m_filter.remember(SourceFilter::appKey(id), p.identity);
+        if (!isTab(id)) // "Spotify (Brave)" is a tab: the app's name stays "Brave"
+            m_filter.remember(SourceFilter::appKey(id), p.identity);
         emit playersChanged();
         emit sourcesChanged();
         chooseActive();
     });
-    connect(m_backend, &MediaBackend::playerRemoved, this, [this](const QString &id) {
+    connect(backend, &MediaBackend::playerRemoved, this, [this](const QString &id) {
+        m_owner.remove(id);
         if (m_players.remove(id)) {
             emit playersChanged();
             emit sourcesChanged();
             chooseActive();
         }
     });
-    connect(m_backend, &MediaBackend::processIdChanged, this, [this](const QString &id) {
+    connect(backend, &MediaBackend::processIdChanged, this, [this](const QString &id) {
         if (id == m_active)
             retargetAppVolume();
     });
-    connect(m_backend, &MediaBackend::identityChanged, this, [this](const QString &id, const QString &identity) {
+    connect(backend, &MediaBackend::identityChanged, this, [this](const QString &id, const QString &identity) {
         auto it = m_players.find(id);
         if (it == m_players.end() || it->identity == identity)
             return;
@@ -103,7 +114,7 @@ void MediaController::connectBackend()
             retargetAppVolume();
         }
     });
-    connect(m_backend, &MediaBackend::trackChanged, this, [this](const QString &id, const TrackInfo &track) {
+    connect(backend, &MediaBackend::trackChanged, this, [this](const QString &id, const TrackInfo &track) {
         auto it = m_players.find(id);
         if (it == m_players.end())
             return;
@@ -128,8 +139,8 @@ void MediaController::connectBackend()
             it->positionMs = 0;
             it->positionClock.restart();
             it->skewMs = 0;
-            if (m_backend)
-                m_backend->refreshPosition(id);
+            if (auto *b = backendFor(id))
+                b->refreshPosition(id);
         }
         const QString before = m_active;
         chooseActive(); // a browser tab switching from a song to a video may stop being allowed
@@ -140,7 +151,7 @@ void MediaController::connectBackend()
                 emit positionJumped();
         }
     });
-    connect(m_backend, &MediaBackend::statusChanged, this, [this](const QString &id, const QString &status) {
+    connect(backend, &MediaBackend::statusChanged, this, [this](const QString &id, const QString &status) {
         auto it = m_players.find(id);
         if (it == m_players.end())
             return;
@@ -158,7 +169,7 @@ void MediaController::connectBackend()
             emit positionChanged();
         }
     });
-    connect(m_backend, &MediaBackend::positionChanged, this, [this](const QString &id, qint64 ms) {
+    connect(backend, &MediaBackend::positionChanged, this, [this](const QString &id, qint64 ms) {
         auto it = m_players.find(id);
         if (it == m_players.end())
             return;
@@ -170,7 +181,7 @@ void MediaController::connectBackend()
             emit positionJumped();
         }
     });
-    connect(m_backend, &MediaBackend::positionReported, this, [this](const QString &id, qint64 ms, qint64 ageMs) {
+    connect(backend, &MediaBackend::positionReported, this, [this](const QString &id, qint64 ms, qint64 ageMs) {
         auto it = m_players.find(id);
         if (it == m_players.end())
             return;
@@ -193,7 +204,7 @@ void MediaController::connectBackend()
                 emit positionJumped();
         }
     });
-    connect(m_backend, &MediaBackend::flagsChanged, this, [this](const QString &id, const PlayerFlags &flags) {
+    connect(backend, &MediaBackend::flagsChanged, this, [this](const QString &id, const PlayerFlags &flags) {
         auto it = m_players.find(id);
         if (it == m_players.end())
             return;
@@ -294,64 +305,20 @@ qint64 MediaController::position() const
 }
 
 bool MediaController::playing() const { return cur() && cur()->shownStatus() == QLatin1String("Playing"); }
-// The browser tab playing the active song, when the extension reaches it.
-static const BrowserBridge::Tab *bridgeTab(const BrowserBridge *bridge, const QString &id, const TrackInfo &track)
-{
-    if (!bridge || !SourceFilter::isBrowser(SourceFilter::appKey(id)))
-        return nullptr;
-    return bridge->match(track);
-}
-
-bool MediaController::shuffle() const
-{
-    const Player *p = cur();
-    if (!p)
-        return false;
-    if (const auto *t = bridgeTab(m_bridge, m_active, p->shownTrack()); t && t->shuffle)
-        return *t->shuffle;
-    return p->flags.shuffle;
-}
-
-QString MediaController::loopStatus() const
-{
-    const Player *p = cur();
-    if (!p)
-        return QStringLiteral("None");
-    if (const auto *t = bridgeTab(m_bridge, m_active, p->shownTrack()); t && !t->repeat.isEmpty())
-        return t->repeat;
-    return p->flags.loop;
-}
-
-bool MediaController::canShuffle() const
-{
-    const Player *p = cur();
-    if (!p)
-        return false;
-    const auto *t = bridgeTab(m_bridge, m_active, p->shownTrack());
-    return (t && t->shuffle) || p->flags.canShuffle;
-}
-
-bool MediaController::canLoop() const
-{
-    const Player *p = cur();
-    if (!p)
-        return false;
-    const auto *t = bridgeTab(m_bridge, m_active, p->shownTrack());
-    return (t && !t->repeat.isEmpty()) || p->flags.canLoop;
-}
+bool MediaController::shuffle() const { return cur() && cur()->flags.shuffle; }
+QString MediaController::loopStatus() const { return cur() ? cur()->flags.loop : QStringLiteral("None"); }
+bool MediaController::canShuffle() const { return cur() && cur()->flags.canShuffle; }
+bool MediaController::canLoop() const { return cur() && cur()->flags.canLoop; }
+double MediaController::volume() const { return cur() ? cur()->flags.volume : 1.0; }
+bool MediaController::canSeek() const { return cur() && !cur()->holding && cur()->flags.canSeek; }
+double MediaController::rate() const { return cur() ? cur()->flags.rate : 1.0; }
 
 bool MediaController::needsExtension() const
 {
-    const Player *p = cur();
-    return p && SourceFilter::isBrowser(SourceFilter::appKey(m_active)) && !bridgeTab(m_bridge, m_active, p->shownTrack());
+    return cur() && !isTab(m_active) && SourceFilter::isBrowser(SourceFilter::appKey(m_active));
 }
 
-bool MediaController::likesInApp() const
-{
-    const Player *p = cur();
-    const auto *t = p ? bridgeTab(m_bridge, m_active, p->shownTrack()) : nullptr;
-    return t && t->liked;
-}
+bool MediaController::likesInApp() const { return cur() && cur()->flags.liked >= 0; }
 
 void MediaController::setBridge(BrowserBridge *bridge)
 {
@@ -360,43 +327,42 @@ void MediaController::setBridge(BrowserBridge *bridge)
     m_bridge = bridge;
     if (!bridge)
         return;
+    addBackend(bridge->backend());
     connect(bridge, &QObject::destroyed, this, [this] { m_bridge = nullptr; });
+    // A tab now plays what the browser's system player shows (or stopped): which one is shown
+    // may change.
     connect(bridge, &BrowserBridge::tabsChanged, this, [this] {
-        if (cur()) {
-            emit statusChanged();
-            emit likedChanged();
-        }
+        emit playersChanged();
+        chooseActive();
     });
 }
-double MediaController::volume() const { return cur() ? cur()->flags.volume : 1.0; }
-bool MediaController::canSeek() const { return cur() && !cur()->holding && cur()->flags.canSeek; }
-double MediaController::rate() const { return cur() ? cur()->flags.rate : 1.0; }
 
 void MediaController::playPause()
 {
-    if (m_backend && cur())
-        m_backend->playPause(m_active);
+    if (auto *b = cur() ? backendFor(m_active) : nullptr)
+        b->playPause(m_active);
 }
 
 void MediaController::next()
 {
-    if (m_backend && cur())
-        m_backend->next(m_active);
+    if (auto *b = cur() ? backendFor(m_active) : nullptr)
+        b->next(m_active);
 }
 
 void MediaController::previous()
 {
-    if (m_backend && cur())
-        m_backend->previous(m_active);
+    if (auto *b = cur() ? backendFor(m_active) : nullptr)
+        b->previous(m_active);
 }
 
 void MediaController::seek(qint64 ms)
 {
-    if (!m_backend || !cur())
+    auto *b = cur() ? backendFor(m_active) : nullptr;
+    if (!b)
         return;
     Player &p = m_players[m_active];
     ms = p.track.lengthMs > 0 ? qBound<qint64>(0, ms, p.track.lengthMs) : qMax<qint64>(0, ms);
-    m_backend->seek(m_active, ms, position(), p.track.trackId);
+    b->seek(m_active, ms, position(), p.track.trackId);
     p.positionMs = ms;
     p.positionClock.restart();
     p.skewMs = 0;
@@ -409,12 +375,8 @@ void MediaController::seekBy(qint64 deltaMs) { seek(position() + deltaMs); }
 void MediaController::toggleShuffle()
 {
     const Player *p = cur();
-    if (!p)
-        return;
-    if (const auto *t = bridgeTab(m_bridge, m_active, p->shownTrack()); t && t->shuffle)
-        m_bridge->command(t->key, QStringLiteral("shuffle"), !*t->shuffle);
-    else if (m_backend && p->flags.canShuffle)
-        m_backend->setShuffle(m_active, !shuffle());
+    if (auto *b = p && p->flags.canShuffle ? backendFor(m_active) : nullptr)
+        b->setShuffle(m_active, !shuffle());
 }
 
 void MediaController::cycleLoop()
@@ -425,22 +387,20 @@ void MediaController::cycleLoop()
     const auto l = loopStatus();
     const QString next = l == QLatin1String("None") ? QStringLiteral("Playlist")
                        : l == QLatin1String("Playlist") ? QStringLiteral("Track") : QStringLiteral("None");
-    if (const auto *t = bridgeTab(m_bridge, m_active, p->shownTrack()); t && !t->repeat.isEmpty())
-        m_bridge->command(t->key, QStringLiteral("repeat"), next);
-    else if (m_backend && p->flags.canLoop)
-        m_backend->setLoop(m_active, next);
+    if (auto *b = p->flags.canLoop ? backendFor(m_active) : nullptr)
+        b->setLoop(m_active, next);
 }
 
 void MediaController::setVolume(double v)
 {
-    if (m_backend && cur())
-        m_backend->setVolume(m_active, qBound(0.0, v, 1.0));
+    if (auto *b = cur() ? backendFor(m_active) : nullptr)
+        b->setVolume(m_active, qBound(0.0, v, 1.0));
 }
 
 void MediaController::raise()
 {
-    if (m_backend && cur())
-        m_backend->raise(m_active);
+    if (auto *b = cur() ? backendFor(m_active) : nullptr)
+        b->raise(m_active);
 }
 
 bool MediaController::passes(const QString &id, const TrackInfo &track) const
@@ -452,6 +412,9 @@ bool MediaController::allowed(const QString &id) const
 {
     const auto it = m_players.constFind(id);
     if (it == m_players.cend())
+        return false;
+    // The browser's system player playing what one of its tabs reports: the tab stands for it.
+    if (m_bridge && !isTab(id) && SourceFilter::isBrowser(SourceFilter::appKey(id)) && m_bridge->match(it->track))
         return false;
     return passes(id, it->track) || (it->holding && m_filter.rule(SourceFilter::appKey(id)) == SourceFilter::MusicOnly);
 }
@@ -714,7 +677,7 @@ QVariantList MediaController::sources() const
     QHash<QString, bool> present, showing;
     for (auto it = m_players.cbegin(); it != m_players.cend(); ++it) {
         const QString key = SourceFilter::appKey(it.key());
-        if (!it->identity.isEmpty())
+        if (!it->identity.isEmpty() && !isTab(it.key()))
             names.insert(key, it->identity);
         else if (!names.contains(key))
             names.insert(key, key);
@@ -758,7 +721,7 @@ void MediaController::retargetAppVolume()
         m_appVolume->setTarget({}, {}, 0);
         return;
     }
-    m_appVolume->setTarget(SourceFilter::appKey(m_active), p->identity, m_backend ? m_backend->processId(m_active) : 0);
+    m_appVolume->setTarget(SourceFilter::appKey(m_active), p->identity, backendFor(m_active) ? backendFor(m_active)->processId(m_active) : 0);
 }
 
 bool MediaController::appVolumeAvailable() const { return m_appVolume && m_appVolume->available(); }
@@ -851,8 +814,8 @@ bool MediaController::liked() const
     if (!p || m_demoMode)
         return false;
     // The site's own ♥ when the extension reads it: what the account really has.
-    if (const auto *t = bridgeTab(m_bridge, m_active, p->shownTrack()); t && t->liked)
-        return *t->liked;
+    if (p->flags.liked >= 0)
+        return p->flags.liked == 1;
     return m_liked->contains(p->shownTrack().title, p->shownTrack().artist);
 }
 
@@ -864,13 +827,16 @@ void MediaController::toggleLike()
     if (!p || m_demoMode)
         return;
     const TrackInfo &track = p->shownTrack();
-    if (const auto *t = bridgeTab(m_bridge, m_active, track); t && t->liked) {
+    if (auto *b = p->flags.liked >= 0 ? backendFor(m_active) : nullptr) {
         // Liked on the site, with the account already signed in there; the list here follows,
         // so Liked songs keeps every song liked from the player, wherever it played.
-        const bool want = !*t->liked;
-        m_bridge->command(t->key, QStringLiteral("like"), want);
+        const bool want = p->flags.liked != 1;
+        b->setLiked(m_active, want);
         if (want != m_liked->contains(track.title, track.artist))
             m_liked->toggle(track, p->identity);
+        // Shown right away; the tab's next report confirms it (or takes it back).
+        m_players[m_active].flags.liked = want ? 1 : 0;
+        emit likedChanged();
         return;
     }
     m_liked->toggle(track, p->identity);

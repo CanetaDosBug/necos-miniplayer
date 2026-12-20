@@ -60,7 +60,7 @@ class MediaController : public QObject
     Q_PROPERTY(bool canShuffle READ canShuffle NOTIFY statusChanged)
     Q_PROPERTY(bool canLoop READ canLoop NOTIFY statusChanged)
     // The music plays in a browser that the extension doesn't reach (yet): it would add shuffle,
-    // repeat and the site's own ♥.
+    // repeat, the site's own ♥ and one player per tab.
     Q_PROPERTY(bool needsExtension READ needsExtension NOTIFY statusChanged)
     // How fast the song plays (1 = normal): the lyrics time their next change with it.
     Q_PROPERTY(double rate READ rate NOTIFY statusChanged)
@@ -82,7 +82,8 @@ class MediaController : public QObject
 
     // ♥: the current song is in your liked songs; the whole list.
     Q_PROPERTY(bool liked READ liked NOTIFY likedChanged)
-    // The ♥ also likes the song in the music site's own account (through the extension).
+    // The ♥ also likes the song in the music site's own account (a browser tab, through the
+    // extension).
     Q_PROPERTY(bool likesInApp READ likesInApp NOTIFY likedChanged)
     // Sleep timer: minutes left before the music pauses by itself (0 = off).
     Q_PROPERTY(int sleepMinutes READ sleepMinutes NOTIFY sleepChanged)
@@ -130,7 +131,10 @@ public:
     bool canLoop() const;
     bool needsExtension() const;
     bool likesInApp() const;
-    // Shuffle, repeat and the ♥ of browser tabs go through the extension's bridge.
+    // Another source of players next to the system's (MPRIS / SMTC).
+    void addBackend(MediaBackend *backend);
+    // The extension's browser tabs become players of their own; the browser's system player
+    // steps aside while it plays the same song as one of them.
     void setBridge(BrowserBridge *bridge);
 
     QColor coverColor() const { return m_palette.main; }
@@ -233,7 +237,8 @@ private:
     const Player *cur() const;
     bool passes(const QString &id, const TrackInfo &track) const;
     void releaseHolds();
-    void connectBackend();
+    void connectBackend(MediaBackend *backend);
+    MediaBackend *backendFor(const QString &id) const { return m_owner.value(id); }
     void chooseActive();
     void updatePalette();
     void computePaletteAsync(const QString &url, const QByteArray &data, const QString &path);
@@ -243,7 +248,8 @@ private:
 
     void retargetAppVolume();
 
-    QPointer<MediaBackend> m_backend;
+    QList<QPointer<MediaBackend>> m_backends;
+    QHash<QString, QPointer<MediaBackend>> m_owner; // player id → the backend that reported it
     SystemVolume *m_systemVolume = nullptr;
     AppVolume *m_appVolume = nullptr;
     LikedSongs *m_liked = nullptr;

@@ -70,6 +70,9 @@ QString SourceFilter::appKey(const QString &playerId)
 {
     QString k = playerId;
     static const QString mpris = QStringLiteral("org.mpris.MediaPlayer2.");
+    static const QString tab = QStringLiteral("neco-tab:"); // a browser tab, through the extension
+    if (k.startsWith(tab))
+        return k.mid(tab.size()).section(QLatin1Char('/'), 0, 0);
     if (k.startsWith(mpris)) {
         k = k.mid(mpris.size()).section(QLatin1Char('.'), 0, 0); // drop ".instance123"
     } else {

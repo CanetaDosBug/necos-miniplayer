@@ -125,6 +125,48 @@ QHash<QString, QString> bundledFonts()
 }
 } // namespace
 
+// The extension's tabs, as players: the app shows and controls them like any other.
+class BrowserBridge::TabBackend : public MediaBackend
+{
+public:
+    explicit TabBackend(BrowserBridge *bridge) : MediaBackend(bridge), m_bridge(bridge) {}
+    void playPause(const QString &id) override { m_bridge->command(id, QStringLiteral("playpause")); }
+    void next(const QString &id) override { m_bridge->command(id, QStringLiteral("next")); }
+    void previous(const QString &id) override { m_bridge->command(id, QStringLiteral("previous")); }
+    void seek(const QString &id, qint64 ms, qint64, const QString &) override { m_bridge->command(id, QStringLiteral("seek"), ms); }
+    void setShuffle(const QString &id, bool on) override { m_bridge->command(id, QStringLiteral("shuffle"), on); }
+    void setLoop(const QString &id, const QString &mode) override { m_bridge->command(id, QStringLiteral("repeat"), mode); }
+    void setLiked(const QString &id, bool liked) override { m_bridge->command(id, QStringLiteral("like"), liked); }
+    void setVolume(const QString &, double) override {} // the browser's own volume (per-app volume) is used
+    void raise(const QString &id) override { m_bridge->command(id, QStringLiteral("raise")); }
+    void refreshPosition(const QString &id) override { m_bridge->command(id, QStringLiteral("report")); }
+
+    using MediaBackend::flagsChanged;
+    using MediaBackend::playerAdded;
+    using MediaBackend::playerRemoved;
+    using MediaBackend::positionReported;
+    using MediaBackend::statusChanged;
+    using MediaBackend::trackChanged;
+
+private:
+    BrowserBridge *m_bridge;
+};
+
+MediaBackend *BrowserBridge::backend() const { return m_backend; }
+
+QString BrowserBridge::browserKey(const QString &browserName)
+{
+    QString k = browserName.toLower();
+    k.remove(QLatin1Char(' '));
+    k.remove(QLatin1Char('/'));
+    static const QHash<QString, QString> aliases = {
+        {QStringLiteral("googlechrome"), QStringLiteral("chrome")}, {QStringLiteral("microsoftedge"), QStringLiteral("msedge")},
+        {QStringLiteral("edge"), QStringLiteral("msedge")},
+    };
+    k = aliases.value(k, k);
+    return k.isEmpty() ? QStringLiteral("browser") : k;
+}
+
 BrowserBridge *BrowserBridge::create(QQmlEngine *, QJSEngine *)
 {
     if (!s_instance)
@@ -144,6 +186,7 @@ BrowserBridge::BrowserBridge(QObject *parent, int port)
     m_codeTimer.setInterval(kCodeLifetimeMs);
     connect(&m_codeTimer, &QTimer::timeout, this, &BrowserBridge::newPairingCode);
     newPairingCode();
+    m_backend = new TabBackend(this);
 }
 
 void BrowserBridge::activate()
@@ -290,22 +333,28 @@ const BrowserBridge::Tab *BrowserBridge::match(const TrackInfo &track) const
     return best;
 }
 
-void BrowserBridge::command(const QString &tabKey, const QString &action, const QVariant &value)
+void BrowserBridge::command(const QString &playerId, const QString &action, const QVariant &value)
 {
-    const auto it = m_tabs.constFind(tabKey);
-    if (it == m_tabs.cend())
+    const auto it = m_tabs.constFind(playerId);
+    if (it == m_tabs.cend() || !m_clients.contains(it->socket))
         return;
-    QWebSocket *socket = nullptr;
-    for (auto c = m_clients.cbegin(); c != m_clients.cend(); ++c) {
-        if (tabKey.startsWith(QString::number(quintptr(c.key()), 16) + QLatin1Char('/')))
-            socket = c.key();
-    }
-    if (!socket)
+    send(it->socket, {{QStringLiteral("t"), QStringLiteral("cmd")},
+                      {QStringLiteral("tab"), it->tabId},
+                      {QStringLiteral("action"), action},
+                      {QStringLiteral("value"), QJsonValue::fromVariant(value)}});
+}
+
+QString BrowserBridge::tabKey(QWebSocket *socket, const QString &tabId) const
+{
+    return QStringLiteral("neco-tab:%1/%2/%3").arg(browserKey(m_clients.value(socket).browser), QString::number(quintptr(socket), 16), tabId);
+}
+
+void BrowserBridge::removeTab(const QString &key)
+{
+    if (!m_tabs.remove(key))
         return;
-    send(socket, {{QStringLiteral("t"), QStringLiteral("cmd")},
-                  {QStringLiteral("tab"), tabKey.section(QLatin1Char('/'), 1)},
-                  {QStringLiteral("action"), action},
-                  {QStringLiteral("value"), QJsonValue::fromVariant(value)}});
+    emit m_backend->playerRemoved(key);
+    emit tabsChanged();
 }
 
 void BrowserBridge::setTheme(const QJsonObject &theme)
@@ -441,16 +490,14 @@ void BrowserBridge::stop()
         s->deleteLater();
     }
     m_clients.clear();
-    const bool hadTabs = !m_tabs.isEmpty();
-    m_tabs.clear();
+    for (const auto &key : m_tabs.keys())
+        removeTab(key);
     m_server->close();
     m_server->deleteLater();
     m_server = nullptr;
     m_portBusy = false;
     emit listeningChanged();
     emit browsersChanged();
-    if (hadTabs)
-        emit tabsChanged();
 }
 
 void BrowserBridge::onConnection()
@@ -477,21 +524,13 @@ void BrowserBridge::onGone(QWebSocket *socket)
         return;
     const bool paired = it->paired;
     m_clients.erase(it);
-    const QString prefix = QString::number(quintptr(socket), 16) + QLatin1Char('/');
-    bool removed = false;
-    for (auto t = m_tabs.begin(); t != m_tabs.end();) {
-        if (t.key().startsWith(prefix)) {
-            t = m_tabs.erase(t);
-            removed = true;
-        } else {
-            ++t;
-        }
+    for (const auto &t : m_tabs.values()) {
+        if (t.socket == socket)
+            removeTab(t.key);
     }
     socket->deleteLater();
     if (paired)
         emit browsersChanged();
-    if (removed)
-        emit tabsChanged();
 }
 
 void BrowserBridge::send(QWebSocket *socket, const QJsonObject &msg) const
@@ -581,9 +620,7 @@ void BrowserBridge::onMessage(QWebSocket *socket, const QString &text)
     if (type == QLatin1String("tab")) {
         updateTab(socket, msg);
     } else if (type == QLatin1String("gone")) {
-        const QString key = QString::number(quintptr(socket), 16) + QLatin1Char('/') + msg.value(QStringLiteral("tab")).toVariant().toString();
-        if (m_tabs.remove(key))
-            emit tabsChanged();
+        removeTab(tabKey(socket, msg.value(QStringLiteral("tab")).toVariant().toString()));
     }
 }
 
@@ -593,7 +630,9 @@ void BrowserBridge::updateTab(QWebSocket *socket, const QJsonObject &msg)
     if (id.isEmpty())
         return;
     Tab t;
-    t.key = QString::number(quintptr(socket), 16) + QLatin1Char('/') + id;
+    t.key = tabKey(socket, id);
+    t.socket = socket;
+    t.tabId = id;
     t.site = msg.value(QStringLiteral("site")).toString().left(40);
     t.title = msg.value(QStringLiteral("title")).toString().left(500);
     t.artist = msg.value(QStringLiteral("artist")).toString().left(500);
@@ -601,7 +640,14 @@ void BrowserBridge::updateTab(QWebSocket *socket, const QJsonObject &msg)
     const QString art = msg.value(QStringLiteral("art")).toString();
     if (art.startsWith(QLatin1String("https://")) && art.size() < 2048)
         t.art = art;
+    const QString url = msg.value(QStringLiteral("url")).toString();
+    if (url.startsWith(QLatin1String("https://")) && url.size() < 2048)
+        t.url = url;
     t.playing = msg.value(QStringLiteral("playing")).toBool();
+    if (msg.value(QStringLiteral("position")).isDouble())
+        t.positionMs = qMax<qint64>(0, qint64(msg.value(QStringLiteral("position")).toDouble()));
+    t.lengthMs = qMax<qint64>(0, qint64(msg.value(QStringLiteral("length")).toDouble()));
+    t.canSeek = msg.value(QStringLiteral("canSeek")).toBool();
     t.updatedAt = QDateTime::currentMSecsSinceEpoch();
     if (msg.value(QStringLiteral("shuffle")).isBool())
         t.shuffle = msg.value(QStringLiteral("shuffle")).toBool();
@@ -610,12 +656,56 @@ void BrowserBridge::updateTab(QWebSocket *socket, const QJsonObject &msg)
         t.repeat = repeat;
     if (msg.value(QStringLiteral("liked")).isBool())
         t.liked = msg.value(QStringLiteral("liked")).toBool();
+    if (t.title.isEmpty()) {
+        removeTab(t.key);
+        return;
+    }
 
     const auto old = m_tabs.constFind(t.key);
-    const bool same = old != m_tabs.cend() && old->site == t.site && old->title == t.title && old->artist == t.artist
-                      && old->album == t.album && old->art == t.art && old->playing == t.playing
-                      && old->shuffle == t.shuffle && old->repeat == t.repeat && old->liked == t.liked;
+    const bool isNew = old == m_tabs.cend();
+    const bool trackSame = !isNew && old->title == t.title && old->artist == t.artist && old->album == t.album
+                           && old->art == t.art && old->lengthMs == t.lengthMs && old->url == t.url;
+    const bool flagsSame = !isNew && old->shuffle == t.shuffle && old->repeat == t.repeat && old->liked == t.liked
+                           && old->canSeek == t.canSeek;
+    const bool playingSame = !isNew && old->playing == t.playing;
+    const bool matchSame = trackSame && playingSame;
     m_tabs.insert(t.key, t);
-    if (!same)
+
+    static const QHash<QString, QString> siteNames = {
+        {QStringLiteral("spotify"), QStringLiteral("Spotify")}, {QStringLiteral("ytmusic"), QStringLiteral("YouTube Music")},
+        {QStringLiteral("youtube"), QStringLiteral("YouTube")}, {QStringLiteral("soundcloud"), QStringLiteral("SoundCloud")},
+        {QStringLiteral("deezer"), QStringLiteral("Deezer")}, {QStringLiteral("applemusic"), QStringLiteral("Apple Music")},
+        {QStringLiteral("tidal"), QStringLiteral("Tidal")},
+    };
+    if (isNew) {
+        const QString browser = m_clients.value(socket).browser;
+        const QString site = siteNames.value(t.site, t.site);
+        emit m_backend->playerAdded(t.key, browser.isEmpty() ? site : QStringLiteral("%1 (%2)").arg(site, browser));
+    }
+    if (!trackSame) {
+        TrackInfo info;
+        info.title = t.title;
+        info.artist = t.artist;
+        info.album = t.album;
+        info.artUrl = t.art;
+        info.url = t.url;
+        info.lengthMs = t.lengthMs;
+        emit m_backend->trackChanged(t.key, info);
+    }
+    if (!flagsSame) {
+        PlayerFlags f;
+        f.shuffle = t.shuffle.value_or(false);
+        f.canShuffle = t.shuffle.has_value();
+        f.loop = t.repeat.isEmpty() ? QStringLiteral("None") : t.repeat;
+        f.canLoop = !t.repeat.isEmpty();
+        f.liked = t.liked ? int(*t.liked) : -1;
+        f.canSeek = t.canSeek;
+        emit m_backend->flagsChanged(t.key, f);
+    }
+    if (!playingSame)
+        emit m_backend->statusChanged(t.key, t.playing ? QStringLiteral("Playing") : QStringLiteral("Paused"));
+    if (t.positionMs >= 0)
+        emit m_backend->positionReported(t.key, t.positionMs, 0);
+    if (!matchSame)
         emit tabsChanged();
 }

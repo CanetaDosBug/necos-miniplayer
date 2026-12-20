@@ -82,10 +82,13 @@ public:
     QList<QJsonObject> received;
 };
 
-QJsonObject tab(const QString &title, const QString &artist, const QJsonValue &shuffle, const QJsonValue &repeat, const QJsonValue &liked)
+QJsonObject tab(const QString &title, const QString &artist, const QJsonValue &shuffle, const QJsonValue &repeat, const QJsonValue &liked,
+                int id = 7, const QString &site = QStringLiteral("spotify"), bool playing = true)
 {
-    return {{QStringLiteral("t"), QStringLiteral("tab")}, {QStringLiteral("tab"), 7}, {QStringLiteral("site"), QStringLiteral("spotify")},
-            {QStringLiteral("title"), title}, {QStringLiteral("artist"), artist}, {QStringLiteral("playing"), true},
+    return {{QStringLiteral("t"), QStringLiteral("tab")}, {QStringLiteral("tab"), id}, {QStringLiteral("site"), site},
+            {QStringLiteral("url"), QStringLiteral("https://open.spotify.com/")},
+            {QStringLiteral("title"), title}, {QStringLiteral("artist"), artist}, {QStringLiteral("playing"), playing},
+            {QStringLiteral("position"), 61000}, {QStringLiteral("length"), 180000}, {QStringLiteral("canSeek"), true},
             {QStringLiteral("shuffle"), shuffle}, {QStringLiteral("repeat"), repeat}, {QStringLiteral("liked"), liked}};
 }
 } // namespace
@@ -190,7 +193,7 @@ private slots:
         QVERIFY(bridge.pairingCode() != code); // guessing made a new one
     }
 
-    void browserGetsShuffleRepeatAndLike()
+    void tabsArePlayersOfTheirOwn()
     {
         auto *backend = new FakeBackend(nullptr);
         MediaController media(nullptr, backend);
@@ -200,7 +203,9 @@ private slots:
         const QString brave = QStringLiteral("org.mpris.MediaPlayer2.brave.instance42");
         backend->play(brave, QStringLiteral("Bad Habit"), QStringLiteral("Steve Lacy"));
         QTRY_VERIFY(media.available());
-        // Without the extension: no shuffle or repeat to offer, and the ♥ only keeps the list here.
+        // Without the extension: the browser's one system player, no shuffle or repeat to offer,
+        // and the ♥ only keeps the list here.
+        QCOMPARE(media.activePlayer(), brave);
         QVERIFY(!media.canShuffle());
         QVERIFY(!media.canLoop());
         QVERIFY(media.needsExtension());
@@ -211,50 +216,87 @@ private slots:
         QSKIP("built without Qt WebSockets");
 #endif
         Client c(QStringLiteral("chrome-extension://abc"));
-        pair(c, bridge);
+        pair(c, bridge); // as "Brave"
         c.send(tab(QStringLiteral("Bad Habit"), QStringLiteral("Steve Lacy"), true, QStringLiteral("Track"), false));
-        QTRY_VERIFY(media.canShuffle());
+        // The tab is a player of its own, and stands for the browser's system player.
+        QTRY_VERIFY(media.activePlayer().startsWith(QStringLiteral("neco-tab:brave/")));
+        QVERIFY(!media.allowed(brave));
+        QCOMPARE(media.playerName(), QStringLiteral("Spotify (Brave)"));
+        QCOMPARE(media.title(), QStringLiteral("Bad Habit"));
+        QCOMPARE(media.length(), 180000);
+        QVERIFY(media.position() >= 61000);
+        QVERIFY(media.canShuffle());
         QVERIFY(media.canLoop());
+        QVERIFY(media.canSeek());
         QVERIFY(!media.needsExtension());
         QVERIFY(media.likesInApp());
         QCOMPARE(media.shuffle(), true);
         QCOMPARE(media.loopStatus(), QStringLiteral("Track"));
         QCOMPARE(media.liked(), false);
+        const QString spotifyTab = media.activePlayer();
 
+        auto expect = [&c](const char *action, const QJsonValue &value, const QString &tabId = QStringLiteral("7")) {
+            QJsonObject cmd = c.take(QStringLiteral("cmd"));
+            while (cmd.value(QStringLiteral("action")) == QStringLiteral("report")) // the app asking where the song is
+                cmd = c.take(QStringLiteral("cmd"));
+            QCOMPARE(cmd.value(QStringLiteral("action")).toString(), QLatin1String(action));
+            QCOMPARE(cmd.value(QStringLiteral("tab")).toString(), tabId);
+            if (!value.isUndefined())
+                QCOMPARE(cmd.value(QStringLiteral("value")), value);
+        };
         media.toggleShuffle();
-        QJsonObject cmd = c.take(QStringLiteral("cmd"));
-        QCOMPARE(cmd.value(QStringLiteral("action")).toString(), QStringLiteral("shuffle"));
-        QCOMPARE(cmd.value(QStringLiteral("value")).toBool(), false);
-        QCOMPARE(cmd.value(QStringLiteral("tab")).toString(), QStringLiteral("7"));
+        expect("shuffle", false);
         media.cycleLoop();
-        cmd = c.take(QStringLiteral("cmd"));
-        QCOMPARE(cmd.value(QStringLiteral("action")).toString(), QStringLiteral("repeat"));
-        QCOMPARE(cmd.value(QStringLiteral("value")).toString(), QStringLiteral("None"));
+        expect("repeat", QStringLiteral("None"));
+        media.playPause();
+        expect("playpause", QJsonValue::Undefined);
+        media.next();
+        expect("next", QJsonValue::Undefined);
+        media.seek(90000);
+        expect("seek", 90000);
         QCOMPARE(backend->shuffleCalls + backend->loopCalls, 0);
 
-        // ♥: liked on the site, and kept in the list here too.
+        // ♥: liked on the site (shown right away), and kept in the list here too.
         const int before = media.likedSongs().size();
         media.toggleLike();
-        cmd = c.take(QStringLiteral("cmd"));
-        QCOMPARE(cmd.value(QStringLiteral("action")).toString(), QStringLiteral("like"));
-        QCOMPARE(cmd.value(QStringLiteral("value")).toBool(), true);
+        expect("like", true);
+        QVERIFY(media.liked());
         QCOMPARE(media.likedSongs().size(), before + 1);
-        // The site says it's liked now: the player shows it.
+        // The site says it's liked now.
         c.send(tab(QStringLiteral("Bad Habit"), QStringLiteral("Steve Lacy"), false, QStringLiteral("None"), true));
-        QTRY_VERIFY(media.liked());
+        QTRY_COMPARE(media.shuffle(), false);
+        QVERIFY(media.liked());
         media.toggleLike();
-        QCOMPARE(c.take(QStringLiteral("cmd")).value(QStringLiteral("value")).toBool(), false);
+        expect("like", false);
+        QVERIFY(!media.liked());
         QCOMPARE(media.likedSongs().size(), before);
 
-        // Another song in the tab: the player's song isn't that tab's any more.
-        c.send(tab(QStringLiteral("Something else"), QStringLiteral("Other"), true, QStringLiteral("None"), true));
-        QTRY_VERIFY(media.needsExtension());
-        QVERIFY(!media.canShuffle());
-        // The tab closes: same.
-        c.send(tab(QStringLiteral("Bad Habit"), QStringLiteral("Steve Lacy"), true, QStringLiteral("None"), true));
-        QTRY_VERIFY(media.canShuffle());
+        // A second tab (YouTube Music, paused): listed, and picked by hand.
+        c.send(tab(QStringLiteral("Other song"), QStringLiteral("Other"), false, QStringLiteral("Playlist"), true, 8,
+                   QStringLiteral("ytmusic"), false));
+        QTRY_COMPARE(media.players().size(), 3); // Brave's system player, two tabs
+        QVERIFY(media.playerNames().contains(QStringLiteral("YouTube Music (Brave)")));
+        QCOMPARE(media.activePlayer(), spotifyTab); // the playing one wins on its own
+        QString ytTab;
+        for (const auto &id : media.players()) {
+            if (id.endsWith(QLatin1String("/8")))
+                ytTab = id;
+        }
+        media.setPreferredPlayer(ytTab);
+        QCOMPARE(media.activePlayer(), ytTab);
+        QCOMPARE(media.title(), QStringLiteral("Other song"));
+        media.playPause();
+        expect("playpause", QJsonValue::Undefined, QStringLiteral("8"));
+        media.raise();
+        expect("raise", QJsonValue::Undefined, QStringLiteral("8"));
+
+        // The tab closes: back to the playing one; with no tab left, the browser's player again.
+        c.send({{QStringLiteral("t"), QStringLiteral("gone")}, {QStringLiteral("tab"), 8}});
+        QTRY_COMPARE(media.activePlayer(), spotifyTab);
         c.send({{QStringLiteral("t"), QStringLiteral("gone")}, {QStringLiteral("tab"), 7}});
-        QTRY_VERIFY(!media.canShuffle());
+        QTRY_COMPARE(media.activePlayer(), brave);
+        QVERIFY(media.needsExtension());
+        media.setPreferredPlayer({});
     }
 
     void musicAppsKeepTheirOwnControls()

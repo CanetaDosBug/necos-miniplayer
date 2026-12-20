@@ -23,6 +23,9 @@ struct PlayerFlags {
     // The player takes shuffle / repeat from other programs (browsers don't: see BrowserBridge).
     bool canShuffle = false;
     bool canLoop = false;
+    // The ♥ of the music site itself (browser tabs, through the extension): -1 = the player has
+    // none (the app keeps its own list), 0 / 1 = not liked / liked in your account there.
+    int liked = -1;
 };
 
 // Platform backend. All signals are emitted on the GUI thread.
@@ -40,6 +43,8 @@ public:
     virtual void setShuffle(const QString &id, bool on) = 0;
     virtual void setLoop(const QString &id, const QString &mode) = 0;
     virtual void setVolume(const QString &id, double volume) = 0;
+    // Likes (or unlikes) the song in the player's own account (players with flags.liked >= 0).
+    virtual void setLiked(const QString &id, bool liked) { Q_UNUSED(id) Q_UNUSED(liked) }
     virtual void raise(const QString &id) = 0;
     virtual void refreshPosition(const QString &id) = 0;
     // Process that owns the player (0 = unknown); helps find its audio stream for per-app volume.

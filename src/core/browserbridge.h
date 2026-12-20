@@ -51,12 +51,17 @@ class BrowserBridge : public QObject
 public:
     static constexpr quint16 kDefaultPort = 47811;
 
-    // What a tab says about what it plays (unknown flags are empty).
+    // What a tab says about what it plays (unknown flags are empty). Each tab is a player of
+    // its own for the app ("Spotify (Brave)"), with the id "neco-tab:<browser>/<socket>/<tab>".
     struct Tab {
-        QString key;  // "<socket>/<tab id>"
+        QString key; // the player id
+        QWebSocket *socket = nullptr;
+        QString tabId;
         QString site; // "spotify", "ytmusic"…
-        QString title, artist, album, art;
+        QString title, artist, album, art, url;
         bool playing = false;
+        qint64 positionMs = -1, lengthMs = 0;
+        bool canSeek = false;
         qint64 updatedAt = 0;
         std::optional<bool> shuffle;
         QString repeat; // None / Playlist / Track, "" = the site has no repeat
@@ -93,8 +98,13 @@ public:
 
     // The tab playing this song (matched by title, and artist when both tell), or nullptr.
     const Tab *match(const TrackInfo &track) const;
-    // shuffle: value = on/off; repeat: None/Playlist/Track; like: true/false.
-    void command(const QString &tabKey, const QString &action, const QVariant &value);
+    // playpause, next, previous, seek (ms), shuffle (on/off), repeat (None/Playlist/Track),
+    // like (true/false), report (send the state now), raise (show the tab).
+    void command(const QString &playerId, const QString &action, const QVariant &value = {});
+    // The tabs as players, for MediaController.
+    MediaBackend *backend() const;
+    // "Brave" → "brave", "Microsoft Edge" → "msedge": the same keys as the system's players.
+    static QString browserKey(const QString &browserName);
     // The player's look for the sites ({} = nothing to paint).
     void setTheme(const QJsonObject &theme);
     QJsonObject theme() const { return m_theme; }
@@ -132,6 +142,8 @@ private:
     bool tokenKnown(const QString &token) const;
     QString issueToken(const QString &browser);
     void updateTab(QWebSocket *socket, const QJsonObject &msg);
+    void removeTab(const QString &key);
+    QString tabKey(QWebSocket *socket, const QString &tabId) const;
 
     static BrowserBridge *s_instance;
     QWebSocketServer *m_server = nullptr;
@@ -140,6 +152,8 @@ private:
     bool m_themeSites = true;
     QHash<QWebSocket *, Client> m_clients;
     QHash<QString, Tab> m_tabs;
+    class TabBackend;
+    TabBackend *m_backend = nullptr;
     QString m_code;
     QTimer m_codeTimer;
     QJsonObject m_theme;
