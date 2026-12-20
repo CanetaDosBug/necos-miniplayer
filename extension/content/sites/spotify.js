@@ -1,0 +1,151 @@
+// Spotify Web Player (open.spotify.com). The buttons are found by data-testid (steady across
+// languages and redesigns so far), then by their labels in English and Portuguese.
+"use strict";
+
+(() => {
+  const bar = () => Neco.find(['[data-testid="now-playing-bar"]', "footer[data-testadtype]", "aside[aria-label] footer", "footer"]);
+  const widget = () => Neco.find(['[data-testid="now-playing-widget"]', '[data-testid="now-playing-bar"] [aria-label]']);
+  const shuffleButton = () =>
+    Neco.find([
+      '[data-testid="control-button-shuffle"]',
+      '[data-testid="player-controls"] button[aria-label*="shuffle" i]',
+      '[data-testid="player-controls"] button[aria-label*="aleat" i]',
+    ]);
+  const repeatButton = () =>
+    Neco.find([
+      '[data-testid="control-button-repeat"]',
+      '[data-testid="player-controls"] button[aria-label*="repeat" i]',
+      '[data-testid="player-controls"] button[aria-label*="repet" i]',
+    ]);
+  // The ♥ (a "+" / ✓ in the newer design) next to the song in the bar.
+  const likeButton = () => {
+    const w = widget() || bar();
+    if (!w) return null;
+    return Neco.find(
+      [
+        'button[data-testid="add-button"]',
+        'button[data-testid="add-to-liked-songs-button"]',
+        "button[aria-checked][aria-label*='Liked Songs' i]",
+        "button[aria-checked][aria-label*='Músicas Curtidas' i]",
+        "button[aria-checked][aria-label*='playlist' i]",
+      ],
+      w,
+    );
+  };
+  const playButton = () => Neco.find(['[data-testid="control-button-playpause"]']);
+
+  function readShuffle() {
+    const b = shuffleButton();
+    if (!b) return null;
+    const s = Neco.ariaState(b);
+    return s === null ? null : s !== false; // "mixed" = smart shuffle: still shuffling
+  }
+
+  function readRepeat() {
+    const b = repeatButton();
+    if (!b) return null;
+    const s = Neco.ariaState(b);
+    if (s === "mixed") return "Track";
+    if (s === true)
+      // Some versions mark "repeat one" as checked with its own label.
+      return Neco.labelIs(b, /disable repeat|desativar repeti|não repetir/i) ? "Track" : "Playlist";
+    return s === false ? "None" : null;
+  }
+
+  function readLiked() {
+    const b = likeButton();
+    return b ? Neco.ariaState(b) === true : null;
+  }
+
+  // Taking a song out of Liked Songs opens a little "Save in" menu: untick Liked Songs there.
+  async function unlike(button) {
+    button.click();
+    const menu = await Neco.until(() => Neco.find(['[data-testid="context-menu"]', "#context-menu", '[role="dialog"]', '[role="menu"]']), 1500);
+    if (!menu) return readLiked() === false;
+    const liked = /liked songs|músicas curtidas|canciones que te gustan|titres likés|lieblingssongs/i;
+    const rows = [...menu.querySelectorAll('[role="checkbox"], input[type="checkbox"], [role="menuitemcheckbox"], li, button')];
+    const row = rows.find((r) => liked.test(Neco.text(r.closest("li") || r) + " " + (r.getAttribute("aria-label") || "")));
+    const box = row && (row.matches('[role="checkbox"], input, [role="menuitemcheckbox"]') ? row : row.querySelector('[role="checkbox"], input[type="checkbox"], button[aria-checked]'));
+    if (box) box.click();
+    await Neco.sleep(150);
+    const done = [...menu.querySelectorAll("button")].find((b) => /^(done|concluído|concluir|pronto|ok|listo|fertig|terminé)$/i.test(Neco.text(b)));
+    if (done) done.click();
+    else document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    return !!(await Neco.until(() => readLiked() === false, 1500));
+  }
+
+  Neco.site = {
+    id: "spotify",
+    read() {
+      if (!bar()) return null;
+      const w = widget();
+      const play = playButton();
+      return {
+        title: Neco.text(Neco.find(['[data-testid="context-item-info-title"]', '[data-testid="context-item-link"]'], w || document)),
+        artist: Neco.text(Neco.find(['[data-testid="context-item-info-subtitles"]', '[data-testid="context-item-info-artist"]'], w || document)),
+        art: (Neco.find(['[data-testid="cover-art-image"]', "img"], w || document) || {}).src || "",
+        playing: play ? Neco.labelIs(play, /^(pause|pausar|pausa)/i) : undefined,
+        shuffle: readShuffle(),
+        repeat: readRepeat(),
+        liked: readLiked(),
+      };
+    },
+    async act(action, value) {
+      if (action === "shuffle") return Neco.pressUntil(shuffleButton, readShuffle, !!value, 3);
+      if (action === "repeat") return Neco.pressUntil(repeatButton, readRepeat, value, 3);
+      if (action === "like") {
+        const b = likeButton();
+        if (!Neco.usable(b) || readLiked() === !!value) return true;
+        if (value) {
+          b.click();
+          return !!(await Neco.until(() => readLiked() === true, 1500));
+        }
+        return unlike(b);
+      }
+      return false;
+    },
+    // Spotify's design system ("Encore") takes its colors from CSS variables: give it ours.
+    theme(t, font) {
+      const r = Math.round(t.radius ?? 8);
+      return `${font.css}
+html[data-neco-theme] .encore-dark-theme, html[data-neco-theme].encore-dark-theme,
+html[data-neco-theme] .encore-dark-theme .encore-base-set, html[data-neco-theme].encore-dark-theme .encore-base-set,
+html[data-neco-theme] .encore-light-theme, html[data-neco-theme].encore-light-theme,
+html[data-neco-theme] .encore-light-theme .encore-base-set {
+  --background-base: ${t.surface} !important;
+  --background-highlight: ${t.highlight} !important;
+  --background-press: ${t.press} !important;
+  --background-elevated-base: ${t.highlight} !important;
+  --background-elevated-highlight: ${t.press} !important;
+  --background-elevated-press: ${t.surface} !important;
+  --background-tinted-base: ${t.text}1a !important;
+  --background-tinted-highlight: ${t.text}24 !important;
+  --background-tinted-press: ${t.text}36 !important;
+  --text-base: ${t.text} !important;
+  --text-subdued: ${t.subtext} !important;
+  --text-bright-accent: ${t.accent} !important;
+  --essential-base: ${t.text} !important;
+  --essential-subdued: ${t.subtext} !important;
+  --essential-bright-accent: ${t.accent} !important;
+  --decorative-base: ${t.text} !important;
+  --decorative-subdued: ${t.highlight} !important;
+  --encore-corner-radius-base: ${Math.max(4, r)}px !important;
+}
+html[data-neco-theme] .encore-bright-accent-set, html[data-neco-theme] .encore-inverted-light-set {
+  --background-base: ${t.accent} !important;
+  --background-highlight: ${t.accent} !important;
+  --background-press: ${t.accent} !important;
+  --text-base: ${t.accentText} !important;
+  --essential-base: ${t.accentText} !important;
+}
+html[data-neco-theme], html[data-neco-theme] body, html[data-neco-theme] #main {
+  background: linear-gradient(160deg, ${t.bg}, ${t.base} 60%) fixed !important;
+}
+html[data-neco-theme] .Root__top-container, html[data-neco-theme] #main > div {
+  background: transparent !important;
+}
+${font.family ? `html[data-neco-theme] [data-encore-id="text"], html[data-neco-theme] [class*="encore-text-title"], html[data-neco-theme] [data-testid="context-item-info-title"] { font-family: ${font.family}, var(--font-family, sans-serif) !important; }` : ""}
+`;
+    },
+  };
+})();

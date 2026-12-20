@@ -1,0 +1,55 @@
+"use strict";
+
+const api = globalThis.browser ?? globalThis.chrome;
+const $ = (id) => document.getElementById(id);
+const msg = (key) => api.i18n.getMessage(key) || key;
+const sites = { spotify: "Spotify", ytmusic: "YouTube Music", youtube: "YouTube", soundcloud: "SoundCloud", deezer: "Deezer", applemusic: "Apple Music", tidal: "Tidal" };
+
+for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = msg(el.dataset.i18n);
+document.documentElement.lang = api.i18n.getUILanguage();
+
+async function refresh() {
+  const s = await api.runtime.sendMessage({ t: "status" });
+  if (!s) return;
+  document.body.dataset.state = s.status;
+  $("status-text").textContent = msg({ connected: "statusConnected", unpaired: "statusUnpaired", "no-app": "statusNoApp" }[s.status] || "statusConnecting");
+  $("no-app").hidden = s.status !== "no-app";
+  $("pair").hidden = s.status !== "unpaired";
+  $("pair-error").hidden = !s.pairError;
+  $("connected").hidden = s.status !== "connected";
+  $("theme-on").checked = s.themeOn;
+  $("theme-name").textContent = s.themeOn && s.themeName ? msg("themeFrom").replace("$1", s.themeName) : "";
+  const list = $("tabs");
+  list.replaceChildren(
+    ...s.tabs.map((t) => {
+      const li = document.createElement("li");
+      const site = document.createElement("span");
+      site.className = "site";
+      site.textContent = (t.playing ? "▶ " : "") + (sites[t.site] || t.site);
+      const song = document.createElement("span");
+      song.className = "song";
+      song.textContent = t.title;
+      if (t.artist) {
+        const a = document.createElement("small");
+        a.textContent = " · " + t.artist;
+        song.append(a);
+      }
+      li.append(site, song);
+      return li;
+    }),
+  );
+  $("no-tabs").hidden = s.tabs.length > 0;
+}
+
+$("pair-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  api.runtime.sendMessage({ t: "pair", code: $("code").value });
+  $("code").value = "";
+});
+$("retry").addEventListener("click", () => api.runtime.sendMessage({ t: "retry" }));
+$("theme-on").addEventListener("change", (e) => api.runtime.sendMessage({ t: "theme-on", on: e.target.checked }).then(refresh));
+api.runtime.onMessage.addListener((m) => {
+  if (m.t === "status-changed") refresh();
+});
+refresh();
+setInterval(refresh, 2000);

@@ -1,0 +1,18 @@
+{
+  "extName": { "message": "Neco's Miniplayer" },
+  "extDescription": { "message": "Connects music sites to Neco's Miniplayer: shuffle, repeat and ♥ from the player, and the sites painted like your player." },
+  "statusConnected": { "message": "Connected to Neco's Miniplayer" },
+  "statusUnpaired": { "message": "Found the app: pair once to connect" },
+  "statusNoApp": { "message": "App not found" },
+  "statusConnecting": { "message": "Looking for the app…" },
+  "noAppHelp": { "message": "Open Neco's Miniplayer on this computer. The extension only talks to the app here (127.0.0.1), never to the internet." },
+  "retry": { "message": "Try again" },
+  "pairHelp": { "message": "In the app, open Settings → Music → Browser extension and type the code shown there." },
+  "pairCode": { "message": "Pairing code" },
+  "pair": { "message": "Pair" },
+  "pairError": { "message": "That code didn't work. Check it in the app (it changes every 10 minutes)." },
+  "themeSites": { "message": "Paint music sites like my player" },
+  "themeFrom": { "message": "Colors from “$1”" },
+  "musicTabs": { "message": "Music tabs" },
+  "noTabs": { "message": "Open Spotify, YouTube Music, SoundCloud… in a tab." }
+}

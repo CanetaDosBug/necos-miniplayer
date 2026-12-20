@@ -1,0 +1,71 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "short_name": "Neco",
+  "description": "__MSG_extDescription__",
+  "version": "1.3.0",
+  "default_locale": "en",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
+  },
+  "permissions": ["storage", "alarms"],
+  "action": {
+    "default_title": "__MSG_extName__",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://open.spotify.com/*"],
+      "js": ["content/dom.js", "content/sites/spotify.js", "content/bridge.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://music.youtube.com/*"],
+      "js": ["content/dom.js", "content/sites/ytmusic.js", "content/bridge.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["content/dom.js", "content/sites/youtube.js", "content/bridge.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://soundcloud.com/*"],
+      "js": ["content/dom.js", "content/sites/soundcloud.js", "content/bridge.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.deezer.com/*"],
+      "js": ["content/dom.js", "content/sites/deezer.js", "content/bridge.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://music.apple.com/*"],
+      "js": ["content/dom.js", "content/sites/applemusic.js", "content/bridge.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://listen.tidal.com/*"],
+      "js": ["content/dom.js", "content/sites/tidal.js", "content/bridge.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "necos-miniplayer@canetadosbug.github.io",
+      "strict_min_version": "121.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  }
+}

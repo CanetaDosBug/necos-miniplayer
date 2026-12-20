@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="../icons/icon-48.png" alt="" width="32" height="32">
+    <div>
+      <h1 data-i18n="extName"></h1>
+      <p id="status"><span class="dot"></span><span id="status-text"></span></p>
+    </div>
+  </header>
+
+  <section id="no-app" hidden>
+    <p data-i18n="noAppHelp"></p>
+    <button id="retry" data-i18n="retry"></button>
+  </section>
+
+  <section id="pair" hidden>
+    <p data-i18n="pairHelp"></p>
+    <form id="pair-form">
+      <input id="code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="123456" aria-labelledby="pair-label">
+      <button type="submit" data-i18n="pair"></button>
+    </form>
+    <p id="pair-error" class="error" data-i18n="pairError" hidden></p>
+    <span id="pair-label" class="sr" data-i18n="pairCode"></span>
+  </section>
+
+  <section id="connected" hidden>
+    <label class="switch">
+      <input type="checkbox" id="theme-on">
+      <span data-i18n="themeSites"></span>
+    </label>
+    <p class="hint" id="theme-name"></p>
+    <h2 data-i18n="musicTabs"></h2>
+    <ul id="tabs"></ul>
+    <p id="no-tabs" class="hint" data-i18n="noTabs"></p>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>
