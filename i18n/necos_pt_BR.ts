@@ -760,10 +760,6 @@
         </translation>
     </message>
     <message>
-        <source>Pick a look below. No music on? Try them with a sample song.</source>
-        <translation>Escolha um visual aqui embaixo. Sem música tocando? Teste com uma música de exemplo.</translation>
-    </message>
-    <message>
         <source>Play the sample song</source>
         <translation>Tocar a música de exemplo</translation>
     </message>
@@ -816,28 +812,12 @@
         <translation>Exportado. Mande o arquivo pra compartilhar o player.</translation>
     </message>
     <message>
-        <source>Three things to get you going</source>
-        <translation>Três coisas pra começar</translation>
-    </message>
-    <message>
-        <source>Your player floats on your desktop, above your windows.</source>
-        <translation>Seu player flutua na sua área de trabalho, acima das janelas.</translation>
-    </message>
-    <message>
         <source>Show me where</source>
         <translation>Me mostra onde</translation>
     </message>
     <message>
-        <source>Right-click it for everything else: players, monitor, sleep timer.</source>
-        <translation>Clique com o botão direito nele pro resto: players, monitor, timer pra dormir.</translation>
-    </message>
-    <message>
         <source>Pick a look below and press Use.</source>
         <translation>Escolha um visual aqui embaixo e clique em Usar.</translation>
-    </message>
-    <message>
-        <source>No music playing. Open Spotify, YouTube, VLC… and the player finds it on its own.</source>
-        <translation>Nenhuma música tocando. Abra o Spotify, o YouTube, o VLC… e o player acha sozinho.</translation>
     </message>
     <message>
         <source>Paused</source>
@@ -872,6 +852,22 @@
         <translation>Entendi, esconder isto</translation>
     </message>
     <message>
+        <source>Your floating player</source>
+        <translation>Seu player flutuante</translation>
+    </message>
+    <message>
+        <source>The player stays above your windows.</source>
+        <translation>O player fica por cima das janelas.</translation>
+    </message>
+    <message>
+        <source>Right-click it to switch players, move to another monitor or set a sleep timer.</source>
+        <translation>Clique nele com o botão direito pra trocar de player, mudar de monitor ou programar uma pausa.</translation>
+    </message>
+    <message>
+        <source>Try a player with the sample song, even when nothing is playing.</source>
+        <translation>Dá pra testar um player com a música de exemplo, mesmo sem nada tocando.</translation>
+    </message>
+    <message>
         <source>Neco&apos;s Miniplayer %1 is out (you have %2).</source>
         <translation>Saiu o Neco&apos;s Miniplayer %1 (você tem o %2).</translation>
     </message>
@@ -882,6 +878,10 @@
     <message>
         <source>Not now</source>
         <translation>Agora não</translation>
+    </message>
+    <message>
+        <source>No music playing</source>
+        <translation>Nenhuma música tocando</translation>
     </message>
     <message>
         <source>Choose source…</source>
@@ -1505,14 +1505,6 @@
         <translation>Lacinho</translation>
     </message>
     <message>
-        <source>Brushed</source>
-        <translation>Metal escovado</translation>
-    </message>
-    <message>
-        <source>Bubble</source>
-        <translation>Bolha</translation>
-    </message>
-    <message>
         <source>Bubbles</source>
         <translation>Bolhas</translation>
     </message>
@@ -1555,10 +1547,6 @@
     <message>
         <source>Cassette</source>
         <translation>Fita</translation>
-    </message>
-    <message>
-        <source>Clear hub</source>
-        <translation>Centro transparente</translation>
     </message>
     <message>
         <source>Clock</source>
@@ -1621,10 +1609,6 @@
         <translation>Varão da cortina</translation>
     </message>
     <message>
-        <source>Dates</source>
-        <translation>Datas</translation>
-    </message>
-    <message>
         <source>Dial</source>
         <translation>Mostrador</translation>
     </message>
@@ -1655,10 +1639,6 @@
     <message>
         <source>Gadget</source>
         <translation>Gadget</translation>
-    </message>
-    <message>
-        <source>Ghost</source>
-        <translation>Fantasminha</translation>
     </message>
     <message>
         <source>Glass</source>
@@ -1809,10 +1789,6 @@
         <translation>Aro de baixo</translation>
     </message>
     <message>
-        <source>Brushed ring</source>
-        <translation>Anel escovado</translation>
-    </message>
-    <message>
         <source>CD slot</source>
         <translation>Entrada do CD</translation>
     </message>
@@ -1823,10 +1799,6 @@
     <message>
         <source>Can</source>
         <translation>Lata</translation>
-    </message>
-    <message>
-        <source>Cancel lines</source>
-        <translation>Linhas do carimbo</translation>
     </message>
     <message>
         <source>Caption box</source>
@@ -1865,14 +1837,6 @@
         <translation>Visor do contador</translation>
     </message>
     <message>
-        <source>Crown</source>
-        <translation>Coroa</translation>
-    </message>
-    <message>
-        <source>Cut</source>
-        <translation>Picote</translation>
-    </message>
-    <message>
         <source>Date</source>
         <translation>Data</translation>
     </message>
@@ -1881,16 +1845,8 @@
         <translation>Destino</translation>
     </message>
     <message>
-        <source>Disc</source>
-        <translation>Disco</translation>
-    </message>
-    <message>
         <source>Display</source>
         <translation>Visor</translation>
-    </message>
-    <message>
-        <source>Divider</source>
-        <translation>Divisória</translation>
     </message>
     <message>
         <source>Doodle ring</source>
@@ -1929,16 +1885,12 @@
         <translation>Glitter</translation>
     </message>
     <message>
-        <source>Grass</source>
-        <translation>Grama</translation>
-    </message>
-    <message>
-        <source>Grass line</source>
-        <translation>Linha da grama</translation>
-    </message>
-    <message>
         <source>Grip</source>
         <translation>Alça de redimensionar</translation>
+    </message>
+    <message>
+        <source>Groove</source>
+        <translation>Sulco</translation>
     </message>
     <message>
         <source>Gumball</source>
@@ -2105,8 +2057,8 @@
         <translation>Nível do leite</translation>
     </message>
     <message>
-        <source>Mirror band</source>
-        <translation>Faixa espelhada</translation>
+        <source>Sprig</source>
+        <translation>Ramo</translation>
     </message>
     <message>
         <source>Model plate</source>
@@ -2159,10 +2111,6 @@
     <message>
         <source>Night</source>
         <translation>Noite</translation>
-    </message>
-    <message>
-        <source>Notes</source>
-        <translation>Notas</translation>
     </message>
     <message>
         <source>Now playing</source>
@@ -2233,10 +2181,6 @@
         <translation>Picote</translation>
     </message>
     <message>
-        <source>Perforations</source>
-        <translation>Picote</translation>
-    </message>
-    <message>
         <source>Petals</source>
         <translation>Pétalas</translation>
     </message>
@@ -2267,10 +2211,6 @@
     <message>
         <source>Portrait</source>
         <translation>Retrato</translation>
-    </message>
-    <message>
-        <source>Portrait rim</source>
-        <translation>Moldura do retrato</translation>
     </message>
     <message>
         <source>Post</source>
@@ -2413,10 +2353,6 @@
         <translation>Lombada</translation>
     </message>
     <message>
-        <source>Stacking ring</source>
-        <translation>Anel de empilhar</translation>
-    </message>
-    <message>
         <source>Subtitle</source>
         <translation>Legenda</translation>
     </message>
@@ -2501,10 +2437,6 @@
         <translation>Crista</translation>
     </message>
     <message>
-        <source>Fog</source>
-        <translation>Neblina</translation>
-    </message>
-    <message>
         <source>Fold</source>
         <translation>Dobra</translation>
     </message>
@@ -2535,14 +2467,6 @@
     <message>
         <source>Gantry</source>
         <translation>Pórtico</translation>
-    </message>
-    <message>
-        <source>Ghost 2</source>
-        <translation>Fantasma 2</translation>
-    </message>
-    <message>
-        <source>Ghost 3</source>
-        <translation>Fantasma 3</translation>
     </message>
     <message>
         <source>Pill</source>
@@ -2593,14 +2517,6 @@
         <translation>Base</translation>
     </message>
     <message>
-        <source>Postmark</source>
-        <translation>Carimbo postal</translation>
-    </message>
-    <message>
-        <source>Postmark time</source>
-        <translation>Hora do carimbo</translation>
-    </message>
-    <message>
         <source>Power light</source>
         <translation>Luz de ligado</translation>
     </message>
@@ -2633,10 +2549,6 @@
         <translation>Prompt</translation>
     </message>
     <message>
-        <source>Rainbow sheen</source>
-        <translation>Reflexo arco-íris</translation>
-    </message>
-    <message>
         <source>Rays</source>
         <translation>Raios</translation>
     </message>
@@ -2647,14 +2559,6 @@
     <message>
         <source>Record label</source>
         <translation>Selo do disco</translation>
-    </message>
-    <message>
-        <source>Reflection</source>
-        <translation>Reflexo</translation>
-    </message>
-    <message>
-        <source>Reflection fade</source>
-        <translation>Esmaecido do reflexo</translation>
     </message>
     <message>
         <source>Repeat</source>
@@ -2711,18 +2615,6 @@
     <message>
         <source>Seek</source>
         <translation>Busca</translation>
-    </message>
-    <message>
-        <source>Shelf edge</source>
-        <translation>Borda da prateleira</translation>
-    </message>
-    <message>
-        <source>Shelf shadow</source>
-        <translation>Sombra da prateleira</translation>
-    </message>
-    <message>
-        <source>Shelf top</source>
-        <translation>Tampo da prateleira</translation>
     </message>
     <message>
         <source>Shell</source>
@@ -2805,10 +2697,6 @@
         <translation>Velocidade</translation>
     </message>
     <message>
-        <source>Spindle</source>
-        <translation>Eixo</translation>
-    </message>
-    <message>
         <source>Stamp</source>
         <translation>Selo</translation>
     </message>
@@ -2833,10 +2721,6 @@
         <translation>Status</translation>
     </message>
     <message>
-        <source>Status bar</source>
-        <translation>Barra de status</translation>
-    </message>
-    <message>
         <source>Status pane</source>
         <translation>Painel de status</translation>
     </message>
@@ -2847,10 +2731,6 @@
     <message>
         <source>Sticker</source>
         <translation>Adesivo</translation>
-    </message>
-    <message>
-        <source>Stone</source>
-        <translation>Pedra</translation>
     </message>
     <message>
         <source>Straw</source>
@@ -2875,6 +2755,10 @@
     <message>
         <source>Stripes</source>
         <translation>Listras</translation>
+    </message>
+    <message>
+        <source>Sun</source>
+        <translation>Sol</translation>
     </message>
     <message>
         <source>Tape</source>
@@ -2941,10 +2825,6 @@
         <translation>Barra horizontal</translation>
     </message>
     <message>
-        <source>Tube</source>
-        <translation>Tubo de neon</translation>
-    </message>
-    <message>
         <source>Tuning needle</source>
         <translation>Ponteiro do dial</translation>
     </message>
@@ -2955,10 +2835,6 @@
     <message>
         <source>Type line</source>
         <translation>Linha do tipo</translation>
-    </message>
-    <message>
-        <source>VU</source>
-        <translation>VU</translation>
     </message>
     <message>
         <source>View</source>
@@ -2995,10 +2871,6 @@
     <message>
         <source>Waterline</source>
         <translation>Linha d&apos;água</translation>
-    </message>
-    <message>
-        <source>Well</source>
-        <translation>Cavidade</translation>
     </message>
     <message>
         <source>Widget</source>
@@ -3068,12 +2940,12 @@
         <translation>Busque por título, artista, álbum ou app.</translation>
     </message>
     <message>
-        <source>Songs you like land here</source>
-        <translation>As músicas que você curte vêm parar aqui</translation>
+        <source>No liked songs yet</source>
+        <translation>Nenhuma música curtida ainda</translation>
     </message>
     <message>
-        <source>Press the like button on your player while a song plays. Music apps keep their likes to themselves, so yours are kept here, from every app.</source>
-        <translation>Aperte o botão de curtir do seu player enquanto uma música toca. Os apps de música não deixam outros apps curtirem, então as suas curtidas ficam aqui, de todos os apps.</translation>
+        <source>Press the heart on your player to save a song from any app.</source>
+        <translation>Aperte o coração no player pra salvar uma música de qualquer app.</translation>
     </message>
     <message>
         <source>Add a like button to my player</source>
@@ -5410,24 +5282,8 @@
         <translation>Travar posição</translation>
     </message>
     <message>
-        <source>Pause animations while the music is paused (saves CPU)</source>
-        <translation>Pausar as animações quando a música pausa (economiza CPU)</translation>
-    </message>
-    <message>
-        <source>Ignore the mouse (clicks go through the player)</source>
-        <translation>Ignorar o mouse (o clique atravessa o player)</translation>
-    </message>
-    <message>
         <source>While clicks go through, turn this off from the tray icon menu.</source>
         <translation>Enquanto o clique atravessa, desligue isso pelo menu do ícone na bandeja.</translation>
-    </message>
-    <message>
-        <source>Stay above fullscreen apps (games, videos)</source>
-        <translation>Ficar por cima de apps em tela cheia (jogos, vídeos)</translation>
-    </message>
-    <message>
-        <source>Off: fullscreen games and videos cover the player, so it never gets in the way.</source>
-        <translation>Desligado: jogos e vídeos em tela cheia cobrem o player, então ele nunca atrapalha.</translation>
     </message>
     <message>
         <source>Move the player back to the corner</source>
@@ -5446,10 +5302,6 @@
         <translation>Encolher numa bolha</translation>
     </message>
     <message>
-        <source>Window buttons (shrink, hide, menu, resize)</source>
-        <translation>Botões da janela (encolher, esconder, menu, redimensionar)</translation>
-    </message>
-    <message>
         <source>When the mouse is over it</source>
         <translation>Com o mouse em cima</translation>
     </message>
@@ -5466,10 +5318,6 @@
         <translation>Procurar atualizações</translation>
     </message>
     <message>
-        <source>Keeps things still: no zooms or slides in this window. On the floating player and the gallery cards, no song-change or click effects, nothing floats, spins, sways, drifts or grows with the music, and lyrics jump to the next line instead of scrolling. Fades stay, and the editor still plays what you design.</source>
-        <translation>Deixa tudo mais parado: sem zoom nem deslizar nesta janela. No player flutuante e nos cartões da galeria, sem efeitos de troca de música ou de clique, nada flutua, gira, balança, deriva ou cresce com a música, e a letra pula pra próxima linha em vez de rolar. Os esmaecimentos continuam, e o editor ainda mostra o que você cria.</translation>
-    </message>
-    <message>
         <source>Getting started</source>
         <translation>Primeiros passos</translation>
     </message>
@@ -5480,10 +5328,6 @@
     <message>
         <source>Size and place</source>
         <translation>Tamanho e lugar</translation>
-    </message>
-    <message>
-        <source>You can also just drag the player to another monitor.</source>
-        <translation>Você também pode só arrastar o player pra outro monitor.</translation>
     </message>
     <message>
         <source>“As the player says” shows them the way each player asks (on a double click if it doesn&apos;t say). Right click always opens the menu. Ctrl + mouse wheel resizes the player.</source>
@@ -5530,10 +5374,6 @@
         <translation>Fontes de música</translation>
     </message>
     <message>
-        <source>Filter what shows up on the player</source>
-        <translation>Filtrar o que aparece no player</translation>
-    </message>
-    <message>
         <source>Only music: shows songs that come with album info (YouTube Music, Spotify Web…) and skips videos (YouTube, TikTok…), so a random video never replaces your paused song.</source>
         <translation>Só música: mostra as músicas que vêm com informação de álbum (YouTube Music, Spotify Web…) e pula os vídeos (YouTube, TikTok…), assim um vídeo qualquer nunca toma o lugar da sua música pausada.</translation>
     </message>
@@ -5566,16 +5406,8 @@
         <translation>Nunca</translation>
     </message>
     <message>
-        <source>Apps show up here as soon as they play something.</source>
-        <translation>Os apps aparecem aqui assim que tocam alguma coisa.</translation>
-    </message>
-    <message>
         <source>Browser extension</source>
         <translation>Extensão do navegador</translation>
-    </message>
-    <message>
-        <source>Browsers don&apos;t let other apps use their shuffle, repeat or ♥. With the extension, the player&apos;s buttons press the site&apos;s own (Spotify, YouTube Music, YouTube, SoundCloud…), with the account you&apos;re signed in to there, and the sites take your player&apos;s colors.</source>
-        <translation>Navegadores não deixam outros apps usarem o aleatório, o repetir nem o ♥ deles. Com a extensão, os botões do player apertam os do próprio site (Spotify, YouTube Music, YouTube, SoundCloud…), com a conta em que você já entrou lá, e os sites ganham as cores do seu player.</translation>
     </message>
     <message>
         <source>Connect to the browser extension</source>
@@ -5634,18 +5466,6 @@
         <translation>Novo código</translation>
     </message>
     <message>
-        <source>Paint music sites like my player</source>
-        <translation>Pintar os sites de música como o meu player</translation>
-    </message>
-    <message>
-        <source>Spotify and YouTube Music take the colors, corners and font of the player you use, and follow the album colors when the player does. The extension&apos;s window can turn it off in one browser.</source>
-        <translation>O Spotify e o YouTube Music ganham as cores, os cantos e a fonte do player que você usa, e seguem as cores do álbum quando o player segue. A janelinha da extensão desliga isso num navegador só.</translation>
-    </message>
-    <message>
-        <source>To install it: open the browser&apos;s extensions page, turn on developer mode and load the extension folder.</source>
-        <translation>Pra instalar: abra a página de extensões do navegador, ligue o modo de desenvolvedor e carregue a pasta da extensão.</translation>
-    </message>
-    <message>
         <source>The extension&apos;s folder wasn&apos;t found next to the app: see the README.</source>
         <translation>A pasta da extensão não foi encontrada junto do app: veja o README.</translation>
     </message>
@@ -5698,16 +5518,8 @@
         <translation>Música</translation>
     </message>
     <message>
-        <source>Where the music comes from</source>
-        <translation>De onde vem a música</translation>
-    </message>
-    <message>
         <source>Automatic (whatever is playing)</source>
         <translation>Automático (o que estiver tocando)</translation>
-    </message>
-    <message>
-        <source>No music app found. Open Spotify, YouTube, YouTube Music, SoundCloud, VLC… (browsers count too).</source>
-        <translation>Nenhum app de música encontrado. Abra o Spotify, YouTube, YouTube Music, SoundCloud, VLC… (navegadores também contam).</translation>
     </message>
     <message>
         <source>Visualizer</source>
@@ -5718,12 +5530,12 @@
         <translation>Idioma e sistema</translation>
     </message>
     <message>
-        <source>Once a day the app asks GitHub which version is the newest, and says so in Players when there is a new one. Nothing is downloaded or installed by itself.</source>
-        <translation>Uma vez por dia o app pergunta pro GitHub qual é a versão mais nova e avisa em Players quando tiver uma. Nada é baixado nem instalado sozinho.</translation>
-    </message>
-    <message>
         <source>Reduce motion</source>
         <translation>Reduzir movimento</translation>
+    </message>
+    <message>
+        <source>Stops motion effects except in the editor preview.</source>
+        <translation>Desliga os efeitos de movimento, menos na prévia do editor.</translation>
     </message>
     <message>
         <source>Show me my player</source>
@@ -5742,6 +5554,18 @@
         <translation>Botões da janela</translation>
     </message>
     <message>
+        <source>Pause animations with the music</source>
+        <translation>Pausar as animações junto com a música</translation>
+    </message>
+    <message>
+        <source>Let clicks pass through the player</source>
+        <translation>Deixar os cliques atravessarem o player</translation>
+    </message>
+    <message>
+        <source>Stay above fullscreen apps</source>
+        <translation>Ficar por cima de apps em tela cheia</translation>
+    </message>
+    <message>
         <source>Show or hide from anywhere</source>
         <translation>Mostrar ou esconder de qualquer lugar</translation>
     </message>
@@ -5750,12 +5574,36 @@
         <translation>Use o ícone da bandeja</translation>
     </message>
     <message>
+        <source>Preferred app</source>
+        <translation>App preferido</translation>
+    </message>
+    <message>
         <source>Playing now in %1.</source>
         <translation>Tocando agora no %1.</translation>
     </message>
     <message>
         <source>an unnamed app</source>
         <translation>um app sem nome</translation>
+    </message>
+    <message>
+        <source>Play a song in an app or browser to list it here.</source>
+        <translation>Toque uma música num app ou navegador pra ele aparecer aqui.</translation>
+    </message>
+    <message>
+        <source>Filter by app</source>
+        <translation>Filtrar por app</translation>
+    </message>
+    <message>
+        <source>Shuffle and repeat control the site. Likes also go to your account there.</source>
+        <translation>O aleatório e o repetir controlam o site. As curtidas também vão pra sua conta lá.</translation>
+    </message>
+    <message>
+        <source>Match music sites to my player</source>
+        <translation>Deixar os sites de música com a cara do meu player</translation>
+    </message>
+    <message>
+        <source>On your browser’s extensions page, enable developer mode and load this folder.</source>
+        <translation>Na página de extensões do navegador, ligue o modo do desenvolvedor e carregue esta pasta.</translation>
     </message>
     <message>
         <source>Lyrics</source>
@@ -5838,12 +5686,12 @@
         <translation>Quadros por segundo</translation>
     </message>
     <message>
-        <source>30 frames per second uses less CPU; 60 is smoother.</source>
-        <translation>30 quadros por segundo gasta menos CPU; 60 é mais lisinho.</translation>
-    </message>
-    <message>
         <source>Start with the computer</source>
         <translation>Abrir junto com o computador</translation>
+    </message>
+    <message>
+        <source>Checks GitHub once a day. Downloads are manual.</source>
+        <translation>Olha o GitHub uma vez por dia. Quem baixa é você.</translation>
     </message>
     <message>
         <source>Version %1</source>
@@ -6074,12 +5922,80 @@
         <translation>Uma nuvem rosa com um gatinho abanando o rabo em cima. Clique no gatinho pra pausar.</translation>
     </message>
     <message>
+        <source>Herbarium</source>
+        <translation>Herbário</translation>
+    </message>
+    <message>
+        <source>Paper leaves surround a rising sun.</source>
+        <translation>Folhas de papel em volta de um sol nascendo.</translation>
+    </message>
+    <message>
+        <source>Daylight</source>
+        <translation>Luz do Dia</translation>
+    </message>
+    <message>
+        <source>A small white card. Hover for the skip buttons.</source>
+        <translation>Um cartãozinho branco. Passe o mouse pra ver os botões de pular.</translation>
+    </message>
+    <message>
         <source>Neon HUD</source>
         <translation>HUD Neon</translation>
     </message>
     <message>
         <source>A sci-fi panel with a spinning neon border that glows with the bass.</source>
         <translation>Um painel de ficção científica com borda neon girando que brilha com o grave.</translation>
+    </message>
+    <message>
+        <source>A paper fortune under cherry blossoms. The cover is its red seal.</source>
+        <translation>Um bilhete da sorte sob as cerejeiras. A capa é o carimbo vermelho.</translation>
+    </message>
+    <message>
+        <source>Pocket Calculator</source>
+        <translation>Calculadora de Bolso</translation>
+    </message>
+    <message>
+        <source>The display counts down. Use the plus and minus keys for volume.</source>
+        <translation>O visor faz a contagem regressiva. As teclas de mais e menos mudam o volume.</translation>
+    </message>
+    <message>
+        <source>Blueprint</source>
+        <translation>Planta Técnica</translation>
+    </message>
+    <message>
+        <source>A record drawn to scale on a blue grid.</source>
+        <translation>Um disco desenhado em escala na malha azul.</translation>
+    </message>
+    <message>
+        <source>Folio</source>
+        <translation>Primeira Página</translation>
+    </message>
+    <message>
+        <source>The song is the headline of a daily music column.</source>
+        <translation>A música é a manchete da coluna do dia.</translation>
+    </message>
+    <message>
+        <source>Night Shift</source>
+        <translation>Turno da Noite</translation>
+    </message>
+    <message>
+        <source>One dark strip. Hover for the skip buttons.</source>
+        <translation>Uma faixa escura, só isso. Passe o mouse pra ver os botões de pular.</translation>
+    </message>
+    <message>
+        <source>The lid fills with gold as the song plays.</source>
+        <translation>A tampa vai se enchendo de dourado enquanto a música toca.</translation>
+    </message>
+    <message>
+        <source>Departures</source>
+        <translation>Embarques</translation>
+    </message>
+    <message>
+        <source>The station board flips to the next song.</source>
+        <translation>O painel da estação vira pra próxima música.</translation>
+    </message>
+    <message>
+        <source>A lime soda can that fizzes on the beat. Click the tab to pause.</source>
+        <translation>Uma latinha de limão que borbulha na batida. Clique no lacre pra pausar.</translation>
     </message>
     <message>
         <source>A late-90s desktop program in beige plastic: a model plate pressed into the top, round window keys, chunky beveled keys, a mint liquid-crystal display and a status bar. Resize it freely.</source>
@@ -6116,6 +6032,14 @@
     <message>
         <source>Vinyl Deck</source>
         <translation>Toca-discos</translation>
+    </message>
+    <message>
+        <source>Matinee</source>
+        <translation>Matinê</translation>
+    </message>
+    <message>
+        <source>Gold fans frame the song on a theater stage.</source>
+        <translation>Leques dourados emolduram a música no palco do teatro.</translation>
     </message>
     <message>
         <source>Cassette</source>
@@ -6166,10 +6090,6 @@
         <translation>Carta Holográfica</translation>
     </message>
     <message>
-        <source>The album art fills one half and its main color paints the other, so every song repaints the player. Resize it freely.</source>
-        <translation>A capa do álbum ocupa uma metade e a cor principal dela pinta a outra, então cada música repinta o player. Redimensione à vontade.</translation>
-    </message>
-    <message>
         <source>Sing along: the lyrics of the song like a lyric sheet over its blurred album art, lighting up as they are sung. Turn lyrics on in Settings → Music.</source>
         <translation>Cante junto: a letra da música como num encarte, sobre a capa desfocada, acendendo conforme é cantada. Ligue as letras em Configurações → Música.</translation>
     </message>
@@ -6216,10 +6136,6 @@
     <message>
         <source>Fortune Strip</source>
         <translation>Tirinha da Sorte</translation>
-    </message>
-    <message>
-        <source>A paper fortune tied to a cherry branch: petals drift down, the song is written down the paper, the album art is its red seal and a red line fills in as the song plays.</source>
-        <translation>Uma tirinha de papel da sorte amarrada num galho de cerejeira: as pétalas caem, a música vem escrita de cima pra baixo, a capa do álbum é o carimbo vermelho e uma linha vermelha vai descendo enquanto a música toca.</translation>
     </message>
     <message>
         <source>Night Building</source>
@@ -6282,10 +6198,6 @@
         <translation>A tela azul do videocassete: PLAY no canto, a música em letras quadradonas, o chiado de tracking tremendo com o som e o contador rodando.</translation>
     </message>
     <message>
-        <source>A glowing neon tube sign that stutters on like a real tube when the song changes. Controls show up on hover.</source>
-        <translation>Um letreiro de tubo neon que pisca ao acender, como um tubo de verdade, quando a música muda. Os controles aparecem ao passar o mouse.</translation>
-    </message>
-    <message>
         <source>Gumball Machine</source>
         <translation>Máquina de Chiclete</translation>
     </message>
@@ -6302,20 +6214,8 @@
         <translation>Lata de Chá</translation>
     </message>
     <message>
-        <source>A tin of matcha with a washi label wrapped round it: the song written down it in two columns, the album art as its round seal, and the lid&apos;s seam fills in gold as the song plays.</source>
-        <translation>Uma lata de matcha com um rótulo de papel washi em volta: a música escrita de cima pra baixo em duas colunas, a capa do álbum como selo redondo e a emenda da tampa vai ficando dourada enquanto a música toca.</translation>
-    </message>
-    <message>
         <source>The amber dot-matrix sign over a bus windscreen: the line being sung is the destination, flipping over to the next one like the board&apos;s dots, and the song and the artist run along the small row below. Turn lyrics on in Settings → Music.</source>
         <translation>O letreiro de pontinhos âmbar em cima do para-brisa do ônibus: a frase cantada é o destino, que vira pra próxima como os pontinhos do painel, e a música e o artista passam na linha pequena embaixo. Ligue as letras em Configurações → Música.</translation>
-    </message>
-    <message>
-        <source>Tombstone</source>
-        <translation>Lápide</translation>
-    </message>
-    <message>
-        <source>An old tombstone in the grass under the moon: the song is carved under the album art&apos;s oval portrait, the time played and the length are its dates and little ghosts bob up on the beat.</source>
-        <translation>Uma lápide antiga na grama, sob a lua: a música vem gravada embaixo do retrato oval da capa do álbum, o tempo tocado e a duração são as datas e fantasminhas sobem no ritmo.</translation>
     </message>
     <message>
         <source>An old role-playing game&apos;s text box: the album art is the portrait, the title types itself out, hearts fill up as the song plays and the blinking arrow skips ahead.</source>
@@ -6330,14 +6230,6 @@
         <translation>Um cupom da música que está tocando: a loja é o seu app de música, o código de barras sai no ritmo e um carimbo rosa diz que está pago.</translation>
     </message>
     <message>
-        <source>Sky Dock</source>
-        <translation>Prateleira no Céu</translation>
-    </message>
-    <message>
-        <source>A glass shelf floating in a summer sky: the album stands on it over its own reflection, and three glass marbles play, skip back and skip ahead.</source>
-        <translation>Uma prateleira de vidro flutuando num céu de verão: o álbum fica em pé sobre o próprio reflexo, e três bolinhas de gude tocam, voltam e avançam.</translation>
-    </message>
-    <message>
         <source>A desktop gadget from the Aero days: the album art is the sun in a blue sky, the song&apos;s progress runs round it, and the song is on frosted glass below.</source>
         <translation>Um gadget de área de trabalho da época do Aero: a capa é o sol num céu azul, o progresso da música dá a volta nele e a música fica no vidro fosco embaixo.</translation>
     </message>
@@ -6346,24 +6238,12 @@
         <translation>Latinha de Refri</translation>
     </message>
     <message>
-        <source>A lime soda can standing upright: the album art is the badge, the song runs up its side, the ring-pull plays and pauses and it fizzes on the beat.</source>
-        <translation>Uma latinha de refri de limão em pé: a capa do álbum é o selo, a música sobe pela lateral, o anel da tampa toca e pausa e ela borbulha no ritmo.</translation>
-    </message>
-    <message>
         <source>Beige Box Window</source>
         <translation>Janela Bege</translation>
     </message>
     <message>
         <source>Glossy Desk Window</source>
         <translation>Janela Brilhante</translation>
-    </message>
-    <message>
-        <source>Lakeside Postcard</source>
-        <translation>Cartão-Postal do Lago</translation>
-    </message>
-    <message>
-        <source>A postcard from the lake at dusk: the album art is the stamp, the time is the postmark, and the song is written on the lines in pen.</source>
-        <translation>Um cartão-postal do lago ao entardecer: a capa do álbum é o selo, o tempo é o carimbo e a música vem escrita à caneta nas linhas.</translation>
     </message>
     <message>
         <source>A candy-blue flash MP3 player from 2005: a backlit pixel screen and a cross-shaped pad, volume up and down, skipping left and right. Drag the edge to scale it.</source>
@@ -6442,12 +6322,12 @@
         <translation>Um ticker de cotações pra borda da tela: a capa gira como a roda de tipos debaixo da redoma de vidro, e a frase cantada sai impressa, de baixo pra cima, na fita pendurada. Arraste a borda pra mudar o tamanho. Ligue as letras em Configurações → Música.</translation>
     </message>
     <message>
-        <source>Teeny tiny: the controls only show up when the mouse comes by. Drag the edge to widen it.</source>
-        <translation>Pequenininha: os controles só aparecem quando o mouse passa. Arraste a borda pra alargar.</translation>
+        <source>The cover sets the colors of this resizable card.</source>
+        <translation>A capa define as cores deste cartão, que muda de tamanho.</translation>
     </message>
     <message>
-        <source>A round mini player: album art and a progress ring. Hover it for the controls; drag the edge to scale it.</source>
-        <translation>Um mini player redondo: capa do álbum e anel de progresso. Passe o mouse pra ver os controles; arraste a borda pra mudar o tamanho.</translation>
+        <source>Teeny tiny: the controls only show up when the mouse comes by. Drag the edge to widen it.</source>
+        <translation>Pequenininha: os controles só aparecem quando o mouse passa. Arraste a borda pra alargar.</translation>
     </message>
     <message>
         <source>Bare Text</source>
@@ -6470,14 +6350,6 @@
         <translation>Gadget do Céu</translation>
     </message>
     <message>
-        <source>Aero Meadow</source>
-        <translation>Campo Aero</translation>
-    </message>
-    <message>
-        <source>A silver media window looking out on a green meadow, with music notes floating up.</source>
-        <translation>Uma janela de mídia prateada com vista pra um campo verde e notas musicais subindo.</translation>
-    </message>
-    <message>
         <source>Webcore</source>
         <translation>Webcore</translation>
     </message>
@@ -6486,24 +6358,8 @@
         <translation>Uma página pessoal da web antiga: céu noturno piscando, título rolando, contador de visitas e uma faixa de &quot;em construção&quot;.</translation>
     </message>
     <message>
-        <source>LCD Deck</source>
-        <translation>Aparelho LCD</translation>
-    </message>
-    <message>
-        <source>A hi-fi stereo faceplate: brushed metal, an amber LCD with segment digits and a glossy knob to play.</source>
-        <translation>O painel de um aparelho de som: metal escovado, um LCD âmbar com dígitos de segmento e um botão brilhante pra tocar.</translation>
-    </message>
-    <message>
         <source>Pocket MP3</source>
         <translation>MP3 de Bolso</translation>
-    </message>
-    <message>
-        <source>Portable CD</source>
-        <translation>CD Portátil</translation>
-    </message>
-    <message>
-        <source>A silver portable CD player seen from above: the album spins as the disc under a smoky lid. Click the lid to pause; drag the edge to scale it.</source>
-        <translation>Um CD player portátil prateado visto de cima: o álbum gira como o disco sob uma tampa fumê. Clique na tampa pra pausar; arraste a borda pra mudar o tamanho.</translation>
     </message>
     <message>
         <source>Chrome Y2K</source>
@@ -6512,14 +6368,6 @@
     <message>
         <source>Maximalist 2000s: liquid chrome with a holographic border, a CD that spins, glitter, stars and a pink speech bubble.</source>
         <translation>Anos 2000 maximalista: cromo líquido com borda holográfica, um CD girando, glitter, estrelas e um balão de fala rosa.</translation>
-    </message>
-    <message>
-        <source>Glitter Profile</source>
-        <translation>Perfil com Glitter</translation>
-    </message>
-    <message>
-        <source>The song on a 2000s profile page: glitter, a heart, marching dots, stars and a big ~*~ header. Drag the edge to scale it.</source>
-        <translation>A música de um perfil dos anos 2000: glitter, um coração, bolinhas em marcha, estrelas e um grande cabeçalho ~*~. Arraste a borda pra mudar o tamanho.</translation>
     </message>
     <message>
         <source>Neon Alley</source>
@@ -6538,20 +6386,12 @@
         <translation>Aurora</translation>
     </message>
     <message>
-        <source>Neon Sign</source>
-        <translation>Letreiro Neon</translation>
-    </message>
-    <message>
         <source>Pixel Retro</source>
         <translation>Pixel Retrô</translation>
     </message>
     <message>
         <source>Tiny Pill</source>
         <translation>Pílula Discreta</translation>
-    </message>
-    <message>
-        <source>Mini Bubble</source>
-        <translation>Mini Bolha</translation>
     </message>
 </context>
 </TS>
