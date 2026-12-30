@@ -21,6 +21,8 @@ public:
     static Rule defaultRule(const QString &appKey);
     // Chrome, Firefox, Brave, Edge…: one media player for every tab.
     static bool isBrowser(const QString &appKey);
+    // Whether a browser's system player and an extension's tab can be the same browser.
+    static bool sameBrowser(const QString &app, const QString &tab);
     static bool looksLikeMusic(const TrackInfo &track);
     static QString ruleName(Rule r);
     static Rule ruleFromName(const QString &name, Rule fallback);

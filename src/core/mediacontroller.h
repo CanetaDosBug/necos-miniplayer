@@ -13,6 +13,7 @@
 #include <QTimer>
 #include <QUrl>
 #include <QtQml/qqmlregistration.h>
+#include <optional>
 
 class QJSEngine;
 class QNetworkAccessManager;
@@ -233,11 +234,15 @@ private:
         qint64 heldPositionMs = 0;
         bool holding = false;
         const TrackInfo &shownTrack() const { return holding ? held : track; }
+        // A ♥ pressed on the site, not confirmed by it yet: the list here waits for its answer.
+        struct Like { TrackInfo track; bool on = false; QElapsedTimer since; };
+        std::optional<Like> asked;
         QString shownStatus() const { return holding ? QStringLiteral("Paused") : status; }
     };
 
     const Player *cur() const;
     bool passes(const QString &id, const TrackInfo &track) const;
+    void keepLike(Player &player);
     void releaseHolds();
     void connectBackend(MediaBackend *backend);
     MediaBackend *backendFor(const QString &id) const { return m_owner.value(id); }

@@ -69,6 +69,7 @@ public:
         std::optional<bool> liked;
         double volume = -1; // the site's own, 0…1 (-1 = it doesn't tell)
         bool muted = false;
+        double rate = 1; // playback speed
         qint64 resyncAt = 0; // a command is settling: after this, the tab's flags are told again
     };
 
@@ -104,7 +105,8 @@ public:
     Q_INVOKABLE void openExtensionFolder() const;
 
     // The tab playing this song (matched by title, and artist when both tell), or nullptr.
-    const Tab *match(const TrackInfo &track) const;
+    // `app`: only tabs of this browser (SourceFilter::appKey of its system player).
+    const Tab *match(const TrackInfo &track, const QString &app = {}) const;
     // playpause, next, previous, seek (ms), shuffle (on/off), repeat (None/Playlist/Track),
     // like (true/false), report (send the state now), raise (show the tab).
     void command(const QString &playerId, const QString &action, const QVariant &value = {});
@@ -140,6 +142,8 @@ private:
         bool spoke = false; // said hello, or tried to pair
         quint64 order = 0;  // who connected first
         QString token;      // hash of the token it paired with
+        QString key;        // the hash it says it has, until it proves it…
+        QString nonces;     // …by signing these
     };
 
     void start();
@@ -155,7 +159,8 @@ private:
     void rollCode();
     void send(QWebSocket *socket, const QJsonObject &msg) const;
     void sendTheme(QWebSocket *socket) const;
-    bool tokenKnown(const QString &token) const;
+    void welcome(QWebSocket *socket, const QJsonObject &hello);
+    void letIn(QWebSocket *socket, const QString &tokenHash);
     QString issueToken(const QString &browser);
     void updateTab(QWebSocket *socket, const QJsonObject &msg);
     void removeTab(const QString &key);

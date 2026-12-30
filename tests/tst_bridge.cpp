@@ -7,6 +7,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMessageAuthenticationCode>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -69,8 +70,8 @@ public:
     // The next message of this type (waits for it).
     QJsonObject take(const QString &type)
     {
-        QJsonObject found;
-        QTest::qWaitFor([&] {
+        QJsonObject found; // (empty when none came)
+        (void)QTest::qWaitFor([&] {
             for (int i = 0; i < received.size(); ++i) {
                 if (received[i].value(QStringLiteral("t")).toString() == type) {
                     found = received.takeAt(i);
@@ -80,6 +81,23 @@ public:
             return false;
         }, 3000);
         return found;
+    }
+    // Says hello with a token it got before, the way the extension does. Returns the app's answer,
+    // once both sides have shown they know the token without saying it.
+    QJsonObject hello(const QString &token, const QString &browser)
+    {
+        const QByteArray key = QCryptographicHash::hash(token.toUtf8(), QCryptographicHash::Sha256).toHex();
+        const auto sign = [&key](const QString &text) {
+            return QString::fromLatin1(QMessageAuthenticationCode::hash(text.toUtf8(), key, QCryptographicHash::Sha256).toHex());
+        };
+        const QString mine(64, QLatin1Char('1'));
+        send({{QStringLiteral("t"), QStringLiteral("hello")}, {QStringLiteral("browser"), browser},
+              {QStringLiteral("id"), sign(QStringLiteral("id"))}, {QStringLiteral("nonce"), mine}});
+        const QJsonObject answer = take(QStringLiteral("welcome"));
+        const QString nonces = mine + QLatin1Char(' ') + answer.value(QStringLiteral("nonce")).toString();
+        if (answer.value(QStringLiteral("proof")).toString() == sign(QStringLiteral("app ") + nonces))
+            send({{QStringLiteral("t"), QStringLiteral("proof")}, {QStringLiteral("proof"), sign(QStringLiteral("browser ") + nonces)}});
+        return answer;
     }
     QWebSocket socket;
     QList<QJsonObject> received;
@@ -168,13 +186,25 @@ private slots:
         // Next time the token is enough.
         Client again(QStringLiteral("moz-extension://1234"));
         QVERIFY(again.open(bridge.port()));
-        again.send({{QStringLiteral("t"), QStringLiteral("hello")}, {QStringLiteral("token"), token}});
-        QCOMPARE(again.take(QStringLiteral("welcome")).value(QStringLiteral("paired")).toBool(), true);
+        QCOMPARE(again.hello(token, QStringLiteral("Firefox")).value(QStringLiteral("paired")).toBool(), true);
+        QVERIFY(!again.take(QStringLiteral("theme")).isEmpty()); // it is in
         // A made-up token isn't.
         Client guess(QStringLiteral("moz-extension://1234"));
         QVERIFY(guess.open(bridge.port()));
-        guess.send({{QStringLiteral("t"), QStringLiteral("hello")}, {QStringLiteral("token"), QString(64, QLatin1Char('a'))}});
-        QCOMPARE(guess.take(QStringLiteral("welcome")).value(QStringLiteral("paired")).toBool(), false);
+        QCOMPARE(guess.hello(QString(64, QLatin1Char('a')), QStringLiteral("Firefox")).value(QStringLiteral("paired")).toBool(), false);
+        // Nor is knowing its id (it was on the wire): without the proof nothing it says counts.
+        Client copy(QStringLiteral("moz-extension://1234"));
+        QVERIFY(copy.open(bridge.port()));
+        const QByteArray key = QCryptographicHash::hash(token.toUtf8(), QCryptographicHash::Sha256).toHex();
+        copy.send({{QStringLiteral("t"), QStringLiteral("hello")}, {QStringLiteral("nonce"), QString(64, QLatin1Char('2'))},
+                   {QStringLiteral("id"), QString::fromLatin1(QMessageAuthenticationCode::hash("id", key, QCryptographicHash::Sha256).toHex())}});
+        const QJsonObject answer = copy.take(QStringLiteral("welcome"));
+        QVERIFY(answer.value(QStringLiteral("paired")).toBool());
+        copy.send(tab(QStringLiteral("Song"), QStringLiteral("Artist"), true, QStringLiteral("None"), false));
+        copy.send({{QStringLiteral("t"), QStringLiteral("proof")}, {QStringLiteral("proof"), answer.value(QStringLiteral("proof"))}});
+        QTRY_COMPARE(copy.socket.state(), QAbstractSocket::UnconnectedState);
+        QVERIFY(!bridge.match(song));
+        QCOMPARE(bridge.browsers().size(), 1);
 
         bridge.forgetBrowsers();
         QCOMPARE(bridge.pairedCount(), 0);
@@ -247,6 +277,9 @@ private slots:
             QCOMPARE(cmd.value(QStringLiteral("tab")).toString(), tabId);
             if (!value.isUndefined())
                 QCOMPARE(cmd.value(QStringLiteral("value")), value);
+            // What is meant for one song says which.
+            const bool forSong = qstrcmp(action, "like") == 0 || qstrcmp(action, "seek") == 0;
+            QCOMPARE(cmd.value(QStringLiteral("title")).toString(), forSong ? QStringLiteral("Bad Habit") : QString());
         };
         media.toggleShuffle();
         expect("shuffle", false);
@@ -275,15 +308,17 @@ private slots:
         media.toggleLike();
         expect("like", true);
         QVERIFY(media.liked());
-        QCOMPARE(media.likedSongs().size(), before + 1);
+        QCOMPARE(media.likedSongs().size(), before);
         // The site says it's liked now.
         c.send(tab(QStringLiteral("Bad Habit"), QStringLiteral("Steve Lacy"), false, QStringLiteral("None"), true));
         QTRY_COMPARE(media.shuffle(), false);
         QVERIFY(media.liked());
+        QCOMPARE(media.likedSongs().size(), before + 1);
         media.toggleLike();
         expect("like", false);
         QVERIFY(!media.liked());
-        QCOMPARE(media.likedSongs().size(), before);
+        c.send(tab(QStringLiteral("Bad Habit"), QStringLiteral("Steve Lacy"), false, QStringLiteral("None"), false));
+        QTRY_COMPARE(media.likedSongs().size(), before);
 
         // A second tab (YouTube Music, paused): listed, and picked by hand.
         c.send(tab(QStringLiteral("Other song"), QStringLiteral("Other"), false, QStringLiteral("Playlist"), true, 8,
@@ -420,8 +455,7 @@ private slots:
         // The same browser again while the old connection lingers.
         Client again(QStringLiteral("chrome-extension://abc"));
         QVERIFY(again.open(bridge.port()));
-        again.send({{QStringLiteral("t"), QStringLiteral("hello")}, {QStringLiteral("token"), token}, {QStringLiteral("browser"), QStringLiteral("Brave")}});
-        QVERIFY(again.take(QStringLiteral("welcome")).value(QStringLiteral("paired")).toBool());
+        QVERIFY(again.hello(token, QStringLiteral("Brave")).value(QStringLiteral("paired")).toBool());
         again.send(tab(QStringLiteral("Song"), QStringLiteral("Artist"), false, QStringLiteral("None"), false));
         again.send(tab(QStringLiteral("Other"), QStringLiteral("Other"), false, QStringLiteral("None"), false, 8, QStringLiteral("ytmusic")));
         QTRY_COMPARE(media.players().size(), 2);
@@ -466,6 +500,91 @@ private slots:
         QTest::qWait(1700);
         c.send(state); // unchanged: the site said no
         QTRY_VERIFY(!media.liked());
+        const int before = media.likedSongs().size();
+        // The same the other way: the saved song stays saved.
+        QJsonObject liked = state;
+        liked.insert(QStringLiteral("liked"), true);
+        media.toggleLike();
+        c.send(liked);
+        QTRY_COMPARE(media.likedSongs().size(), before + 1);
+        media.toggleLike();
+        QVERIFY(!media.liked());
+        QTest::qWait(1700);
+        c.send(liked);
+        QTRY_VERIFY(media.liked());
+        QCOMPARE(media.likedSongs().size(), before + 1);
+        // Skipped before the site could tell: taken as done.
+        media.toggleLike();
+        c.send(tab(QStringLiteral("Next song"), QStringLiteral("Artist"), false, QStringLiteral("None"), false));
+        QTRY_COMPARE(media.title(), QStringLiteral("Next song"));
+        QCOMPARE(media.likedSongs().size(), before);
+    }
+
+    // A paused tab in one browser doesn't hide the same song playing in another.
+    void tabsStandOnlyForTheirBrowser()
+    {
+        auto *backend = new FakeBackend(nullptr);
+        MediaController media(nullptr, backend);
+        BrowserBridge bridge(nullptr, 0);
+        bridge.activate();
+        media.setBridge(&bridge);
+#ifndef HAVE_WEBSOCKETS
+        QSKIP("built without Qt WebSockets");
+#endif
+        Client c(QStringLiteral("chrome-extension://abc"));
+        pair(c, bridge); // as "Brave"
+        c.send(tab(QStringLiteral("Song"), QStringLiteral("Artist"), false, QStringLiteral("None"), false, 7, QStringLiteral("spotify"), false));
+        QTRY_VERIFY(media.available());
+        const QString firefox = QStringLiteral("org.mpris.MediaPlayer2.firefox.instance_1_9");
+        backend->play(firefox, QStringLiteral("Song"), QStringLiteral("Artist"));
+        QCOMPARE(media.activePlayer(), firefox);
+
+        const auto same = [](const char *app, const char *tab) { return SourceFilter::sameBrowser(QLatin1String(app), QLatin1String(tab)); };
+        QVERIFY(same("brave", "brave"));
+        QVERIFY(same("chromium", "vivaldi")); // only the engine's name on the system's side
+        QVERIFY(same("vivaldi", "chrome"));   // passes for Chrome on the extension's
+        QVERIFY(same("firefox", "librewolf"));
+        QVERIFY(!same("brave", "chrome"));
+        QVERIFY(!same("chrome", "brave"));
+        QVERIFY(!same("firefox", "chromium"));
+        QVERIFY(!same("chromium", "firefox"));
+    }
+
+    // A YouTube video isn't music on its own, but picking its tab by hand means wanting it.
+    void aPickedVideoTabIsShown()
+    {
+        MediaController media(nullptr, new FakeBackend(nullptr));
+        BrowserBridge bridge(nullptr, 0);
+        bridge.activate();
+        media.setBridge(&bridge);
+#ifndef HAVE_WEBSOCKETS
+        QSKIP("built without Qt WebSockets");
+#endif
+        Client c(QStringLiteral("chrome-extension://abc"));
+        pair(c, bridge);
+        QJsonObject video = tab(QStringLiteral("A video"), QStringLiteral("Someone"), false, QStringLiteral("None"), false, 7, QStringLiteral("youtube"));
+        video.insert(QStringLiteral("url"), QStringLiteral("https://www.youtube.com/watch?v=1"));
+        video.insert(QStringLiteral("rate"), 2);
+        c.send(video);
+        QTRY_COMPARE(media.players().size(), 1);
+        QVERIFY(!media.available());
+        media.setPreferredPlayer(media.players().constFirst());
+        QCOMPARE(media.title(), QStringLiteral("A video"));
+        video.insert(QStringLiteral("title"), QStringLiteral("Another video"));
+        c.send(video);
+        QTRY_COMPARE(media.title(), QStringLiteral("Another video"));
+        // At double speed the clock runs double.
+        const qint64 start = media.position();
+        QTest::qWait(400);
+        QVERIFY(media.position() - start >= 780);
+        // The site stops telling its volume: the slider is the app's again, and says so.
+        QSignalSpy volume(&media, &MediaController::appVolumeChanged);
+        video.remove(QStringLiteral("volume"));
+        c.send(video);
+        QTRY_VERIFY(!volume.isEmpty());
+        QVERIFY(media.appVolume() != 0.4);
+        media.setPreferredPlayer({});
+        QVERIFY(!media.available());
     }
 
     void hostileTabsStayWithinLimits()
@@ -519,6 +638,15 @@ private slots:
         QCOMPARE(read(dir.filePath(QStringLiteral("data/liked.json"))), QByteArray("mine"));
         QCOMPARE(QDir(dir.filePath(QStringLiteral("data"))).entryList(QDir::AllEntries | QDir::NoDotAndDotDot, QDir::Name),
                  (QStringList{QStringLiteral("extension"), QStringLiteral("liked.json")}));
+#ifdef Q_OS_UNIX
+        // A link to someone's own folder: that folder is theirs.
+        const QString link = dir.filePath(QStringLiteral("data/linked")), own = dir.filePath(QStringLiteral("own"));
+        write(own + QStringLiteral("/manifest.json"), "{\"version\":\"mine\"}");
+        QVERIFY(QFile::link(own, link));
+        QCOMPARE(BrowserBridge::syncExtension(from, link), link);
+        QCOMPARE(read(own + QStringLiteral("/manifest.json")), QByteArray("{\"version\":\"mine\"}"));
+        QVERIFY(QFileInfo(link).isSymLink());
+#endif
     }
 
     void themeFromPlayer()
@@ -531,6 +659,12 @@ private slots:
             QVERIFY2(QColor(theme.value(QLatin1String(key)).toString()).isValid(), key);
         QCOMPARE(theme.value(QStringLiteral("font")).toString(), QStringLiteral("Pacifico"));
         QVERIFY(theme.value(QStringLiteral("fontData")).toString().size() > 1000);
+        // A font imported into the player has no name for a site: its colors still go.
+        f.seek(0);
+        const QByteArray imported = f.readAll().replace("\"Pacifico\"", "\"asset:Pacifico.ttf\"");
+        const QJsonObject t1 = BrowserBridge::themeFromSkin(QJsonDocument::fromJson(imported).object());
+        QVERIFY(!t1.contains(QStringLiteral("font")));
+        QCOMPARE(t1.value(QStringLiteral("bg")), theme.value(QStringLiteral("bg")));
         // A light player: dark text, readable.
         QFile light(QStringLiteral(":/skins/fluffy-cloud.neco"));
         QVERIFY(light.open(QIODevice::ReadOnly));

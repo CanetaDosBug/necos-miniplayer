@@ -14,6 +14,7 @@
 #include <QUrl>
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 MediaController *MediaController::s_instance = nullptr;
 
@@ -21,6 +22,7 @@ MediaController *MediaController::s_instance = nullptr;
 static bool isTab(const QString &id) { return id.startsWith(QLatin1String("neco-tab:")); }
 // How a picked tab is kept in the settings (not a player id: those are never written for tabs).
 static const QLatin1String kTabChoice("tab-of:");
+static constexpr qint64 kLikeAnswerMs = 1500; // a site still showing the old ♥ by then refused it
 
 MediaController *MediaController::create(QQmlEngine *, QJSEngine *)
 {
@@ -98,6 +100,8 @@ void MediaController::connectBackend(MediaBackend *backend)
     });
     connect(backend, &MediaBackend::playerRemoved, this, [this](const QString &id) {
         m_owner.remove(id);
+        if (const auto it = m_players.find(id); it != m_players.end())
+            keepLike(*it);
         if (m_players.remove(id)) {
             emit playersChanged();
             emit sourcesChanged();
@@ -142,6 +146,7 @@ void MediaController::connectBackend(MediaBackend *backend)
         if (!it->holding && it->status == QLatin1String("Playing") && passes(id, track))
             it->lastPlayingAt = QDateTime::currentMSecsSinceEpoch();
         if (newTrack) {
+            keepLike(*it);
             // A new song: the old position is meaningless until the player tells us otherwise.
             it->positionMs = 0;
             it->positionClock.restart();
@@ -218,11 +223,18 @@ void MediaController::connectBackend(MediaBackend *backend)
         // A new speed counts from now: the time played so far was at the old one.
         if (flags.rate != it->flags.rate)
             it->settle();
+        const bool volumeMoved = flags.canVolume || it->flags.canVolume;
         it->flags = flags;
+        if (it->asked && flags.liked >= 0) {
+            if ((flags.liked == 1) == it->asked->on)
+                keepLike(*it);
+            else if (it->asked->since.elapsed() >= kLikeAnswerMs) // it said no
+                it->asked.reset();
+        }
         if (id == m_active && !m_demoMode) {
             emit statusChanged();
             emit likedChanged();
-            if (flags.canVolume)
+            if (volumeMoved) // the site's, or the browser's again when the site stops telling
                 emit appVolumeChanged();
         }
     });
@@ -284,6 +296,7 @@ void MediaController::setPreferredPlayer(const QString &id)
     QSettings().setValue(QStringLiteral("media/preferred"), m_preferredTab.isEmpty() ? id : kTabChoice + m_preferredTab);
     m_shownPreferred = preferredPlayer();
     emit preferredPlayerChanged();
+    releaseHolds();
     chooseActive();
 }
 
@@ -438,7 +451,9 @@ void MediaController::raise()
 
 bool MediaController::passes(const QString &id, const TrackInfo &track) const
 {
-    return !m_filterSources || m_filter.allows(id, track);
+    // A tab picked by hand is wanted, song or video (unless its browser is blocked).
+    return !m_filterSources || m_filter.allows(id, track)
+           || (isTab(id) && id == preferredPlayer() && m_filter.rule(SourceFilter::appKey(id)) != SourceFilter::Never);
 }
 
 bool MediaController::allowed(const QString &id) const
@@ -447,7 +462,8 @@ bool MediaController::allowed(const QString &id) const
     if (it == m_players.cend())
         return false;
     // The browser's system player playing what one of its tabs reports: the tab stands for it.
-    if (m_bridge && !isTab(id) && SourceFilter::isBrowser(SourceFilter::appKey(id)) && m_bridge->match(it->track))
+    const QString app = SourceFilter::appKey(id);
+    if (m_bridge && !isTab(id) && SourceFilter::isBrowser(app) && m_bridge->match(it->track, app))
         return false;
     return passes(id, it->track) || (it->holding && m_filter.rule(SourceFilter::appKey(id)) == SourceFilter::MusicOnly);
 }
@@ -894,21 +910,30 @@ bool MediaController::liked() const
 
 QVariantList MediaController::likedSongs() const { return m_liked->list(); }
 
+// The site did what the ♥ asked, or its song ended before it could tell: the list here follows.
+void MediaController::keepLike(Player &player)
+{
+    const auto like = std::exchange(player.asked, std::nullopt);
+    if (like && like->on != m_liked->contains(like->track.title, like->track.artist))
+        m_liked->toggle(like->track, player.identity);
+}
+
 void MediaController::toggleLike()
 {
     const Player *p = cur();
     if (!p || m_demoMode)
         return;
-    const TrackInfo &track = p->shownTrack();
+    const TrackInfo track = p->shownTrack();
     if (auto *b = p->flags.liked >= 0 ? backendFor(m_active) : nullptr) {
         // Liked on the site, with the account already signed in there; the list here follows,
         // so Liked songs keeps every song liked from the player, wherever it played.
         const bool want = p->flags.liked != 1;
+        Player &player = m_players[m_active];
+        player.asked = Player::Like{track, want, {}};
+        player.asked->since.start();
         b->setLiked(m_active, want);
-        if (want != m_liked->contains(track.title, track.artist))
-            m_liked->toggle(track, p->identity);
         // Shown right away; the tab's next report confirms it (or takes it back).
-        m_players[m_active].flags.liked = want ? 1 : 0;
+        player.flags.liked = want ? 1 : 0;
         emit likedChanged();
         return;
     }

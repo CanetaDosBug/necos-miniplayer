@@ -105,6 +105,23 @@ bool SourceFilter::isBrowser(const QString &appKey)
     return kBrowsers.contains(appKey) || appKey.startsWith(QLatin1String("chrome")) || appKey.startsWith(QLatin1String("firefox"));
 }
 
+bool SourceFilter::sameBrowser(const QString &app, const QString &tab)
+{
+    if (app == tab)
+        return true;
+    static const QStringList gecko = {QStringLiteral("firefox"), QStringLiteral("librewolf"), QStringLiteral("waterfox"),
+                                      QStringLiteral("floorp"), QStringLiteral("zen")};
+    if ((gecko.contains(app) || app.startsWith(QLatin1String("firefox"))) != gecko.contains(tab))
+        return !isBrowser(tab); // a name never heard of can be anything
+    // Many say only what they are made from, to the system or to the extension…
+    const QStringList family = {QStringLiteral("firefox"), QStringLiteral("chromium")};
+    if (family.contains(app) || family.contains(tab) || !isBrowser(tab))
+        return true;
+    // …and some pass for Chrome (Vivaldi). These three say their own name on both sides.
+    static const QStringList named = {QStringLiteral("brave"), QStringLiteral("msedge"), QStringLiteral("opera")};
+    return tab == QLatin1String("chrome") && !named.contains(app);
+}
+
 bool SourceFilter::looksLikeMusic(const TrackInfo &t)
 {
     const QString host = QUrl(t.url).host().toLower();

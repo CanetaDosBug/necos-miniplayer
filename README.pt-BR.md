@@ -25,8 +25,9 @@ cd necos-miniplayer/packaging/arch
 makepkg -si
 ```
 
-O pacote tem duas coisas que o AppImage não consegue levar: a sobreposição nativa no Wayland (o
-AppImage passa pelo XWayland) e o elemento de HTML e CSS.
+O pacote tem o que o AppImage não consegue levar: a sobreposição nativa no Wayland (o AppImage
+passa pelo XWayland), o elemento de HTML e CSS e, no KDE, o atalho Ctrl+Alt+M e o vidro fosco. Com
+o AppImage, crie nas configurações do sistema um atalho que rode ele com `--toggle`.
 
 **Navegador**: com a [extensão](docs/guia.md#extensão-do-navegador), o aleatório, o repetir, o
 curtir e o volume chegam no Spotify, no YouTube e no YouTube Music da aba que você escolher, e
@@ -51,10 +52,11 @@ visualizadores que escutam o som do computador, GIFs, HTML e CSS. Um player pron
 - Arraste pra qualquer lugar, até pra outro monitor. Dois cliques mostram os botões da janela, o
   botão direito abre o menu e a rodinha muda o volume do app de música.
 - Ele fica embaixo de jogos e vídeos em tela cheia, e some quando nada está tocando.
-- Escondeu? Clique no ícone da bandeja ou aperte Ctrl+Alt+M.
+- Escondeu? Clique no ícone da bandeja ou aperte Ctrl+Alt+M (Windows e KDE).
 - Ele descansa quando a música pausa. E tem a opção **Reduzir movimento**.
-- Nada do que você escuta sai do seu computador, a não ser que você ligue as letras: aí o nome da
-  música vai pro [LRCLIB](https://lrclib.net) pra procurar a letra.
+- Sem conta e sem rastreamento. Ele usa a internet pra pegar a capa do álbum (quando o app de música
+  só informa o endereço dela), pra ver uma vez por dia se saiu versão nova (dá pra desligar) e, só
+  se você ligar, pras letras: título, artista, álbum e duração vão pro [LRCLIB](https://lrclib.net).
 
 O [guia](docs/guia.md) explica o resto: fontes de música, letras, OBS, trocar de player por app ou
 por horário, compartilhar, linha de comando.

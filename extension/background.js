@@ -29,6 +29,16 @@ async function browserName() {
   return /Edg\//.test(navigator.userAgent) ? "Edge" : /OPR\//.test(navigator.userAgent) ? "Opera" : "Chromium";
 }
 
+// Neither side says the pairing key: each signs the numbers the other made up. So a program that
+// takes the app's port while it is closed can't pass for it, nor learn anything from the greeting.
+const hex = (bytes) => Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
+const utf8 = (text) => new TextEncoder().encode(text);
+async function keyOf(token) {
+  const hash = hex(await crypto.subtle.digest("SHA-256", utf8(token))); // what the app keeps of it
+  return crypto.subtle.importKey("raw", utf8(hash), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+}
+const sign = async (key, text) => hex(await crypto.subtle.sign("HMAC", key, utf8(text)));
+
 function post(port, msg) {
   try {
     port.postMessage(msg);
@@ -78,7 +88,8 @@ function connect() {
   }
   ws = socket;
   let greeted = false;
-  let hasToken;
+  let key;
+  let nonce;
   const timeout = setTimeout(() => socket.close(), 8000);
   socket.onopen = async () => {
     try {
@@ -86,13 +97,18 @@ function connect() {
       browserLabel ||= await browserName();
       if (socket !== ws || socket.readyState !== WebSocket.OPEN) return;
       themeOn = settings.themeOn;
-      hasToken = !!settings.token;
-      send({ t: "hello", token: settings.token, browser: browserLabel, ext: api.runtime.getManifest().version });
+      const hello = { t: "hello", browser: browserLabel, ext: api.runtime.getManifest().version };
+      if (settings.token) {
+        key = await keyOf(settings.token);
+        hello.id = await sign(key, "id");
+      }
+      hello.nonce = nonce = hex(crypto.getRandomValues(new Uint8Array(32)));
+      if (socket === ws) send(hello);
     } catch (e) {
       socket.close();
     }
   };
-  socket.onmessage = ({ data }) => {
+  socket.onmessage = async ({ data }) => {
     if (socket !== ws || typeof data !== "string" || data.length > 900000) return;
     let msg;
     try {
@@ -102,15 +118,22 @@ function connect() {
     }
     if (typeof msg?.t !== "string") return;
     if (!greeted) {
-      if (hasToken === undefined || msg.t !== "welcome" || typeof msg.paired !== "boolean") return;
+      if (!nonce || msg.t !== "welcome" || typeof msg.paired !== "boolean") return;
       greeted = true;
       clearTimeout(timeout);
-      retryMs = 2000;
-      if (msg.paired && hasToken) connected();
-      else {
-        if (hasToken) api.storage.local.remove("token");
-        setStatus("unpaired");
+      if (!msg.paired || !key) {
+        // The key is kept all the same: whoever answered hasn't shown to be the app.
+        retryMs = 2000;
+        return setStatus("unpaired");
       }
+      const nonces = `${nonce} ${msg.nonce}`;
+      const real = msg.proof === (await sign(key, "app " + nonces));
+      const proof = await sign(key, "browser " + nonces);
+      if (socket !== ws) return;
+      if (!real) return socket.close();
+      retryMs = 2000;
+      send({ t: "proof", proof });
+      connected();
       return;
     }
     onApp(msg);
@@ -159,7 +182,7 @@ function validCommand({ action, value }) {
 }
 
 function onApp(msg) {
-  if (msg.t === "forgotten") {
+  if (msg.t === "forgotten" && status === "connected") {
     api.storage.local.remove("token");
     setStatus("unpaired");
   } else if (msg.t === "paired" && pairing && typeof msg.token === "string" && /^[a-f0-9]{64}$/.test(msg.token)) {
@@ -182,7 +205,7 @@ function onApp(msg) {
     const tab = tabs.get(id);
     if (!tab?.state) return;
     if (msg.action === "raise") raise(id);
-    else post(tab.port, { t: "cmd", action: msg.action, value: msg.value });
+    else post(tab.port, { t: "cmd", action: msg.action, value: msg.value, title: msg.title, artist: msg.artist });
   }
 }
 

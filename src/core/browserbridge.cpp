@@ -1,5 +1,6 @@
 #include "browserbridge.h"
 #include "appinfo.h"
+#include "sourcefilter.h"
 
 #include <QColor>
 #include <QCoreApplication>
@@ -15,14 +16,17 @@
 #include <QJSEngine>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QMessageAuthenticationCode>
 #include <QRandomGenerator>
 #include <QRawFont>
+#include <QRegularExpression>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QUrl>
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 #ifdef HAVE_WEBSOCKETS
 #include <QWebSocket>
@@ -47,6 +51,18 @@ constexpr qint64 kMaxFontBytes = 600 * 1024;    // fonts sent to the sites (base
 QString tokenHash(const QString &token)
 {
     return QString::fromLatin1(QCryptographicHash::hash(token.toUtf8(), QCryptographicHash::Sha256).toHex());
+}
+
+QString signedWith(const QString &key, const QString &text)
+{
+    return QString::fromLatin1(QMessageAuthenticationCode::hash(text.toUtf8(), key.toUtf8(), QCryptographicHash::Sha256).toHex());
+}
+
+QString randomHex(int bytes)
+{
+    QByteArray raw(bytes, Qt::Uninitialized);
+    QRandomGenerator::system()->fillRange(reinterpret_cast<quint32 *>(raw.data()), raw.size() / 4);
+    return QString::fromLatin1(raw.toHex());
 }
 
 // "Song Title " and "song title" are the same song; so are "A, B" and "A & B" artists.
@@ -135,10 +151,11 @@ QHash<QString, QString> bundledFonts()
     return map;
 }
 
-// Where the extension is copied to from an AppImage.
+// Where the extension is copied to from an AppImage. (Not ".../extension": `cmake --install`
+// puts its own there.)
 QString lastingExtensionFolder()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/necos-miniplayer/extension");
+    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/necos-miniplayer/appimage-extension");
 }
 } // namespace
 
@@ -351,13 +368,16 @@ QString BrowserBridge::syncExtension(const QString &from, const QString &to)
     const QString manifest = QStringLiteral("/manifest.json");
     if (!QFileInfo::exists(from + manifest))
         return {};
+    const QFileInfo target(to);
+    // Someone pointed it at a folder of theirs: used as it is, never replaced.
+    if (target.isSymLink())
+        return QFileInfo::exists(to + manifest) ? to : QString();
     const QByteArray wanted = folderHash(from);
     if (QFileInfo::exists(to + manifest) && folderHash(to) == wanted)
         return to;
-    const QFileInfo target(to);
     QDir parent(target.path());
     // What an earlier run left behind (it was closed halfway): only the names made here.
-    const auto leftovers = parent.entryList({target.fileName() + QStringLiteral(".new-??????")}, QDir::Dirs);
+    const auto leftovers = parent.entryList({target.fileName() + QStringLiteral(".new-??????")}, QDir::Dirs | QDir::NoSymLinks);
     for (const auto &name : leftovers)
         QDir(parent.filePath(name)).removeRecursively();
     // Copied next to it first, then swapped in.
@@ -422,7 +442,7 @@ void BrowserBridge::openExtensionFolder() const
         QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
 }
 
-const BrowserBridge::Tab *BrowserBridge::match(const TrackInfo &track) const
+const BrowserBridge::Tab *BrowserBridge::match(const TrackInfo &track, const QString &app) const
 {
     const QString title = norm(track.title);
     if (title.isEmpty())
@@ -430,7 +450,7 @@ const BrowserBridge::Tab *BrowserBridge::match(const TrackInfo &track) const
     const QString artist = norm(track.artist);
     const Tab *best = nullptr;
     for (const auto &t : m_tabs) {
-        if (norm(t.title) != title)
+        if (norm(t.title) != title || (!app.isEmpty() && !SourceFilter::sameBrowser(app, SourceFilter::appKey(t.key))))
             continue;
         const QString a = norm(t.artist);
         if (!artist.isEmpty() && !a.isEmpty() && !a.contains(artist) && !artist.contains(a))
@@ -454,10 +474,16 @@ void BrowserBridge::command(const QString &playerId, const QString &action, cons
         it->resyncAt = QDateTime::currentMSecsSinceEpoch() + kSettleMs;
         QTimer::singleShot(kSettleMs + 100, this, [this, playerId] { command(playerId, QStringLiteral("report")); });
     }
-    send(it->socket, {{QStringLiteral("t"), QStringLiteral("cmd")},
-                      {QStringLiteral("tab"), it->tabId},
-                      {QStringLiteral("action"), action},
-                      {QStringLiteral("value"), QJsonValue::fromVariant(value)}});
+    QJsonObject msg{{QStringLiteral("t"), QStringLiteral("cmd")},
+                    {QStringLiteral("tab"), it->tabId},
+                    {QStringLiteral("action"), action},
+                    {QStringLiteral("value"), QJsonValue::fromVariant(value)}};
+    // These are about the song on screen: if the tab is on another one by then, it drops them.
+    if (action == QLatin1String("like") || action == QLatin1String("seek")) {
+        msg.insert(QStringLiteral("title"), it->title);
+        msg.insert(QStringLiteral("artist"), it->artist);
+    }
+    send(it->socket, msg);
 }
 
 QString BrowserBridge::tabKey(QWebSocket *socket, const QString &tabId) const
@@ -561,7 +587,9 @@ QJsonObject BrowserBridge::themeFromSkin(const QJsonObject &skin, const QHash<QS
         {QStringLiteral("accentText"), css(readable(QColor(), accentOnBase, 4.5))},
         {QStringLiteral("radius"), std::clamp(radius, 0.0, 24.0)},
     };
-    if (!font.isEmpty()) {
+    // A font imported into the player ("asset:…") has no name a site could use: only the colors go.
+    static const QRegularExpression fontName(QStringLiteral("^[\\p{L}\\p{M}0-9 ._-]{1,128}$"));
+    if (fontName.match(font).hasMatch()) {
         theme.insert(QStringLiteral("font"), font);
         const QString file = bundledFonts().value(font);
         QFile f(file);
@@ -717,16 +745,46 @@ void BrowserBridge::sendTheme(QWebSocket *socket) const
                   {QStringLiteral("theme"), m_themeSites ? m_theme : QJsonObject()}});
 }
 
-bool BrowserBridge::tokenKnown(const QString &token) const
+// A browser that paired before says hello with the id of its key. Neither side sends the key: each
+// signs the numbers the other made up, so a program that takes this port while the app is closed
+// can't pass for the app, nor learn anything to come in with later.
+void BrowserBridge::welcome(QWebSocket *socket, const QJsonObject &hello)
 {
-    return token.size() >= 32 && QSettings().value(QStringLiteral("bridge/tokens")).toMap().contains(tokenHash(token));
+    Client &c = m_clients[socket];
+    c.key.clear();
+    const QString id = hello.value(QStringLiteral("id")).toString(), theirs = hello.value(QStringLiteral("nonce")).toString();
+    if (theirs.size() >= 32 && theirs.size() <= 128) {
+        const auto keys = QSettings().value(QStringLiteral("bridge/tokens")).toMap().keys();
+        for (const auto &key : keys) {
+            if (signedWith(key, QStringLiteral("id")) == id)
+                c.key = key;
+        }
+    }
+    QJsonObject reply{{QStringLiteral("t"), QStringLiteral("welcome")},
+                      {QStringLiteral("paired"), !c.key.isEmpty()},
+                      {QStringLiteral("app"), QStringLiteral(PROJECT_VERSION)}};
+    if (!c.key.isEmpty()) {
+        const QString mine = randomHex(32);
+        c.nonces = theirs + QLatin1Char(' ') + mine;
+        reply.insert(QStringLiteral("nonce"), mine);
+        reply.insert(QStringLiteral("proof"), signedWith(c.key, QStringLiteral("app ") + c.nonces));
+    }
+    send(socket, reply);
+}
+
+void BrowserBridge::letIn(QWebSocket *socket, const QString &tokenHash)
+{
+    Client &c = m_clients[socket];
+    c.paired = true;
+    c.token = tokenHash;
+    replaceTwins(socket, tokenHash);
+    sendTheme(socket);
+    emit browsersChanged();
 }
 
 QString BrowserBridge::issueToken(const QString &browser)
 {
-    QByteArray raw(32, Qt::Uninitialized);
-    QRandomGenerator::system()->fillRange(reinterpret_cast<quint32 *>(raw.data()), raw.size() / 4);
-    const QString token = QString::fromLatin1(raw.toHex());
+    const QString token = randomHex(32);
     QSettings s;
     auto tokens = s.value(QStringLiteral("bridge/tokens")).toMap();
     tokens.insert(tokenHash(token), browser);
@@ -745,25 +803,28 @@ void BrowserBridge::onMessage(QWebSocket *socket, const QString &text)
     const QString browser = msg.value(QStringLiteral("browser")).toString().left(40);
 
     if (type == QLatin1String("hello")) {
-        const QString token = msg.value(QStringLiteral("token")).toString();
-        const bool paired = tokenKnown(token);
+        // The extension from before it kept its key to itself: no answer (a "no" would make it
+        // forget the pairing) until the browser loads the new one.
+        if (!msg.value(QStringLiteral("token")).toString().isEmpty())
+            return;
         const bool was = it->paired;
-        const bool renamed = it->browser != browser;
         it->spoke = true;
         it->browser = browser;
-        it->paired = paired;
-        it->token = paired ? tokenHash(token) : QString();
-        if (!paired || renamed) // their ids carry the browser's name
-            removeTabs(socket);
-        if (paired)
-            replaceTwins(socket, tokenHash(token));
-        send(socket, {{QStringLiteral("t"), QStringLiteral("welcome")},
-                      {QStringLiteral("paired"), paired},
-                      {QStringLiteral("app"), QStringLiteral(PROJECT_VERSION)}});
-        if (paired)
-            sendTheme(socket);
-        if (paired != was)
+        it->paired = false;
+        removeTabs(socket);
+        welcome(socket, msg);
+        if (was)
             emit browsersChanged();
+        return;
+    }
+    if (type == QLatin1String("proof")) {
+        const QString key = std::exchange(it->key, QString());
+        // Forgotten in the meantime, or not the browser it says it is.
+        if (key.isEmpty() || msg.value(QStringLiteral("proof")).toString() != signedWith(key, QStringLiteral("browser ") + it->nonces)
+            || !QSettings().value(QStringLiteral("bridge/tokens")).toMap().contains(key))
+            dropClient(socket);
+        else
+            letIn(socket, key);
         return;
     }
     if (type == QLatin1String("pair")) {
@@ -785,15 +846,12 @@ void BrowserBridge::onMessage(QWebSocket *socket, const QString &text)
         m_lockMs = 0;
         const bool renamed = it->browser != browser;
         it->browser = browser;
-        it->paired = true;
-        const QString token = issueToken(browser);
-        m_clients[socket].token = tokenHash(token);
-        if (renamed)
+        if (renamed) // their ids carry the browser's name
             removeTabs(socket);
+        const QString token = issueToken(browser);
         send(socket, {{QStringLiteral("t"), QStringLiteral("paired")}, {QStringLiteral("token"), token}});
         rollCode(); // each code pairs once
-        sendTheme(socket);
-        emit browsersChanged();
+        letIn(socket, tokenHash(token));
         return;
     }
     if (!it->paired)
@@ -842,6 +900,7 @@ void BrowserBridge::updateTab(QWebSocket *socket, const QJsonObject &msg)
     if (msg.value(QStringLiteral("volume")).isDouble())
         t.volume = std::clamp(msg.value(QStringLiteral("volume")).toDouble(), 0.0, 1.0);
     t.muted = msg.value(QStringLiteral("muted")).toBool();
+    t.rate = std::clamp(msg.value(QStringLiteral("rate")).toDouble(1), 0.0, 16.0);
     if (t.title.isEmpty()) {
         removeTab(t.key);
         return;
@@ -857,7 +916,8 @@ void BrowserBridge::updateTab(QWebSocket *socket, const QJsonObject &msg)
     if (!isNew && !settled)
         t.resyncAt = old->resyncAt;
     const bool flagsSame = !isNew && !settled && old->shuffle == t.shuffle && old->repeat == t.repeat && old->liked == t.liked
-                           && old->canSeek == t.canSeek && old->volume == t.volume && old->muted == t.muted;
+                           && old->canSeek == t.canSeek && old->volume == t.volume && old->muted == t.muted
+                           && old->rate == t.rate;
     const bool playingSame = !isNew && old->playing == t.playing;
     const bool matchSame = trackSame && playingSame;
     m_tabs.insert(t.key, t);
@@ -894,6 +954,7 @@ void BrowserBridge::updateTab(QWebSocket *socket, const QJsonObject &msg)
         f.canVolume = t.volume >= 0;
         f.volume = t.volume >= 0 ? t.volume : 1.0;
         f.muted = t.muted;
+        f.rate = t.rate;
         emit m_backend->flagsChanged(t.key, f);
     }
     if (!playingSame)

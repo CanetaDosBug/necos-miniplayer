@@ -69,17 +69,19 @@
     const media = Neco.mediaElement();
     const position = s.position ?? (media ? media.currentTime * 1000 : null);
     const length = s.length ?? (media && isFinite(media.duration) ? media.duration * 1000 : 0);
+    const art = (meta && meta.art) || s.art || "";
     // The media session is what the system's media controls (and so the app) see: prefer it.
     return {
       site: site.id,
       url: location.href.length < 2048 ? location.href : "",
-      title: (meta && meta.title) || s.title || "",
-      artist: (meta && meta.artist) || s.artist || "",
-      album: (meta && meta.album) || s.album || "",
-      art: (meta && meta.art) || s.art || "",
+      title: ((meta && meta.title) || s.title || "").slice(0, 500),
+      artist: ((meta && meta.artist) || s.artist || "").slice(0, 500),
+      album: ((meta && meta.album) || s.album || "").slice(0, 500),
+      art: art.startsWith("https://") && art.length < 2048 ? art : "",
       playing: s.playing ?? Neco.mediaPlaying(),
       position: typeof position === "number" && isFinite(position) ? Math.round(position) : null,
       length: Math.round(length || 0),
+      rate: media && media.playbackRate > 0 ? media.playbackRate : 1,
       canSeek: !!(s.canSeek ?? (media && isFinite(media.duration))),
       volume: typeof s.volume === "number" ? s.volume : media ? media.volume : null,
       muted: typeof s.muted === "boolean" ? s.muted : media ? media.muted : null,
@@ -95,10 +97,6 @@
     if (!active() || !port || current) return;
     observe();
     const s = state();
-    if (s) {
-      for (const key of ["title", "artist", "album"]) s[key] = s[key].slice(0, 500);
-      if (!s.art.startsWith("https://") || s.art.length >= 2048) s.art = "";
-    }
     // The position moves all the time: only the rest counts as a change (the app keeps the
     // clock; it asks for the position now and then, and gets it with every report).
     const text = JSON.stringify(s && { ...s, position: undefined });
@@ -145,7 +143,10 @@
       current = queue.shift();
       const { action, value } = current;
       try {
-        if (site.ad?.() || !site.read()) continue;
+        const now = state();
+        // Asked about a song that isn't the one here any more.
+        const late = current.title !== undefined && (now?.title !== current.title || now?.artist !== current.artist);
+        if (!now || late) continue;
         const done = await site.act(action, value);
         if (!done && !Neco.cancelled() && !site.ad?.()) await fallback(action, value);
       } catch (e) {
@@ -220,7 +221,7 @@
     }
   }
 
-  for (const ev of ["play", "pause", "ended", "loadedmetadata", "seeked", "volumechange", "yt-navigate-finish", "visibilitychange"])
+  for (const ev of ["play", "pause", "ended", "loadedmetadata", "seeked", "ratechange", "volumechange", "yt-navigate-finish", "visibilitychange"])
     document.addEventListener(ev, soon, { capture: true, signal: events.signal });
   window.addEventListener("popstate", soon, { signal: events.signal });
   window.addEventListener("pageshow", soon, { signal: events.signal });

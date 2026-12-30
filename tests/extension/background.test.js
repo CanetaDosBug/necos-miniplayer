@@ -1,10 +1,29 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { createHash, createHmac, webcrypto } = require("node:crypto");
 const { load, event, port } = require("./fakes.js");
 const manifest = require("../../extension/manifest.json");
 const token = "ab".repeat(32);
 const tick = () => new Promise((resolve) => setImmediate(resolve));
+async function until(done) {
+  for (let i = 0; i < 500 && !done(); i++) await new Promise((resolve) => setTimeout(resolve, 2));
+  assert.ok(done());
+}
+const key = createHash("sha256").update(token).digest("hex");
+const sign = (text) => createHmac("sha256", key).update(text).digest("hex");
+// The app's side of the greeting, up to the browser being let in.
+async function greet(ws, status) {
+  await ws.open();
+  const hello = ws.sent[0], nonces = `${hello.nonce} n0`;
+  assert.equal(hello.id, sign("id"));
+  assert.match(hello.nonce, /^[a-f0-9]{64}$/);
+  ws.receive({ t: "welcome", paired: true, nonce: "n0", proof: sign("app " + nonces) });
+  await until(() => status().status === "connected");
+  const proof = ws.sent.find((msg) => msg.t === "proof");
+  assert.equal(proof.proof, sign("browser " + nonces));
+  assert.ok(!JSON.stringify(ws.sent).includes(token) && !JSON.stringify(ws.sent).includes(key));
+}
 const song = { t: "tab", title: "Oceano", artist: "Djavan", site: "spotify", playing: true };
 
 function worker(storage = {}) {
@@ -38,6 +57,7 @@ function worker(storage = {}) {
   };
   const context = {
     chrome: api, navigator: { userAgent: "" }, WebSocket: Socket, setInterval() {},
+    crypto: webcrypto, TextEncoder,
     setTimeout(fn, ms) { timers.set(ms, fn); return ms; }, clearTimeout(ms) { timers.delete(ms); },
   };
   load("background.js", context);
@@ -87,8 +107,7 @@ test("reconnect and fresh worker restore settings and request fresh reports", as
     const { sockets, attach, timers, status } = worker(storage);
     const tab = attach(7);
     const ws = sockets[0];
-    await ws.open();
-    ws.receive({ t: "welcome", paired: true });
+    await greet(ws, status);
     tab.onMessage.emit(song);
     assert.equal(ws.sent.at(-1).tab, 7);
     ws.close();
@@ -96,9 +115,8 @@ test("reconnect and fresh worker restore settings and request fresh reports", as
     assert.equal(tab.sent.at(-1).on, false);
     timers.get(2000)();
     const next = sockets[1];
-    await next.open();
-    assert.equal(next.sent[0].token, token);
-    next.receive({ t: "welcome", paired: true });
+    await greet(next, status);
+    assert.notEqual(next.sent[0].nonce, ws.sent[0].nonce);
     assert.equal(status().themeOn, false);
     assert.equal(tab.sent.at(-1).t, "resend");
     ws.receive({ t: "forgotten" });
@@ -114,7 +132,8 @@ test("same-site tabs, replacement ports, missing scripts, moved windows and malf
   ws.receive(null);
   ws.receive({ t: "welcome", paired: "true" });
   assert.equal(status().status, "connecting");
-  ws.receive({ t: "welcome", paired: true });
+  ws.sent.length = 0;
+  await greet(ws, status);
   assert.ok(status().reload);
   const old = attach(7);
   assert.equal(status().reload, false);
@@ -145,10 +164,9 @@ test("same-site tabs, replacement ports, missing scripts, moved windows and malf
 });
 
 test("only the bridge's CSS values and bounded base64 reach a tab", async () => {
-  const { sockets: [ws], attach, popup } = worker({ token });
+  const { sockets: [ws], attach, popup, status } = worker({ token });
   const tab = attach(7);
-  await ws.open();
-  ws.receive({ t: "welcome", paired: true });
+  await greet(ws, status);
   const theme = { name: "Test", radius: 7.5, font: "Adwaita Sans", fontData: "AAEAAA==" };
   for (const key of "base bg bg2 surface highlight press text subtext accent accentText".split(" ")) theme[key] = "#ff8fab";
   ws.receive({ t: "theme", on: true, theme });
@@ -164,7 +182,7 @@ test("only the bridge's CSS values and bounded base64 reach a tab", async () => 
   }
 });
 
-test("a stalled handshake times out, rejected credentials clear and a late pair cannot sign in", async () => {
+test("a stalled handshake times out, a refusal keeps the key and a late pair cannot sign in", async () => {
   const { sockets, timers, storage, status, popup } = worker({ token });
   await sockets[0].open();
   timers.get(8000)();
@@ -172,13 +190,29 @@ test("a stalled handshake times out, rejected credentials clear and a late pair 
   popup.onMessage.emit({ t: "retry" });
   const ws = sockets[1];
   await ws.open();
+  ws.receive({ t: "forgotten" });
   ws.receive({ t: "welcome", paired: false });
-  assert.equal(storage.token, undefined);
+  ws.receive({ t: "forgotten" });
+  assert.equal(storage.token, token);
   popup.onMessage.emit({ t: "pair", code: "000000" });
   ws.receive({ t: "paired", token: "short" });
   assert.equal(status().status, "unpaired");
   timers.get(8000)();
   ws.receive({ t: "paired", token });
   assert.equal(status().status, "no-app");
-  assert.equal(storage.token, undefined);
+});
+
+test("a program on the app's port learns nothing and commands nothing", async () => {
+  const { sockets: [ws], attach, storage, status } = worker({ token });
+  const tab = attach(7);
+  await ws.open();
+  tab.onMessage.emit(song);
+  const nonces = `${ws.sent[0].nonce} n0`;
+  // It can only guess the proof, or send back what the extension itself signed.
+  ws.receive({ t: "welcome", paired: true, nonce: "n0", proof: sign("browser " + nonces) });
+  ws.receive({ t: "cmd", tab: "7", action: "like", value: true });
+  await until(() => status().status === "no-app");
+  assert.equal(ws.sent.length, 1);
+  assert.ok(!tab.sent.some((msg) => msg.t === "cmd"));
+  assert.equal(storage.token, token);
 });

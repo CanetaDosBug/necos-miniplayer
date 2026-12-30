@@ -46,6 +46,9 @@ something, with a rule for each:
   the song you paused.
 - **Never**: the app is ignored.
 
+To control a YouTube video anyway, install the [extension](#browser-extension) and pick its tab
+under **Music source**, or set the browser to **Always**.
+
 A browser has one set of media controls for all its tabs: if a video starts in the same browser
 as your paused song, the player keeps showing the song instead of vanishing.
 
@@ -109,7 +112,7 @@ can't connect to the app, only extensions can, and only after pairing.
 Add a **Lyrics** element to a player (or pick one of the templates in the gallery's **Lyrics**
 filter) and turn on
 Settings → Music → **Fetch lyrics online (lrclib.net)**. It is **off by default**: only while it
-is on, and only while lyrics are on screen (in the player or on the editor's stage), the song's
+is on, and only while a player with lyrics is on screen (or on the editor's stage), the song's
 title, artist, album and length are sent to [LRCLIB](https://lrclib.net), a free and open lyrics
 library. Lyrics that are found are kept on your computer (`~/.cache/necos-miniplayer/lyrics/` on
 Linux), so a song is only looked up once.
@@ -149,7 +152,7 @@ half a title.
 
 Settings → Floating player → **Switch player automatically**: pick a player for each music app
 ("when the music comes from Spotify → Neon HUD") and, if you like, one for the night (from
-22:00 to 07:00 → Midnight). The rules act when another app starts playing or the night begins
+22:00 to 07:00 → Night Building). The rules act when another app starts playing or the night begins
 or ends; a player you pick by hand stays until then, and when no rule applies any more your own
 pick comes back.
 
@@ -210,7 +213,8 @@ double-clicking it, by dropping it on the gallery, or by dropping it into the pl
 For safety, the HTML/CSS element runs **without JavaScript** and without network or file access.
 
 **Template packs** (`.necopack`) carry several players at once: a plain ZIP with `.neco` files
-(in folders or not) and, if you like, a `LICENSE` and a `README`. They import the same ways.
+(in folders or not) and, if you like, a `LICENSE` and a `README`. Import them with **Import**, a
+double-click or by dropping them on the gallery (the players folder only takes single `.neco` files).
 Every player in a pack is checked like a single `.neco`, and the whole pack is refused if any
 file name points outside it, if a player is broken, or if it has more than 100 players or would
 unpack to more than 160 MB. To make one: `zip -r my-pack.necopack *.neco LICENSE README.md`.
@@ -223,3 +227,6 @@ unpack to more than 160 MB. To make one: `zip -r my-pack.necopack *.neco LICENSE
 | **Hyprland, Sway** (wlroots) | ✅ layer-shell | ✅ | bind `necos-miniplayer --toggle` | ✅ (with a tray bar) | — |
 | **GNOME** | ✅ (runs through XWayland) | ✅ | add a custom shortcut running `necos-miniplayer --toggle` | needs the AppIndicator extension | — |
 | **Windows 10/11** | ✅ (hides over fullscreen games/videos) | ✅ | ✅ Ctrl+Alt+M | ✅ | — |
+
+That is the installed app. The AppImage goes through XWayland on every Linux desktop, without
+Ctrl+Alt+M or frosted glass: bind a shortcut to the AppImage with `--toggle`.

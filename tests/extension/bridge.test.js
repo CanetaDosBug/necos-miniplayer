@@ -82,3 +82,37 @@ test("two toggles serialize, slider drags skip obsolete targets, no command duri
   command("like", true);
   assert.equal(calls.length, 3);
 });
+
+test("a like or a seek meant for the last song is dropped", async () => {
+  const { site, links: [link], document } = page();
+  const calls = [];
+  let finish;
+  site.act = (action) => {
+    calls.push(action);
+    return new Promise((resolve) => { finish = () => resolve(true); });
+  };
+  const about = (action, value) => link.onMessage.emit({ t: "cmd", action, value, title: "First", artist: "" });
+  link.onMessage.emit({ t: "cmd", action: "next" });
+  about("like", true);
+  document.bar = { title: "Second" };
+  finish();
+  await new Promise(setImmediate);
+  about("seek", 9000);
+  assert.deepEqual(calls, ["next"]);
+  document.bar = { title: "First" };
+  about("like", true);
+  assert.deepEqual(calls, ["next", "like"]);
+});
+
+test("a live stream pauses, and the playback speed is told", async () => {
+  const { site, links: [link], timers, document } = page();
+  site.act = async () => false;
+  const video = { duration: Infinity, currentTime: 5, playbackRate: 2, paused: false, pause() { this.paused = true; } };
+  document.querySelectorAll = () => [video];
+  timers.get(5000)();
+  const { length, canSeek, rate } = link.sent.at(-1);
+  assert.deepEqual([length, canSeek, rate], [0, false, 2]);
+  link.onMessage.emit({ t: "cmd", action: "playpause" });
+  await new Promise(setImmediate);
+  assert.ok(video.paused);
+});

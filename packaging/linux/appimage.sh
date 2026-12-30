@@ -28,6 +28,9 @@ get https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime
 mkdir -p "$root/dist" "$appdir/usr/share/doc/necos-miniplayer"
 cp "$root/LICENSE" "$root/THIRD-PARTY.md" "$appdir/usr/share/doc/necos-miniplayer/"
 
+# Inside the AppImage the program is found by its name, not at the path it was installed to.
+sed -i 's#^Exec=.*/necos-miniplayer#Exec=necos-miniplayer#' "$appdir/usr/share/applications/necos-miniplayer.desktop"
+
 export APPIMAGE_EXTRACT_AND_RUN=1 # no FUSE on build machines
 export LDAI_RUNTIME_FILE="$tools/runtime-x86_64"
 export LDAI_OUTPUT="$root/dist/NecosMiniplayer-$version-x86_64.AppImage"

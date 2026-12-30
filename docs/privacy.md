@@ -5,8 +5,9 @@ Deezer, Apple Music and Tidal. Opening the popup also checks the active tab's UR
 to tell you if a music tab needs reloading.
 
 The extension connects only to `ws://127.0.0.1:47811` on this computer. It sends the browser
-name, extension version and any saved pairing token when connecting, and the code you enter
-when pairing. After pairing, it sends the app each music tab's ID, site, full page URL
+name and extension version when connecting, and the code you enter when pairing. When it connects
+again, it and the app each prove they hold the pairing key without sending it, so another program
+using that port gets nothing about your music. After pairing, it sends the app each music tab's ID, site, full page URL
 (including any query string), title, artist, album, artwork URL, playback position, duration,
 volume, mute, play, like, shuffle, repeat and seek availability as reported by the page.
 

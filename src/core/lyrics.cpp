@@ -126,6 +126,8 @@ void Lyrics::setActive(bool on)
     emit activeChanged();
     if (on)
         follow();
+    else
+        m_debounce.stop(); // no question for lyrics nobody will see
 }
 
 void Lyrics::follow()

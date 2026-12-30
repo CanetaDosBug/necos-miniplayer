@@ -325,13 +325,6 @@ if(NECO_BUILD_TESTS)
         set_tests_properties(${_t} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1;NECO_TEST_DATA=${CMAKE_CURRENT_SOURCE_DIR}/tests/data")
     endforeach()
 
-    # These share the liked-songs file of the test data folder: one at a time.
-    foreach(_t IN ITEMS liked media bridge fuzz)
-        if(_t IN_LIST NECO_TESTS)
-            set_tests_properties(${_t} PROPERTIES RESOURCE_LOCK liked-songs)
-        endif()
-    endforeach()
-
     # The same overlay tests on a virtual two-monitor layout (dragging between monitors).
     add_test(NAME overlay-two-monitors COMMAND ${NECO_TEST_LAUNCHER} $<TARGET_FILE:tst_overlay> dragAcrossMonitors)
     set_tests_properties(overlay-two-monitors PROPERTIES ENVIRONMENT
@@ -351,4 +344,11 @@ if(NECO_BUILD_TESTS)
         set_tests_properties(qml PROPERTIES ENVIRONMENT
             "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=rhi;QSG_RHI_BACKEND=opengl;QSG_RENDER_LOOP=basic;QT_FORCE_STDERR_LOGGING=1;NECO_NO_WEB=1")
     endif()
+
+    # These write to (and empty) the same test data folder: one at a time.
+    foreach(_t IN ITEMS skins liked features fuzz bridge media qml)
+        if(TEST ${_t})
+            set_tests_properties(${_t} PROPERTIES RESOURCE_LOCK test-data)
+        endif()
+    endforeach()
 endif()

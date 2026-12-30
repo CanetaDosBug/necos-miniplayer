@@ -962,9 +962,9 @@ void OverlayController::buildMenu()
     for (const auto &[site, label] : {std::pair{QStringLiteral("spotify"), tr("Find it on Spotify")},
                                       std::pair{QStringLiteral("ytmusic"), tr("Find it on YouTube Music")},
                                       std::pair{QStringLiteral("youtube"), tr("Find it on YouTube")}}) {
-        connect(song->addAction(label), &QAction::triggered, this, [site] {
+        connect(song->addAction(label), &QAction::triggered, this, [where = site] {
             if (auto *media = MediaController::instance())
-                media->searchSong(site);
+                media->searchSong(where);
         });
     }
     // Its lyrics: a timing that runs ahead or behind, fixed for this song only; or another look.
@@ -1016,7 +1016,7 @@ void OverlayController::buildMenu()
     m_menu->addSeparator();
     m_menu->addAction(tr("Quit"), qApp, &QCoreApplication::quit);
 
-    connect(m_menu, &QMenu::aboutToShow, this, [=, this] {
+    connect(m_menu, &QMenu::aboutToShow, this, [=] {
         const QSignalBlocker b1(toggle), b2(lock), b3(through), b4(idle), b5(bubble);
         toggle->setChecked(m_shown);
         bubble->setChecked(m_collapsed);

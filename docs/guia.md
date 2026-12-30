@@ -37,6 +37,9 @@ que já tocou alguma coisa, com uma regra pra cada um:
   nunca tomam o lugar da música que você pausou.
 - **Nunca**: o app é ignorado.
 
+Pra controlar um vídeo do YouTube mesmo assim, instale a [extensão](#extensão-do-navegador) e
+escolha a aba dele em **Fonte da música**, ou deixe o navegador em **Sempre**.
+
 O navegador tem um único controle de mídia pra todas as abas: se um vídeo começar no mesmo
 navegador da sua música pausada, o player continua mostrando a música em vez de sumir.
 
@@ -102,7 +105,7 @@ conseguem se conectar ao app, só extensões, e só depois de parear.
 Coloque um elemento **Letra** num player (ou escolha um dos modelos do filtro **Letras** da
 galeria) e ligue
 Configurações → Música → **Buscar letras na internet (lrclib.net)**. Isso vem **desligado**: só
-com ele ligado, e só enquanto uma letra está na tela (no player ou no palco do editor), o
+com ele ligado, e só enquanto um player com letra está na tela (ou no palco do editor), o
 título, o artista, o álbum e a duração da música vão pro [LRCLIB](https://lrclib.net), uma
 biblioteca de letras livre e aberta. As letras encontradas ficam guardadas no seu computador
 (`~/.cache/necos-miniplayer/lyrics/` no Linux), então cada música só é buscada uma vez.
@@ -144,7 +147,7 @@ o OBS nunca lê meio título.
 
 Configurações → Player flutuante → **Trocar de player sozinho**: escolha um player pra cada app
 de música ("quando a música vem do Spotify → HUD Neon") e, se quiser, um pra noite (das 22:00 às
-07:00 → Meia-noite). As regras agem quando outro app começa a tocar ou quando a noite começa ou
+07:00 → Prédio à Noite). As regras agem quando outro app começa a tocar ou quando a noite começa ou
 acaba; um player que você escolhe na mão fica até lá, e quando nenhuma regra vale mais, a sua
 escolha volta.
 
@@ -190,8 +193,8 @@ duplo no arquivo, soltando ele na galeria ou na pasta dos players:
 Por segurança, o elemento HTML/CSS roda **sem JavaScript** e sem acesso à internet ou a arquivos.
 
 **Pacotes de modelos** (`.necopack`) levam vários players de uma vez: um ZIP comum com arquivos
-`.neco` (em pastas ou não) e, se quiser, um `LICENSE` e um `README`. Eles são importados do mesmo
-jeito. Cada player do pacote é conferido como um `.neco` avulso, e o pacote inteiro é recusado se
+`.neco` (em pastas ou não) e, se quiser, um `LICENSE` e um `README`. Importe com **Importar**, com
+um clique duplo ou soltando na galeria (a pasta dos players só aceita arquivos `.neco`). Cada player do pacote é conferido como um `.neco` avulso, e o pacote inteiro é recusado se
 algum nome de arquivo apontar pra fora dele, se um player estiver quebrado, ou se tiver mais de
 100 players ou passar de 160 MB descompactado. Pra criar um:
 `zip -r meu-pacote.necopack *.neco LICENSE README.md`.
@@ -204,3 +207,6 @@ algum nome de arquivo apontar pra fora dele, se um player estiver quebrado, ou s
 | **Hyprland, Sway** | ✅ layer-shell | ✅ | configure `necos-miniplayer --toggle` | ✅ (com uma barra com bandeja) | — |
 | **GNOME** | ✅ (via XWayland) | ✅ | crie um atalho que rode `necos-miniplayer --toggle` | precisa da extensão AppIndicator | — |
 | **Windows 10/11** | ✅ (some em jogos/vídeos em tela cheia) | ✅ | ✅ Ctrl+Alt+M | ✅ | — |
+
+Isso vale pro app instalado. O AppImage passa pelo XWayland em qualquer Linux, sem Ctrl+Alt+M nem
+vidro fosco: crie um atalho que rode o AppImage com `--toggle`.

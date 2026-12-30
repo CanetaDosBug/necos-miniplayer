@@ -112,11 +112,11 @@ Neco.setSlider = async (el, fraction) => {
   return false;
 };
 
-// The page's main audio/video (the longest one that has a length), if it has one in the page.
+// The page's main audio/video (the longest one; a live stream has no end), if it has one.
 Neco.mediaElement = () => {
   let best = null;
   for (const m of document.querySelectorAll("audio, video")) {
-    if (!isFinite(m.duration) || m.duration <= 0) continue;
+    if (!(m.duration > 0)) continue;
     if (!best || (!m.paused && best.paused) || (m.paused === best.paused && m.duration > best.duration)) best = m;
   }
   return best;
