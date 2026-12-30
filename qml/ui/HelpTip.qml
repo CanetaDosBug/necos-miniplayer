@@ -1,8 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 
-// A small "?" next to a setting: the longer explanation shows on hover, on keyboard focus or
-// on a click (touchpads and touch screens). The "?" is 18 px; the click target is 40.
+// Keep help available by touch, keyboard and mouse.
 AbstractButton {
     id: help
     property string tip
@@ -32,9 +31,9 @@ AbstractButton {
     contentItem: Item {
         Icon {
             anchors.centerIn: parent
-            width: 18
-            height: 18
-            name: "help"
+            width: 16
+            height: 16
+            name: "info"
             color: help.hovered || help.checked ? Theme.text : Theme.dim
         }
     }

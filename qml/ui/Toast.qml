@@ -23,7 +23,7 @@ Item {
     anchors.bottom: parent.bottom
     anchors.bottomMargin: 32
     width: Math.min(parent.width - 48, content.implicitWidth + 36)
-    height: 48
+    height: Math.max(48, label.implicitHeight + Theme.margin)
     z: 1000
     visible: opacity > 0
     opacity: shown ? 1 : 0
@@ -37,29 +37,21 @@ Item {
 
     Surface {
         anchors.fill: parent
-        radius: Theme.radius + 4
-        border.color: toast.error ? Theme.danger : Theme.ring
+        border.color: toast.error ? Theme.danger : Theme.ringStrong
     }
     Row {
         id: content
         anchors.centerIn: parent
         spacing: 14
-        Rectangle { // a small mark: pink for news, red for a problem
-            anchors.verticalCenter: parent.verticalCenter
-            width: 8
-            height: 8
-            radius: 4
-            color: toast.error ? Theme.danger : Theme.accent
-        }
         Label {
             id: label
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, toast.parent ? toast.parent.width - 110 - (actionButton.visible ? actionButton.width + 14 : 0) : implicitWidth)
+            wrapMode: Text.Wrap
+            maximumLineCount: 4
             elide: Text.ElideRight
             color: Theme.text
-            font.family: Theme.voice
-            font.pixelSize: Theme.title
-            font.weight: Font.DemiBold
+            font.pixelSize: Theme.body
         }
         ThemeButton {
             id: actionButton
@@ -77,5 +69,5 @@ Item {
         }
     }
     HoverHandler { id: hover } // stays while the mouse is over it
-    Timer { id: hideTimer; interval: 3600; onTriggered: if (hover.hovered) restart(); else toast.shown = false }
+    Timer { id: hideTimer; interval: 3600; onTriggered: if (hover.hovered || actionButton.activeFocus) restart(); else toast.shown = false }
 }

@@ -80,25 +80,22 @@ TestCase {
         Skins.activeSkinId = Skins.defaultSkinId;
     }
 
-    // Dialogs, menus and toasts sit on a Surface with a soft shadow. The blurred shadow needs
-    // Qt 6.9, so it is made at run time: the file itself loads on Qt 6.8 too.
     Component {
         id: surfaceComp
         Surface { width: 120; height: 60 }
     }
-    function test_surfaceShadowLoadsOnEveryQt() {
+    function test_surfaceEdgeFollowsDialog() {
         const s = createTemporaryObject(surfaceComp, tc);
         verify(s);
-        const shadow = s.children[0];
-        verify(shadow.gpuApi !== undefined, "the Elevation");
-        if (shadow.gpuApi) {
-            verify(shadow.gpu, "the GPU draws a blurred shadow");
-            compare(shadow.gpuShadow.blur, shadow.blur);
-            compare(shadow.gpuShadow.radius, s.radius);
-        }
+        const edge = s.children[0];
+        verify(edge.z < 0 && edge.y > 0);
+        s.width = 240;
+        compare(edge.width, s.width);
+        compare(edge.height, s.height);
+        compare(edge.radius, s.radius);
         const src = TestFiles.read(":/qt/qml/Necos/Elevation.qml");
         verify(src.length > 0);
-        verify(!/^\s*RectangularShadow\s*\{/m.test(src), "no RectangularShadow in the file itself");
+        verify(!src.includes("RectangularShadow"));
     }
 
     Component {

@@ -21,7 +21,7 @@ Rectangle {
         Layout.fillWidth: true
         spacing: 8
         Label {
-            Layout.preferredWidth: insp.labelWidth
+            Layout.minimumWidth: insp.labelWidth
             Layout.maximumWidth: insp.labelWidth
             Layout.alignment: Qt.AlignTop
             Layout.topMargin: 8
@@ -69,7 +69,7 @@ Rectangle {
                 Layout.fillWidth: true
                 spacing: 6
 
-                Label { text: qsTr("Your player"); color: Theme.text; font.pixelSize: Theme.title; font.weight: Font.DemiBold; Layout.topMargin: 6 }
+                Label { text: qsTr("Your player"); color: Theme.text; font.pixelSize: Theme.heading; font.weight: Font.DemiBold; Layout.topMargin: 6 }
                 Label {
                     Layout.fillWidth: true
                     Layout.bottomMargin: 6
@@ -281,25 +281,13 @@ Rectangle {
                 Layout.fillWidth: true
                 spacing: 4
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.topMargin: 6
-                    spacing: 8
-                    Icon { Layout.preferredWidth: 16; Layout.preferredHeight: 16; name: insp.type ? insp.type.icon : "frame"; color: Theme.accent }
-                    Label {
-                        text: insp.type ? qsTranslate("Schema", insp.type.label) : ""
-                        color: Theme.text
-                        font.pixelSize: Theme.title
-                        font.weight: Font.DemiBold
-                    }
-                }
                 Label {
-                    Layout.fillWidth: true
-                    text: insp.type ? qsTranslate("Schema", insp.type.description) : ""
-                    color: Theme.dim
-                    wrapMode: Text.Wrap
-                    maximumLineCount: 2
-                    elide: Text.ElideRight
+                    Layout.topMargin: Theme.unit
+                    text: insp.type ? qsTranslate("Schema", insp.type.label) : ""
+                    color: Theme.text
+                    font.pixelSize: Theme.heading
+                    font.weight: Font.DemiBold
+                    Accessible.description: insp.type ? qsTranslate("Schema", insp.type.description) : ""
                 }
                 LabeledRow {
                     Layout.topMargin: 6

@@ -25,12 +25,14 @@ Rectangle {
             Label {
                 text: qsTr("Layers")
                 color: Theme.text
-                font.pixelSize: Theme.title
+                font.pixelSize: Theme.heading
                 font.weight: Font.DemiBold
                 Layout.fillWidth: true
             }
             ThemeButton {
-                text: qsTr("Add")
+                quiet: true
+                text: panel.width < 236 ? "" : qsTr("Add")
+                Accessible.name: qsTr("Add")
                 iconName: "plus"
                 compact: true
                 onClicked: panel.editor.openAddPopup()
@@ -73,8 +75,9 @@ Rectangle {
                     anchors.fill: parent
                     anchors.leftMargin: 10
                     anchors.rightMargin: 0
-                    spacing: 8
+                    spacing: 0
                     Icon {
+                        Layout.rightMargin: Theme.gap
                         Layout.preferredWidth: 16; Layout.preferredHeight: 16
                         name: row.e && Schema.types[row.e.type] ? Schema.types[row.e.type].icon : "frame"
                         color: row.selected ? Theme.accent : Theme.dim
@@ -88,6 +91,9 @@ Rectangle {
                             visible: !nameEdit.visible
                             text: row.e ? (row.e.name || qsTranslate("Schema", Schema.types[row.e.type].label)) : ""
                             color: row.selected ? Theme.text : row.e && row.e.visible === false ? Theme.disabled : Theme.text
+                            ToolTip.visible: truncated && rowHover.hovered
+                            ToolTip.text: text
+                            ToolTip.delay: 600
                             font.weight: row.selected ? Font.DemiBold : Font.Normal
                             elide: Text.ElideRight
                         }
@@ -110,6 +116,7 @@ Rectangle {
                     // 28 px icons in 40 px targets, side by side (they never overlap).
                     IconButton {
                         size: 28
+                        Layout.preferredWidth: opacity ? Theme.hit : 0
                         iconName: row.e && row.e.locked ? "lock" : "unlock"
                         tint: row.e && row.e.locked ? Theme.accent : Theme.dim
                         tip: row.e && row.e.locked ? qsTr("Unlock (clickable on the stage again)") : qsTr("Lock in place")
@@ -118,6 +125,8 @@ Rectangle {
                     }
                     IconButton {
                         size: 28
+                        Layout.preferredWidth: opacity ? Theme.hit : 0
+                        opacity: row.selected || rowHover.hovered || !!(row.e && row.e.visible === false) || visualFocus ? 1 : 0
                         iconName: row.e && row.e.visible === false ? "eyeoff" : "eye"
                         tint: row.e && row.e.visible === false ? Theme.disabled : Theme.dim
                         tip: row.e && row.e.visible === false ? qsTr("Show") : qsTr("Hide")
@@ -136,7 +145,6 @@ Rectangle {
                     horizontalAlignment: Text.AlignHCenter
                     text: qsTr("An empty canvas")
                     color: Theme.text
-                    font.family: Theme.voice
                     font.pixelSize: Theme.title
                     font.weight: Font.DemiBold
                 }

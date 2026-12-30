@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// The app's button. `primary` = the one main action (solid paw pink), `danger` = destructive,
+// The app's button. `primary` = the one main action (solid accent), `danger` = destructive,
 // `quiet` = text only (secondary actions in a row), otherwise a soft filled button.
 // The visible button is 36 px tall (32 when `compact`); the click target is always 40.
 AbstractButton {
@@ -19,7 +19,7 @@ AbstractButton {
     focusPolicy: Qt.TabFocus
     font.family: Theme.font
     font.pixelSize: Theme.body
-    font.weight: Font.DemiBold
+    font.weight: quiet && !checked ? Font.Normal : Font.DemiBold
     Accessible.name: text
     Keys.onReturnPressed: click()
     Keys.onEnterPressed: click()
@@ -39,12 +39,12 @@ AbstractButton {
             width: parent.width
             height: btn.visualHeight
             radius: Theme.radius
-            color: !btn.enabled ? (btn.quiet ? "transparent" : Theme.ring)
+            color: !btn.enabled ? (btn.quiet ? "transparent" : Theme.hover)
                  : btn.primary ? (btn.hovered ? Theme.accentHover : Theme.accent)
-                 : btn.danger ? (btn.hovered ? "#3dff5a4e" : Theme.dangerSoft)
+                 : btn.danger ? (btn.hovered ? Theme.hover : Theme.dangerSoft)
                  : btn.checked ? Theme.accentSoft
                  : btn.quiet ? (btn.hovered ? Theme.hover : "transparent")
-                 : (btn.hovered ? "#24ffffff" : "#17ffffff")
+                 : (btn.hovered ? Theme.press : Theme.hover)
             Behavior on color { EaseColor {} }
         }
         Rectangle { // keyboard focus: a 2 px ring just outside

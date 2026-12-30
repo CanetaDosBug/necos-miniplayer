@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import QtQuick.Dialogs
 
 // Settings, in sections: General, Floating player, Music, Visualizer, About. Long explanations
-// wait behind the "?" next to their setting.
+// wait behind an info button.
 Dialog {
     id: dlg
     property var host // the app root (Main.qml)
@@ -23,11 +23,11 @@ Dialog {
     exit: DialogExit {}
 
     readonly property var sections: [
-        { id: "general", label: qsTr("General"), icon: "settings" },
-        { id: "player", label: qsTr("Floating player"), icon: "monitor" },
-        { id: "music", label: qsTr("Music"), icon: "notes" },
-        { id: "visualizer", label: qsTr("Visualizer"), icon: "bars" },
-        { id: "about", label: qsTr("About"), icon: "info" }
+        { id: "general", label: qsTr("General") },
+        { id: "player", label: qsTr("Floating player") },
+        { id: "music", label: qsTr("Music") },
+        { id: "visualizer", label: qsTr("Visualizer") },
+        { id: "about", label: qsTr("About") }
     ]
     // Opens a section ("sources" = the music sources, "autoswitch" = the automatic switching at
     // the end of the floating player's, for the docs pictures).
@@ -55,7 +55,7 @@ Dialog {
         wrapMode: Text.Wrap
         color: Theme.dim
     }
-    // "label | control": the label on the left (it wraps), an optional "?" and the control.
+    // "label | control": the label on the left (it wraps), optional help and the control.
     component SettingRow: RowLayout {
         id: settingRow
         property string label
@@ -72,13 +72,14 @@ Dialog {
             wrapMode: Text.Wrap
         }
         HelpTip { visible: settingRow.help !== ""; tip: settingRow.help }
-        RowLayout { id: rowControl; Layout.preferredWidth: 280; Layout.maximumWidth: 280; spacing: 8 }
+        RowLayout { id: rowControl; Layout.preferredWidth: 296; Layout.maximumWidth: 296; spacing: 8 }
     }
-    // A switch: the whole label flips it too, and its explanation waits behind a "?".
+    // A switch: the whole label flips it too, with help for less obvious choices.
     component Toggle: RowLayout {
         id: toggleRow
         property string text
         property alias checked: sw.checked
+        property string tip: ""
         property string help: ""
         signal toggled()
         Layout.fillWidth: true
@@ -95,6 +96,10 @@ Dialog {
         ToggleSwitch {
             id: sw
             Accessible.name: toggleRow.text
+            Accessible.description: toggleRow.tip || toggleRow.help
+            ToolTip.visible: !!toggleRow.tip && (hovered || visualFocus)
+            ToolTip.delay: 500
+            ToolTip.text: toggleRow.tip
             onToggled: toggleRow.toggled()
         }
     }
@@ -160,7 +165,7 @@ Dialog {
 
             // ---- the sections (switching is instant) ----
             ColumnLayout {
-                Layout.preferredWidth: 200
+                Layout.preferredWidth: 160
                 Layout.fillHeight: true
                 Layout.margins: 8
                 spacing: 2
@@ -173,33 +178,23 @@ Dialog {
                         implicitHeight: Theme.hit
                         hoverEnabled: true
                         focusPolicy: Qt.TabFocus
-                        checkable: true
                         checked: dlg.section === modelData.id
                         onClicked: dlg.section = modelData.id
                         Accessible.name: modelData.label
                         Accessible.role: Accessible.PageTab
                         background: Rectangle {
                             radius: Theme.radius
-                            color: tab.checked ? Theme.press : tab.hovered ? Theme.hover : "transparent"
+                            color: tab.hovered ? Theme.hover : "transparent"
                             border.width: tab.visualFocus ? 2 : 0
                             border.color: Theme.accent
                         }
-                        contentItem: RowLayout {
-                            spacing: 10
-                            Icon {
-                                Layout.leftMargin: 10
-                                Layout.preferredWidth: 16
-                                Layout.preferredHeight: 16
-                                name: tab.modelData.icon
-                                color: tab.checked ? Theme.accent : Theme.dim
-                            }
-                            Label {
-                                Layout.fillWidth: true
-                                text: tab.modelData.label
-                                color: tab.checked || tab.hovered ? Theme.text : Theme.dim
-                                font.weight: tab.checked ? Font.DemiBold : Font.Normal
-                                elide: Text.ElideRight
-                            }
+                        contentItem: Label {
+                            leftPadding: Theme.inset
+                            verticalAlignment: Text.AlignVCenter
+                            text: tab.modelData.label
+                            color: tab.checked ? Theme.accent : tab.hovered ? Theme.text : Theme.dim
+                            font.weight: tab.checked ? Font.DemiBold : Font.Normal
+                            wrapMode: Text.Wrap
                         }
                     }
                 }
@@ -231,13 +226,13 @@ Dialog {
                     Toggle {
                         visible: Updates.supported
                         text: qsTr("Check for updates")
-                        help: qsTr("Once a day the app asks GitHub which version is the newest, and says so in Players when there is a new one. Nothing is downloaded or installed by itself.")
+                        tip: qsTr("Checks GitHub once a day. Downloads are manual.")
                         checked: Updates.enabled
                         onToggled: Updates.enabled = checked
                     }
                     Toggle {
                         text: qsTr("Reduce motion")
-                        help: qsTr("Keeps things still: no zooms or slides in this window. On the floating player and the gallery cards, no song-change or click effects, nothing floats, spins, sways, drifts or grows with the music, and lyrics jump to the next line instead of scrolling. Fades stay, and the editor still plays what you design.")
+                        tip: qsTr("Stops motion effects except in the editor preview.")
                         checked: AppInfo.reduceMotion
                         onToggled: AppInfo.reduceMotion = checked
                     }
@@ -247,7 +242,6 @@ Dialog {
                         Layout.fillWidth: true
                         spacing: 8
                         ThemeButton {
-                            iconName: "eye"
                             text: qsTr("Show me my player")
                             onClicked: Floating.flash()
                         }
@@ -280,7 +274,6 @@ Dialog {
                     }
                     SettingRow {
                         label: qsTr("Monitor")
-                        help: qsTr("You can also just drag the player to another monitor.")
                         ThemeComboBox {
                             Layout.fillWidth: true
                             Accessible.name: qsTr("Monitor")
@@ -290,7 +283,7 @@ Dialog {
                         }
                     }
                     SettingRow {
-                        label: qsTr("Window buttons (shrink, hide, menu, resize)")
+                        label: qsTr("Window buttons")
                         help: qsTr("“As the player says” shows them the way each player asks (on a double click if it doesn't say). Right click always opens the menu. Ctrl + mouse wheel resizes the player.")
                         ThemeComboBox {
                             Layout.fillWidth: true
@@ -303,16 +296,15 @@ Dialog {
                         }
                     }
                     Toggle { text: qsTr("Lock position"); checked: Floating.locked; onToggled: Floating.locked = checked }
-                    Toggle { text: qsTr("Pause animations while the music is paused (saves CPU)"); checked: Floating.freezeWhenPaused; onToggled: Floating.freezeWhenPaused = checked }
+                    Toggle { text: qsTr("Pause animations with the music"); checked: Floating.freezeWhenPaused; onToggled: Floating.freezeWhenPaused = checked }
                     Toggle {
-                        text: qsTr("Ignore the mouse (clicks go through the player)")
+                        text: qsTr("Let clicks pass through the player")
                         help: qsTr("While clicks go through, turn this off from the tray icon menu.")
                         checked: Floating.clickThrough
                         onToggled: Floating.clickThrough = checked
                     }
                     Toggle {
-                        text: qsTr("Stay above fullscreen apps (games, videos)")
-                        help: qsTr("Off: fullscreen games and videos cover the player, so it never gets in the way.")
+                        text: qsTr("Stay above fullscreen apps")
                         checked: Floating.aboveFullscreen
                         onToggled: Floating.aboveFullscreen = checked
                     }
@@ -360,10 +352,10 @@ Dialog {
                 Page {
                     Heading { text: qsTr("Music sources") }
                     SettingRow {
-                        label: qsTr("Where the music comes from")
+                        label: qsTr("Preferred app")
                         ThemeComboBox {
                             Layout.fillWidth: true
-                            Accessible.name: qsTr("Where the music comes from")
+                            Accessible.name: qsTr("Preferred app")
                             readonly property var ids: [""].concat(Media.players)
                             model: [qsTr("Automatic (whatever is playing)")].concat(Media.playerNames)
                             currentIndex: Math.max(0, ids.indexOf(Media.preferredPlayer))
@@ -373,10 +365,10 @@ Dialog {
                     Hint {
                         text: Media.available
                             ? qsTr("Playing now in %1.").arg(Media.playerName || qsTr("an unnamed app"))
-                            : qsTr("No music app found. Open Spotify, YouTube, YouTube Music, SoundCloud, VLC… (browsers count too).")
+                            : qsTr("Play a song in an app or browser to list it here.")
                     }
                     Toggle {
-                        text: qsTr("Filter what shows up on the player")
+                        text: qsTr("Filter by app")
                         help: qsTr("Only music: shows songs that come with album info (YouTube Music, Spotify Web…) and skips videos (YouTube, TikTok…), so a random video never replaces your paused song.")
                               + "\n\n" + qsTr("When a video plays in the same browser as your song, the player keeps showing the song. Browsers let only one tab be controlled at a time: to resume the song from the player, pause or close the video first.")
                         checked: Media.filterSources
@@ -416,18 +408,14 @@ Dialog {
                             }
                         }
                     }
-                    Hint {
-                        visible: Media.filterSources && Media.sources.length === 0
-                        text: qsTr("Apps show up here as soon as they play something.")
-                    }
 
                     Heading { text: qsTr("Browser extension") }
                     Hint {
-                        text: qsTr("Browsers don't let other apps use their shuffle, repeat or ♥. With the extension, the player's buttons press the site's own (Spotify, YouTube Music, YouTube, SoundCloud…), with the account you're signed in to there, and the sites take your player's colors.")
+                        text: qsTr("Shuffle and repeat control the site. Likes also go to your account there.")
                     }
                     Toggle {
                         text: qsTr("Connect to the browser extension")
-                        help: qsTr("The extension talks to the app on this computer only (127.0.0.1, port %1), never over the internet. Only browser extensions can connect, and only after pairing once with the code below.").arg(Bridge.port)
+                        tip: qsTr("The extension talks to the app on this computer only (127.0.0.1, port %1), never over the internet. Only browser extensions can connect, and only after pairing once with the code below.").arg(Bridge.port)
                         checked: Bridge.enabled
                         onToggled: Bridge.enabled = checked
                     }
@@ -482,8 +470,7 @@ Dialog {
                     }
                     Toggle {
                         visible: Bridge.enabled
-                        text: qsTr("Paint music sites like my player")
-                        help: qsTr("Spotify and YouTube Music take the colors, corners and font of the player you use, and follow the album colors when the player does. The extension's window can turn it off in one browser.")
+                        text: qsTr("Match music sites to my player")
                         checked: Bridge.themeSites
                         onToggled: Bridge.themeSites = checked
                     }
@@ -493,7 +480,7 @@ Dialog {
                         spacing: 8
                         Hint {
                             text: Bridge.extensionFolder !== ""
-                                ? qsTr("To install it: open the browser's extensions page, turn on developer mode and load the extension folder.")
+                                ? qsTr("On your browser’s extensions page, enable developer mode and load this folder.")
                                 : qsTr("The extension's folder wasn't found next to the app: see the README.")
                         }
                         ThemeButton {
@@ -593,7 +580,6 @@ Dialog {
                     Heading { text: qsTr("Visualizer") }
                     SettingRow {
                         label: qsTr("Frames per second")
-                        help: qsTr("30 frames per second uses less CPU; 60 is smoother.")
                         Segmented {
                             model: [{ value: 30, text: "30" }, { value: 60, text: "60" }]
                             current: Audio.fps >= 60 ? 60 : 30
@@ -654,18 +640,15 @@ Dialog {
                         spacing: 8
                         ThemeButton {
                             visible: AppInfo.websiteUrl !== ""
-                            iconName: "globe"
                             text: qsTr("Website")
                             onClicked: Qt.openUrlExternally(AppInfo.websiteUrl)
                         }
                         ThemeButton {
                             visible: AppInfo.issuesUrl !== ""
-                            iconName: "bug"
                             text: qsTr("Report a problem")
                             onClicked: Qt.openUrlExternally(AppInfo.issuesUrl)
                         }
                         ThemeButton {
-                            iconName: "doc"
                             text: qsTr("Licenses")
                             onClicked: licenses.open()
                         }

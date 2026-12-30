@@ -8,7 +8,7 @@ Item {
     property var now
 
     readonly property real frac: now && now.length > 0 ? Math.max(0, Math.min(1, now.position / now.length)) : 0
-    readonly property color accent: now ? now.main : "#ff8fc7"
+    readonly property color accent: now ? now.main : Theme.accent
     readonly property real ring: Math.max(2, width * 0.045)
     readonly property bool playing: !!now && now.playing
 
@@ -17,8 +17,8 @@ Item {
     Rectangle { // base disc
         anchors.fill: parent
         radius: width / 2
-        color: "#ee15121c"
-        border.color: "#2effffff"
+        color: Theme.mat
+        border.color: Theme.ringStrong
         border.width: 1
     }
 
@@ -26,7 +26,7 @@ Item {
         id: art
         anchors.fill: parent
         anchors.margins: bubble.ring * 2.2
-        el: ({ type: "cover", props: { shape: "circle", placeholder: "#ff2b2140" } })
+        el: ({ type: "cover", props: { shape: "circle", placeholder: Theme.panel.toString() } })
         now: bubble.now
         pixelScale: Floating.scale
         live: false
@@ -38,13 +38,13 @@ Item {
         radius: width / 2
         color: "#99000000"
         opacity: hh.hovered || !bubble.playing ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+        Behavior on opacity { Ease { duration: Theme.hoverTime } }
         Icon {
             anchors.centerIn: parent
             width: parent.width * 0.46
             height: width
             name: hh.hovered ? "expand" : "play"
-            color: "#f2eef8"
+            color: Theme.text
         }
     }
 
@@ -55,7 +55,7 @@ Item {
         readonly property real r: (bubble.width - bubble.ring) / 2 - 1.5
         ShapePath { // track
             fillColor: "transparent"
-            strokeColor: "#26ffffff"
+            strokeColor: Theme.ringStrong
             strokeWidth: bubble.ring
             PathAngleArc {
                 centerX: bubble.width / 2; centerY: bubble.height / 2
