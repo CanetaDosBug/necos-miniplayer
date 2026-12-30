@@ -282,9 +282,9 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "font": "Orbitron",
-    "size": 11,
-    "weight": "600",
+    "font": "Manrope",
+    "size": 12,
+    "weight": "700",
     "color": "#ff5ff2ff",
     "text": "{artist}"
    },
@@ -364,7 +364,7 @@
    "props": {
     "style": "circle",
     "color": "#ffffffff",
-    "bg": "#ffff4fd8",
+    "bg": "#ffe036bb",
     "action": "playpause"
    },
    "fx": {
@@ -427,7 +427,7 @@
    "show": "always",
    "click": "none",
    "pin": {
-    "h": "left",
+    "h": "right",
     "v": "center"
    }
   }

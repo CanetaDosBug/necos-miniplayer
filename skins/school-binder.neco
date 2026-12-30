@@ -484,7 +484,7 @@
    "visible": true,
    "props": {
     "style": "circle",
-    "bg": "#ffff5fa2",
+    "bg": "#ffe8448c",
     "color": "#ffffffff",
     "iconScale": 0.5,
     "press": "bounce",

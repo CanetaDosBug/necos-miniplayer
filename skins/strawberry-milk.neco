@@ -427,7 +427,7 @@
    "props": {
     "style": "circle",
     "bg": "#fffffdf9",
-    "color": "#fff26d92",
+    "color": "#ffd04a73",
     "iconScale": 0.5,
     "press": "bounce",
     "action": "playpause"

@@ -254,7 +254,7 @@
     "align": "center",
     "color": "#ff7af7ff",
     "transition": "fade",
-    "text": "{artist}"
+    "text": "♪ {artist}"
    },
    "fx": {
     "glow": 0.5,

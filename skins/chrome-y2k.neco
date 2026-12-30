@@ -218,8 +218,8 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "font": "Orbitron",
-    "size": 14,
+    "font": "Manrope",
+    "size": 15,
     "weight": "800",
     "color": "#ff40167a",
     "outline": "raised",
@@ -386,7 +386,7 @@
    "visible": true,
    "props": {
     "style": "glossy",
-    "bg": "#ffff5fc8",
+    "bg": "#ffe8409f",
     "color": "#ffffffff",
     "iconScale": 0.48,
     "press": "jelly",

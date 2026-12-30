@@ -127,9 +127,9 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "font": "Orbitron",
-    "size": 15,
-    "weight": "700",
+    "font": "Manrope",
+    "size": 16,
+    "weight": "800",
     "color": "#ff00f0ff",
     "text": "{title}"
    },

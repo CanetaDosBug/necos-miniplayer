@@ -373,7 +373,7 @@
    "visible": true,
    "props": {
     "style": "circle",
-    "bg": "#ffff94bd",
+    "bg": "#ffdb5585",
     "color": "#ffffffff",
     "iconScale": 0.5,
     "press": "squish",

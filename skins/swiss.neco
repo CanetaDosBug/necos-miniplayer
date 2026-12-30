@@ -4,7 +4,7 @@
  "meta": {
   "name": "Swiss",
   "author": "Neco's Miniplayer",
-  "description": "A poster grid: cool white paper, cobalt ink, the time played set huge and nothing else. Resize it freely.",
+  "description": "A poster grid: cool white paper, cobalt ink and the time played set huge. Resize it freely.",
   "tags": [
    "minimal"
   ]
@@ -305,9 +305,9 @@
    "type": "volume",
    "name": "Volume",
    "x": 256,
-   "y": 153,
+   "y": 152,
    "w": 70,
-   "h": 22,
+   "h": 24,
    "rotation": 0,
    "opacity": 1,
    "visible": true,

@@ -299,7 +299,7 @@
    "visible": true,
    "props": {
     "font": "DSEG7 Classic",
-    "size": 10,
+    "size": 9,
     "align": "center",
     "color": "#ffff3b30",
     "transition": "none",

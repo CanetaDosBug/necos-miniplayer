@@ -358,7 +358,7 @@
    "visible": true,
    "props": {
     "style": "glossy",
-    "bg": "#ff3ec43e",
+    "bg": "#ff279a2b",
     "color": "#ffffffff",
     "iconScale": 0.45,
     "press": "pop",

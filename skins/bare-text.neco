@@ -29,11 +29,14 @@
     "size": 22,
     "weight": "700",
     "color": "#ffffffff",
+    "outline": "outline",
+    "outlineColor": "#b3000000",
     "text": "{title}"
    },
    "fx": {
-    "glow": 0.35,
-    "glowColor": "#cc000000",
+    "glow": 0.8,
+    "glowColor": "#ff000000",
+    "blur": 5,
     "shadowY": 1
    },
    "react": {},
@@ -57,12 +60,15 @@
    "visible": true,
    "props": {
     "size": 14,
-    "color": "#ebffffff",
+    "color": "#ffffffff",
+    "outline": "outline",
+    "outlineColor": "#b3000000",
     "text": "{artist}"
    },
    "fx": {
-    "glow": 0.35,
-    "glowColor": "#cc000000",
+    "glow": 0.8,
+    "glowColor": "#ff000000",
+    "blur": 5,
     "shadowY": 1
    },
    "react": {},
@@ -89,12 +95,13 @@
     "thickness": 3,
     "color": "#ffffffff",
     "color2": "#ffffffff",
-    "track": "#40ffffff",
+    "track": "#80000000",
     "knob": false
    },
    "fx": {
-    "glow": 0.35,
-    "glowColor": "#cc000000",
+    "glow": 0.8,
+    "glowColor": "#ff000000",
+    "blur": 5,
     "shadowY": 1
    },
    "react": {},
@@ -122,8 +129,9 @@
     "action": "previous"
    },
    "fx": {
-    "glow": 0.35,
-    "glowColor": "#cc000000",
+    "glow": 0.8,
+    "glowColor": "#ff000000",
+    "blur": 5,
     "shadowY": 1
    },
    "react": {},
@@ -151,8 +159,9 @@
     "action": "playpause"
    },
    "fx": {
-    "glow": 0.35,
-    "glowColor": "#cc000000",
+    "glow": 0.8,
+    "glowColor": "#ff000000",
+    "blur": 5,
     "shadowY": 1
    },
    "react": {},
@@ -180,8 +189,9 @@
     "action": "next"
    },
    "fx": {
-    "glow": 0.35,
-    "glowColor": "#cc000000",
+    "glow": 0.8,
+    "glowColor": "#ff000000",
+    "blur": 5,
     "shadowY": 1
    },
    "react": {},
