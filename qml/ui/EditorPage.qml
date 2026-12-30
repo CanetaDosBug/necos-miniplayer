@@ -499,7 +499,7 @@ Item {
         spacing: 0
 
         LayerList {
-            Layout.preferredWidth: 248
+            Layout.preferredWidth: Math.min(248, Math.max(212, page.width / 5))
             Layout.fillHeight: true
             editor: page
         }
@@ -697,7 +697,9 @@ Item {
                     anchors.bottomMargin: 6
                     text: { page.rev; return !page.skin ? "" : page.previewing ? qsTr("Trying %1 × %2 (made at %3 × %4)").arg(Math.round(stage.viewW)).arg(Math.round(stage.viewH)).arg(page.skin.canvas.width).arg(page.skin.canvas.height)
                                                              : page.skin.canvas.width + " × " + page.skin.canvas.height; }
-                    color: canvasGrips.active ? Theme.accent : stage.ink
+                    color: canvasGrips.active ? Theme.accent : Theme.matInk
+                    padding: 2
+                    background: Rectangle { color: Theme.mat }
                     font.pixelSize: Theme.small
                     font.features: { "tnum": 1 }
                 }
@@ -728,8 +730,8 @@ Item {
                     y: stage.height + 34
                     width: tryRow.implicitWidth + 20
                     height: 28
-                    radius: 14
-                    color: previewGrip.pressed ? Theme.accent : previewGrip.containsMouse ? "#3a3b3f" : Theme.panel
+                    radius: Theme.radius
+                    color: previewGrip.pressed ? Theme.accent : previewGrip.containsMouse ? Qt.lighter(Theme.panel, 1.4) : Theme.panel
                     border.color: previewGrip.pressed ? Theme.accent : Theme.ringStrong
                     border.width: 1
                     z: 50
@@ -916,6 +918,8 @@ Item {
                         y: parent.height + 8
                         spacing: 4
                         Label {
+                            padding: 2
+                            background: Rectangle { color: Theme.mat }
                             text: page.selEl ? page.selEl.w + " × " + page.selEl.h : ""
                             font.pixelSize: Theme.small
                             font.features: { "tnum": 1 }
@@ -991,14 +995,15 @@ Item {
             // ---- the mat's lower edge: how the stage looks, zoom, trying things out ----
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 48
+                Layout.preferredHeight: tools.implicitHeight + 8
                 color: Theme.panel
                 Rectangle { width: parent.width; height: 1; color: Theme.ring }
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 12
-                    anchors.rightMargin: 8
-                    spacing: 4
+                Flow {
+                    id: tools
+                    x: Theme.gap
+                    y: Theme.unit
+                    width: parent.width - 2 * Theme.gap
+                    spacing: Theme.unit
                     Segmented {
                         Accessible.name: qsTr("Stage")
                         model: [{ value: "mat", text: qsTr("Mat") }, { value: "light", text: qsTr("Light") },
@@ -1011,38 +1016,39 @@ Item {
                                 page.stageBg = v;
                         }
                     }
-                    Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 24; color: Theme.ring; Layout.leftMargin: 8; Layout.rightMargin: 4 }
-                    IconButton { size: 28; iconName: "minus"; tip: qsTr("Zoom out (Ctrl+-)"); onClicked: page.setZoom(page.zoom / 1.2) }
-                    Label {
-                        text: Math.round(page.zoom * 100) + "%"
-                        color: Theme.text
-                        font.features: { "tnum": 1 }
-                        horizontalAlignment: Text.AlignHCenter
-                        Layout.preferredWidth: 44
-                    }
-                    IconButton { size: 28; iconName: "plus"; tip: qsTr("Zoom in (Ctrl+=)"); onClicked: page.setZoom(page.zoom * 1.2) }
-                    ThemeButton {
-                        quiet: true
-                        compact: true
-                        text: qsTr("Fit")
-                        onClicked: page.fitZoom()
-                        ToolTip.visible: hovered
-                        ToolTip.delay: 600
-                        ToolTip.text: "Ctrl+0"
-                    }
-                    Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 24; color: Theme.ring; Layout.leftMargin: 4; Layout.rightMargin: 4 }
-                    ThemeButton {
-                        quiet: true
-                        compact: true
-                        iconName: "next"
-                        // Just the icon when the stage is narrow (the tooltip still says it all).
-                        text: stageArea.width >= 700 ? qsTr("Try a song change") : ""
-                        Accessible.name: qsTr("Try a song change")
-                        enabled: !page.tryingSong
-                        onClicked: page.trySongChange()
-                        ToolTip.visible: hovered
-                        ToolTip.delay: 600
-                        ToolTip.text: qsTr("Try a song change") + ": " + qsTr("Plays the text transitions and the song-change effect of this player")
+                    RowLayout {
+                        spacing: 0
+                        IconButton { size: 28; iconName: "minus"; tip: qsTr("Zoom out (Ctrl+-)"); onClicked: page.setZoom(page.zoom / 1.2) }
+                        Label {
+                            text: Math.round(page.zoom * 100) + "%"
+                            color: Theme.text
+                            font.features: { "tnum": 1 }
+                            horizontalAlignment: Text.AlignHCenter
+                            Layout.preferredWidth: 44
+                        }
+                        IconButton { size: 28; iconName: "plus"; tip: qsTr("Zoom in (Ctrl+=)"); onClicked: page.setZoom(page.zoom * 1.2) }
+                        ThemeButton {
+                            quiet: true
+                            compact: true
+                            text: qsTr("Fit")
+                            onClicked: page.fitZoom()
+                            ToolTip.visible: hovered
+                            ToolTip.delay: 600
+                            ToolTip.text: "Ctrl+0"
+                        }
+                        ThemeButton {
+                            quiet: true
+                            compact: true
+                            iconName: "next"
+                            // Just the icon when the stage is narrow (the tooltip still says it all).
+                            text: stageArea.width >= 700 ? qsTr("Try a song change") : ""
+                            Accessible.name: qsTr("Try a song change")
+                            enabled: !page.tryingSong
+                            onClicked: page.trySongChange()
+                            ToolTip.visible: hovered
+                            ToolTip.delay: 600
+                            ToolTip.text: qsTr("Try a song change") + ": " + qsTr("Plays the text transitions and the song-change effect of this player")
+                        }
                     }
                     ThemeButton {
                         visible: page.previewing
@@ -1050,7 +1056,6 @@ Item {
                         text: qsTr("Back to the designed size")
                         onClicked: { page.previewW = 0; page.previewH = 0; }
                     }
-                    Item { Layout.fillWidth: true }
                 }
             }
         }

@@ -11,16 +11,18 @@ ComboBox {
     font.pixelSize: Theme.body
     leftPadding: 10
     rightPadding: 30
-    implicitHeight: 32
+    implicitHeight: Math.max(32, implicitContentHeight + 10)
 
     background: Rectangle {
         implicitWidth: 140
         implicitHeight: 32
-        radius: Theme.radius
-        color: control.down || control.popup.visible ? Qt.lighter(Theme.field, 1.25) : Theme.field
-        border.width: control.visualFocus || control.popup.visible ? 2 : 1
-        border.color: control.visualFocus || control.popup.visible ? Theme.accent : control.hovered ? Theme.ringStrong : Theme.ring
-        opacity: control.enabled ? 1 : 0.6
+        color: control.hovered ? Theme.hover : Theme.field
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: control.activeFocus ? 2 : 1
+            color: control.activeFocus ? Theme.accent : control.hovered ? Theme.dim : Theme.ringStrong
+        }
     }
 
     contentItem: Text {
@@ -28,6 +30,8 @@ ComboBox {
         font: control.font
         color: control.enabled ? Theme.text : Theme.disabled
         verticalAlignment: Text.AlignVCenter
+        wrapMode: Text.Wrap
+        maximumLineCount: 2
         elide: Text.ElideRight
     }
 
@@ -44,7 +48,7 @@ ComboBox {
         id: option
         required property int index
         width: ListView.view ? ListView.view.width : control.width
-        height: 32
+        height: Math.max(32, implicitContentHeight + 12)
         hoverEnabled: true
         highlighted: control.highlightedIndex === index
         leftPadding: 10
@@ -56,7 +60,7 @@ ComboBox {
             font.weight: control.currentIndex === option.index ? Font.DemiBold : Font.Normal
             color: control.currentIndex === option.index ? Theme.accent : Theme.text
             verticalAlignment: Text.AlignVCenter
-            elide: Text.ElideRight
+            wrapMode: Text.Wrap
         }
         background: Rectangle {
             radius: Theme.radius
@@ -66,7 +70,8 @@ ComboBox {
 
     popup: Popup {
         y: control.height + 4
-        width: Math.max(control.width, 160)
+        width: Math.max(control.width, 232)
+        margins: Theme.gap
         implicitHeight: Math.min(contentItem.implicitHeight + topPadding + bottomPadding, 336)
         padding: 4
         transformOrigin: Item.Top
@@ -89,6 +94,6 @@ ComboBox {
             ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
         }
 
-        background: Surface { radius: Theme.radius + 4 }
+        background: Surface { radius: Theme.radiusDialog }
     }
 }

@@ -29,7 +29,7 @@ GridLayout {
 
     Label {
         id: fieldLabel
-        Layout.preferredWidth: row.wide ? -1 : row.labelWidth
+        Layout.minimumWidth: row.wide ? 0 : row.labelWidth
         Layout.maximumWidth: row.wide ? Number.POSITIVE_INFINITY : row.labelWidth
         Layout.fillWidth: row.wide
         Layout.alignment: Qt.AlignTop
@@ -37,8 +37,6 @@ GridLayout {
         text: row.label
         color: Theme.dim
         wrapMode: Text.Wrap
-        maximumLineCount: 3
-        elide: Text.ElideRight
         MouseArea { // the label of a switch flips it too
             anchors.fill: parent
             enabled: row.field.t === "bool"

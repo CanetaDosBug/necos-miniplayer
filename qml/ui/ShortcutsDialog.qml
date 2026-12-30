@@ -34,18 +34,8 @@ Dialog {
         property string text
         implicitWidth: Math.max(24, capLabel.implicitWidth + 14)
         implicitHeight: 24
-        radius: Theme.radiusTag
-        color: "#14ffffff"
-        border.width: 1
-        border.color: Theme.ringStrong
-        Rectangle { // a little lip, like a real key
-            anchors.bottom: parent.bottom
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: parent.width - 2
-            height: 2
-            radius: 1
-            color: "#33000000"
-        }
+        radius: Theme.radius
+        color: Theme.hover
         Label {
             id: capLabel
             anchors.centerIn: parent
@@ -90,6 +80,8 @@ Dialog {
                     model: dlg.groups.concat([dlg.playerGroup])
                     delegate: ColumnLayout {
                         required property var modelData
+                        required property int index
+                        Layout.rowSpan: index === 1 && dlg.width > 760 ? 3 : 1
                         Layout.alignment: Qt.AlignTop
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1
@@ -108,13 +100,13 @@ Dialog {
                             delegate: RowLayout {
                                 required property var modelData
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: 32
+                                Layout.minimumHeight: 32
                                 spacing: 6
                                 Label {
                                     text: modelData.label
                                     color: Theme.text
                                     Layout.fillWidth: true
-                                    elide: Text.ElideRight
+                                    wrapMode: Text.Wrap
                                 }
                                 Repeater {
                                     // Show the first spelling (and a second one only if it is really different).
@@ -136,20 +128,6 @@ Dialog {
                     }
                 }
                 Item { Layout.columnSpan: dlg.width > 760 ? 2 : 1; Layout.preferredHeight: 16 }
-            }
-            // More below: the list fades out at the bottom instead of cutting a row in half.
-            Rectangle {
-                parent: list
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                anchors.rightMargin: 12 // (clear of the scroll bar)
-                height: 36
-                visible: list.contentItem && !list.contentItem.atYEnd
-                gradient: Gradient {
-                    GradientStop { position: 0; color: Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0) }
-                    GradientStop { position: 1; color: Theme.panel }
-                }
             }
         }
     }

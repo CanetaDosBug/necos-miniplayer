@@ -22,6 +22,8 @@ ColumnLayout {
         Accessible.role: Accessible.Button
         Accessible.name: sec.title
         Accessible.description: sec.open ? qsTr("Expanded") : qsTr("Collapsed")
+        Keys.onReturnPressed: click()
+        Keys.onEnterPressed: click()
         onClicked: sec.open = !sec.open
         background: Rectangle {
             radius: Theme.radius
@@ -32,17 +34,16 @@ ColumnLayout {
         contentItem: RowLayout {
             spacing: 8
             Label {
-                Layout.leftMargin: 6
                 text: sec.title
                 color: Theme.text
-                font.pixelSize: Theme.body
+                font.pixelSize: Theme.title
                 font.weight: Font.DemiBold
                 Layout.fillWidth: true
                 elide: Text.ElideRight
             }
             Rectangle {
                 visible: sec.badge !== ""
-                radius: Theme.radiusTag
+                radius: Theme.radius
                 Layout.preferredHeight: 18
                 Layout.preferredWidth: badgeLabel.implicitWidth + 10
                 color: Theme.accentSoft
@@ -61,8 +62,6 @@ ColumnLayout {
         id: body
         visible: sec.open
         Layout.fillWidth: true
-        Layout.leftMargin: 6
-        Layout.rightMargin: 2
         Layout.topMargin: 2
         Layout.bottomMargin: 12
         spacing: 6

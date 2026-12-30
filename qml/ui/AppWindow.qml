@@ -14,7 +14,7 @@ ApplicationWindow {
 
     width: 1380
     height: 880
-    minimumWidth: 1100
+    minimumWidth: 900
     minimumHeight: 680
     visible: !(host && host.snapshotMode)
     color: Theme.bg
@@ -34,7 +34,7 @@ ApplicationWindow {
     palette.accent: Theme.accent
     palette.link: Theme.accent
     palette.placeholderText: Theme.dim
-    palette.toolTipBase: "#3a3b3f"
+    palette.toolTipBase: Theme.panel
     palette.toolTipText: Theme.text
     palette.light: "#4a4b50"
     palette.midlight: "#36373b"
@@ -98,14 +98,12 @@ ApplicationWindow {
             shortcutsHelp.open();
         } else if (step === "settings") {
             showPage("gallery");
-            settings.showSection("general");
-            settings.open();
+            settings.open("general");
         } else if (step === "liked") {
             showPage("liked");
         } else if (step === "sources" || step === "player-settings" || step === "about" || step === "autoswitch") {
             showPage("gallery");
-            settings.showSection(step === "player-settings" ? "player" : step);
-            settings.open();
+            settings.open(step === "player-settings" ? "player" : step);
         } else if (step === "welcome") {
             showPage("gallery");
             gallery.forceWelcome = true;
@@ -141,14 +139,13 @@ ApplicationWindow {
     }
 
     // ------------------------------------------------------------------ header
-    // A tab of the header: plain text, a pink line under the page you are on. Switching is
+    // A tab of the header: plain text, a line under the page you are on. Switching is
     // instant (no animation): it happens dozens of times a day.
     component PageTab: AbstractButton {
         id: tab
         property string shortcut
         implicitHeight: 56
-        implicitWidth: tabLabel.implicitWidth + 24
-        checkable: true
+        implicitWidth: tabLabel.implicitWidth + (win.width < 1100 ? 16 : 24)
         hoverEnabled: true
         focusPolicy: Qt.TabFocus
         Accessible.role: Accessible.PageTab
@@ -189,14 +186,14 @@ ApplicationWindow {
 
     header: Rectangle {
         height: 56
-        color: Theme.panel
+        color: Theme.bg
         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.ring }
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 16
+            anchors.leftMargin: Theme.margin
             anchors.rightMargin: 12
-            spacing: 8
+            spacing: win.width < 1100 ? 4 : 8
 
             Image {
                 // Decoded at the size it is shown (times the screen's scale), averaged down from the
@@ -211,16 +208,16 @@ ApplicationWindow {
                 Accessible.ignored: true
             }
             Label {
-                visible: win.width >= 1240 || win.page !== "editor" // the editor needs the room
+                visible: win.width >= 1360 || win.page !== "editor" && win.width >= 960 // the editor needs the room
                 text: "Neco's Miniplayer"
                 color: Theme.text
                 font.pixelSize: Theme.title
                 font.weight: Font.DemiBold
             }
-            Item { Layout.preferredWidth: 20 }
+            Item { Layout.preferredWidth: win.width < 1100 ? 0 : Theme.inset }
 
             RowLayout {
-                spacing: 4
+                spacing: 0
                 Layout.fillHeight: true
                 PageTab {
                     text: qsTr("Players")
@@ -251,7 +248,8 @@ ApplicationWindow {
                 IconButton { iconName: "redo"; tip: qsTr("Redo (Ctrl+Shift+Z)"); enabled: editor.canRedo; onClicked: editor.redo() }
                 Item { Layout.preferredWidth: 8 }
                 ThemeButton {
-                    text: qsTr("Preview on screen")
+                    text: win.width >= 1180 ? qsTr("Preview on screen") : ""
+                    Accessible.name: qsTr("Preview on screen")
                     iconName: "monitor"
                     quiet: true
                     checkable: true
@@ -271,7 +269,8 @@ ApplicationWindow {
                 }
                 Item { Layout.preferredWidth: 8 }
                 ThemeButton {
-                    text: qsTr("Use this player")
+                    text: win.width >= 1100 ? qsTr("Use this player") : ""
+                    Accessible.name: qsTr("Use this player")
                     iconName: "check"
                     primary: true
                     onClicked: editor.apply()
@@ -312,7 +311,7 @@ ApplicationWindow {
             confirm: confirm
             onEditRequested: (id) => win.editSkin(id)
             onNewRequested: (id) => win.newFrom(id)
-            onSettingsRequested: (section) => { settings.showSection(section); settings.open(); }
+            onSettingsRequested: (section) => settings.open(section)
         }
         EditorPage {
             id: editor
@@ -422,7 +421,20 @@ ApplicationWindow {
         }
     }
 
-    SettingsDialog { id: settings; host: win.host }
+    // Keep the gallery's first frame independent of the settings pages and the keyboard guide.
+    component DeferredDialog: Loader {
+        active: false
+        readonly property bool opened: !!item && item.opened
+        function open(section) {
+            active = true;
+            if (section)
+                item.showSection(section);
+            item.open();
+        }
+        function close() { if (item) item.close(); }
+    }
+    DeferredDialog { id: settings; sourceComponent: SettingsDialog { host: win.host } }
+    DeferredDialog { id: shortcutsHelp; sourceComponent: ShortcutsDialog { groups: win.shortcutGroups } }
 
     // After your third own player, once ever (and only in builds with a support link).
     Surface {
@@ -443,7 +455,6 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 text: qsTr("You've made three players")
                 color: Theme.text
-                font.family: Theme.voice
                 font.pixelSize: Theme.heading
                 font.weight: Font.DemiBold
                 wrapMode: Text.Wrap
@@ -468,7 +479,6 @@ ApplicationWindow {
             }
         }
     }
-    ShortcutsDialog { id: shortcutsHelp; groups: win.shortcutGroups }
     ConfirmDialog { id: confirm }
     Toast { id: toast }
 }

@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 
-// One row of a ThemeMenu. `danger` paints it blade red (delete).
+// One row of a ThemeMenu. `danger` paints it red (delete).
 MenuItem {
     id: item
     property bool danger: false
@@ -13,12 +13,14 @@ MenuItem {
     contentItem: Text {
         text: item.text
         font: item.font
-        color: !item.enabled ? Theme.disabled : item.danger ? Theme.danger : Theme.text
+        color: !item.enabled ? Theme.disabled : item.danger ? Theme.danger : item.highlighted ? Theme.accent : Theme.text
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
     background: Rectangle {
         radius: Theme.radius
+        border.width: item.visualFocus ? 2 : 0
+        border.color: Theme.accent
         color: item.highlighted ? (item.danger ? Theme.dangerSoft : Theme.hover) : "transparent"
     }
 }

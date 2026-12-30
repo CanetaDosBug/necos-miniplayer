@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 
-// The app's slider: a thin track that fills with solid paw pink and a chalk knob. The whole
+// The app's slider: a thin track that fills with the accent and a chalk knob. The whole
 // 24 px band answers the mouse, not only the knob.
 Slider {
     id: control
@@ -34,7 +34,7 @@ Slider {
         color: control.enabled ? Theme.text : Theme.disabled
         border.width: control.visualFocus ? 2 : 0
         border.color: Theme.accent
-        scale: control.pressed ? 1.12 : 1
+        scale: control.pressed && !Theme.reduceMotion ? 1.12 : 1
         Behavior on scale { Ease { duration: Theme.pressTime } }
     }
 }

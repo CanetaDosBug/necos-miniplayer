@@ -51,7 +51,7 @@ Item {
             Label {
                 text: qsTr("Liked songs")
                 color: Theme.text
-                font.pixelSize: Theme.title
+                font.pixelSize: Theme.heading
                 font.weight: Font.DemiBold
             }
             Label {
@@ -73,7 +73,6 @@ Item {
             }
             ThemeButton {
                 text: qsTr("Export .csv…")
-                iconName: "upload"
                 enabled: Media.likedSongs.length > 0
                 onClicked: {
                     exportDialog.selectedFile = "liked-songs.csv";
@@ -112,7 +111,7 @@ Item {
                     Rectangle { // album art
                         Layout.preferredWidth: 44
                         Layout.preferredHeight: 44
-                        radius: Theme.radiusTag
+                        radius: Theme.radius
                         color: "#14ffffff"
                         clip: true
                         Icon {
@@ -175,8 +174,7 @@ Item {
                         IconButton { iconName: "notes"; tip: qsTr("Find it on YouTube Music"); onClicked: page.openOn("ytmusic", row.modelData) }
                         IconButton { iconName: "play"; tip: qsTr("Find it on YouTube"); onClicked: page.openOn("youtube", row.modelData) }
                         IconButton {
-                            iconName: "heart"
-                            tint: Theme.accent
+                                    tint: Theme.accent
                             tip: qsTr("Remove from liked songs")
                             onClicked: Media.removeLiked(row.modelData.index)
                         }
@@ -190,9 +188,10 @@ Item {
                 spacing: 6
                 Label {
                     Layout.alignment: Qt.AlignHCenter
+                    Layout.maximumWidth: list.width - 48
+                    elide: Text.ElideRight
                     text: qsTr("No liked song matches “%1”").arg(page.search)
                     color: Theme.text
-                    font.family: Theme.voice
                     font.pixelSize: Theme.heading
                     font.weight: Font.DemiBold
                 }
@@ -211,23 +210,23 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     color: Theme.text
-                    font.family: Theme.voice
                     font.pixelSize: Theme.heading
                     font.weight: Font.DemiBold
-                    text: qsTr("Songs you like land here")
+                    Layout.maximumWidth: list.width - 48
+                    elide: Text.ElideRight
+                    text: qsTr("No liked songs yet")
                 }
                 Label {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     color: Theme.dim
-                    text: qsTr("Press the like button on your player while a song plays. Music apps keep their likes to themselves, so yours are kept here, from every app.")
+                    text: qsTr("Press the heart on your player to save a song from any app.")
                 }
                 ThemeButton {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: 6
                     primary: true
-                    iconName: "heart"
                     text: qsTr("Add a like button to my player")
                     onClicked: page.addLikeButtonRequested()
                 }

@@ -359,7 +359,7 @@ QtObject {
                 scale: s
                 transformOrigin: Item.Bottom
                 radius: Theme.radius
-                color: "#ee1e1f21"
+                color: Theme.bg
                 border.color: Theme.ringStrong
                 border.width: 1
                 opacity: hintTimer.running ? 1 : 0
@@ -371,12 +371,12 @@ QtObject {
                     anchors.margins: 6
                     anchors.leftMargin: 10
                     anchors.rightMargin: 10
-                    wrapMode: Text.WordWrap
+                    wrapMode: Text.Wrap
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
-                    color: "#f2f2f2"
-                    font.pixelSize: 11
-                    font.family: "Adwaita Sans"
+                    color: Theme.text
+                    font.pixelSize: Theme.small
+                    font.family: Theme.font
                 }
                 Timer { id: hintTimer; interval: 3500 }
             }
@@ -413,7 +413,7 @@ QtObject {
                     width: chromeRow.implicitWidth + 4
                     height: 24
                     radius: Theme.radius
-                    color: "#e61e1f21"
+                    color: Theme.bg
                     border.color: Theme.ringStrong
                     border.width: 1
                     scale: 1 / Math.max(0.5, app.totalScale) // same on-screen size at any player scale
@@ -433,8 +433,8 @@ QtObject {
                                 required property var modelData
                                 width: 26
                                 height: 20
-                                radius: Theme.radius - 2
-                                color: chromeMouse.pressed ? "#40ffffff" : chromeMouse.containsMouse ? "#26ffffff" : "transparent"
+                                radius: Theme.radius
+                                color: chromeMouse.pressed ? Theme.accent : chromeMouse.containsMouse ? Theme.press : "transparent"
                                 Accessible.role: Accessible.Button
                                 Accessible.name: chromeButton.modelData.label
                                 Icon {
@@ -442,7 +442,7 @@ QtObject {
                                     width: 14
                                     height: 14
                                     name: chromeButton.modelData.icon
-                                    color: Theme.text
+                                    color: chromeMouse.pressed ? Theme.accentInk : Theme.text
                                 }
                                 MouseArea {
                                     id: chromeMouse
@@ -475,8 +475,8 @@ QtObject {
                     anchors.margins: 4
                     width: 22
                     height: 22
-                    radius: Theme.radius - 2
-                    color: gripMouse.pressed ? "#f22a2b2e" : "#e61e1f21"
+                    radius: Theme.radius
+                    color: gripMouse.pressed ? Theme.accent : Theme.bg
                     border.color: Theme.ringStrong
                     scale: 1 / Math.max(0.5, app.totalScale)
                     transformOrigin: Item.BottomRight
@@ -485,7 +485,7 @@ QtObject {
                         width: 14
                         height: 14
                         name: "grip"
-                        color: Theme.text
+                        color: gripMouse.pressed ? Theme.accentInk : Theme.text
                     }
                     MouseArea {
                         id: gripMouse

@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// A few choices side by side, one picked (a row of toggles in one 32 px box, 40 px targets).
+// A few choices side by side, one picked.
 // model: [{ value, text }]
 Item {
     id: seg
@@ -13,15 +13,6 @@ Item {
     implicitHeight: Theme.hit
     Accessible.role: Accessible.PageTabList
 
-    Rectangle {
-        anchors.verticalCenter: parent.verticalCenter
-        width: parent.width
-        height: 32
-        radius: Theme.radius
-        color: Theme.field
-        border.width: 1
-        border.color: Theme.ring
-    }
     RowLayout {
         id: row
         anchors.centerIn: parent
@@ -48,7 +39,7 @@ Item {
                         anchors.centerIn: parent
                         width: parent.width
                         height: 26
-                        radius: Theme.radius - 3
+                        radius: Theme.radius
                         color: option.on ? Theme.accentSoft : option.hovered ? Theme.hover : "transparent"
                         border.width: option.visualFocus ? 2 : 0
                         border.color: Theme.accent

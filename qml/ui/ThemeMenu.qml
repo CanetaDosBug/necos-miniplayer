@@ -17,6 +17,6 @@ Menu {
     }
     background: Surface {
         implicitWidth: 200
-        radius: Theme.radius + 4
+        radius: Theme.radiusDialog
     }
 }
