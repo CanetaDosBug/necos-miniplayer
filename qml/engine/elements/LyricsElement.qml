@@ -401,9 +401,9 @@ ElementBase {
         // A seek: the lines are put in place at once and the whole view comes back in softly.
         NumberAnimation { id: stackFade; target: view; property: "opacity"; from: 0.4; to: 1; duration: 150; easing.type: Easing.OutCubic }
         // Lines fade out toward the edges of the box instead of being cut.
-        readonly property bool faded: !!root.raw("fadeEdges")
+        readonly property bool faded: root.canShade && !!root.raw("fadeEdges")
         // Lyrics without timing are one long list going by: without the fade, the box cuts it.
-        clip: root.plain && !faded
+        clip: !faded && (root.plain || !root.canShade)
         layer.enabled: faded && visible
         layer.textureSize: Qt.size(Math.ceil(width * root.texScale), Math.ceil(height * root.texScale))
         layer.effect: ShaderEffect {

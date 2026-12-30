@@ -14,7 +14,7 @@ ElementBase {
     }
     // Tabular figures: on for clocks ({position}, {time}…) unless the player says otherwise.
     readonly property bool tabularDigits: Schema.tabularDigits({ tabular: p.tabular, text: raw("text") })
-    readonly property bool scrolling: overflowMode === "marquee" && label.implicitWidth > width + 1
+    readonly property bool scrolling: overflowMode === "marquee" && label.implicitWidth > width
     readonly property int renderType: label.renderType
     readonly property real fontSize: label.font.pixelSize
     // How wide the text really is (lyrics light up exactly that much).
@@ -23,7 +23,11 @@ ElementBase {
     readonly property real fadeSize: Math.min(12, width / 6)
     readonly property real fadeLeft: scrolling ? Math.min(fadeSize, Math.max(0, -label.x)) : 0
     readonly property real fadeRight: scrolling ? Math.min(fadeSize, Math.max(0, label.x + label.implicitWidth - width)) : 0
-    property real offset: 0
+    // Keep a fraction, so resizing a frozen marquee can't strand it beyond the end.
+    // An unset horizontal alignment lets Qt pick the leading edge from the text itself.
+    property real scrollPosition: 0
+    readonly property real travelWidth: scrolling ? label.implicitWidth - width : 0
+    readonly property real offset: travelWidth * (label.horizontalAlignment === Text.AlignRight ? scrollPosition - 1 : -scrollPosition)
     // Monospaced, pixel and segment faces keep one letter per cell: no "fi" ligature in "lofi".
     readonly property bool fixedPitch: /mono|vt323|press start|dseg|pixel/i.test(String(label.font.family))
 
@@ -50,8 +54,10 @@ ElementBase {
     // comes for the value a text starts with).
     Component.onCompleted: curStr = str
 
+    onScrollingChanged: if (!scrolling) scrollPosition = 0
+
     onStrChanged: {
-        offset = 0;
+        scrollPosition = 0;
         if (scroll.running)
             scroll.restart();
         const old = curStr;
@@ -80,7 +86,7 @@ ElementBase {
     readonly property real sideTravel: Math.max(24, Math.min(80, width * 0.3))
 
     // The new line
-    readonly property real inOpacity: !moving ? 1 : inT <= 0 ? 0 : letterByLetter ? 1 : transition === "flip" ? 1 : e
+    readonly property real inOpacity: !moving ? 1 : inT <= 0 ? 0 : letterByLetter && !(transition === "wave" && scrolling) ? 1 : transition === "flip" ? 1 : e
     readonly property real inX: !moving ? 0 : transition === "slideleft" ? (1 - e) * sideTravel : transition === "slideright" ? -(1 - e) * sideTravel : 0
     readonly property real inY: !moving ? 0 : transition === "slide" ? (1 - e) * travel : transition === "slidedown" ? -(1 - e) * travel
                                 : transition === "bounce" ? (1 - easeBack(inT)) * travel : 0
@@ -142,19 +148,19 @@ ElementBase {
         // Layers only while needed: blurring in, or scrolling (the faded edges). Textures as sharp as
         // the screen shows them.
         // (not with the software renderer: it can't run the effects, and the text would vanish)
-        layer.enabled: (root.inBlur > 0.01 || root.scrolling) && lane.GraphicsInfo.api !== GraphicsInfo.Software
+        layer.enabled: (root.inBlur > 0.01 || root.scrolling) && root.canShade
         layer.textureSize: Qt.size(Math.ceil(lane.width * root.texScale), Math.ceil(lane.height * root.texScale))
         layer.effect: root.inBlur > 0.01 ? blurEffect : fadeEffect
     Text {
         id: label
-        x: root.scrolling ? Math.round(root.offset * 2) / 2 + root.inX : 0
+        x: root.scrolling ? root.offset + root.inX : 0
         y: root.height
         width: root.scrolling ? implicitWidth : root.width
         height: root.height
         text: root.typingRows ? root.typedRich : root.shownStr
         textFormat: root.typingRows ? Text.StyledText : Text.AutoText
         // While the letters wave in, they are drawn one by one below instead.
-        visible: !(root.moving && root.transition === "wave")
+        visible: root.scrolling || !(root.moving && root.transition === "wave")
         color: root.v("color")
         // Sharp text: hinted native glyphs when nothing transforms the element, otherwise
         // resolution-independent curves (zoom, rotation, scaling and animations stay smooth).
@@ -172,7 +178,7 @@ ElementBase {
              : root.v("outline") === "sunken" ? Text.Sunken : Text.Normal
         styleColor: root.v("outlineColor")
         verticalAlignment: Text.AlignVCenter
-        horizontalAlignment: root.scrolling ? Text.AlignLeft
+        horizontalAlignment: root.scrolling ? undefined
             : root.v("align") === "center" ? Text.AlignHCenter
             : root.v("align") === "right" ? Text.AlignRight : Text.AlignLeft
         elide: root.overflowMode === "elide" ? Text.ElideRight : Text.ElideNone
@@ -191,31 +197,30 @@ ElementBase {
     Component {
         id: fadeEffect
         ShaderEffect {
-            readonly property var maskSource: fadeMask.layer.enabled ? fadeMask : null
+            readonly property var maskSource: fadeMask
             fragmentShader: "qrc:/shaders/alphamask.frag.qsb"
+            // The fade: opaque in the middle, clear at the edges the text runs past.
+            Rectangle {
+                id: fadeMask
+                visible: false
+                width: lane.width
+                height: lane.height
+                layer.enabled: true
+                layer.textureSize: Qt.size(Math.max(16, Math.ceil(width * root.texScale)), 2)
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: root.fadeLeft > 0.5 ? "transparent" : "white" }
+                    GradientStop { position: root.fadeLeft / Math.max(1, root.width); color: "white" }
+                    GradientStop { position: 1 - root.fadeRight / Math.max(1, root.width); color: "white" }
+                    GradientStop { position: 1; color: root.fadeRight > 0.5 ? "transparent" : "white" }
+                }
+            }
         }
     }
-    // The fade: opaque in the middle, clear at the edges the text runs past.
-    Rectangle {
-        id: fadeMask
-        visible: false
-        width: lane.width
-        height: lane.height
-        layer.enabled: root.scrolling
-        layer.textureSize: Qt.size(Math.max(16, Math.ceil(width * root.texScale)), 2)
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: root.fadeLeft > 0.5 ? "transparent" : "white" }
-            GradientStop { position: root.fadeLeft / Math.max(1, root.width); color: "white" }
-            GradientStop { position: 1 - root.fadeRight / Math.max(1, root.width); color: "white" }
-            GradientStop { position: 1; color: root.fadeRight > 0.5 ? "transparent" : "white" }
-        }
-    }
-
     // Letters waving in, one after the other.
     Row {
         id: waveRow
-        visible: root.moving && root.transition === "wave"
+        visible: root.moving && root.transition === "wave" && !root.scrolling
         y: 0
         // A text that shrinks to fit waves in at the size it will settle at.
         readonly property real fitK: root.overflowMode === "shrink" ? Math.min(1, root.width / Math.max(1, childrenRect.width)) : 1
@@ -255,7 +260,7 @@ ElementBase {
             Scale { origin.x: leaving.width / 2; origin.y: leaving.height / 2; xScale: root.outScale; yScale: root.outScale },
             Rotation { origin.x: leaving.width / 2; origin.y: leaving.height / 2; axis { x: 1; y: 0; z: 0 } angle: root.outFlip }
         ]
-        layer.enabled: root.outBlur > 0.01
+        layer.enabled: root.canShade && root.outBlur > 0.01
         layer.effect: MultiEffect { blurEnabled: true; blur: root.outBlur; blurMax: 24 }
         color: label.color
         renderType: Text.CurveRendering
@@ -281,12 +286,12 @@ ElementBase {
         loops: Animation.Infinite
         PauseAnimation { duration: 2200 }
         NumberAnimation {
-            target: root; property: "offset"
-            to: root.width - label.implicitWidth - 4
-            duration: Math.max(800, (label.implicitWidth - root.width) * 32)
+            target: root; property: "scrollPosition"
+            to: 1
+            duration: Math.max(800, root.travelWidth * 32)
             easing.type: Easing.InOutSine
         }
         PauseAnimation { duration: 1600 }
-        NumberAnimation { target: root; property: "offset"; to: 0; duration: 500; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: root; property: "scrollPosition"; to: 0; duration: 500; easing.type: Easing.InOutQuad }
     }
 }

@@ -209,7 +209,7 @@ ElementBase {
     // ---------------- picture fill (image / album art), or a shape cut out by an image ----------------
     Loader {
         anchors.fill: parent
-        active: root.layeredFill && root.fillType !== "none"
+        active: root.canShade && root.layeredFill && root.fillType !== "none"
         sourceComponent: Item {
             Item {
                 id: content
@@ -323,6 +323,56 @@ ElementBase {
                 readonly property var source: content
                 readonly property var maskSource: maskItem
                 fragmentShader: "qrc:/shaders/alphamask.frag.qsb"
+            }
+        }
+    }
+
+    // The software scene graph has no shader masks. Clip a still photo to the same
+    // outline, or use the album palette for a backdrop that would normally be blurred.
+    Loader {
+        anchors.fill: parent
+        active: !root.canShade && !root.maskShape && root.layeredFill
+        sourceComponent: Canvas {
+            readonly property url photo: root.fillType === "image" ? root.assetUrl(root.raw("fillImage")) : ""
+            readonly property color topColor: root.now ? root.now.main : "#ff8fc7"
+            readonly property color bottomColor: root.now ? root.now.dark : "#1d1a2b"
+            readonly property real dim: root.v("fillDim")
+            readonly property string outline: root.pathData
+            onOutlineChanged: requestPaint()
+            onTopColorChanged: if (!photo.toString()) requestPaint()
+            onBottomColorChanged: if (!photo.toString()) requestPaint()
+            onDimChanged: requestPaint()
+            Image {
+                id: still
+                visible: false
+                source: parent.photo
+                fillMode: Image.PreserveAspectFit
+                sourceSize: Qt.size(root.decodeSize, root.decodeSize)
+                onStatusChanged: parent.requestPaint()
+            }
+            onImageLoaded: requestPaint()
+            onPhotoChanged: {
+                if (photo.toString()) loadImage(photo, Qt.size(root.decodeSize, root.decodeSize));
+                requestPaint();
+            }
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.reset();
+                ctx.path = outline;
+                ctx.clip();
+                if (still.status === Image.Ready && isImageLoaded(photo)) {
+                    const k = Math.max(width / still.implicitWidth, height / still.implicitHeight);
+                    const w = k * still.implicitWidth, h = k * still.implicitHeight;
+                    ctx.drawImage(photo, (width - w) / 2, (height - h) / 2, w, h);
+                } else {
+                    const g = ctx.createLinearGradient(0, 0, 0, height);
+                    g.addColorStop(0, topColor);
+                    g.addColorStop(1, bottomColor);
+                    ctx.fillStyle = g;
+                    ctx.fillRect(0, 0, width, height);
+                }
+                ctx.fillStyle = Qt.rgba(0, 0, 0, dim);
+                ctx.fillRect(0, 0, width, height);
             }
         }
     }

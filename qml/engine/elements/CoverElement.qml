@@ -151,6 +151,9 @@ ElementBase {
             antialiasing: true
             visible: root.software
             enabled: false
+            // A hidden window may only paint once (--render). Start loading before that paint.
+            readonly property url fallback: visible ? placeholderImg.source : ""
+            onFallbackChanged: if (fallback.toString()) loadImage(fallback)
             property int loads: 0
             onImageLoaded: loads++
             readonly property var deps: [width, height, root.radii, root.circle, root.v("placeholder"), img.status, img.source,
@@ -167,7 +170,7 @@ ElementBase {
                     ctx.drawImage(src, (w - dw) / 2, (h - dh) / 2, dw, dh);
                 else if (!isImageLoading(src) && !isImageError(src))
                     loadImage(src);
-                ctx.drawImage(item, (w - dw) / 2, (h - dh) / 2, dw, dh);
+                if (!isImageLoaded(src)) ctx.drawImage(item, (w - dw) / 2, (h - dh) / 2, dw, dh);
             }
             onPaint: {
                 const ctx = getContext("2d");

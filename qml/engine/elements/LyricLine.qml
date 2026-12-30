@@ -75,7 +75,7 @@ Item {
 
     // Lines away from the one being sung can be softly out of focus.
     readonly property real blur: lyr.distanceBlur > 0 && !current && !lyr.plain ? lyr.distanceBlur * Math.min(1, Math.max(0.5, Math.abs(dl) / 2)) : 0
-    layer.enabled: blur > 0.01 && visible
+    layer.enabled: lyr.canShade && blur > 0.01 && visible
     layer.textureSize: Qt.size(Math.ceil(width * lyr.texScale), Math.ceil(height * lyr.texScale))
     layer.effect: MultiEffect { blurEnabled: true; blur: line.blur; blurMax: 16 }
 
@@ -274,7 +274,7 @@ Item {
             style: base.style
             styleColor: base.styleColor
             renderType: base.renderType
-            layer.enabled: line.lyr.glow > 0.01
+            layer.enabled: line.lyr.canShade && line.lyr.glow > 0.01
             layer.effect: MultiEffect {
                 shadowEnabled: true
                 shadowColor: line.lyr.litColor
@@ -295,7 +295,7 @@ Item {
         height: line.height
         // Ready before the lit copy needs it (the effect takes its texture when it is created):
         // the lines next to the one being sung keep one.
-        layer.enabled: line.lights && Math.abs(line.d) <= 1 && line.vlines.length > 0
+        layer.enabled: line.lyr.canShade && line.lights && Math.abs(line.d) <= 1 && line.vlines.length > 0
         layer.textureSize: litBox.layer.textureSize
         Repeater {
             model: line.vlines.length

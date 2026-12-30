@@ -308,6 +308,41 @@ TestCase {
         verify(host.phase >= frozen, "resumed from " + frozen + ", now " + host.phase); // no restart from 0
     }
 
+    function test_marqueeEdges() {
+        failOnWarning(/.*/);
+        const el = { type: "text", x: 20, y: 20, w: 120, h: 28, props: { text: "█".repeat(32), color: "#000000", size: 20, align: "center" } };
+        const r = createTemporaryObject(rendererComp, tc, { skin: skinWith(el), running: false });
+        const line = r.hostAt(0).content;
+        compare(line.fadeLeft, 0);
+        compare(line.fadeRight, line.fadeSize);
+        wait(80);
+        if (line.canShade) {
+            const img = grabImage(r);
+            const k = img.width / r.width;
+            // On some platforms the test window composites onto white.
+            const alpha = x => {
+                const c = img.pixel(Math.floor(x * k), Math.floor(34 * k));
+                return c.a * (1 - c.r);
+            };
+            verify(alpha(22) > 0.9 && alpha(128) > 0.9, "solid at the start and before the fade");
+            verify(alpha(134) > 0.2 && alpha(134) < 0.8 && alpha(139) < 0.2, "soft right edge");
+        }
+        line.scrollPosition = 0.5;
+        compare(line.fadeLeft, line.fadeSize);
+        compare(line.fadeRight, line.fadeSize);
+        line.scrollPosition = 1;
+        compare(line.fadeLeft, line.fadeSize);
+        compare(line.fadeRight, 0);
+        const rtl = Object.assign({}, el, { rotation: 90, props: { text: "שלום ".repeat(12), align: "center" } });
+        const rotated = createTemporaryObject(rendererComp, tc, { skin: skinWith(rtl), running: false });
+        compare(rotated.hostAt(0).content.fadeLeft, line.fadeSize);
+        compare(rotated.hostAt(0).content.fadeRight, 0);
+        line.width = line.textWidth + 10;
+        compare(line.fadeLeft, 0);
+        compare(line.fadeRight, 0);
+        compare(line.scrollPosition, 0);
+    }
+
     // Sharp text: hinted native glyphs when nothing transforms it, curves when zoomed or moving.
     function test_textPicksCrispRendering() {
         const el = { type: "text", x: 10, y: 10, w: 150, h: 30, props: { text: "Sharp" } };
