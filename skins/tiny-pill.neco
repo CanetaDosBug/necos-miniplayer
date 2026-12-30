@@ -10,7 +10,7 @@
   ]
  },
  "canvas": {
-  "width": 308,
+  "width": 340,
   "height": 76
  },
  "assets": {
@@ -22,7 +22,7 @@
    "name": "Pill",
    "x": 8,
    "y": 8,
-   "w": 292,
+   "w": 324,
    "h": 60,
    "rotation": 0,
    "opacity": 1,
@@ -81,7 +81,7 @@
    "name": "Title",
    "x": 68,
    "y": 18,
-   "w": 132,
+   "w": 164,
    "h": 18,
    "rotation": 0,
    "opacity": 1,
@@ -107,7 +107,7 @@
    "name": "Artist",
    "x": 68,
    "y": 36,
-   "w": 132,
+   "w": 164,
    "h": 16,
    "rotation": 0,
    "opacity": 1,
@@ -132,7 +132,7 @@
    "name": "Progress",
    "x": 68,
    "y": 54,
-   "w": 132,
+   "w": 164,
    "h": 4,
    "rotation": 0,
    "opacity": 1,
@@ -158,7 +158,7 @@
   {
    "type": "visualizer",
    "name": "Little bars",
-   "x": 222,
+   "x": 254,
    "y": 24,
    "w": 56,
    "h": 28,
@@ -186,10 +186,10 @@
   {
    "type": "button",
    "name": "Previous",
-   "x": 212,
-   "y": 27,
-   "w": 22,
-   "h": 22,
+   "x": 244,
+   "y": 26,
+   "w": 24,
+   "h": 24,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -212,7 +212,7 @@
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 236,
+   "x": 268,
    "y": 24,
    "w": 28,
    "h": 28,
@@ -239,10 +239,10 @@
   {
    "type": "button",
    "name": "Next",
-   "x": 266,
-   "y": 27,
-   "w": 22,
-   "h": 22,
+   "x": 298,
+   "y": 26,
+   "w": 24,
+   "h": 24,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -265,7 +265,7 @@
  ],
  "window": {
   "resize": "free",
-  "minWidth": 240,
+  "minWidth": 302,
   "maxWidth": 520,
   "minHeight": 76,
   "maxHeight": 76

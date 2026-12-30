@@ -358,7 +358,7 @@
   "songChange": "none",
   "clickEffect": "none",
   "resize": "scale",
-  "minWidth": 273,
+  "minWidth": 360,
   "maxWidth": 858
  }
 }

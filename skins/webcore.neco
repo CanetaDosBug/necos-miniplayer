@@ -215,7 +215,7 @@
     "size": 14,
     "align": "center",
     "color": "#ffff7ae6",
-    "text": "by {artist}"
+    "text": "{artist}"
    },
    "fx": {},
    "react": {},

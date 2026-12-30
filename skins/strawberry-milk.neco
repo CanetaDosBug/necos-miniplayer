@@ -10,7 +10,7 @@
   ]
  },
  "canvas": {
-  "width": 200,
+  "width": 242,
   "height": 264
  },
  "assets": {
@@ -20,9 +20,9 @@
   {
    "type": "frame",
    "name": "Shadow",
-   "x": 36,
+   "x": 18,
    "y": 236,
-   "w": 150,
+   "w": 210,
    "h": 16,
    "rotation": 0,
    "opacity": 1,
@@ -43,7 +43,7 @@
   {
    "type": "frame",
    "name": "Side",
-   "x": 152,
+   "x": 194,
    "y": 76,
    "w": 26,
    "h": 168,
@@ -68,7 +68,7 @@
   {
    "type": "frame",
    "name": "Gable end",
-   "x": 152,
+   "x": 194,
    "y": 34,
    "w": 26,
    "h": 42,
@@ -94,9 +94,9 @@
   {
    "type": "frame",
    "name": "Front",
-   "x": 46,
+   "x": 22,
    "y": 76,
-   "w": 106,
+   "w": 172,
    "h": 168,
    "rotation": 0,
    "opacity": 1,
@@ -124,9 +124,9 @@
   {
    "type": "frame",
    "name": "Roof",
-   "x": 46,
+   "x": 22,
    "y": 34,
-   "w": 106,
+   "w": 172,
    "h": 42,
    "rotation": 0,
    "opacity": 1,
@@ -150,9 +150,9 @@
   {
    "type": "frame",
    "name": "Fin",
-   "x": 52,
+   "x": 30,
    "y": 24,
-   "w": 128,
+   "w": 192,
    "h": 11,
    "rotation": 0,
    "opacity": 1,
@@ -175,7 +175,7 @@
   {
    "type": "frame",
    "name": "Straw",
-   "x": 140,
+   "x": 178,
    "y": 2,
    "w": 8,
    "h": 76,
@@ -200,7 +200,7 @@
   {
    "type": "frame",
    "name": "Straw stripes",
-   "x": 140,
+   "x": 178,
    "y": 2,
    "w": 8,
    "h": 76,
@@ -224,7 +224,7 @@
   {
    "type": "sticker",
    "name": "Bow",
-   "x": 88,
+   "x": 90,
    "y": 12,
    "w": 36,
    "h": 26,
@@ -248,7 +248,7 @@
   {
    "type": "frame",
    "name": "Strawberry",
-   "x": 92,
+   "x": 100,
    "y": 48,
    "w": 16,
    "h": 18,
@@ -272,7 +272,7 @@
   {
    "type": "frame",
    "name": "Leaves",
-   "x": 92,
+   "x": 100,
    "y": 44,
    "w": 16,
    "h": 10,
@@ -296,7 +296,7 @@
   {
    "type": "cover",
    "name": "Picture",
-   "x": 70,
+   "x": 79,
    "y": 86,
    "w": 58,
    "h": 58,
@@ -320,9 +320,9 @@
   {
    "type": "text",
    "name": "Title",
-   "x": 52,
+   "x": 32,
    "y": 150,
-   "w": 94,
+   "w": 152,
    "h": 20,
    "rotation": 0,
    "opacity": 1,
@@ -345,9 +345,9 @@
   {
    "type": "text",
    "name": "Artist",
-   "x": 52,
+   "x": 32,
    "y": 170,
-   "w": 94,
+   "w": 152,
    "h": 15,
    "rotation": 0,
    "opacity": 1,
@@ -356,7 +356,7 @@
     "font": "Fredoka",
     "size": 11,
     "align": "center",
-    "color": "#ffd07d98",
+    "color": "#ff914965",
     "transition": "slide",
     "text": "{artist}"
    },
@@ -369,9 +369,9 @@
   {
    "type": "frame",
    "name": "Milk band",
-   "x": 46,
+   "x": 22,
    "y": 192,
-   "w": 106,
+   "w": 172,
    "h": 52,
    "rotation": 0,
    "opacity": 1,
@@ -395,16 +395,16 @@
   {
    "type": "button",
    "name": "Previous",
-   "x": 57,
-   "y": 210,
-   "w": 22,
-   "h": 22,
+   "x": 53,
+   "y": 208,
+   "w": 26,
+   "h": 26,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#fffffdf9",
+    "color": "#ff77213e",
     "iconScale": 0.6,
     "action": "previous"
    },
@@ -417,10 +417,10 @@
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 85,
-   "y": 207,
-   "w": 28,
-   "h": 28,
+   "x": 93,
+   "y": 206,
+   "w": 30,
+   "h": 30,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -441,16 +441,16 @@
   {
    "type": "button",
    "name": "Next",
-   "x": 119,
-   "y": 210,
-   "w": 22,
-   "h": 22,
+   "x": 137,
+   "y": 208,
+   "w": 26,
+   "h": 26,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#fffffdf9",
+    "color": "#ff77213e",
     "iconScale": 0.6,
     "action": "next"
    },
@@ -463,7 +463,7 @@
   {
    "type": "frame",
    "name": "Window",
-   "x": 158,
+   "x": 200,
    "y": 100,
    "w": 14,
    "h": 124,
@@ -487,7 +487,7 @@
   {
    "type": "progress",
    "name": "Milk level",
-   "x": 105,
+   "x": 147,
    "y": 156,
    "w": 120,
    "h": 12,
@@ -515,7 +515,7 @@
   "clickEffect": "hearts",
   "clickColor": "#ccff8fae",
   "resize": "scale",
-  "minWidth": 140,
-  "maxWidth": 440
+  "minWidth": 224,
+  "maxWidth": 532
  }
 }

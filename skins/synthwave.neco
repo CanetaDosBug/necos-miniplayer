@@ -254,7 +254,7 @@
    "visible": true,
    "props": {
     "font": "Pacifico",
-    "size": 17,
+    "size": 16,
     "color": "#fffff0fa",
     "text": "{title}"
    },

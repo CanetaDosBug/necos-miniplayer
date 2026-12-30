@@ -403,7 +403,7 @@
   "songChangeStrength": 0.45,
   "clickEffect": "none",
   "resize": "scale",
-  "minWidth": 273,
+  "minWidth": 335,
   "maxWidth": 858
  }
 }

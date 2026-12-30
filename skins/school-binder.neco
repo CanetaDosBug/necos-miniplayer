@@ -636,7 +636,7 @@
   "clickEffect": "stars",
   "clickColor": "#ffffd93d",
   "resize": "scale",
-  "minWidth": 272,
+  "minWidth": 333,
   "maxWidth": 854
  }
 }

@@ -278,15 +278,15 @@
    "type": "button",
    "name": "Previous",
    "x": 26,
-   "y": 64,
-   "w": 22,
-   "h": 22,
+   "y": 63,
+   "w": 24,
+   "h": 24,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#ffe28aa2",
+    "color": "#ffaf4568",
     "action": "previous"
    },
    "fx": {},
@@ -298,16 +298,16 @@
   {
    "type": "button",
    "name": "Next",
-   "x": 192,
+   "x": 190,
    "y": 64,
-   "w": 22,
-   "h": 22,
+   "w": 24,
+   "h": 24,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#ffe28aa2",
+    "color": "#ffaf4568",
     "action": "next"
    },
    "fx": {},
@@ -352,7 +352,7 @@
    "props": {
     "font": "Fredoka",
     "size": 12,
-    "color": "#ffc27a96",
+    "color": "#ff914965",
     "text": "{artist}"
    },
    "fx": {},
@@ -397,7 +397,7 @@
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#ffe28aa2",
+    "color": "#ffaf4568",
     "activeColor": "#ffff5c93",
     "action": "like"
    },
@@ -421,7 +421,7 @@
     "font": "Fredoka",
     "size": 11,
     "align": "center",
-    "color": "#ffc27a96",
+    "color": "#ff914965",
     "transition": "none",
     "text": "{position} / {duration}"
    },
@@ -444,11 +444,11 @@
    "props": {
     "style": "bubble",
     "direction": "up",
-    "color": "#ffe28aa2",
+    "color": "#ffaf4568",
     "bg": "#1aff94bd",
     "fillColor": "#ffff94bd",
     "track": "#26ff94bd",
-    "length": 86
+    "length": 85
    },
    "fx": {},
    "react": {},
@@ -459,7 +459,7 @@
  ],
  "window": {
   "resize": "scale",
-  "minWidth": 168,
+  "minWidth": 240,
   "maxWidth": 528
  }
 }

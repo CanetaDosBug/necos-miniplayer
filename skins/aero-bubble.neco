@@ -167,7 +167,7 @@
     "size": 9,
     "weight": "700",
     "spacing": 1.5,
-    "color": "#9984d6ff",
+    "color": "#dd84d6ff",
     "text": "NOW PLAYING"
    },
    "fx": {},
@@ -279,7 +279,7 @@
     "weight": "700",
     "spacing": 1.5,
     "align": "right",
-    "color": "#9984d6ff",
+    "color": "#dd84d6ff",
     "text": "TOTAL"
    },
    "fx": {},

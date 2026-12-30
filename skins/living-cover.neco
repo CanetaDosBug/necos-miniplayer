@@ -4,7 +4,7 @@
  "meta": {
   "name": "Living Cover",
   "author": "Neco's Miniplayer",
-  "description": "The album art fills one half and its main color paints the other, so every song repaints the player. Resize it freely.",
+  "description": "The cover sets the colors of this resizable card.",
   "tags": [
    "minimal",
    "chill"
@@ -32,7 +32,7 @@
     "shape": "rect",
     "radius": 22,
     "fillType": "solid",
-    "fill": "auto:main",
+    "fill": "auto:dark",
     "strokeType": "none"
    },
    "fx": {
@@ -55,7 +55,7 @@
    "name": "Album art",
    "x": 10,
    "y": 10,
-   "w": 184,
+   "w": 144,
    "h": 144,
    "rotation": 0,
    "opacity": 1,
@@ -85,18 +85,18 @@
   {
    "type": "text",
    "name": "Title",
-   "x": 214,
+   "x": 174,
    "y": 28,
-   "w": 144,
+   "w": 184,
    "h": 24,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "font": "Manrope",
-    "size": 18,
+    "size": 16,
     "weight": "800",
-    "color": "auto:text",
+    "color": "auto:light",
     "transition": "fade",
     "text": "{title}"
    },
@@ -113,9 +113,9 @@
   {
    "type": "text",
    "name": "Artist",
-   "x": 214,
+   "x": 174,
    "y": 52,
-   "w": 144,
+   "w": 184,
    "h": 18,
    "rotation": 0,
    "opacity": 1,
@@ -124,7 +124,7 @@
     "font": "Manrope",
     "size": 13,
     "weight": "500",
-    "color": "auto:text/75",
+    "color": "auto:light/75",
     "transition": "fade",
     "text": "{artist}"
    },
@@ -141,9 +141,9 @@
   {
    "type": "progress",
    "name": "Progress",
-   "x": 214,
+   "x": 174,
    "y": 76,
-   "w": 144,
+   "w": 184,
    "h": 12,
    "rotation": 0,
    "opacity": 1,
@@ -151,11 +151,11 @@
    "props": {
     "style": "line",
     "thickness": 3,
-    "color": "auto:text",
-    "color2": "auto:text",
-    "track": "auto:text/25",
+    "color": "auto:light",
+    "color2": "auto:light",
+    "track": "auto:light/25",
     "knob": true,
-    "knobColor": "auto:text",
+    "knobColor": "auto:light",
     "knobSize": 0.8
    },
    "fx": {},
@@ -171,7 +171,7 @@
   {
    "type": "text",
    "name": "Time",
-   "x": 214,
+   "x": 174,
    "y": 90,
    "w": 70,
    "h": 14,
@@ -182,7 +182,7 @@
     "font": "Manrope",
     "size": 11,
     "weight": "600",
-    "color": "auto:text/70",
+    "color": "auto:light/70",
     "transition": "none",
     "text": "{position}"
    },
@@ -211,7 +211,7 @@
     "size": 11,
     "weight": "600",
     "align": "right",
-    "color": "auto:text/70",
+    "color": "auto:light/70",
     "transition": "none",
     "text": "{duration}"
    },
@@ -228,7 +228,7 @@
   {
    "type": "button",
    "name": "Previous",
-   "x": 214,
+   "x": 174,
    "y": 110,
    "w": 24,
    "h": 24,
@@ -237,7 +237,7 @@
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "auto:text",
+    "color": "auto:light",
     "action": "previous"
    },
    "fx": {},
@@ -253,7 +253,7 @@
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 244,
+   "x": 204,
    "y": 108,
    "w": 28,
    "h": 28,
@@ -262,8 +262,8 @@
    "visible": true,
    "props": {
     "style": "circle",
-    "color": "auto:main",
-    "bg": "auto:text",
+    "color": "auto:dark",
+    "bg": "auto:light",
     "action": "playpause"
    },
    "fx": {},
@@ -279,7 +279,7 @@
   {
    "type": "button",
    "name": "Next",
-   "x": 278,
+   "x": 238,
    "y": 110,
    "w": 24,
    "h": 24,
@@ -288,7 +288,7 @@
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "auto:text",
+    "color": "auto:light",
     "action": "next"
    },
    "fx": {},
@@ -314,10 +314,10 @@
    "props": {
     "style": "bubble",
     "direction": "up",
-    "color": "auto:text",
+    "color": "auto:light",
     "bg": "#1a000000",
-    "fillColor": "auto:text",
-    "track": "auto:text/25",
+    "fillColor": "auto:light",
+    "track": "auto:light/25",
     "length": 86
    },
    "fx": {},

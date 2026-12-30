@@ -394,7 +394,7 @@
     "font": "Fredoka",
     "size": 12,
     "align": "center",
-    "color": "#ffa07a92",
+    "color": "#ff80536c",
     "text": "{artist}"
    },
    "fx": {},
@@ -415,7 +415,7 @@
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#ffc79bb3",
+    "color": "#ff935374",
     "activeColor": "#ffe8344e",
     "iconScale": 0.6,
     "press": "bounce",
@@ -439,7 +439,7 @@
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#ffa07a92",
+    "color": "#ff80536c",
     "action": "previous"
    },
    "fx": {},
@@ -482,7 +482,7 @@
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#ffa07a92",
+    "color": "#ff80536c",
     "action": "next"
    },
    "fx": {},
@@ -504,7 +504,7 @@
    "props": {
     "style": "bubble",
     "direction": "up",
-    "color": "#ffc79bb3",
+    "color": "#ff935374",
     "bg": "#1ae8344e",
     "fillColor": "#ffe8344e",
     "track": "#26e8344e",
@@ -520,7 +520,7 @@
  "window": {
   "songChange": "jelly",
   "resize": "scale",
-  "minWidth": 168,
+  "minWidth": 240,
   "maxWidth": 528
  }
 }

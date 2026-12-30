@@ -1,0 +1,214 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 3,
+ "meta": {
+  "name": "Night Shift",
+  "author": "Neco's Miniplayer",
+  "description": "One dark strip. Hover for the skip buttons.",
+  "tags": [
+   "minimal"
+  ]
+ },
+ "canvas": {
+  "width": 252,
+  "height": 60
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Panel",
+   "x": 8,
+   "y": 8,
+   "w": 236,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "radius": 8,
+    "fillType": "solid",
+    "fill": "#ff171e27",
+    "stroke": "#ff415261",
+    "strokeWidth": 1
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#cc000000",
+    "shadowY": 1
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "stretch"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 16,
+   "y": 16,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ff91e6d8",
+    "iconScale": 0.76,
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 50,
+   "y": 20,
+   "w": 140,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 14,
+    "weight": "600",
+    "color": "#fff5f7fc",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "nothover",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Time",
+   "x": 192,
+   "y": 20,
+   "w": 44,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 12,
+    "font": "Adwaita Mono",
+    "align": "right",
+    "color": "#ff91e6d8",
+    "text": "{position}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "nothover",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 50,
+   "y": 20,
+   "w": 120,
+   "h": 20,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 14,
+    "weight": "600",
+    "color": "#fff5f7fc",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 176,
+   "y": 16,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ff91e6d8",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 208,
+   "y": 16,
+   "w": 28,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ff91e6d8",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
+  }
+ ],
+ "window": {
+  "songChange": "none",
+  "clickEffect": "none",
+  "resize": "free",
+  "minWidth": 224,
+  "maxWidth": 640,
+  "minHeight": 60,
+  "maxHeight": 60
+ }
+}

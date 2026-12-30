@@ -43,7 +43,7 @@
    },
    "fx": {
     "glow": 0.45,
-    "glowColor": "#9900f0ff"
+    "glowColor": "#cc00f0ff"
    },
    "react": {
     "source": "bass",
@@ -216,7 +216,7 @@
     "font": "Adwaita Mono",
     "size": 10,
     "align": "right",
-    "color": "#9900f0ff",
+    "color": "#cc00f0ff",
     "overflow": "elide",
     "text": "{position}"
    },

@@ -1,0 +1,371 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 3,
+ "meta": {
+  "name": "Blueprint",
+  "author": "Neco's Miniplayer",
+  "description": "A record drawn to scale on a blue grid.",
+  "tags": [
+   "futuristic",
+   "chill"
+  ]
+ },
+ "canvas": {
+  "width": 384,
+  "height": 176
+ },
+ "assets": {
+  "blank-scope": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCI+CjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhhZWFmYiIgc3Ryb2tlLXdpZHRoPSIwLjUiIHN0cm9rZS1vcGFjaXR5PSIwLjM1Ij48cGF0aCBkPSJNMTAgMCBWMTAwIE0wIDEwIEgxMDAiLz48cGF0aCBkPSJNMjAgMCBWMTAwIE0wIDIwIEgxMDAiLz48cGF0aCBkPSJNMzAgMCBWMTAwIE0wIDMwIEgxMDAiLz48cGF0aCBkPSJNNDAgMCBWMTAwIE0wIDQwIEgxMDAiLz48cGF0aCBkPSJNNTAgMCBWMTAwIE0wIDUwIEgxMDAiLz48cGF0aCBkPSJNNjAgMCBWMTAwIE0wIDYwIEgxMDAiLz48cGF0aCBkPSJNNzAgMCBWMTAwIE0wIDcwIEgxMDAiLz48cGF0aCBkPSJNODAgMCBWMTAwIE0wIDgwIEgxMDAiLz48cGF0aCBkPSJNOTAgMCBWMTAwIE0wIDkwIEgxMDAiLz48L2c+CjxwYXRoIGQ9Ik0wIDUwIEgxMDAgTTUwIDAgVjEwMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGFlYWZiIiBzdHJva2Utd2lkdGg9IjAuOCIgc3Ryb2tlLW9wYWNpdHk9IjAuNSIvPgo8cGF0aCBkPSJNNCA1MCBDMTIgNTAgMTQgMzQgMjIgMzQgQzMwIDM0IDMwIDY2IDM4IDY2IEM0NiA2NiA0NiAyOCA1NCAyOCBDNjIgMjggNjIgNzIgNzAgNzIgQzc4IDcyIDc4IDQ0IDg2IDQ0IEM5MiA0NCA5NCA1MCA5NiA1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjVmYmZmIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1vcGFjaXR5PSIwLjE4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTQgNTAgQzEyIDUwIDE0IDM0IDIyIDM0IEMzMCAzNCAzMCA2NiAzOCA2NiBDNDYgNjYgNDYgMjggNTQgMjggQzYyIDI4IDYyIDcyIDcwIDcyIEM3OCA3MiA3OCA0NCA4NiA0NCBDOTIgNDQgOTQgNTAgOTYgNTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y1ZmJmZiIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1vcGFjaXR5PSIwLjM1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTQgNTAgQzEyIDUwIDE0IDM0IDIyIDM0IEMzMCAzNCAzMCA2NiAzOCA2NiBDNDYgNjYgNDYgMjggNTQgMjggQzYyIDI4IDYyIDcyIDcwIDcyIEM3OCA3MiA3OCA0NCA4NiA0NCBDOTIgNDQgOTQgNTAgOTYgNTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cGF0aCBkPSJNOCAxOCBWOCBIMTggTTgyIDggSDkyIFYxOCBNOTIgODIgVjkyIEg4MiBNMTggOTIgSDggVjgyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmNWZiZmYiIHN0cm9rZS13aWR0aD0iMi4yIi8+Cjwvc3ZnPg=="
+ },
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Paper",
+   "x": 10,
+   "y": 10,
+   "w": 364,
+   "h": 156,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "radius": 3,
+    "fillType": "solid",
+    "fill": "#ff144386",
+    "stroke": "#ff6fa6db",
+    "strokeWidth": 1
+   },
+   "fx": {
+    "glow": 0.35,
+    "glowColor": "#cc000000",
+    "shadowY": 1
+   },
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Grid",
+   "x": 12,
+   "y": 12,
+   "w": 360,
+   "h": 152,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "custom",
+    "viewBox": "0 0 360 152",
+    "fillType": "none",
+    "stroke": "#2884dfff",
+    "strokeWidth": 1,
+    "path": "M4 0 V152 M20 0 V152 M36 0 V152 M52 0 V152 M68 0 V152 M84 0 V152 M100 0 V152 M116 0 V152 M132 0 V152 M148 0 V152 M164 0 V152 M180 0 V152 M196 0 V152 M212 0 V152 M228 0 V152 M244 0 V152 M260 0 V152 M276 0 V152 M292 0 V152 M308 0 V152 M324 0 V152 M340 0 V152 M356 0 V152 M0 12 H360 M0 28 H360 M0 44 H360 M0 60 H360 M0 76 H360 M0 92 H360 M0 108 H360 M0 124 H360 M0 140 H360"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Lines",
+   "x": 20,
+   "y": 20,
+   "w": 344,
+   "h": 136,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "custom",
+    "viewBox": "0 0 344 136",
+    "fillType": "none",
+    "stroke": "#bb99dbff",
+    "strokeWidth": 1,
+    "path": "M68 0 V136 M0 68 H136 M16 8 V128 M120 8 V128 M8 16 H128 M8 120 H128 M148 56 V74 M332 56 V74 M144 69 l8 -8 M328 69 l8 -8"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Groove",
+   "x": 36,
+   "y": 36,
+   "w": 104,
+   "h": 104,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "none",
+    "stroke": "#fff5fbff",
+    "strokeWidth": 1
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Groove",
+   "x": 42,
+   "y": 42,
+   "w": 92,
+   "h": 92,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "none",
+    "stroke": "#ff8aeafb",
+    "strokeWidth": 0.7
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Groove",
+   "x": 46,
+   "y": 46,
+   "w": 84,
+   "h": 84,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "none",
+    "stroke": "#ff8aeafb",
+    "strokeWidth": 0.7
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Groove",
+   "x": 51,
+   "y": 51,
+   "w": 74,
+   "h": 74,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "fillType": "none",
+    "stroke": "#ff8aeafb",
+    "strokeWidth": 0.7
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "cover",
+   "name": "Album art",
+   "x": 58,
+   "y": 58,
+   "w": 60,
+   "h": 60,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "circle",
+    "borderColor": "#fff5fbff",
+    "borderWidth": 2,
+    "placeholder": "#ff144386",
+    "placeholderImage": "asset:blank-scope"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 168,
+   "y": 34,
+   "w": 184,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Fantasque Sans Mono",
+    "size": 18,
+    "weight": "700",
+    "color": "#fff5fbff",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 168,
+   "y": 58,
+   "w": 184,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 13,
+    "font": "Fantasque Sans Mono",
+    "color": "#ff8aeafb",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 168,
+   "y": 79,
+   "w": 184,
+   "h": 12,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "line",
+    "thickness": 3,
+    "color": "#fff5fbff",
+    "color2": "#fff5fbff",
+    "track": "#5599dbff",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 164,
+   "y": 110,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#fff5fbff",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 196,
+   "y": 108,
+   "w": 30,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "circle",
+    "color": "#ff144386",
+    "bg": "#fff5fbff",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 232,
+   "y": 110,
+   "w": 26,
+   "h": 26,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#fff5fbff",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Time",
+   "x": 282,
+   "y": 109,
+   "w": 70,
+   "h": 28,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Fantasque Sans Mono",
+    "size": 20,
+    "color": "#ff8aeafb",
+    "align": "right",
+    "text": "{position}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  }
+ ],
+ "window": {
+  "songChange": "none",
+  "clickEffect": "none",
+  "resize": "scale",
+  "minWidth": 355,
+  "maxWidth": 845
+ }
+}

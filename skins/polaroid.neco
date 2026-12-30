@@ -279,7 +279,7 @@
  ],
  "window": {
   "resize": "scale",
-  "minWidth": 151,
+  "minWidth": 200,
   "maxWidth": 475
  }
 }

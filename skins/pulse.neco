@@ -11,7 +11,7 @@
   ]
  },
  "canvas": {
-  "width": 252,
+  "width": 300,
   "height": 264
  },
  "assets": {
@@ -23,7 +23,7 @@
    "name": "Cabinet",
    "x": 10,
    "y": 10,
-   "w": 232,
+   "w": 280,
    "h": 244,
    "rotation": 0,
    "opacity": 1,
@@ -75,7 +75,7 @@
   {
    "type": "frame",
    "name": "Screw",
-   "x": 223,
+   "x": 271,
    "y": 20,
    "w": 9,
    "h": 9,
@@ -121,7 +121,7 @@
   {
    "type": "frame",
    "name": "Screw",
-   "x": 223,
+   "x": 271,
    "y": 235,
    "w": 9,
    "h": 9,
@@ -144,7 +144,7 @@
   {
    "type": "frame",
    "name": "Basket",
-   "x": 44,
+   "x": 68,
    "y": 26,
    "w": 164,
    "h": 164,
@@ -170,7 +170,7 @@
   {
    "type": "frame",
    "name": "Bolt",
-   "x": 188,
+   "x": 212,
    "y": 142,
    "w": 7,
    "h": 7,
@@ -193,7 +193,7 @@
   {
    "type": "frame",
    "name": "Bolt",
-   "x": 122,
+   "x": 146,
    "y": 180,
    "w": 7,
    "h": 7,
@@ -216,7 +216,7 @@
   {
    "type": "frame",
    "name": "Bolt",
-   "x": 57,
+   "x": 81,
    "y": 142,
    "w": 7,
    "h": 7,
@@ -239,7 +239,7 @@
   {
    "type": "frame",
    "name": "Bolt",
-   "x": 57,
+   "x": 81,
    "y": 67,
    "w": 7,
    "h": 7,
@@ -262,7 +262,7 @@
   {
    "type": "frame",
    "name": "Bolt",
-   "x": 122,
+   "x": 146,
    "y": 28,
    "w": 7,
    "h": 7,
@@ -285,7 +285,7 @@
   {
    "type": "frame",
    "name": "Bolt",
-   "x": 188,
+   "x": 212,
    "y": 66,
    "w": 7,
    "h": 7,
@@ -308,7 +308,7 @@
   {
    "type": "frame",
    "name": "Surround",
-   "x": 56,
+   "x": 80,
    "y": 38,
    "w": 140,
    "h": 140,
@@ -336,7 +336,7 @@
   {
    "type": "frame",
    "name": "Cone",
-   "x": 68,
+   "x": 92,
    "y": 50,
    "w": 116,
    "h": 116,
@@ -362,7 +362,7 @@
   {
    "type": "frame",
    "name": "Ridge",
-   "x": 80,
+   "x": 104,
    "y": 62,
    "w": 92,
    "h": 92,
@@ -387,7 +387,7 @@
   {
    "type": "frame",
    "name": "Ridge 2",
-   "x": 90,
+   "x": 114,
    "y": 72,
    "w": 72,
    "h": 72,
@@ -412,7 +412,7 @@
   {
    "type": "cover",
    "name": "Dust cap",
-   "x": 99,
+   "x": 123,
    "y": 81,
    "w": 54,
    "h": 54,
@@ -440,7 +440,7 @@
   {
    "type": "frame",
    "name": "Power light",
-   "x": 216,
+   "x": 264,
    "y": 190,
    "w": 8,
    "h": 8,
@@ -473,7 +473,7 @@
    "name": "Badge",
    "x": 26,
    "y": 204,
-   "w": 110,
+   "w": 156,
    "h": 32,
    "rotation": 0,
    "opacity": 1,
@@ -501,7 +501,7 @@
    "name": "Title",
    "x": 32,
    "y": 205,
-   "w": 98,
+   "w": 144,
    "h": 17,
    "rotation": 0,
    "opacity": 1,
@@ -525,14 +525,14 @@
    "name": "Artist",
    "x": 32,
    "y": 221,
-   "w": 98,
-   "h": 13,
+   "w": 144,
+   "h": 14,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "font": "Manrope",
-    "size": 9,
+    "size": 11,
     "weight": "600",
     "color": "#ff5b606b",
     "transition": "fade",
@@ -547,10 +547,10 @@
   {
    "type": "button",
    "name": "Previous",
-   "x": 146,
-   "y": 209,
-   "w": 22,
-   "h": 22,
+   "x": 190,
+   "y": 208,
+   "w": 24,
+   "h": 24,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -571,7 +571,7 @@
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 172,
+   "x": 218,
    "y": 206,
    "w": 28,
    "h": 28,
@@ -596,10 +596,10 @@
   {
    "type": "button",
    "name": "Next",
-   "x": 204,
-   "y": 209,
-   "w": 22,
-   "h": 22,
+   "x": 250,
+   "y": 208,
+   "w": 24,
+   "h": 24,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
@@ -623,7 +623,7 @@
   "clickEffect": "ring",
   "clickColor": "#99ff7a2f",
   "resize": "scale",
-  "minWidth": 176,
-  "maxWidth": 554
+  "minWidth": 300,
+  "maxWidth": 660
  }
 }

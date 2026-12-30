@@ -210,16 +210,16 @@
   {
    "type": "text",
    "name": "Title",
-   "x": 140,
+   "x": 136,
    "y": 76,
-   "w": 132,
+   "w": 162,
    "h": 22,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "font": "Orbitron",
-    "size": 15,
+    "size": 14,
     "weight": "800",
     "color": "#ff40167a",
     "outline": "raised",
@@ -236,9 +236,9 @@
   {
    "type": "text",
    "name": "Artist",
-   "x": 140,
+   "x": 136,
    "y": 98,
-   "w": 132,
+   "w": 162,
    "h": 18,
    "rotation": 0,
    "opacity": 1,
@@ -259,16 +259,16 @@
   {
    "type": "visualizer",
    "name": "Spectrum",
-   "x": 282,
+   "x": 305,
    "y": 48,
-   "w": 58,
+   "w": 34,
    "h": 74,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "style": "bars",
-    "bands": 8,
+    "bands": 5,
     "color": "#ffff5fc8",
     "color2": "#ff7af0ff",
     "gap": 0.3,
@@ -557,7 +557,7 @@
   "clickEffect": "stars",
   "clickColor": "#ffff5fc8",
   "resize": "scale",
-  "minWidth": 272,
+  "minWidth": 388,
   "maxWidth": 854
  }
 }

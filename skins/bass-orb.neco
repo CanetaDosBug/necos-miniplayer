@@ -255,7 +255,7 @@
   "clickEffect": "glow",
   "clickColor": "#ccffb347",
   "resize": "scale",
-  "minWidth": 182,
+  "minWidth": 260,
   "maxWidth": 572
  }
 }

@@ -39,7 +39,6 @@ EXEMPT = {
     "bass-orb": {"Rays", "Progress"},           # the spectrum rays and the progress ring go around the orb
     "neon-hud": {"Background spectrum"},
     "cyber-glitch": {"Tracking noise"},           # the noise band runs across the whole screen
-    "mini-bubble": {"Ring", "Album art", "Hover veil"},
     "jelly": {"Shimmer"},                       # the spectrum shimmers inside the jelly, over its layers
     "lava-lamp": {"Lava"},                      # blobs drift inside their box, never to its corners
     "terminal": {"Close", "Minimize", "Menu", "Path"},  # the title bar, like a real window's
@@ -49,7 +48,7 @@ EXEMPT = {
     "lofi-cafe": {"Coffee ring"},               # the cup's ring goes around the play button
     "chrome-y2k": {"Holo aura"},                # the liquid glow around the chrome body
     "neon-alley": {"Night"},                    # the shade over the photo, as big as it
-    "living-cover": {"Album art"},              # the art is the left half of the card, edge to edge
+    "living-cover": {"Album art"},              # the art fills the left of the card, edge to edge
     "lyric-notebook": {"Underline"},            # the pen underline is the song's progress, right under the title
 }
 # Content that is meant to sit lower or higher than the middle (scenery takes part of the panel).
@@ -60,7 +59,6 @@ NOT_CENTERED = {
     "classic-98": "the title bar takes the top of the window",
     "luna": "the title bar takes the top of the window",
     "night-drive": "the road runs along the bottom of the night, under the sign",
-    "spooky": "the stone stands in the grass along the bottom of the night",
     "sakura": "the fortune hangs on its string from a branch above the picture",
     "cassette": "the opening for the tape heads runs along the cassette's bottom edge",
     "neon-alley": "the song's sign hangs on two wires from the top of the street",
@@ -72,7 +70,7 @@ SCENES = {
     "bass-orb": "an orb on its own over the wallpaper, the song under it: there is no panel",
     "album-card": "the sleeve and the record half out of it sit side by side",
     "bubblegum": "a glass globe on a stand: the controls are on the stand, the art inside the globe",
-    "glossy-green": "a can standing up: the ring-pull is on its lid and the song is printed up its side",
+    "glossy-green": "a can standing up: the ring-pull is on its lid and the song sits on its paper band",
     "strawberry-milk": "a milk carton: the level window is on its side, the straw and the bow on its top",
     "midnight": "a building standing on its street: the door and the curb are at the bottom of the night",
     "ocean": "a porthole and a life ring on a ship's wall, the brass plate under them",
@@ -81,7 +79,7 @@ SCENES = {
     "edge-ticker": "a ticker under its glass bell and the tape it prints hanging below: the print runs along the narrow strip",
 }
 # Compact players: an even ring of 8px around the content looks right at that size.
-COMPACT_PAD = {"tiny-pill": 8, "mini-bubble": 6}
+COMPACT_PAD = {"tiny-pill": 8, "daylight": 8, "night-shift": 8}
 
 
 # Things that must not end up on top of each other when the player is resized.
@@ -267,7 +265,11 @@ def lint(path):
                         f"may be {SLIM_MAX_H} tall)")
     # props/fx/react/anim are objects: anything else is dropped when the app loads the template
     # (a liquid's "react" swell is a prop, not the element-level reaction).
+    win = skin.get("window") or {}
+    zoom = win.get("minWidth", round(W * 0.6)) / W if win.get("resize") == "scale" else 1
     for e in skin["elements"]:
+        if e["type"] == "button" and min(e["w"], e["h"]) * zoom < 24 - 1e-6:
+            problems.append(f"'{e['name']}' needs a hit area of at least 24×24")
         for group in ("props", "fx", "react", "anim"):
             if not isinstance(e.get(group, {}), dict):
                 problems.append(f"'{e['name']}' has a {group} that is not an object ({e[group]!r}), the app drops it")

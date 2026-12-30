@@ -156,7 +156,7 @@
    "props": {
     "font": "Fredoka",
     "size": 12,
-    "color": "#ffae7f9c",
+    "color": "#ff895975",
     "text": "{artist}"
    },
    "fx": {},
@@ -210,7 +210,7 @@
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#ffc58fb0",
+    "color": "#ff995779",
     "action": "previous"
    },
    "fx": {},
@@ -236,7 +236,7 @@
    "props": {
     "style": "circle",
     "color": "#ffffffff",
-    "bg": "#ffff8fc7",
+    "bg": "#ffce477f",
     "action": "playpause"
    },
    "fx": {
@@ -264,7 +264,7 @@
    "visible": true,
    "props": {
     "style": "plain",
-    "color": "#ffc58fb0",
+    "color": "#ff995779",
     "action": "next"
    },
    "fx": {},

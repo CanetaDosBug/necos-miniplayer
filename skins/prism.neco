@@ -11,7 +11,7 @@
   ]
  },
  "canvas": {
-  "width": 210,
+  "width": 254,
   "height": 264
  },
  "assets": {
@@ -23,7 +23,7 @@
    "name": "Card",
    "x": 10,
    "y": 10,
-   "w": 190,
+   "w": 234,
    "h": 244,
    "rotation": 0,
    "opacity": 1,
@@ -56,7 +56,7 @@
    "name": "Panel",
    "x": 17,
    "y": 17,
-   "w": 176,
+   "w": 220,
    "h": 230,
    "rotation": 0,
    "opacity": 1,
@@ -81,7 +81,7 @@
    "name": "Name",
    "x": 27,
    "y": 26,
-   "w": 116,
+   "w": 158,
    "h": 20,
    "rotation": 0,
    "opacity": 1,
@@ -103,7 +103,7 @@
   {
    "type": "sticker",
    "name": "Stat note",
-   "x": 143,
+   "x": 185,
    "y": 30,
    "w": 12,
    "h": 13,
@@ -123,9 +123,9 @@
   {
    "type": "text",
    "name": "Stat",
-   "x": 155,
+   "x": 197,
    "y": 26,
-   "w": 29,
+   "w": 31,
    "h": 20,
    "rotation": 0,
    "opacity": 1,
@@ -150,7 +150,7 @@
    "name": "Art window",
    "x": 25,
    "y": 50,
-   "w": 160,
+   "w": 204,
    "h": 116,
    "rotation": 0,
    "opacity": 1,
@@ -176,7 +176,7 @@
    "name": "Art",
    "x": 28,
    "y": 53,
-   "w": 154,
+   "w": 198,
    "h": 110,
    "rotation": 0,
    "opacity": 1,
@@ -199,7 +199,7 @@
    "name": "Holo art",
    "x": 28,
    "y": 53,
-   "w": 154,
+   "w": 198,
    "h": 110,
    "rotation": 0,
    "opacity": 1,
@@ -225,7 +225,7 @@
    "name": "Type line",
    "x": 25,
    "y": 170,
-   "w": 160,
+   "w": 204,
    "h": 20,
    "rotation": 0,
    "opacity": 1,
@@ -250,7 +250,7 @@
    "name": "Type",
    "x": 31,
    "y": 170,
-   "w": 130,
+   "w": 174,
    "h": 20,
    "rotation": 0,
    "opacity": 1,
@@ -273,7 +273,7 @@
   {
    "type": "sticker",
    "name": "Rarity",
-   "x": 167,
+   "x": 211,
    "y": 174,
    "w": 12,
    "h": 12,
@@ -363,7 +363,7 @@
   {
    "type": "text",
    "name": "Power",
-   "x": 116,
+   "x": 160,
    "y": 196,
    "w": 68,
    "h": 32,
@@ -390,7 +390,7 @@
    "name": "Progress",
    "x": 27,
    "y": 230,
-   "w": 156,
+   "w": 200,
    "h": 8,
    "rotation": 0,
    "opacity": 1,
@@ -415,7 +415,7 @@
   "clickEffect": "sparkles",
   "clickColor": "#ccffc2e0",
   "resize": "scale",
-  "minWidth": 147,
-  "maxWidth": 462
+  "minWidth": 254,
+  "maxWidth": 559
  }
 }

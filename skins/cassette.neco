@@ -617,7 +617,7 @@
   "clickEffect": "ring",
   "clickColor": "#99e9a83f",
   "resize": "scale",
-  "minWidth": 266,
+  "minWidth": 380,
   "maxWidth": 836
  }
 }

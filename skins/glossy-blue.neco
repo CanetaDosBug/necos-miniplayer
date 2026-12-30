@@ -219,7 +219,7 @@
     "size": 9,
     "weight": "700",
     "align": "center",
-    "color": "#ff7d8794",
+    "color": "#ffafbaca",
     "transition": "none",
     "text": "1"
    },
@@ -274,7 +274,7 @@
     "size": 9,
     "weight": "700",
     "align": "center",
-    "color": "#ff7d8794",
+    "color": "#ffafbaca",
     "transition": "none",
     "text": "2"
    },
@@ -329,7 +329,7 @@
     "size": 9,
     "weight": "700",
     "align": "center",
-    "color": "#ff7d8794",
+    "color": "#ffafbaca",
     "transition": "none",
     "text": "3"
    },
@@ -384,7 +384,7 @@
     "size": 9,
     "weight": "700",
     "align": "center",
-    "color": "#ff7d8794",
+    "color": "#ffafbaca",
     "transition": "none",
     "text": "4"
    },
@@ -439,7 +439,7 @@
     "size": 9,
     "weight": "700",
     "align": "center",
-    "color": "#ff7d8794",
+    "color": "#ffafbaca",
     "transition": "none",
     "text": "5"
    },
@@ -494,7 +494,7 @@
     "size": 9,
     "weight": "700",
     "align": "center",
-    "color": "#ff7d8794",
+    "color": "#ffafbaca",
     "transition": "none",
     "text": "6"
    },
@@ -542,7 +542,7 @@
   "clickEffect": "glow",
   "clickColor": "#996fd3ff",
   "resize": "scale",
-  "minWidth": 272,
+  "minWidth": 333,
   "maxWidth": 854
  }
 }
