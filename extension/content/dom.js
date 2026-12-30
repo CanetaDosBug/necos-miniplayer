@@ -34,12 +34,13 @@ Neco.labelIs = (el, ...patterns) => {
 
 Neco.usable = (el) => !!el && !el.disabled && el.getAttribute("aria-disabled") !== "true";
 
+Neco.cancelled = () => false;
 Neco.sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Waits (up to `ms`) for `fn` to return something truthy.
 Neco.until = async (fn, ms = 1500) => {
   const end = Date.now() + ms;
-  for (;;) {
+  while (!Neco.cancelled()) {
     const v = fn();
     if (v || Date.now() > end) return v;
     await Neco.sleep(60);
@@ -50,6 +51,7 @@ Neco.until = async (fn, ms = 1500) => {
 // presses). Stops after `max` presses, or when a press changes nothing.
 Neco.pressUntil = async (button, read, want, max = 3) => {
   for (let i = 0; i < max; i++) {
+    if (Neco.cancelled()) return false;
     const now = read();
     if (now === want) return true;
     const el = typeof button === "function" ? button() : button;
@@ -77,29 +79,37 @@ Neco.mediaMeta = () => {
 // arrow keys on it, the way the site expects, so its slider, its saved volume and the sound
 // agree (setting the video's volume directly is undone by the site at the next song).
 Neco.sliderValue = (el) => {
-  if (!el || el.getAttribute("aria-valuenow") === null) return null;
-  return Number(el.getAttribute("aria-valuenow")) / (Number(el.getAttribute("aria-valuemax")) || 100);
+  const raw = el?.getAttribute("aria-valuenow");
+  const max = Number(el?.getAttribute("aria-valuemax") ?? 100);
+  if (!raw?.trim() || !Number.isFinite(max) || max <= 0) return null;
+  const v = Number(raw) / max;
+  return v >= 0 && v <= 1 ? v : null;
 };
 Neco.setSlider = async (el, fraction) => {
-  if (!el) return false;
-  const max = Number(el.getAttribute("aria-valuemax")) || 100;
-  const target = Math.min(1, Math.max(0, fraction)) * max;
+  if (!Neco.usable(el) || !Number.isFinite(fraction)) return false;
+  const target = Math.min(1, Math.max(0, fraction));
   const press = (key) =>
     el.dispatchEvent(new KeyboardEvent("keydown", { key, code: key, keyCode: key === "ArrowRight" ? 39 : 37, bubbles: true, composed: true }));
-  for (let i = 0, stuck = 0; i < 120 && stuck < 2; i++) {
-    const now = Number(el.getAttribute("aria-valuenow"));
+  let now = Neco.sliderValue(el);
+  for (let i = 0; i < 100 && now !== null && !Neco.cancelled(); i++) {
+    if (now === target) return true;
     const up = target > now;
     press(up ? "ArrowRight" : "ArrowLeft");
+    // Let the site update its slider before deciding on the next step.
     await Neco.sleep(10);
-    const after = Number(el.getAttribute("aria-valuenow"));
-    if (after === now) stuck++;
-    // Stop on the step closest to the target.
+    let after = Neco.sliderValue(el);
+    if (after === now) {
+      await Neco.sleep(50);
+      after = Neco.sliderValue(el);
+    }
+    if (after === null || after === now || Neco.cancelled()) return false;
     if (up ? after >= target : after <= target) {
       if (Math.abs(after - target) > Math.abs(now - target)) press(up ? "ArrowLeft" : "ArrowRight");
-      break;
+      return true;
     }
+    now = after;
   }
-  return true;
+  return false;
 };
 
 // The page's main audio/video (the longest one that has a length), if it has one in the page.
@@ -107,19 +117,19 @@ Neco.mediaElement = () => {
   let best = null;
   for (const m of document.querySelectorAll("audio, video")) {
     if (!isFinite(m.duration) || m.duration <= 0) continue;
-    if (!best || (!m.paused && best.paused) || m.duration > best.duration) best = m;
+    if (!best || (!m.paused && best.paused) || (m.paused === best.paused && m.duration > best.duration)) best = m;
   }
   return best;
 };
 
 // "1:23" / "1:02:03" → ms ("-0:42", time left, → -42000).
 Neco.clock = (text) => {
-  const t = (text || "").trim();
+  const t = typeof text === "string" ? text.trim() : "";
   const m = t.match(/^(-)?(\d+):(\d{2})(?::(\d{2}))?$/);
-  if (!m) return null;
+  if (!m || Number(m[3]) >= 60 || Number(m[4]) >= 60) return null;
   const parts = m[4] !== undefined ? [m[2], m[3], m[4]] : [m[2], m[3]];
   const sec = parts.reduce((acc, p) => acc * 60 + Number(p), 0);
-  return (m[1] ? -1 : 1) * sec * 1000;
+  return Number.isSafeInteger(sec * 1000) ? (m[1] ? -1 : 1) * sec * 1000 : null;
 };
 
 // Playing or not, from the media session, else from the page's audio/video.
@@ -165,6 +175,7 @@ Neco.genericSite = (cfg) => {
   };
   return {
     id: cfg.id,
+    roots: () => [bar()],
     read() {
       const b = bar();
       if (!b) return null;

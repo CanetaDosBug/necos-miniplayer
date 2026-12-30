@@ -13,12 +13,53 @@
   let last = "";
   let lastSent = 0;
   let pending = null;
-  let busy = 0; // actions running: the page is half-way, its state would only mislead the app
-  let theme = null;
+  let reconnect = null;
+  let current = null;
+  const queue = [];
+  const events = new AbortController();
+  const observer = new MutationObserver(soon);
+  const heartbeat = setInterval(report, 5000);
+  let roots = [];
+
+  function active() {
+    try {
+      if (api.runtime.id) return true;
+    } catch (e) {}
+    // Reloading the extension can invalidate its API without disconnecting the port.
+    clearInterval(heartbeat);
+    clearTimeout(pending);
+    clearTimeout(reconnect);
+    observer.disconnect();
+    events.abort();
+    port = null;
+    queue.length = 0;
+    paint(false);
+    return false;
+  }
+
+  // Only the player needs observing. Media and navigation events rebind replaced
+  // controls, and the heartbeat catches silent remounts.
+  function observe() {
+    const next = site.roots().filter(Boolean);
+    if (next.length === roots.length && next.every((el, i) => el === roots[i])) return;
+    observer.disconnect();
+    roots = next;
+    for (const root of roots) {
+      if (root.id === "movie_player") {
+        observer.observe(root, { attributeFilter: ["class"] }); // ad transitions
+      } else {
+        observer.observe(root, {
+          subtree: true, childList: true, characterData: true,
+          attributeFilter: ["aria-checked", "aria-pressed", "aria-label", "title", "class", "src", "like-status", "repeat-mode", "hidden", "data-testadtype"],
+        });
+      }
+    }
+  }
 
   function state() {
     let s = null;
     try {
+      if (site.ad?.()) return null;
       s = site.read();
     } catch (e) {
       s = null;
@@ -31,7 +72,7 @@
     // The media session is what the system's media controls (and so the app) see: prefer it.
     return {
       site: site.id,
-      url: location.href,
+      url: location.href.length < 2048 ? location.href : "",
       title: (meta && meta.title) || s.title || "",
       artist: (meta && meta.artist) || s.artist || "",
       album: (meta && meta.album) || s.album || "",
@@ -49,9 +90,15 @@
   }
 
   function report(force = false) {
+    clearTimeout(pending);
     pending = null;
-    if (!port || busy) return;
+    if (!active() || !port || current) return;
+    observe();
     const s = state();
+    if (s) {
+      for (const key of ["title", "artist", "album"]) s[key] = s[key].slice(0, 500);
+      if (!s.art.startsWith("https://") || s.art.length >= 2048) s.art = "";
+    }
     // The position moves all the time: only the rest counts as a change (the app keeps the
     // clock; it asks for the position now and then, and gets it with every report).
     const text = JSON.stringify(s && { ...s, position: undefined });
@@ -59,11 +106,16 @@
     if (!force && text === last && Date.now() - lastSent < 5000) return;
     last = text;
     lastSent = Date.now();
-    port.postMessage(s && s.title ? { t: "tab", ...s } : { t: "gone" });
+    try {
+      port.postMessage(s?.title ? { t: "tab", ...s } : { t: "gone" });
+    } catch (e) {
+      disconnected();
+    }
   }
 
-  function soon() {
-    if (!pending) pending = setTimeout(report, 200);
+  function soon(event) {
+    if (event?.type === "seeked") last = "";
+    if (!pending && port && !current) pending = setTimeout(report, 180);
   }
 
   // What the site's adapter can't do itself, the page's audio/video does.
@@ -78,26 +130,39 @@
     return true;
   }
 
-  async function act(action, value) {
-    if (action === "report") return report(true);
-    busy++;
-    try {
-      const done = await site.act(action, value);
-      if (!done) await fallback(action, value);
-    } catch (e) {
-      console.debug("[Neco] couldn't", action, e);
-    } finally {
-      busy--;
+  // A toggle may take several clicks. Finish it before the next command reads
+  // its state, but let a newer slider destination interrupt a long series of keys.
+  Neco.cancelled = () => !port || current?.cancelled || !active();
+  async function act(msg) {
+    if (msg.action === "report") return report(true);
+    if (msg.action === "volume" || msg.action === "seek") {
+      if (current?.action === msg.action) current.cancelled = true;
+      if (queue.at(-1)?.action === msg.action) queue.pop();
     }
-    // A moment for the page to show the result, then the truth.
-    setTimeout(() => report(true), 250);
+    queue.push(msg);
+    if (current) return;
+    while (queue.length) {
+      current = queue.shift();
+      const { action, value } = current;
+      try {
+        if (site.ad?.() || !site.read()) continue;
+        const done = await site.act(action, value);
+        if (!done && !Neco.cancelled() && !site.ad?.()) await fallback(action, value);
+      } catch (e) {
+        console.debug("[Neco] couldn't", action, e);
+      } finally {
+        current = null;
+      }
+    }
+    clearTimeout(pending);
+    if (active() && port) pending = setTimeout(() => report(true), 250);
   }
 
   // ---- the player's look ----
   function paint(on, t) {
-    theme = on ? t : null;
+    if (!site.theme) return;
     let style = document.getElementById("neco-theme");
-    const css = theme && site.theme ? site.theme(theme, fontFace(theme)) : "";
+    const css = on && t ? site.theme(t, fontFace(t)) : "";
     if (!css) {
       if (style) style.remove();
       document.documentElement.removeAttribute("data-neco-theme");
@@ -115,45 +180,49 @@
 
   function fontFace(t) {
     if (!t.font) return { css: "", family: "" };
-    const family = "Neco " + t.font.replace(/["\\]/g, "");
+    const family = "Neco " + t.font;
     const src = t.fontData ? `url(data:font/ttf;base64,${t.fontData}) format("truetype"), ` : "";
     return {
-      css: `@font-face { font-family: "${family}"; src: ${src}local("${t.font.replace(/["\\]/g, "")}"); font-display: swap; }`,
+      css: `@font-face { font-family: "${family}"; src: ${src}local("${t.font}"); font-display: swap; }`,
       family: `"${family}"`,
     };
   }
 
   // ---- the extension ----
-  function connect() {
-    try {
-      port = api.runtime.connect({ name: "neco-tab" });
-    } catch (e) {
-      return; // the extension was reloaded or removed: this page's script is an orphan now
+  function disconnected() {
+    port = null;
+    if (current) current.cancelled = true;
+    queue.length = 0;
+    if (active()) {
+      paint(false);
+      clearTimeout(reconnect);
+      reconnect = setTimeout(connect, 1000);
     }
-    port.onMessage.addListener((msg) => {
-      if (msg.t === "cmd") act(msg.action, msg.value);
-      else if (msg.t === "theme") paint(msg.on, msg.theme);
-      else if (msg.t === "resend") report(true);
-    });
-    port.onDisconnect.addListener(() => {
-      port = null;
-      // The background woke up again (or was updated): come back in a moment.
-      setTimeout(() => {
-        if (!port) connect();
-      }, 1000);
-    });
-    last = "";
-    report(true);
   }
 
-  new MutationObserver(soon).observe(document.documentElement, {
-    subtree: true,
-    childList: true,
-    characterData: true,
-    attributes: true,
-    attributeFilter: ["aria-checked", "aria-pressed", "aria-label", "title", "class", "src", "like-status", "repeat-mode"],
-  });
-  for (const ev of ["play", "pause", "ended", "loadedmetadata", "seeked", "volumechange"]) document.addEventListener(ev, () => setTimeout(() => report(true), 150), true);
-  setInterval(() => report(false), 5000);
+  function connect() {
+    if (!active() || port) return;
+    try {
+      const link = api.runtime.connect({ name: "neco-tab" });
+      port = link;
+      link.onMessage.addListener((msg) => {
+        if (link !== port) return;
+        if (msg.t === "cmd") act(msg);
+        else if (msg.t === "theme") paint(msg.on, msg.theme);
+        else if (msg.t === "resend") report(true);
+      });
+      link.onDisconnect.addListener(() => {
+        if (link === port) disconnected();
+      });
+      report(true);
+    } catch (e) {
+      disconnected();
+    }
+  }
+
+  for (const ev of ["play", "pause", "ended", "loadedmetadata", "seeked", "volumechange", "yt-navigate-finish", "visibilitychange"])
+    document.addEventListener(ev, soon, { capture: true, signal: events.signal });
+  window.addEventListener("popstate", soon, { signal: events.signal });
+  window.addEventListener("pageshow", soon, { signal: events.signal });
   connect();
 })();

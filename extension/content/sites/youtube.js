@@ -48,6 +48,8 @@
 
   Neco.site = {
     id: "youtube",
+    roots: () => [document.querySelector("ytd-watch-metadata"), panel(), document.querySelector("#movie_player")],
+    ad: () => !!document.querySelector("#movie_player.ad-showing, #movie_player.ad-interrupting"),
     read() {
       if (!/^\/(watch|shorts\/)/.test(location.pathname) || !video()) return null;
       return {

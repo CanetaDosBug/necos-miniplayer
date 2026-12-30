@@ -3,13 +3,13 @@
     "message": "Neco's Miniplayer"
   },
   "extDescription": {
-    "message": "Conecta sites de música ao Neco's Miniplayer: aleatório, repetir e ♥ pelo player, e os sites pintados como o seu player."
+    "message": "Controle as abas de música pelo Neco's Miniplayer. Curta músicas, ative o aleatório e repita faixas nos sites compatíveis."
   },
   "statusConnected": {
-    "message": "Conectado ao Neco's Miniplayer"
+    "message": "Conectado"
   },
   "statusUnpaired": {
-    "message": "App encontrado: pareie uma vez para conectar"
+    "message": "Parear este navegador"
   },
   "statusNoApp": {
     "message": "App não encontrado"
@@ -18,25 +18,25 @@
     "message": "Procurando o app…"
   },
   "noAppHelp": {
-    "message": "Abra o Neco's Miniplayer neste computador. A extensão só conversa com o app aqui (127.0.0.1), nunca com a internet."
+    "message": "Abra o Neco's Miniplayer neste computador e tente de novo."
   },
   "retry": {
     "message": "Tentar de novo"
   },
   "pairHelp": {
-    "message": "No app, abra Configurações → Música → Extensão do navegador, aperte Copiar e cole o código aqui."
+    "message": "No app, vá em Configurações → Música → Extensão do navegador. Copie o código e cole aqui."
   },
   "pairCode": {
-    "message": "Código de pareamento"
+    "message": "Código de seis dígitos"
   },
   "pair": {
     "message": "Parear"
   },
   "pairError": {
-    "message": "Esse código não deu certo. Confira no app (ele muda a cada 10 minutos)."
+    "message": "Confira o código no app. Ele muda a cada 10 minutos."
   },
   "themeSites": {
-    "message": "Pintar os sites de música como o meu player"
+    "message": "Usar as cores do player nos sites"
   },
   "themeFrom": {
     "message": "Cores de “$PLAYER$”",
@@ -51,6 +51,21 @@
     "message": "Abas de música"
   },
   "noTabs": {
-    "message": "Abra o Spotify, YouTube Music, SoundCloud… numa aba."
+    "message": "Dê play em um site compatível, como o Spotify ou o YouTube."
+  },
+  "reload": {
+    "message": "Recarregue esta aba pra conectar."
+  },
+  "showTab": {
+    "message": "Mostrar aba"
+  },
+  "playing": {
+    "message": "Tocando"
+  },
+  "paused": {
+    "message": "Em pausa"
+  },
+  "pairPrivacy": {
+    "message": "Ao parear, você compartilha os links das abas de música e os dados de reprodução com o app neste computador."
   }
 }

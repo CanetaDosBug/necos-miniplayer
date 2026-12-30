@@ -8,52 +8,83 @@ const sites = { spotify: "Spotify", ytmusic: "YouTube Music", youtube: "YouTube"
 for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = msg(el.dataset.i18n);
 document.documentElement.lang = api.i18n.getUILanguage();
 
-async function refresh() {
-  const s = await api.runtime.sendMessage({ t: "status" });
-  if (!s) return;
-  document.body.dataset.state = s.status;
-  $("status-text").textContent = msg({ connected: "statusConnected", unpaired: "statusUnpaired", "no-app": "statusNoApp" }[s.status] || "statusConnecting");
-  $("no-app").hidden = s.status !== "no-app";
-  $("pair").hidden = s.status !== "unpaired";
-  $("pair-error").hidden = !s.pairError;
-  $("connected").hidden = s.status !== "connected";
-  $("theme-on").checked = s.themeOn;
-  $("theme-name").textContent = s.themeOn && s.themeName ? msg("themeFrom", s.themeName) : "";
+let port;
+const rows = new Map();
+
+function updateTabs(tabs) {
   const list = $("tabs");
-  list.replaceChildren(
-    ...s.tabs.map((t) => {
-      const li = document.createElement("li");
-      const site = document.createElement("span");
-      site.className = "site";
-      site.textContent = (t.playing ? "▶ " : "") + (sites[t.site] || t.site);
-      const song = document.createElement("span");
-      song.className = "song";
-      song.textContent = t.title;
-      if (t.artist) {
-        const a = document.createElement("small");
-        a.textContent = " · " + t.artist;
-        song.append(a);
-      }
-      li.append(site, song);
-      return li;
-    }),
-  );
-  $("no-tabs").hidden = s.tabs.length > 0;
+  const ordered = tabs.sort((a, b) => Number(b.playing) - Number(a.playing));
+  for (const [id, row] of rows) {
+    if (tabs.some((t) => t.id === id)) continue;
+    row.remove();
+    rows.delete(id);
+  }
+  ordered.forEach(({ id, title, artist, site, playing }, index) => {
+    if (!rows.has(id)) {
+      const row = $("song").content.firstElementChild.cloneNode(true);
+      row.querySelector("button").onclick = () => port.postMessage({ t: "raise", id });
+      rows.set(id, row);
+    }
+    const row = rows.get(id);
+    const button = row.querySelector("button");
+    const name = sites[site] || site;
+    button.classList.toggle("playing", playing);
+    button.title = [title, artist, name].filter(Boolean).join(" · ");
+    button.setAttribute("aria-label", [msg("showTab"), msg(playing ? "playing" : "paused"), button.title].join(", "));
+    row.querySelector("strong").textContent = title;
+    row.querySelector(".artist").textContent = artist;
+    row.querySelector(".site").textContent = name;
+    if (list.children[index] !== row) {
+      const focused = button === document.activeElement;
+      list.insertBefore(row, list.children[index] || null);
+      if (focused) button.focus();
+    }
+  });
 }
 
-$("pair-form").addEventListener("submit", (e) => {
+function render(s) {
+  const previous = document.body.dataset.state;
+  document.body.dataset.state = s.status;
+  const online = s.status === "connected";
+  $("online").hidden = !online;
+  if (previous !== s.status) {
+    $("status").textContent = msg({ connected: "musicTabs", unpaired: "statusUnpaired", "no-app": "statusNoApp" }[s.status] || "statusConnecting");
+    $("no-app").hidden = s.status !== "no-app";
+    $("pair").hidden = s.status !== "unpaired";
+    $("connected").hidden = !online;
+    $("code").value = "";
+  }
+  $("pair-error").hidden = !s.pairError;
+  $("code").setAttribute("aria-invalid", String(s.pairError));
+  $("pair-form").querySelector("button").disabled = s.pairing;
+  $("code").readOnly = s.pairing;
+  if (s.status === "unpaired" && (previous !== s.status || s.pairError)) $("code").focus();
+  if (!online) return;
+  $("theme-on").checked = s.themeOn;
+  $("theme-name").textContent = s.themeOn && s.themeName ? msg("themeFrom", s.themeName) : "";
+  $("theme-name").title = $("theme-name").textContent;
+  $("reload").hidden = !s.reload;
+  $("no-tabs").hidden = s.reload || s.tabs.length > 0;
+  updateTabs(s.tabs);
+}
+
+$("pair-form").onsubmit = (e) => {
   e.preventDefault();
-  api.runtime.sendMessage({ t: "pair", code: $("code").value });
+  port.postMessage({ t: "pair", code: $("code").value });
   $("code").value = "";
-});
-// A pasted code (Copy in the app's Settings) pairs right away.
-$("code").addEventListener("input", (e) => {
-  if (e.target.value.replace(/\D/g, "").length === 6) $("pair-form").requestSubmit();
-});
-$("retry").addEventListener("click", () => api.runtime.sendMessage({ t: "retry" }));
-$("theme-on").addEventListener("change", (e) => api.runtime.sendMessage({ t: "theme-on", on: e.target.checked }).then(refresh));
-api.runtime.onMessage.addListener((m) => {
-  if (m.t === "status-changed") refresh();
-});
-refresh();
-setInterval(refresh, 2000);
+};
+$("code").oninput = (e) => {
+  $("pair-error").hidden = true;
+  $("code").removeAttribute("aria-invalid");
+  e.target.value = e.target.value.replace(/\D/g, "");
+  if (e.target.value.length === 6) $("pair-form").requestSubmit();
+};
+$("retry").onclick = () => port.postMessage({ t: "retry" });
+$("theme-on").onchange = (e) => port.postMessage({ t: "theme-on", on: e.target.checked });
+
+function connect() {
+  port = api.runtime.connect({ name: "neco-popup" });
+  port.onMessage.addListener(render);
+  port.onDisconnect.addListener(() => setTimeout(connect, 300));
+}
+connect();

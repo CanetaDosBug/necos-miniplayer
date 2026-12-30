@@ -3,43 +3,61 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="extName"></title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <header>
-    <img src="../icons/icon-48.png" alt="" width="32" height="32">
-    <div>
-      <h1 data-i18n="extName"></h1>
-      <p id="status"><span class="dot"></span><span id="status-text"></span></p>
-    </div>
+    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M3 6Q3 3 6 5L12 9Q16 8 20 9L26 5Q29 3 29 6L29 18Q29 28 16 28T3 18Z" fill="currentColor"/>
+      <path d="M10 17v3m4-6v9m4-7v5m4-6v5" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <h1 data-i18n="extName"></h1>
+    <span id="online" data-i18n="statusConnected" hidden></span>
   </header>
 
-  <section id="no-app" hidden>
-    <p data-i18n="noAppHelp"></p>
-    <button id="retry" data-i18n="retry"></button>
-  </section>
+  <main>
+    <h2 id="status" role="status"></h2>
+    <section id="no-app" hidden>
+      <p data-i18n="noAppHelp"></p>
+      <button id="retry" data-i18n="retry"></button>
+    </section>
 
-  <section id="pair" hidden>
-    <p data-i18n="pairHelp"></p>
-    <form id="pair-form">
-      <input id="code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="123456" aria-labelledby="pair-label">
-      <button type="submit" data-i18n="pair"></button>
-    </form>
-    <p id="pair-error" class="error" data-i18n="pairError" hidden></p>
-    <span id="pair-label" class="sr" data-i18n="pairCode"></span>
-  </section>
+    <section id="pair" hidden>
+      <p id="privacy" data-i18n="pairPrivacy"></p>
+      <p id="instructions" data-i18n="pairHelp"></p>
+      <form id="pair-form">
+        <label for="code" data-i18n="pairCode"></label>
+        <input id="code" inputmode="numeric" autocomplete="off" required pattern="[0-9]{6}" maxlength="6"
+               placeholder="000000" aria-describedby="privacy instructions pair-error">
+        <p id="pair-error" role="alert" data-i18n="pairError" hidden></p>
+        <button type="submit" data-i18n="pair"></button>
+      </form>
+    </section>
 
-  <section id="connected" hidden>
-    <label class="switch">
-      <input type="checkbox" id="theme-on">
-      <span data-i18n="themeSites"></span>
-    </label>
-    <p class="hint" id="theme-name"></p>
-    <h2 data-i18n="musicTabs"></h2>
-    <ul id="tabs"></ul>
-    <p id="no-tabs" class="hint" data-i18n="noTabs"></p>
-  </section>
+    <section id="connected" hidden>
+      <p id="reload" data-i18n="reload" hidden></p>
+      <ul id="tabs" aria-labelledby="status"></ul>
+      <p id="no-tabs" data-i18n="noTabs"></p>
+      <label class="switch">
+        <span><span data-i18n="themeSites"></span><small id="theme-name"></small></span>
+        <input type="checkbox" id="theme-on" role="switch">
+      </label>
+    </section>
+  </main>
 
+  <template id="song">
+    <li>
+      <button class="song">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <path class="bars" d="M3 8v5m5-10v14m5-11v9m5-8v4" />
+          <path class="pause" d="M7 6v8m6-8v8" />
+        </svg>
+        <span class="info"><strong dir="auto"></strong><span class="details"><span class="artist" dir="auto"></span><span class="site"></span></span></span>
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 3l4 4-4 4"/></svg>
+      </button>
+    </li>
+  </template>
   <script src="popup.js"></script>
 </body>
 </html>

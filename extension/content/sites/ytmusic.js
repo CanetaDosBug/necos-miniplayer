@@ -25,6 +25,8 @@
 
   Neco.site = {
     id: "ytmusic",
+    roots: () => [bar(), document.querySelector("#movie_player")],
+    ad: () => !!document.querySelector("#movie_player.ad-showing, #movie_player.ad-interrupting"),
     read() {
       const b = bar();
       if (!b || b.hidden) return null;

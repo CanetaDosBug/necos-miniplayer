@@ -15,7 +15,7 @@
     "service_worker": "background.js",
     "scripts": ["background.js"]
   },
-  "permissions": ["storage", "alarms"],
+  "permissions": ["storage", "alarms", "activeTab"],
   "action": {
     "default_title": "__MSG_extName__",
     "default_popup": "popup/popup.html",
@@ -65,7 +65,7 @@
     "gecko": {
       "id": "necos-miniplayer@canetadosbug.github.io",
       "strict_min_version": "121.0",
-      "data_collection_permissions": { "required": ["none"] }
+      "data_collection_permissions": { "required": ["browsingActivity", "websiteContent", "websiteActivity", "authenticationInfo"] }
     }
   }
 }

@@ -11,6 +11,7 @@
       '[data-testid="player-controls"] button[aria-label*="shuffle" i]',
       '[data-testid="now-playing-bar"] button[aria-label*="shuffle" i]',
       '[data-testid="player-controls"] button[aria-label*="aleat" i]',
+      '[data-testid="now-playing-bar"] button[aria-label*="aleat" i]',
     ]);
   const repeatButton = () =>
     Neco.find([
@@ -124,33 +125,44 @@
     return !Neco.labelIs(b, /^(add to liked|adicionar às músicas curtidas|adicionar a músicas curtidas|añadir a canciones|save to your|salvar na sua)/i);
   }
 
-  const visible = (el) => !!el && el.getClientRects().length > 0;
+  const visible = (el) => el.getClientRects().length > 0 && !el.closest('[hidden], [aria-hidden="true"]');
 
   // Taking a song out of Liked Songs opens a little "Save in" menu: untick Liked Songs there,
   // then Done. (The page keeps other dialogs around, hidden, like the language picker: only the
   // visible row counts.)
   async function unlike(button) {
+    const liked = /^(?:liked songs|músicas curtidas|canciones que te gustan|titres likés|lieblingssongs)(?:\s*(?:pinned|fixad[ao]s?|fijad[ao]s?|épinglé[es]*|angeheftet))?$/i;
+    const rows = () => [...document.querySelectorAll('[aria-checked="true"]')].filter((el) => el !== button && liked.test(Neco.text(el)) && visible(el));
+    const before = new Set(rows());
     button.click();
-    const liked = /liked songs|músicas curtidas|canciones que te gustan|titres likés|lieblingssongs/i;
-    const row = await Neco.until(
-      () => [...document.querySelectorAll('[aria-checked="true"]')].find((el) => el !== button && visible(el) && liked.test(Neco.text(el))),
-      2000,
-    );
+    const row = await Neco.until(() => {
+      const found = rows().filter((el) => !before.has(el));
+      return found.length === 1 && found[0];
+    }, 2000);
+    if (Neco.cancelled()) return false;
     if (!row) {
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
       return readLiked() === false;
     }
+    // Some versions use a popover without role="dialog". Stay inside the row's branch.
+    const dialog = row.closest('[role="dialog"], [data-radix-popper-content-wrapper]');
+    const parent = row.parentElement;
     row.click();
-    const done = await Neco.until(
-      () => [...document.querySelectorAll("button")].find((b) => visible(b) && /^(done|concluído|concluir|pronto|ok|listo|fertig|terminé|salvar|save)$/i.test(Neco.text(b))),
-      1500,
-    );
-    if (done) done.click();
+    const done = await Neco.until(() => {
+      for (let root = dialog || parent; root && root !== document.body && root.id !== "main"; root = root.parentElement) {
+        const match = [...root.querySelectorAll("button")].find((b) =>
+          /^(done|concluído|concluir|pronto|ok|listo|fertig|terminé|salvar|save)$/i.test(Neco.text(b)) && visible(b) && Neco.usable(b));
+        if (match || dialog) return match;
+      }
+    }, 1500);
+    if (done && !Neco.cancelled()) done.click();
     return !!(await Neco.until(() => readLiked() === false, 2000));
   }
 
   Neco.site = {
     id: "spotify",
+    roots: () => [bar()],
+    ad: () => !!document.querySelector('[data-testid="now-playing-bar"] [data-testid="ad-link"], [data-testid="now-playing-bar"][data-testadtype="ad"]'),
     read() {
       if (!bar()) return null;
       const w = widget();
@@ -160,8 +172,8 @@
         artist: Neco.text(Neco.find(['[data-testid="context-item-info-subtitles"]', '[data-testid="context-item-info-artist"]'], w || document)),
         art: (Neco.find(['[data-testid="cover-art-image"]', "img"], w || document) || {}).src || "",
         // The media session first: signed out, the (disabled) button says "Pause" over nothing.
-        playing: ["playing", "paused"].includes(navigator.mediaSession.playbackState)
-          ? navigator.mediaSession.playbackState === "playing"
+        playing: ["playing", "paused"].includes(navigator.mediaSession?.playbackState)
+          ? navigator.mediaSession?.playbackState === "playing"
           : Neco.usable(play) && Neco.labelIs(play, /^(pause|pausar|pausa)/i),
         ...clock(),
         canSeek: Neco.usable(progress()),

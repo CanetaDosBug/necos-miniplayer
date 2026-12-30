@@ -24,6 +24,7 @@
 
   Neco.site = {
     id: "soundcloud",
+    roots: () => [controls()],
     read() {
       const c = controls();
       const link = document.querySelector(".playbackSoundBadge__titleLink");

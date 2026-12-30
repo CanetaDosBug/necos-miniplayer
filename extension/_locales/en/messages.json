@@ -3,13 +3,13 @@
     "message": "Neco's Miniplayer"
   },
   "extDescription": {
-    "message": "Connects music sites to Neco's Miniplayer: shuffle, repeat and ♥ from the player, and the sites painted like your player."
+    "message": "Control music tabs from Neco's Miniplayer. Like songs, shuffle and repeat on supported sites."
   },
   "statusConnected": {
-    "message": "Connected to Neco's Miniplayer"
+    "message": "Connected"
   },
   "statusUnpaired": {
-    "message": "Found the app: pair once to connect"
+    "message": "Pair this browser"
   },
   "statusNoApp": {
     "message": "App not found"
@@ -18,25 +18,25 @@
     "message": "Looking for the app…"
   },
   "noAppHelp": {
-    "message": "Open Neco's Miniplayer on this computer. The extension only talks to the app here (127.0.0.1), never to the internet."
+    "message": "Open Neco's Miniplayer on this computer, then try again."
   },
   "retry": {
     "message": "Try again"
   },
   "pairHelp": {
-    "message": "In the app, open Settings → Music → Browser extension, press Copy and paste the code here."
+    "message": "In the app, go to Settings → Music → Browser extension. Copy the code and paste it here."
   },
   "pairCode": {
-    "message": "Pairing code"
+    "message": "Six-digit code"
   },
   "pair": {
     "message": "Pair"
   },
   "pairError": {
-    "message": "That code didn't work. Check it in the app (it changes every 10 minutes)."
+    "message": "Check the code in the app. It changes every 10 minutes."
   },
   "themeSites": {
-    "message": "Paint music sites like my player"
+    "message": "Use player colors on sites"
   },
   "themeFrom": {
     "message": "Colors from “$PLAYER$”",
@@ -51,6 +51,21 @@
     "message": "Music tabs"
   },
   "noTabs": {
-    "message": "Open Spotify, YouTube Music, SoundCloud… in a tab."
+    "message": "Play something on a supported site like Spotify or YouTube."
+  },
+  "reload": {
+    "message": "Reload this tab to connect it."
+  },
+  "showTab": {
+    "message": "Show tab"
+  },
+  "playing": {
+    "message": "Playing"
+  },
+  "paused": {
+    "message": "Paused"
+  },
+  "pairPrivacy": {
+    "message": "Pairing shares music tab URLs and playback details with the app on this computer."
   }
 }
