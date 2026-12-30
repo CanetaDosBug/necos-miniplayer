@@ -52,14 +52,19 @@ ElementBase {
 
     // The first text counts as "the previous one" for the first song change (no change signal
     // comes for the value a text starts with).
-    Component.onCompleted: curStr = str
+    Component.onCompleted: {
+        curStr = str;
+        Qt.callLater(rest);
+    }
 
     onScrollingChanged: if (!scrolling) scrollPosition = 0
 
     onStrChanged: {
         scrollPosition = 0;
-        if (scroll.running)
+        if (scroll.running) {
             scroll.restart();
+            Qt.callLater(rest);
+        }
         const old = curStr;
         curStr = str;
         // Captured right here, before anything is drawn: the new line never flashes in first.
@@ -279,10 +284,17 @@ ElementBase {
     }
 
     // Long titles scroll back and forth. Pausing keeps the spot, so nothing jumps on resume.
+    // (set by hand: a `paused` binding is lost when the animation starts or restarts at rest, and
+    // the player would scroll, and draw, forever)
+    function rest() {
+        if (scroll.running)
+            scroll.paused = !live;
+    }
+    onLiveChanged: rest()
     SequentialAnimation {
         id: scroll
         running: root.scrolling
-        paused: running && !root.live
+        onRunningChanged: Qt.callLater(root.rest) // after Qt has finished starting it
         loops: Animation.Infinite
         PauseAnimation { duration: 2200 }
         NumberAnimation {

@@ -10,8 +10,8 @@ ElementBase {
     readonly property real spd: v("speed")
     readonly property string iconName: kind === "hearts" ? "heart" : kind === "notes" ? "note" : kind === "stars" ? "star" : "paw"
 
-    // Limits that hold whatever the skin says: every live particle (an Icon item, for hearts and
-    // notes) costs memory, so there are never more than maxAlive at once, none lives longer than
+    // Limits that hold whatever the skin says: every live particle costs
+    // memory, so there are never more than maxAlive at once, none lives longer than
     // maxLife, and the ones that leave the element for good are let go.
     readonly property int maxAlive: 400
     readonly property int maxLife: 45000
@@ -33,11 +33,6 @@ ElementBase {
         anchors.fill: parent
         paused: !root.moves
     }
-    // A ListView that lets a gallery card go invalidates its QML context before the items die;
-    // a system still ticking then makes ItemParticle create delegates in a dead context (a
-    // flood of "Cannot create a component in an invalid context"). Stop it first.
-    Component.onDestruction: sys.stop()
-
     Emitter {
         id: emitter
         system: sys
@@ -51,7 +46,7 @@ ElementBase {
         lifeSpan: root.life
         lifeSpanVariation: lifeSpan * 0.3
         size: root.sz
-        sizeVariation: root.sz * 0.4
+        sizeVariation: root.iconKind ? 0 : root.sz * 0.4 // icons all the same size
         endSize: root.kind === "sparkle" ? root.sz * 0.2 : root.sz
         velocity: AngleDirection {
             angle: root.dir === "up" ? 270 : root.dir === "down" ? 90 : root.dir === "left" ? 180 : 0
@@ -77,36 +72,36 @@ ElementBase {
         }
     }
 
-    Loader {
-        anchors.fill: parent
-        active: !root.iconKind
-        sourceComponent: ImageParticle {
-            system: sys
-            source: root.kind === "image" ? root.assetUrl(root.raw("image"))
-                  : root.kind === "sparkle" ? "qrc:///particleresources/star.png"
-                  : root.kind === "snow" ? "qrc:///particleresources/fuzzydot.png"
-                  : "qrc:///particleresources/glowdot.png"
-            color: root.kind === "image" ? "white" : root.v("color")
-            colorVariation: root.kind === "image" ? 0 : 0.15
-            alpha: 0.9
-            rotationVariation: root.kind === "sparkle" || root.kind === "image" ? 180 : 0
-            rotationVelocityVariation: root.kind === "sparkle" ? 90 : root.kind === "image" ? 40 : 0
-            entryEffect: ImageParticle.Fade
-        }
+    // Icons are painted the same way as the rest, from a picture of the glyph: ItemParticle would
+    // ask for a new frame forever, even with the system paused.
+    Icon { id: glyphs; visible: false }
+    // (a file from the asset cache: the particle painter doesn't take data: addresses)
+    readonly property url glyphUrl: {
+        if (!iconKind)
+            return "";
+        const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 24 24'><path fill='white' d='"
+                    + glyphs.paths[iconName] + "'/></svg>";
+        const bytes = new Uint8Array(svg.length); // plain ASCII
+        for (let i = 0; i < svg.length; ++i)
+            bytes[i] = svg.charCodeAt(i);
+        return Skins.assetUrl("data:image/svg+xml;base64," + Qt.btoa(bytes.buffer));
     }
 
-    Loader {
-        anchors.fill: parent
-        active: root.iconKind
-        sourceComponent: ItemParticle {
-            system: sys
-            fade: true
-            delegate: Icon {
-                width: root.sz; height: root.sz
-                name: root.iconName
-                color: root.v("color")
-            }
-        }
+    ImageParticle {
+        readonly property color tone: root.v("color")
+        readonly property bool turns: root.kind === "sparkle" || root.kind === "image"
+        system: sys
+        source: root.iconKind ? root.glyphUrl
+              : root.kind === "image" ? root.assetUrl(root.raw("image"))
+              : root.kind === "sparkle" ? "qrc:///particleresources/star.png"
+              : root.kind === "snow" ? "qrc:///particleresources/fuzzydot.png"
+              : "qrc:///particleresources/glowdot.png"
+        color: root.kind === "image" ? "white" : tone
+        colorVariation: root.kind === "image" || root.iconKind ? 0 : 0.15
+        alpha: root.iconKind ? tone.a : 0.9
+        rotationVariation: turns ? 180 : 0
+        rotationVelocityVariation: root.kind === "sparkle" ? 90 : root.kind === "image" ? 40 : 0
+        entryEffect: ImageParticle.Fade
     }
 
     Connections {

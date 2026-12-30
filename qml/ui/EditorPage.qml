@@ -30,6 +30,14 @@ Item {
     // "Try a song change": for a moment the stage plays the transitions and effects of a new song.
     // With real music playing it switches to the sample songs instead, so your song is never skipped.
     property bool tryingSong: false
+    // The stage moves along with something: your music, the sample song, or a song change being
+    // tried. With none, it is a still picture and costs nothing.
+    readonly property bool stageMoves: Media.playing || Audio.simulate || tryingSong
+    Binding {
+        target: stageRenderer.now
+        property: "demoPlaying"
+        value: page.stageMoves
+    }
     property bool tryingDemo: false
     function trySongChange() {
         tryingSong = true;
@@ -715,7 +723,8 @@ Item {
                         demo: true
                         forceDemo: page.tryingDemo
                         editMode: !page.previewing && !page.tryingSong
-                        running: page.active
+                        active: page.active // on another page, not even the clock ticks
+                        running: page.active && page.stageMoves
                         pixelScale: page.zoom
                         viewWidth: stage.viewW
                         viewHeight: stage.viewH

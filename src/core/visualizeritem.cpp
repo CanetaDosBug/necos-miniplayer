@@ -46,7 +46,10 @@ VisualizerItem::VisualizerItem(QQuickItem *parent)
     if (auto *a = AudioAnalyzer::instance()) {
         connect(a, &AudioAnalyzer::frame, this, [this] {
             // Frames only arrive while audio is active or settling, so this costs nothing at rest.
-            if ((m_live || !m_preview) && isVisible() && opacity() > 0) {
+            // A player at rest keeps still while the sound is read for something else (the app
+            // window, the sample song), and only follows it down once that stops.
+            const auto *sound = AudioAnalyzer::instance();
+            if ((m_live || (!m_preview && !sound->active())) && isVisible() && opacity() > 0) {
                 if (m_rainbow)
                     m_hueShift = std::fmod(m_hueShift + 0.002, 1.0);
                 update();
