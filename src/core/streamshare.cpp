@@ -152,8 +152,14 @@ void StreamShare::update()
     // The text only changes with the song: pausing rewrites just the .json.
     const QString text = textFor(song);
     const bool withText = text != m_lastText || !QFile::exists(m_folder + QStringLiteral("/now-playing.txt"));
-    if (write(m_folder, song, withText))
+    if (write(m_folder, song, withText)) {
         m_lastText = text;
+        m_retries = 0;
+    } else if (++m_retries <= 5) {
+        m_debounce.start(); // Windows won't replace a file while OBS is reading it: again in a moment
+    } else {
+        m_retries = 0; // no such folder, or not ours: the next song tries again
+    }
 }
 
 QString StreamShare::textFor(const Song &song)

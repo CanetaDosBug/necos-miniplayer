@@ -92,6 +92,9 @@ private slots:
 
     void autostartFile()
     {
+#ifdef Q_OS_WIN
+        QSKIP("the registry: the real one of whoever runs this");
+#endif
         OverlayController o(nullptr);
         QVERIFY(OverlayController::autostartPath().contains("qttest")); // tests never touch the real autostart
         o.setAutostart(true);

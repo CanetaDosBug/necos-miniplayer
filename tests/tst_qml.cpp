@@ -14,6 +14,7 @@
 #include <QFile>
 #include <QQmlContext>
 #include <QQmlEngine>
+#include <QQuickStyle>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QtQml/QQmlExtensionPlugin>
@@ -47,6 +48,7 @@ class Setup : public QObject
 public slots:
     void applicationAvailable()
     {
+        QQuickStyle::setStyle(QStringLiteral("Fusion")); // the app's
         QStandardPaths::setTestModeEnabled(true);
         QCoreApplication::setOrganizationName(QStringLiteral("necos-test"));
         QCoreApplication::setApplicationName(QStringLiteral("necos-test-qml"));
@@ -63,6 +65,13 @@ public slots:
         new StreamShare(this);
         new AutoSwitch(this);
         new UpdateChecker(this);
+    }
+    // While Qt is still there, last to first, like in the app. (Left to ~Setup they outlive the
+    // application, and Windows' media controls can't be let go of by then.)
+    void cleanupTestCase()
+    {
+        while (!children().isEmpty())
+            delete children().constLast();
     }
     void qmlEngineAvailable(QQmlEngine *engine)
     {

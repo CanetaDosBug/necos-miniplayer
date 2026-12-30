@@ -388,8 +388,9 @@ private slots:
         // No artist: just the title. Nothing playing: an empty text (OBS shows nothing).
         song.artist.clear();
         QCOMPARE(StreamShare::textFor(song), QStringLiteral("Neon Rain"));
+        txt.close(); // (Windows replaces no file that is open)
+        js.close();
         QVERIFY(StreamShare::write(folder, StreamShare::Song{}));
-        txt.close();
         QVERIFY(txt.open(QIODevice::ReadOnly));
         QVERIFY(txt.readAll().isEmpty());
         // Nowhere to write.
@@ -406,6 +407,13 @@ private slots:
         QCOMPARE(share.folder(), QDir::cleanPath(folder));
         share.setFolder({});
         QCOMPARE(share.folder(), StreamShare::defaultFolder());
+
+        // A write that fails (a file in use) is tried again a moment later.
+        share.setFolder(dir.path() + "/file/later");
+        share.setEnabled(true);
+        QVERIFY(QFile::remove(dir.path() + "/file"));
+        QTRY_VERIFY(QFile::exists(dir.path() + "/file/later/now-playing.json"));
+        share.setEnabled(false);
 
         // Turned off, and when the app quits: the files say nothing is playing (an overlay
         // doesn't show the last song forever).

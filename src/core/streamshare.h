@@ -61,5 +61,6 @@ private:
     bool m_passive = false;
     QString m_folder;
     QString m_lastText; // what the .txt says (a pause doesn't rewrite it)
+    int m_retries = 0;
     QTimer m_debounce;
 };

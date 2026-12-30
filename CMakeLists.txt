@@ -326,9 +326,11 @@ if(NECO_BUILD_TESTS)
     endforeach()
 
     # The same overlay tests on a virtual two-monitor layout (dragging between monitors).
-    add_test(NAME overlay-two-monitors COMMAND ${NECO_TEST_LAUNCHER} $<TARGET_FILE:tst_overlay> dragAcrossMonitors)
-    set_tests_properties(overlay-two-monitors PROPERTIES ENVIRONMENT
-        "QT_QPA_PLATFORM=offscreen:configfile=${CMAKE_CURRENT_SOURCE_DIR}/tests/data/two-monitors.json;QT_FORCE_STDERR_LOGGING=1")
+    if(NOT WIN32) # (the platform's options are split at ":", and so would "D:/" be)
+        add_test(NAME overlay-two-monitors COMMAND ${NECO_TEST_LAUNCHER} $<TARGET_FILE:tst_overlay> dragAcrossMonitors)
+        set_tests_properties(overlay-two-monitors PROPERTIES ENVIRONMENT
+            "QT_QPA_PLATFORM=offscreen:configfile=${CMAKE_CURRENT_SOURCE_DIR}/tests/data/two-monitors.json;QT_FORCE_STDERR_LOGGING=1")
+    endif()
 
     qt_add_executable(tst_qml tests/tst_qml.cpp)
     target_link_libraries(tst_qml PRIVATE necos_core necos_coreplugin Qt6::QuickTest)

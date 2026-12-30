@@ -159,26 +159,29 @@ TestCase {
     function test_sweepReachesTheEndOnTime(data) {
         const e = song[data.index];
         // Jumping lines (no glide) so two runs look the same at the same moment.
-        const lightAt = (highlight, ms) => {
+        // (`enough`: a slow machine can show the picture from before twice in a row)
+        const lightAt = (highlight, ms, enough) => {
             const r = make({ scroll: "instant", highlight: highlight });
             seek(e.end - 400);
             settle(r, data.index);
             fake.pos = ms;
             const line = settle(r, data.index);
             const out = { pos: line.litPos / line.text.length, px: steadyPixels(r, line).lit };
+            for (let i = 0; i < 40 && out.px < enough; ++i)
+                out.px = steadyPixels(r, line).lit;
             r.destroy();
             wait(0);
             return out;
         };
         // A millisecond before the next line starts, the line is lit to its last letter…
-        const almost = lightAt("sweep", e.end - 1);
+        const full = lightAt("line", e.end - 1, 1);
+        verify(full.px > 0);
+        const almost = lightAt("sweep", e.end - 1, full.px * 0.971);
         verify(almost.pos >= 0.99, "lit " + almost.pos);
         // …as much as a line lit all at once.
-        const full = lightAt("line", e.end - 1);
-        verify(full.px > 0);
         verify(almost.px / full.px > 0.97, "lit pixels " + almost.px + " of " + full.px);
         // Halfway through the time, halfway through the letters.
-        const half = lightAt("sweep", e.start + (e.end - e.start) / 2);
+        const half = lightAt("sweep", e.start + (e.end - e.start) / 2, 0);
         verify(Math.abs(half.pos - 0.5) <= 0.03, "half: " + half.pos);
     }
 
