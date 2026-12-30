@@ -115,18 +115,72 @@ jobs:
           name: windows-packages
           path: out/*
 
+  appimage:
+    name: Linux · AppImage
+    # The oldest runner: what is built here runs on newer systems, not the other way around.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build libpulse-dev dbus file \
+            libgl1-mesa-dev libgl1-mesa-dri libegl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 \
+            libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 \
+            libxcb-xinerama0 libxcb-xkb1
+
+      - name: Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          modules: 'qtshadertools qtimageformats qtwebsockets'
+          cache: true
+
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DNECO_BUILD_TESTS=OFF \
+            -DNECO_WEBSITE_URL=${{ github.server_url }}/${{ github.repository }} \
+            -DNECO_ISSUES_URL=${{ github.server_url }}/${{ github.repository }}/issues \
+            -DNECO_UPDATE_REPO=${{ github.repository }}
+          cmake --build build
+          DESTDIR="$PWD/AppDir" cmake --install build
+
+      - name: Package
+        run: packaging/linux/appimage.sh "$PWD/AppDir"
+
+      # The packaged file has to start and draw a player on its own, without the Qt used to build it.
+      - name: Try it
+        run: |
+          cd "$(mktemp -d)"
+          app=$(ls "$GITHUB_WORKSPACE"/dist/*.AppImage)
+          env -u LD_LIBRARY_PATH -u QT_PLUGIN_PATH -u QML2_IMPORT_PATH -u QT_ROOT_DIR APPIMAGE_EXTRACT_AND_RUN=1 \
+            QT_QPA_PLATFORM=offscreen dbus-run-session -- "$app" \
+            --render "$GITHUB_WORKSPACE/skins/fluffy-cloud.neco" --out player.png
+          file player.png | grep -q "PNG image"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          path: dist/*.AppImage
+
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [linux, windows]
+    needs: [linux, windows, appimage]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: windows-packages
+          pattern: '*-packages'
+          merge-multiple: true
           path: packages
+
+      # What people download can be checked against this list.
+      - name: Checksums
+        run: cd packages && sha256sum * > SHA256SUMS.txt
 
       - uses: softprops/action-gh-release@v2
         with:
