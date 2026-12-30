@@ -14,6 +14,8 @@ Switch {
                                : Math.max(Theme.hit, implicitIndicatorWidth + 4)
     Accessible.name: text
     Accessible.role: Accessible.CheckBox
+    Keys.onReturnPressed: { toggle(); toggled(); } // Space is built in; Enter too
+    Keys.onEnterPressed: { toggle(); toggled(); }
 
     indicator: Rectangle {
         implicitWidth: 36
@@ -21,7 +23,7 @@ Switch {
         x: sw.text !== "" ? sw.leftPadding : sw.width - width - 2
         y: (sw.height - height) / 2
         radius: height / 2
-        color: sw.checked ? Theme.accent : sw.hovered ? "#3dffffff" : "#29ffffff"
+        color: sw.checked ? Theme.accent : sw.hovered ? "#6bffffff" : Theme.fieldLine
         border.width: sw.visualFocus ? 2 : 0
         border.color: Theme.text
         opacity: sw.enabled ? 1 : 0.45

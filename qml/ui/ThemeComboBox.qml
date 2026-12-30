@@ -13,6 +13,14 @@ ComboBox {
     rightPadding: 30
     implicitHeight: Math.max(32, implicitContentHeight + 10)
 
+    // Space already opens it; Enter does too, like on every other control here. On release: the
+    // control itself takes the release as "choose" once the list is open.
+    Keys.onReleased: (e) => {
+        e.accepted = !popup.visible && (e.key === Qt.Key_Return || e.key === Qt.Key_Enter);
+        if (e.accepted)
+            popup.open();
+    }
+
     background: Rectangle {
         implicitWidth: 140
         implicitHeight: 32
@@ -21,7 +29,7 @@ ComboBox {
             anchors.bottom: parent.bottom
             width: parent.width
             height: control.activeFocus ? 2 : 1
-            color: control.activeFocus ? Theme.accent : control.hovered ? Theme.dim : Theme.ringStrong
+            color: control.activeFocus ? Theme.accent : control.hovered ? Theme.dim : Theme.fieldLine
         }
     }
 

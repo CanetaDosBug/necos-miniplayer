@@ -10,12 +10,26 @@ AbstractButton {
     hoverEnabled: true
     focusPolicy: Qt.TabFocus
     checkable: true
+    Keys.onReturnPressed: click()
+    Keys.onEnterPressed: click()
     Accessible.name: qsTr("More about this")
     Accessible.description: tip
-    ToolTip.visible: hovered || visualFocus || checked
-    ToolTip.delay: hovered && !checked ? 250 : 0
-    ToolTip.timeout: checked ? -1 : 12000
-    ToolTip.text: tip
+    // Its own tooltip: these are whole paragraphs, and the shared one runs them across the window.
+    ToolTip {
+        visible: help.hovered || help.visualFocus || help.checked
+        delay: help.hovered && !help.checked ? 250 : 0
+        timeout: help.checked ? -1 : 12000
+        width: Math.min(360, implicitWidth)
+        contentItem: Text {
+            text: help.tip
+            wrapMode: Text.Wrap
+            color: Theme.text
+            font.family: Theme.font
+            font.pixelSize: Theme.body
+        }
+        background: Surface {}
+        padding: 10
+    }
     onHoveredChanged: if (!hovered) checked = false
     background: Item {
         Rectangle {

@@ -139,6 +139,12 @@ ApplicationWindow {
     }
 
     // ------------------------------------------------------------------ header
+    // A control of the page you left mustn't keep the keyboard (Space would still press it).
+    onPageChanged: Qt.callLater(() => {
+        if (activeFocusItem && !activeFocusItem.visible)
+            contentItem.forceActiveFocus();
+    })
+
     // A tab of the header: plain text, a line under the page you are on. Switching is
     // instant (no animation): it happens dozens of times a day.
     component PageTab: AbstractButton {
@@ -148,6 +154,8 @@ ApplicationWindow {
         implicitWidth: tabLabel.implicitWidth + (win.width < 1100 ? 16 : 24)
         hoverEnabled: true
         focusPolicy: Qt.TabFocus
+        Keys.onReturnPressed: click()
+        Keys.onEnterPressed: click()
         Accessible.role: Accessible.PageTab
         Accessible.name: text
         ToolTip.visible: hovered && !pressed

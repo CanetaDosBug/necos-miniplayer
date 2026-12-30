@@ -100,12 +100,16 @@ Rectangle {
                     label: qsTr("Description")
                     TextArea {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 72
+                        Layout.preferredHeight: Math.max(72, implicitHeight) // never half a line
                         wrapMode: TextEdit.Wrap
                         color: Theme.text
                         selectionColor: Theme.accent
                         selectedTextColor: Theme.accentInk
                         Accessible.name: qsTr("Description")
+                        // Tab moves on, like in every other field (a TextArea would type it).
+                        KeyNavigation.priority: KeyNavigation.BeforeItem
+                        Keys.onTabPressed: nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason)
+                        Keys.onBacktabPressed: nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason)
                         background: Rectangle { radius: Theme.radius; color: Theme.field; border.width: parent.activeFocus ? 2 : 1; border.color: parent.activeFocus ? Theme.accent : Theme.ring }
                         text: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.meta.description || "" : ""; }
                         onTextChanged: if (activeFocus) insp.editor.setMeta("description", text)
@@ -141,7 +145,9 @@ Rectangle {
                 Label {
                     readonly property int count: Object.keys(insp.assets).length
                     visible: count > 0
+                    Layout.fillWidth: true // without it, the one long line widens the whole panel
                     Layout.leftMargin: insp.labelWidth + 8
+                    wrapMode: Text.Wrap
                     text: qsTr("%n image(s)/font(s) stored inside the player", "", count)
                     color: Theme.dim
                     font.pixelSize: Theme.small

@@ -16,7 +16,7 @@ Slider {
         width: control.availableWidth
         height: implicitHeight
         radius: 2
-        color: Theme.ringStrong
+        color: Theme.fieldLine
         Rectangle {
             width: Math.max(height, control.visualPosition * parent.width)
             height: parent.height

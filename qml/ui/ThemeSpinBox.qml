@@ -78,7 +78,7 @@ SpinBox {
             anchors.bottom: parent.bottom
             width: parent.width
             height: control.activeFocus ? 2 : 1
-            color: control.activeFocus ? Theme.accent : control.hovered ? Theme.dim : Theme.ringStrong
+            color: control.activeFocus ? Theme.accent : control.hovered ? Theme.dim : Theme.fieldLine
         }
     }
 }

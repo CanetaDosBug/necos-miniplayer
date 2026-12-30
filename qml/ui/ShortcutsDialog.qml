@@ -50,6 +50,16 @@ Dialog {
 
     contentItem: ColumnLayout {
         spacing: 0
+        // The list is longer than a small window: the arrows and Page Up/Down scroll it.
+        Keys.onPressed: (e) => {
+            const view = list.contentItem;
+            const step = e.key === Qt.Key_Down ? 64 : e.key === Qt.Key_Up ? -64
+                       : e.key === Qt.Key_PageDown ? view.height : e.key === Qt.Key_PageUp ? -view.height : 0;
+            if (!step)
+                return;
+            view.contentY = Math.max(0, Math.min(view.contentHeight - view.height, view.contentY + step));
+            e.accepted = true;
+        }
         DialogTitle {
             Layout.fillWidth: true
             Layout.leftMargin: 24

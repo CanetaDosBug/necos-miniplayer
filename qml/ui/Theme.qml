@@ -10,6 +10,7 @@ QtObject {
     readonly property color press: "#19ffffff"
     readonly property color ring: "#20ffffff"
     readonly property color ringStrong: "#38ffffff"
+    readonly property color fieldLine: "#57ffffff" // under fields, slider tracks, switches that are off (3:1)
 
     readonly property color mat: "#161514"
     readonly property color matLine: "#302f2d"

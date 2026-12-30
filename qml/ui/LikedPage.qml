@@ -137,6 +137,7 @@ Item {
                         Label {
                             Layout.fillWidth: true
                             text: row.modelData.title
+                            horizontalAlignment: Text.AlignLeft // right-to-left titles stay in the column
                             color: Theme.text
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
@@ -144,6 +145,7 @@ Item {
                         Label {
                             Layout.fillWidth: true
                             text: row.modelData.artist || ""
+                            horizontalAlignment: Text.AlignLeft
                             color: Theme.dim
                             elide: Text.ElideRight
                         }
@@ -152,6 +154,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.preferredWidth: 2
                         text: row.modelData.album || ""
+                        horizontalAlignment: Text.AlignLeft
                         color: Theme.dim
                         elide: Text.ElideRight
                     }
@@ -174,7 +177,8 @@ Item {
                         IconButton { iconName: "notes"; tip: qsTr("Find it on YouTube Music"); onClicked: page.openOn("ytmusic", row.modelData) }
                         IconButton { iconName: "play"; tip: qsTr("Find it on YouTube"); onClicked: page.openOn("youtube", row.modelData) }
                         IconButton {
-                                    tint: Theme.accent
+                            iconName: "heart"
+                            tint: Theme.accent
                             tip: qsTr("Remove from liked songs")
                             onClicked: Media.removeLiked(row.modelData.index)
                         }

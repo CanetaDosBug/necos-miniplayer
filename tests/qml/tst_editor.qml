@@ -282,6 +282,49 @@ TestCase {
         compare(ed.skin.elements.length, n);
     }
 
+    function descendants(item, pred, out) {
+        if (pred(item))
+            out.push(item);
+        for (const c of item.children)
+            descendants(c, pred, out);
+        return out;
+    }
+    // Portuguese is longer: no line may widen the properties panel past its edge, and the
+    // Inspector's own lists are translated. Tab leaves the description, Enter opens a list.
+    function test_propertiesPanelInPortuguese() {
+        Lang.language = "pt_BR";
+        const win = createTemporaryObject(windowComp, tc, { initialPage: "editor" });
+        win.show();
+        win.requestActivate();
+        tryVerify(() => win.active, 3000);
+        const ed = win.editorPage;
+        ed.openSkin("builtin:fluffy-cloud"); // (has a stored picture: the longest line)
+        const panel = descendants(ed, i => i.hasOwnProperty("labelWidth") && i.hasOwnProperty("fieldGroups"), [])[0];
+        verify(panel);
+        const shown = () => descendants(panel, i => i.visible && i.width > 0 && i.text !== undefined, []);
+        tryVerify(() => shown().every(i => i.mapToItem(panel, i.width, 0).x <= panel.width), 2000,
+                  "something is wider than the panel");
+        const combos = descendants(panel, i => i.visible && i.displayText !== undefined && i.popup !== undefined, []);
+        verify(combos.length > 0);
+        compare(combos[0].displayText, "Mostrar com clique duplo (recomendado)");
+
+        combos[0].forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Return);
+        tryVerify(() => combos[0].popup.visible, 1000);
+        keyClick(Qt.Key_Escape);
+        tryVerify(() => !combos[0].popup.visible, 1000);
+
+        const description = descendants(panel, i => i.cursorPosition !== undefined && i.wrapMode !== undefined
+                                                    && i.Accessible.name === "Descrição", [])[0];
+        description.forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Tab);
+        tryVerify(() => !description.activeFocus, 1000);
+        verify(description.text.indexOf("\t") < 0);
+        Lang.language = "en";
+        ed.dirty = false;
+        win.close();
+    }
+
     function test_keyboardShortcuts() {
         const win = createTemporaryObject(windowComp, tc, { initialPage: "editor" });
         verify(win);

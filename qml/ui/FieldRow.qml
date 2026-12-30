@@ -140,7 +140,12 @@ GridLayout {
     Component {
         id: enumC
         ThemeComboBox {
-            model: row.field.opts.map(o => ({ value: o[0], text: qsTranslate("Schema", o[1]) }))
+            // The Inspector's own lists are translated in its context, the Schema's in "Schema"
+            // (also when the Inspector shows one of those).
+            model: row.field.opts.map(o => {
+                const own = qsTranslate(row.ctx, o[1]);
+                return { value: o[0], text: own !== o[1] ? own : qsTranslate("Schema", o[1]) };
+            })
             textRole: "text"
             valueRole: "value"
             currentIndex: row.field.opts.findIndex(o => o[0] === row.value)
@@ -277,6 +282,9 @@ GridLayout {
                     selectedTextColor: Theme.accentInk
                     wrapMode: TextEdit.WrapAnywhere
                     selectByMouse: true
+                    KeyNavigation.priority: KeyNavigation.BeforeItem // Tab moves on: a path has none
+                    Keys.onTabPressed: nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason)
+                    Keys.onBacktabPressed: nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason)
                     background: Rectangle { radius: Theme.radius; color: Theme.field; border.width: parent.activeFocus ? 2 : 1; border.color: parent.activeFocus ? Theme.accent : Theme.ring }
                     onTextChanged: if (activeFocus && text !== row.value) row.edited(text)
                 }

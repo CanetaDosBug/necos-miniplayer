@@ -180,6 +180,8 @@ Dialog {
                         focusPolicy: Qt.TabFocus
                         checked: dlg.section === modelData.id
                         onClicked: dlg.section = modelData.id
+                        Keys.onReturnPressed: click()
+                        Keys.onEnterPressed: click()
                         Accessible.name: modelData.label
                         Accessible.role: Accessible.PageTab
                         background: Rectangle {
