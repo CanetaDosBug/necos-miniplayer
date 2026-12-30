@@ -65,7 +65,7 @@
     "gecko": {
       "id": "necos-miniplayer@canetadosbug.github.io",
       "strict_min_version": "121.0",
-      "data_collection_permissions": { "required": ["browsingActivity", "websiteContent", "websiteActivity", "authenticationInfo"] }
+      "data_collection_permissions": { "required": ["browsingActivity", "websiteContent", "websiteActivity"] }
     }
   }
 }

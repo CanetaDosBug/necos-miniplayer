@@ -15,7 +15,7 @@ function port(id) {
   const sent = [];
   return {
     name: id ? "neco-tab" : "neco-popup",
-    sender: id ? { tab: { id, windowId: 1 } } : {},
+    sender: id ? { tab: { id, windowId: 1 } } : { url: "chrome-extension://neco/popup/popup.html" },
     onMessage: event(), onDisconnect: event(), sent,
     postMessage(msg) { sent.push(structuredClone(msg)); },
   };

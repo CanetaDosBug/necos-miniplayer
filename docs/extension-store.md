@@ -70,9 +70,9 @@ The version comes from `extension/manifest.json`. Upload the matching archive fr
 
 - `necos-extension-chrome-<version>.zip` uses a service worker.
 - `necos-extension-firefox-<version>.zip` uses background scripts and Firefox 140+ built-in
-  consent. The declarations cover tab URLs (`browsingActivity`), metadata (`websiteContent`),
-  playback and like state (`websiteActivity`), and the local pairing code and key
-  (`authenticationInfo`). The recipient is the desktop app on the same computer.
+  consent. The declarations cover tab URLs (`browsingActivity`), metadata (`websiteContent`), and
+  playback and like state (`websiteActivity`). The recipient is the desktop app on the same
+  computer. The pairing code and key belong to the app, not to any account of the person.
 - For local development, the unpacked directory retains both background entries and the
   Firefox 121 minimum. The pairing screen explains the transfer before a code is entered.
 

@@ -274,7 +274,8 @@ function openPopup(port) {
 
 api.runtime.onConnect.addListener((port) => {
   if (port.name === "neco-tab" && port.sender?.tab) musicTab(port);
-  else if (port.name === "neco-popup" && !port.sender?.tab) openPopup(port);
+  // By its address, not by "has no tab": some browsers open the popup as a page of its own.
+  else if (port.name === "neco-popup" && port.sender?.url?.startsWith(api.runtime.getURL("popup/"))) openPopup(port);
   else return;
   connect();
 });

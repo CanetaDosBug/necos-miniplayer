@@ -22,7 +22,7 @@ function worker(storage = {}) {
     close() { this.readyState = 3; this.onclose(); }
   }
   const api = {
-    runtime: { onConnect: event(), getManifest: () => manifest },
+    runtime: { onConnect: event(), getURL: (p) => "chrome-extension://neco/" + p, getManifest: () => manifest },
     action: { setBadgeText: async () => {} },
     alarms: { create() {}, onAlarm: event() },
     storage: { local: {

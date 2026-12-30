@@ -8,10 +8,7 @@
 </head>
 <body>
   <header>
-    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M3 6Q3 3 6 5L12 9Q16 8 20 9L26 5Q29 3 29 6L29 18Q29 28 16 28T3 18Z" fill="currentColor"/>
-      <path d="M10 17v3m4-6v9m4-7v5m4-6v5" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
-    </svg>
+    <img src="../icons/icon-128.png" alt="" width="28" height="28">
     <h1 data-i18n="extName"></h1>
     <span id="online" data-i18n="statusConnected" hidden></span>
   </header>
@@ -28,7 +25,7 @@
       <p id="instructions" data-i18n="pairHelp"></p>
       <form id="pair-form">
         <label for="code" data-i18n="pairCode"></label>
-        <input id="code" inputmode="numeric" autocomplete="off" required pattern="[0-9]{6}" maxlength="6"
+        <input id="code" inputmode="numeric" autocomplete="off" required pattern="[0-9]{6}" maxlength="7"
                placeholder="000000" aria-describedby="privacy instructions pair-error">
         <p id="pair-error" role="alert" data-i18n="pairError" hidden></p>
         <button type="submit" data-i18n="pair"></button>

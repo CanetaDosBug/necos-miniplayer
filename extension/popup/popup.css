@@ -24,7 +24,7 @@
 [hidden] { display: none !important; }
 body { margin: 0; width: 300px; background: var(--bg); color: var(--text); font: 13px/1.45 "Adwaita Sans", system-ui, sans-serif; }
 header { display: flex; gap: 8px; align-items: center; padding: 13px 16px; border-bottom: 1px solid var(--line); }
-header svg { color: var(--accent); flex: none; }
+header img { flex: none; }
 h1 { font-size: 15px; margin: 0; letter-spacing: -.02em; }
 #online { margin-left: auto; color: var(--muted); font-size: 11px; }
 #online::before { content: ""; display: inline-block; border-radius: 50%; width: 6px; height: 6px; background: var(--mark); margin: 0 5px 1px 0; }
