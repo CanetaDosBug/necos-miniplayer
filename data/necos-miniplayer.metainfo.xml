@@ -46,8 +46,8 @@
       <image>https://raw.githubusercontent.com/CanetaDosBug/necos-miniplayer/main/docs/editor.png</image>
     </screenshot>
     <screenshot>
-      <caption>All 54 built-in templates</caption>
-      <image>https://raw.githubusercontent.com/CanetaDosBug/necos-miniplayer/main/docs/templates.png</image>
+      <caption>All 60 built-in players</caption>
+      <image>https://raw.githubusercontent.com/CanetaDosBug/necos-miniplayer/main/docs/templates.jpg</image>
     </screenshot>
   </screenshots>
   <provides>
@@ -72,6 +72,17 @@
   <!-- No violence, no in-app purchases, no chat: every OARS attribute is "none". -->
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.0" type="stable" date="2026-12-30">
+      <description>
+        <p>The first public version.</p>
+        <ul>
+          <li>A browser extension: shuffle, repeat, like and volume in Spotify, YouTube and YouTube Music, one source per tab</li>
+          <li>A calmer app window, with the players on a shelf</li>
+          <li>Eight new players, and the others tidied up</li>
+          <li>An AppImage for Linux</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.3.0" type="stable" date="2026-12-15">
       <description>
         <p>Sing along, stream and switch looks by themselves:</p>

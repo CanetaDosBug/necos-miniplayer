@@ -49,6 +49,16 @@ jobs:
       - name: Template layout check
         run: python3 tools/lint_templates.py
 
+      - name: Browser extension
+        run: |
+          node --test tests/extension/
+          python3 tools/package_extension.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension-packages
+          path: dist/necos-extension-*.zip
+
       # The QML tests draw with OpenGL; Xvfb + Mesa give them a software renderer.
       - name: Test
         run: xvfb-run -a ctest --test-dir build --output-on-failure

@@ -5,6 +5,12 @@ get easy, honest ways to give back or to buy extras. Nothing here needs accounts
 payment code, DRM or tracking. What the app already has is listed next to each idea, with what
 you still have to do.
 
+## Decided (December 2026)
+
+Open source on GitHub, **pay what you want on itch.io** (free minimum, a small suggested price). The
+page's texts, cover and list of files are in [`packaging/itch/`](../packaging/itch/page.md). Template
+packs can follow on the same page once people are using the app. The rest below is kept as options.
+
 ## The short version
 
 | Channel | Who pays | Already in the app | What you do |

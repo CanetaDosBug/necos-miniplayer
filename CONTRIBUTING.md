@@ -52,6 +52,18 @@ The names and layer names of the built-in templates are translated too (contexts
 To add a language, add its code to `I18N_TRANSLATED_LANGUAGES` and `TS_FILES` in
 `CMakeLists.txt` and to `Localization::languages()` in `src/core/localization.cpp`.
 
+## The browser extension
+
+It lives in `extension/`, one short file per site in `extension/content/sites/`. Load the folder
+unpacked and reload it after a change. Its tests need only Node:
+
+```bash
+node --test tests/extension/
+```
+
+Configure the app with `-DNECO_SOURCE_PATHS=ON` to have its **Extension folder** button find the
+sources when you run it from the build folder.
+
 ## Code
 
 - C++17 and Qt 6.8+. The core lives in `src/core` (one class per concern), the platform
