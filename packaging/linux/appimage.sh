@@ -34,7 +34,11 @@ export LDAI_OUTPUT="$root/dist/NecosMiniplayer-$version-x86_64.AppImage"
 export QMAKE=${QMAKE:-$(command -v qmake6 || command -v qmake)}
 export QML_SOURCES_PATHS="$root/qml"
 # XWayland is the default without layer-shell; Wayland for those who ask, offscreen for --render.
-export EXTRA_PLATFORM_PLUGINS="libqwayland-generic.so;libqwayland-egl.so;libqoffscreen.so"
+# (the Wayland plugins' names depend on the Qt version)
+export EXTRA_PLATFORM_PLUGINS=libqoffscreen.so
+for plugin in "$("$QMAKE" -query QT_INSTALL_PLUGINS)"/platforms/libqwayland*.so; do
+    [ -e "$plugin" ] && EXTRA_PLATFORM_PLUGINS="$EXTRA_PLATFORM_PLUGINS;$(basename "$plugin")"
+done
 export EXTRA_QT_MODULES="waylandclient;svg"
 "$tools/linuxdeploy-x86_64.AppImage" --appdir "$appdir" --plugin qt --output appimage \
     --desktop-file "$appdir/usr/share/applications/necos-miniplayer.desktop" \
