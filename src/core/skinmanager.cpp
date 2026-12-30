@@ -232,7 +232,7 @@ const QStringList kBuiltinOrder = {
     QT_TRANSLATE_NOOP("Templates", "Car Stereo"),
     QT_TRANSLATE_NOOP("Templates", "A 2000s car stereo: gloss black, an ice-blue dot-matrix display, a big volume knob and six numbered preset keys."),
     QT_TRANSLATE_NOOP("Templates", "Beige Box Window"),
-    QT_TRANSLATE_NOOP("Templates", "A late-90s desktop program in beige plastic: a model plate pressed into the top, round window keys, chunky beveled keys, a mint liquid-crystal display and a status bar. Resize it freely."),
+    QT_TRANSLATE_NOOP("Templates", "A late-90s desktop program in beige plastic: a model plate pressed into the top, chunky beveled keys, a mint liquid-crystal display and a status bar. Resize it freely."),
     QT_TRANSLATE_NOOP("Templates", "Glossy Desk Window"),
     QT_TRANSLATE_NOOP("Templates", "An early-2000s media window: a glossy silver-blue slab with a glass tab naming the album, the song as the selected row of a playlist, a dark screen with the art and round glass keys. Resize it freely."),
     QT_TRANSLATE_NOOP("Templates", "Aero Bubble"),

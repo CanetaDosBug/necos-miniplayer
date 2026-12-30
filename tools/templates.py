@@ -1468,7 +1468,6 @@ skin("glossy-green", "Soda Can", "A lime soda can that fizzes on the beat. Click
 # display, a row of chunky keys with a rust-orange play key and a status bar with a resize grip.
 BEIGE, BEIGE_INK, BOX_RUST, LCD_MINT = "#ffd8d0bb", "#ff2a2418", "#ffb8562e", "#ffb8f0d6"
 BOX_KEY = dict(style="rounded", radius=0, bg=BEIGE, color=BEIGE_INK, bevel=1, bevelStyle="hard", press="none", hover="none", ripple=False)
-BOX_ROUND = dict(BOX_KEY, radius=0.5)
 
 
 def grip(s=14, step=4):
@@ -1476,7 +1475,7 @@ def grip(s=14, step=4):
     return " ".join("M%g %g L%g %g" % (s, k, k, s) for k in range(step, s, step))
 
 
-skin("classic-98", "Beige Box Window", "A late-90s desktop program in beige plastic: a model plate pressed into the top, round window keys, chunky beveled keys, a mint liquid-crystal display and a status bar. Resize it freely.",
+skin("classic-98", "Beige Box Window", "A late-90s desktop program in beige plastic: a model plate pressed into the top, chunky beveled keys, a mint liquid-crystal display and a status bar. Resize it freely.",
      ["retro"], 380, 222, [
     frame("Window", 10, 10, 360, 202, shape="rect", radius=0, fillType="solid", fill=BEIGE, strokeType="none", bevel=1, bevelStyle="hard",
           bevelSize=2, fx={"glow": 0.3, "glowColor": "#73000000", "blur": 2, "shadowX": 3, "shadowY": 3}),
@@ -1486,9 +1485,9 @@ skin("classic-98", "Beige Box Window", "A late-90s desktop program in beige plas
     frame("Plate stripe", 32, 24, 10, 4, shape="rect", radius=0, fillType="solid", fill=BOX_RUST, strokeType="none"),
     text("Caption", 48, 17, 172, 18, "Media desk MD-7", size=11, weight="700", spacing=0.4, color="#ff5a5140", outline="raised",
          outlineColor="#fff2ecdc", overflow="elide", transition="none"),
-    button("Menu", 290, 14, 24, "menu", icon="more", iconScale=0.6, **BOX_ROUND),
-    button("Minimize", 314, 14, 24, "collapse", icon="minus", iconScale=0.6, **BOX_ROUND),
-    button("Close", 338, 14, 24, "hide", icon="close", iconScale=0.6, **dict(BOX_ROUND, color=BOX_RUST)),
+    button("Menu", 286, 14, 24, "menu", icon="more", iconScale=0.6, **BOX_KEY),
+    button("Minimize", 312, 14, 24, "collapse", icon="minus", iconScale=0.6, **BOX_KEY),
+    button("Close", 338, 14, 24, "hide", icon="close", iconScale=0.6, **dict(BOX_KEY, color=BOX_RUST)),
     frame("Display", 26, 44, 328, 62, shape="rect", radius=0, fillType="linear", angle=180, fill="#ff0d1e1c", fill2="#ff142b27",
           strokeType="none", bevel=1, bevelStyle="hardsunken", bevelSize=2),
     text("Title", 36, 48, 308, 25, "{title}", font=PIXEL, size=20, color=LCD_MINT),

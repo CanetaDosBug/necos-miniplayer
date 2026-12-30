@@ -5982,10 +5982,6 @@
         <translation>Uma faixa escura, só isso. Passe o mouse pra ver os botões de pular.</translation>
     </message>
     <message>
-        <source>The lid fills with gold as the song plays.</source>
-        <translation>A tampa vai se enchendo de dourado enquanto a música toca.</translation>
-    </message>
-    <message>
         <source>Departures</source>
         <translation>Embarques</translation>
     </message>
@@ -5998,8 +5994,8 @@
         <translation>Uma latinha de limão que borbulha na batida. Clique no lacre pra pausar.</translation>
     </message>
     <message>
-        <source>A late-90s desktop program in beige plastic: a model plate pressed into the top, round window keys, chunky beveled keys, a mint liquid-crystal display and a status bar. Resize it freely.</source>
-        <translation>Um programa de computador do fim dos anos 90 em plástico bege: uma plaqueta do modelo prensada no topo, botões de janela redondos, teclas grossas em relevo, um visor de cristal líquido verde-menta e barra de status. Redimensione à vontade.</translation>
+        <source>A late-90s desktop program in beige plastic: a model plate pressed into the top, chunky beveled keys, a mint liquid-crystal display and a status bar. Resize it freely.</source>
+        <translation>Um programa de computador do fim dos anos 90 em plástico bege: uma plaqueta do modelo prensada no topo, teclas grossas em relevo, um visor de cristal líquido verde-menta e barra de status. Redimensione à vontade.</translation>
     </message>
     <message>
         <source>An early-2000s media window: a glossy silver-blue slab with a glass tab naming the album, the song as the selected row of a playlist, a dark screen with the art and round glass keys. Resize it freely.</source>
@@ -6146,6 +6142,10 @@
         <translation>Um prédio de madrugada: as janelas acendem andar por andar com a música, a capa do álbum fica na janela do último andar, a música está na placa da porta e a porta toca e pausa.</translation>
     </message>
     <message>
+        <source>A tin of matcha with a paper label. A gold line runs along the lid as the song plays.</source>
+        <translation>Uma latinha de matchá com rótulo de papel. Uma linha dourada corre pela tampa enquanto a música toca.</translation>
+    </message>
+    <message>
         <source>Milk Carton</source>
         <translation>Caixinha de Leite</translation>
     </message>
@@ -6270,10 +6270,6 @@
         <translation>Uma rua de letreiros neon numa noite quente, e a música pendurada no meio deles como mais um letreiro, brilhando em rosa.</translation>
     </message>
     <message>
-        <source>A poster grid: cool white paper, cobalt ink, the time played set huge and nothing else. Resize it freely.</source>
-        <translation>Um pôster em grid: papel branco frio, tinta azul-cobalto, o tempo tocado bem grande e mais nada. Redimensione à vontade.</translation>
-    </message>
-    <message>
         <source>School Binder</source>
         <translation>Fichário</translation>
     </message>
@@ -6312,6 +6308,10 @@
     <message>
         <source>Bus Destination Sign</source>
         <translation>Letreiro de Ônibus</translation>
+    </message>
+    <message>
+        <source>A poster grid: cool white paper, cobalt ink and the time played set huge. Resize it freely.</source>
+        <translation>Uma grade de pôster: papel branco frio, tinta cobalto e o tempo tocado em tamanho gigante. Redimensione como quiser.</translation>
     </message>
     <message>
         <source>Edge Ticker</source>

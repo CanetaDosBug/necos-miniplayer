@@ -4,7 +4,7 @@
  "meta": {
   "name": "Beige Box Window",
   "author": "Neco's Miniplayer",
-  "description": "A late-90s desktop program in beige plastic: a model plate pressed into the top, round window keys, chunky beveled keys, a mint liquid-crystal display and a status bar. Resize it freely.",
+  "description": "A late-90s desktop program in beige plastic: a model plate pressed into the top, chunky beveled keys, a mint liquid-crystal display and a status bar. Resize it freely.",
   "tags": [
    "retro"
   ]
@@ -142,7 +142,7 @@
   {
    "type": "button",
    "name": "Menu",
-   "x": 290,
+   "x": 286,
    "y": 14,
    "w": 24,
    "h": 24,
@@ -153,7 +153,7 @@
     "icon": "more",
     "iconScale": 0.6,
     "style": "rounded",
-    "radius": 0.5,
+    "radius": 0,
     "bg": "#ffd8d0bb",
     "color": "#ff2a2418",
     "bevel": 1,
@@ -176,7 +176,7 @@
   {
    "type": "button",
    "name": "Minimize",
-   "x": 314,
+   "x": 312,
    "y": 14,
    "w": 24,
    "h": 24,
@@ -187,7 +187,7 @@
     "icon": "minus",
     "iconScale": 0.6,
     "style": "rounded",
-    "radius": 0.5,
+    "radius": 0,
     "bg": "#ffd8d0bb",
     "color": "#ff2a2418",
     "bevel": 1,
@@ -221,7 +221,7 @@
     "icon": "close",
     "iconScale": 0.6,
     "style": "rounded",
-    "radius": 0.5,
+    "radius": 0,
     "bg": "#ffd8d0bb",
     "color": "#ffb8562e",
     "bevel": 1,
