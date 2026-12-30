@@ -29,6 +29,11 @@ constexpr int kNotFoundDays = 7;
 // Lyrics nobody asked for in half a year leave the cache.
 constexpr int kForgetDays = 180;
 constexpr qint64 kMaxAnswerBytes = 2 * 1024 * 1024;
+// No song has more than this. Lyrics come from strangers: a megabyte of repeated time stamps on
+// one line would be copied once per stamp.
+constexpr qsizetype kMaxLines = 3000;
+constexpr qsizetype kMaxLineChars = 2000;
+constexpr qint64 kMaxLrcOffsetMs = 24 * 60 * 60 * 1000;
 // The lyrics timing setting goes up to two seconds either way; a song's own correction to ten.
 constexpr int kMaxOffsetMs = 2000;
 constexpr int kMaxSongOffsetMs = 10000;
@@ -220,9 +225,11 @@ void Lyrics::setLyrics(const QString &kind, const QString &text)
     if (kind == QLatin1String("plain")) { // kept as lines, but without timing nothing follows them
         for (const auto &l : text.split(QLatin1Char('\n')))
         {
+            if (m_lines.size() >= kMaxLines)
+                break;
             Line line;
             line.ms = -1;
-            line.text = l.trimmed();
+            line.text = l.trimmed().left(kMaxLineChars);
             m_lines.append(line);
         }
     }
@@ -465,11 +472,13 @@ QList<Lyrics::Line> Lyrics::parseLrc(const QString &lrc)
     qint64 offset = 0;
     for (const auto &raw : rows) {
         if (const auto m = offsetTag.match(raw.trimmed()); m.hasMatch())
-            offset = m.captured(1).toLongLong();
+            offset = std::clamp(m.captured(1).toLongLong(), -kMaxLrcOffsetMs, kMaxLrcOffsetMs);
     }
     QList<Line> out;
     for (QString raw : rows) {
-        raw = raw.trimmed();
+        if (out.size() >= kMaxLines)
+            break;
+        raw = raw.trimmed().left(kMaxLineChars);
         QList<qint64> times;
         QStringView rest(raw);
         for (auto m = stamp.matchView(rest); m.hasMatch(); m = stamp.matchView(rest)) {
@@ -479,6 +488,8 @@ QList<Lyrics::Line> Lyrics::parseLrc(const QString &lrc)
         if (times.isEmpty()) // [ar:…], [ti:…], [offset:…], comments, junk
             continue;
         for (const qint64 t : std::as_const(times)) {
+            if (out.size() >= kMaxLines)
+                break;
             Line line;
             line.ms = std::max<qint64>(0, t - offset); // [offset:+N] shows the lines N ms sooner
             // A line with several stamps ([00:10][01:10]chorus) has word times for the first one

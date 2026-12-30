@@ -40,6 +40,10 @@ public:
     static QString issuesUrl();
     // "necos-miniplayer/1.2.0 (+https://…)": how the app introduces itself to web services.
     static QByteArray userAgent();
+    // The AppImage this runs from ("" = not one). Its files are a temporary mount, gone when it
+    // closes: whatever has to last names the AppImage itself.
+    static QString appImage();
+    static QString programPath(); // what starts the app again
 
     bool welcomeStrip() const { return m_welcomeStrip; }
     Q_INVOKABLE void showWelcomeStrip(); // first run (and `--snapshot`)

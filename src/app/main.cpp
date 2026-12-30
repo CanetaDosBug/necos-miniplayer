@@ -30,6 +30,7 @@
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QSGRendererInterface>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QThread>
@@ -305,6 +306,9 @@ int main(int argc, char *argv[])
         if (engine.rootObjects().isEmpty())
             return 1;
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        // Without a GPU (e.g. the offscreen platform) Qt draws in software, which has no shaders.
+        if (window->rendererInterface()->graphicsApi() == QSGRendererInterface::Software)
+            qWarning("Software rendering: picture fills and effects are left out of this image (QT_QUICK_BACKEND=rhi draws them)");
         if (needsWindow)
             overlay.showBehindEverything(window);
         const QString out = cli.value(outOpt);
@@ -391,6 +395,7 @@ int main(int argc, char *argv[])
         overlay.attach(window);
     if (!cli.isSet(snapshotOpt)) {
         overlay.initTray();
+        OverlayController::repairAutostart();
         updates.start();
         // The music sites take the look of the player you use (and its album colors).
         auto paintSites = [&bridge, &skins, &media] {

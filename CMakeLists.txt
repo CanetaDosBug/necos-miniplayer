@@ -8,6 +8,8 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 option(NECO_BUILD_TESTS "Build the automated tests" ON)
+# Writes this folder's path into the program: for working on it, not for builds given to others.
+option(NECO_SOURCE_PATHS "Running from the build folder, find the browser extension in the sources" OFF)
 
 # Links the app was built with. Left empty, the matching buttons simply aren't there.
 set(NECO_SUPPORT_URL "" CACHE STRING "Where the in-app \"Support Neco\" buttons lead (e.g. a Ko-fi or GitHub Sponsors page); empty = no support buttons")
@@ -62,7 +64,9 @@ else()
     message(WARNING "Qt WebSockets not found: the browser extension won't be able to connect")
 endif()
 # Running from the build folder, the app finds the extension's files in the sources.
-target_compile_definitions(necos_core PRIVATE NECO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+if(NECO_SOURCE_PATHS OR CMAKE_BUILD_TYPE STREQUAL "Debug")
+    target_compile_definitions(necos_core PRIVATE NECO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+endif()
 
 set(QML_SOURCES
     qml/Main.qml
@@ -307,7 +311,7 @@ if(NECO_BUILD_TESTS)
     if(DBUS_RUN_SESSION)
         set(NECO_TEST_LAUNCHER ${DBUS_RUN_SESSION} --)
     endif()
-    set(NECO_TESTS skins audio overlay liked features)
+    set(NECO_TESTS skins audio overlay liked features fuzz)
     if(Qt6WebSockets_FOUND)
         list(APPEND NECO_TESTS bridge) # the browser extension's WebSocket
     endif()
@@ -322,7 +326,7 @@ if(NECO_BUILD_TESTS)
     endforeach()
 
     # These share the liked-songs file of the test data folder: one at a time.
-    foreach(_t IN ITEMS liked media bridge)
+    foreach(_t IN ITEMS liked media bridge fuzz)
         if(_t IN_LIST NECO_TESTS)
             set_tests_properties(${_t} PROPERTIES RESOURCE_LOCK liked-songs)
         endif()

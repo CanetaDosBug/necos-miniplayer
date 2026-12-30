@@ -105,7 +105,9 @@ public:
     QStringList playerNames() const;
     QString activePlayer() const { return m_demoMode ? QString() : m_active; }
     QString playerName() const;
-    QString preferredPlayer() const { return m_preferred; }
+    // The player picked by hand. A browser tab's id dies with its connection: what is kept for
+    // next time is its browser and site ("Spotify (Brave)"), and this follows the tab that has them.
+    QString preferredPlayer() const;
     void setPreferredPlayer(const QString &id);
     QString sourceApp() const { return m_demoMode || m_active.isEmpty() ? QString() : SourceFilter::appKey(m_active); }
     bool filterSources() const { return m_filterSources; }
@@ -259,6 +261,8 @@ private:
     QHash<QString, Player> m_players;
     QString m_active;
     QString m_preferred;
+    QString m_preferredTab;   // the browser and site of a picked tab
+    QString m_shownPreferred; // what preferredPlayer() last said
     QTimer m_tick;
     QTimer m_poll;
     QTimer m_sleep;       // fires when the sleep timer is up

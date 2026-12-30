@@ -1,3 +1,4 @@
+#include "appinfo.h"
 #include "overlaycontroller.h"
 
 #include <QFile>
@@ -7,6 +8,7 @@
 #include <QScreen>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QTemporaryDir>
 #include <QWindow>
 #include <QtTest>
 
@@ -45,6 +47,47 @@ private slots:
         again.setHideWhenIdle(false);
         again.setScale(1);
         again.setPlayerOpacity(1);
+    }
+
+    void autostartFollowsTheAppImage()
+    {
+#ifdef Q_OS_WIN
+        QSKIP("desktop files");
+#endif
+        const QString path = OverlayController::autostartPath();
+        QVERIFY(path.contains("qttest"));
+        QDir().mkpath(QFileInfo(path).path());
+        QTemporaryDir dir;
+        const QString image = dir.filePath(QStringLiteral("Neco's $new 100%.AppImage"));
+        QVERIFY(QFile(image).open(QIODevice::WriteOnly));
+        auto write = [&path](const QString &program) {
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QStringLiteral("[Desktop Entry]\nExec=%1 --toggle\nX-Mine=1\n").arg(OverlayController::desktopExecArgument(program)).toUtf8());
+        };
+        auto read = [&path] {
+            QFile f(path);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        qputenv("APPIMAGE", image.toUtf8());
+        // An old mount, and a renamed AppImage: both point at the file that exists.
+        for (const auto &gone : {QStringLiteral("/tmp/.mount_NecoXY/usr/bin/necos-miniplayer"), dir.filePath(QStringLiteral("a \"b\" \\ old.AppImage"))}) {
+            write(gone);
+            OverlayController::repairAutostart();
+            QCOMPARE(read(), QStringLiteral("[Desktop Entry]\nExec=%1 --toggle\nX-Mine=1\n").arg(OverlayController::desktopExecArgument(image)));
+        }
+        // One that is still there is the person's choice.
+        const QString kept = read();
+        qputenv("APPIMAGE", "/somewhere/else.AppImage");
+        OverlayController::repairAutostart();
+        QCOMPARE(read(), kept);
+        // Another AppImage's variables, inherited: not ours.
+        qputenv("APPDIR", "/tmp/.mount_Terminal");
+        QVERIFY(AppInfo::appImage().isEmpty());
+        QCOMPARE(AppInfo::programPath(), QCoreApplication::applicationFilePath());
+        qunsetenv("APPDIR");
+        qunsetenv("APPIMAGE");
+        QFile::remove(path);
     }
 
     void autostartFile()

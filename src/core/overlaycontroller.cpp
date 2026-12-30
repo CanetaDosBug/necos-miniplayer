@@ -21,6 +21,7 @@
 #include <QMenu>
 #include <QQuickWindow>
 #include <QScreen>
+#include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QSystemTrayIcon>
@@ -669,6 +670,73 @@ QString OverlayController::desktopExecArgument(const QString &arg)
     return out + QLatin1Char('"');
 }
 
+namespace {
+// The program of an Exec value and how many characters it takes: desktopExecArgument undone.
+std::pair<QString, int> execProgram(const QString &value)
+{
+    QString program;
+    const bool quoted = value.startsWith(QLatin1Char('"'));
+    // The string escape and the quoting escape are both backslashes: one character of the
+    // program is `x`, `\\x` (string level) or, quoted, `\\\\x` for x = \ and `\\x` for " ` $.
+    int i = quoted ? 1 : 0;
+    auto next = [&value, &i]() -> QChar { // one character after the string escapes
+        QChar c = value.at(i++);
+        if (c == QLatin1Char('\\') && i < value.size()) {
+            c = value.at(i++);
+            if (c == QLatin1Char('n'))
+                return QLatin1Char('\n');
+            if (c == QLatin1Char('t'))
+                return QLatin1Char('\t');
+            if (c == QLatin1Char('r'))
+                return QLatin1Char('\r');
+            if (c == QLatin1Char('s'))
+                return QLatin1Char(' ');
+        }
+        return c;
+    };
+    while (i < value.size()) {
+        if (quoted ? value.at(i) == QLatin1Char('"') : value.at(i) == QLatin1Char(' ')) {
+            i += quoted ? 1 : 0;
+            break;
+        }
+        QChar c = next();
+        if (quoted && c == QLatin1Char('\\') && i < value.size())
+            c = next();
+        if (c == QLatin1Char('%') && i < value.size() && value.at(i) == QLatin1Char('%'))
+            ++i;
+        program += c;
+    }
+    return {program, i};
+}
+} // namespace
+
+void OverlayController::repairAutostart()
+{
+#ifndef Q_OS_WIN
+    QFile f(autostartPath());
+    if (!f.open(QIODevice::ReadOnly) || f.size() > 64 * 1024)
+        return;
+    QStringList lines = QString::fromUtf8(f.readAll()).split(QLatin1Char('\n'));
+    f.close();
+    for (QString &line : lines) {
+        if (!line.startsWith(QLatin1String("Exec=")))
+            continue;
+        const auto [program, length] = execProgram(line.mid(5));
+        // A mount still there belongs to a running copy: it vanishes with it all the same.
+        const bool mount = !AppInfo::appImage().isEmpty() && program.startsWith(QLatin1String("/tmp/.mount_"));
+        if (!program.startsWith(QLatin1Char('/')) || (!mount && QFile::exists(program)))
+            return;
+        line = QStringLiteral("Exec=") + desktopExecArgument(AppInfo::programPath()) + line.mid(5 + length);
+        QSaveFile out(autostartPath());
+        if (out.open(QIODevice::WriteOnly)) {
+            out.write(lines.join(QLatin1Char('\n')).toUtf8());
+            out.commit();
+        }
+        return;
+    }
+#endif
+}
+
 bool OverlayController::autostart() const
 {
 #ifdef Q_OS_WIN
@@ -692,16 +760,12 @@ void OverlayController::setAutostart(bool on)
         run.remove(QStringLiteral("NecosMiniplayer"));
 #else
     if (on) {
-        // Inside an AppImage the running file is a temporary mount that is gone after a reboot:
-        // the AppImage itself is what has to start.
-        const QString appImage = qEnvironmentVariable("APPIMAGE");
-        const QString program = appImage.isEmpty() ? QCoreApplication::applicationFilePath() : appImage;
         QDir().mkpath(QFileInfo(autostartPath()).path());
         QFile f(autostartPath());
         if (f.open(QIODevice::WriteOnly)) {
             f.write(QStringLiteral("[Desktop Entry]\nType=Application\nName=Neco's Miniplayer\nIcon=necos-miniplayer\n"
                                    "Exec=%1\nX-GNOME-Autostart-enabled=true\n")
-                        .arg(desktopExecArgument(program))
+                        .arg(desktopExecArgument(AppInfo::programPath()))
                         .toUtf8());
         }
     } else {

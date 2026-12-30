@@ -1,4 +1,5 @@
 #include "browserbridge.h"
+#include "appinfo.h"
 
 #include <QColor>
 #include <QCoreApplication>
@@ -17,6 +18,8 @@
 #include <QRandomGenerator>
 #include <QRawFont>
 #include <QSettings>
+#include <QStandardPaths>
+#include <QTemporaryDir>
 #include <QUrl>
 #include <algorithm>
 #include <cmath>
@@ -31,7 +34,13 @@ BrowserBridge *BrowserBridge::s_instance = nullptr;
 
 namespace {
 constexpr int kCodeLifetimeMs = 10 * 60 * 1000;
-constexpr int kMaxFailedCodes = 5;
+constexpr int kMaxFailedCodes = 5;               // then a new code, and a wait
+constexpr qint64 kFirstLockMs = 30 * 1000;       // the wait doubles each time…
+constexpr qint64 kMaxLockMs = 10 * 60 * 1000;    // …up to this
+constexpr int kMaxUnpaired = 8;                  // connections waiting for a code
+constexpr int kHelloTimeoutMs = 10 * 1000;
+constexpr int kMaxTabsPerBrowser = 32;
+constexpr int kSettleMs = 1500;                  // for a site to apply what was asked of it
 constexpr qint64 kMaxMessageBytes = 256 * 1024; // a tab's state is a few hundred bytes
 constexpr qint64 kMaxFontBytes = 600 * 1024;    // fonts sent to the sites (base64 grows it by a third)
 
@@ -125,6 +134,12 @@ QHash<QString, QString> bundledFonts()
     }
     return map;
 }
+
+// Where the extension is copied to from an AppImage.
+QString lastingExtensionFolder()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/necos-miniplayer/extension");
+}
 } // namespace
 
 // The extension's tabs, as players: the app shows and controls them like any other.
@@ -187,8 +202,8 @@ BrowserBridge::BrowserBridge(QObject *parent, int port)
     m_themeSites = s.value(QStringLiteral("bridge/themeSites"), true).toBool();
     m_port = port >= 0 ? quint16(port) : quint16(s.value(QStringLiteral("bridge/port"), kDefaultPort).toUInt());
     m_codeTimer.setInterval(kCodeLifetimeMs);
-    connect(&m_codeTimer, &QTimer::timeout, this, &BrowserBridge::newPairingCode);
-    newPairingCode();
+    connect(&m_codeTimer, &QTimer::timeout, this, &BrowserBridge::rollCode);
+    rollCode();
     m_backend = new TabBackend(this);
 }
 
@@ -197,6 +212,9 @@ void BrowserBridge::activate()
     m_active = true;
     if (m_enabled)
         start();
+    // A newer AppImage: the copy the browser loads follows it.
+    if (!AppInfo::appImage().isEmpty() && QFileInfo::exists(lastingExtensionFolder()))
+        extensionFolder();
 }
 
 BrowserBridge::~BrowserBridge()
@@ -268,10 +286,15 @@ int BrowserBridge::pairedCount() const
 
 void BrowserBridge::newPairingCode()
 {
+    m_failedGuesses = 0;
+    m_lockMs = 0;
+    rollCode();
+}
+
+void BrowserBridge::rollCode()
+{
     m_code = QStringLiteral("%1").arg(QRandomGenerator::system()->bounded(1'000'000), 6, 10, QLatin1Char('0'));
     m_codeTimer.start();
-    for (auto &c : m_clients)
-        c.failedCodes = 0;
     emit pairingCodeChanged();
 }
 
@@ -287,6 +310,8 @@ void BrowserBridge::forgetBrowsers()
     for (auto &c : m_clients)
         c.paired = false;
     const auto sockets = m_clients.keys();
+    for (QWebSocket *s : sockets)
+        removeTabs(s);
     for (QWebSocket *s : sockets) {
 #ifdef HAVE_WEBSOCKETS
         send(s, {{QStringLiteral("t"), QStringLiteral("forgotten")}});
@@ -297,6 +322,75 @@ void BrowserBridge::forgetBrowsers()
     }
     emit pairedChanged();
     emit browsersChanged();
+}
+
+namespace {
+// Every file of the folder with its content, to tell whether two copies are the same.
+QByteArray folderHash(const QString &dir)
+{
+    QStringList files;
+    QDirIterator it(dir, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    while (it.hasNext())
+        files << QDir(dir).relativeFilePath(it.next());
+    files.sort();
+    QCryptographicHash hash(QCryptographicHash::Sha256);
+    for (const auto &name : std::as_const(files)) {
+        QFile f(dir + QLatin1Char('/') + name);
+        if (!f.open(QIODevice::ReadOnly))
+            return {};
+        const QByteArray data = f.readAll();
+        hash.addData(name.toUtf8() + '\0' + QByteArray::number(data.size()) + '\0');
+        hash.addData(data);
+    }
+    return hash.result();
+}
+} // namespace
+
+QString BrowserBridge::syncExtension(const QString &from, const QString &to)
+{
+    const QString manifest = QStringLiteral("/manifest.json");
+    if (!QFileInfo::exists(from + manifest))
+        return {};
+    const QByteArray wanted = folderHash(from);
+    if (QFileInfo::exists(to + manifest) && folderHash(to) == wanted)
+        return to;
+    const QFileInfo target(to);
+    QDir parent(target.path());
+    // What an earlier run left behind (it was closed halfway): only the names made here.
+    const auto leftovers = parent.entryList({target.fileName() + QStringLiteral(".new-??????")}, QDir::Dirs);
+    for (const auto &name : leftovers)
+        QDir(parent.filePath(name)).removeRecursively();
+    // Copied next to it first, then swapped in.
+    parent.mkpath(QStringLiteral("."));
+    QTemporaryDir staging(to + QStringLiteral(".new-XXXXXX"));
+    bool ok = staging.isValid();
+    QDirIterator it(from, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    while (ok && it.hasNext()) {
+        const QString source = it.next();
+        const QString copy = staging.filePath(QDir(from).relativeFilePath(source));
+        QFile in(source);
+        QDir().mkpath(QFileInfo(copy).path());
+        QFile out(copy);
+        ok = in.open(QIODevice::ReadOnly) && out.open(QIODevice::WriteOnly);
+        if (ok) {
+            const QByteArray data = in.readAll();
+            ok = out.write(data) == data.size() && out.flush();
+        }
+    }
+    if (ok && folderHash(staging.path()) == wanted) {
+        QFile::setPermissions(staging.path(), QFile::permissions(target.path()));
+        const bool wasExtension = QFileInfo::exists(to + manifest);
+        const QString old = to + QStringLiteral(".old-") + QString::number(QCoreApplication::applicationPid());
+        const bool moved = target.exists() && QDir().rename(to, old);
+        if (QDir().rename(staging.path(), to)) {
+            staging.setAutoRemove(false);
+            if (moved && wasExtension) // a folder that wasn't one is someone's: kept
+                QDir(old).removeRecursively();
+        } else if (moved) {
+            QDir().rename(old, to);
+        }
+    }
+    return QFileInfo::exists(to + manifest) ? to : QString();
 }
 
 QString BrowserBridge::extensionFolder() const
@@ -310,8 +404,13 @@ QString BrowserBridge::extensionFolder() const
 #endif
     };
     for (const auto &c : candidates) {
-        if (QFileInfo::exists(c + QStringLiteral("/manifest.json")))
-            return QDir::cleanPath(c);
+        if (!QFileInfo::exists(c + QStringLiteral("/manifest.json")))
+            continue;
+        // An AppImage's files vanish when it closes, and the browser keeps loading the extension
+        // from where it was told: it gets a copy that stays.
+        if (!AppInfo::appImage().isEmpty())
+            return syncExtension(c, lastingExtensionFolder());
+        return QDir::cleanPath(c);
     }
     return {};
 }
@@ -344,9 +443,17 @@ const BrowserBridge::Tab *BrowserBridge::match(const TrackInfo &track) const
 
 void BrowserBridge::command(const QString &playerId, const QString &action, const QVariant &value)
 {
-    const auto it = m_tabs.constFind(playerId);
-    if (it == m_tabs.cend() || !m_clients.contains(it->socket))
+    const auto it = m_tabs.find(playerId);
+    if (it == m_tabs.end() || !m_clients.contains(it->socket))
         return;
+    // The player shows these as done right away. A site that refuses reports no change, so once
+    // it had time, its state is asked for and told again, changed or not.
+    static const QStringList shownAtOnce = {QStringLiteral("like"), QStringLiteral("shuffle"), QStringLiteral("repeat"),
+                                            QStringLiteral("volume"), QStringLiteral("mute")};
+    if (shownAtOnce.contains(action)) {
+        it->resyncAt = QDateTime::currentMSecsSinceEpoch() + kSettleMs;
+        QTimer::singleShot(kSettleMs + 100, this, [this, playerId] { command(playerId, QStringLiteral("report")); });
+    }
     send(it->socket, {{QStringLiteral("t"), QStringLiteral("cmd")},
                       {QStringLiteral("tab"), it->tabId},
                       {QStringLiteral("action"), action},
@@ -493,20 +600,13 @@ void BrowserBridge::stop()
     if (!m_server)
         return;
     const auto sockets = m_clients.keys();
-    for (QWebSocket *s : sockets) {
-        s->disconnect(this);
-        s->close();
-        s->deleteLater();
-    }
-    m_clients.clear();
-    for (const auto &key : m_tabs.keys())
-        removeTab(key);
+    for (QWebSocket *s : sockets)
+        dropClient(s);
     m_server->close();
     m_server->deleteLater();
     m_server = nullptr;
     m_portBusy = false;
     emit listeningChanged();
-    emit browsersChanged();
 }
 
 void BrowserBridge::onConnection()
@@ -519,10 +619,36 @@ void BrowserBridge::onConnection()
             continue;
         }
         socket->setMaxAllowedIncomingMessageSize(kMaxMessageBytes);
+        socket->setMaxAllowedIncomingFrameSize(kMaxMessageBytes);
         socket->setParent(this);
-        m_clients.insert(socket, Client{socket, {}, false, 0});
+        // Only so many may wait for a code: the oldest makes room, so a program opening
+        // connections by the hundred neither piles them up nor locks the extension out.
+        QWebSocket *oldest = nullptr;
+        quint64 oldestOrder = 0;
+        int unpaired = 0;
+        for (auto it = m_clients.cbegin(); it != m_clients.cend(); ++it) {
+            if (it->paired)
+                continue;
+            ++unpaired;
+            if (!oldest || it->order < oldestOrder) {
+                oldest = it.key();
+                oldestOrder = it->order;
+            }
+        }
+        if (unpaired >= kMaxUnpaired)
+            dropClient(oldest);
+        Client client;
+        client.socket = socket;
+        client.order = ++m_connections;
+        m_clients.insert(socket, client);
         connect(socket, &QWebSocket::textMessageReceived, this, [this, socket](const QString &text) { onMessage(socket, text); });
         connect(socket, &QWebSocket::disconnected, this, [this, socket] { onGone(socket); });
+        // The extension says hello as soon as it is in.
+        QTimer::singleShot(kHelloTimeoutMs, socket, [this, socket] {
+            const auto it = m_clients.constFind(socket);
+            if (it != m_clients.cend() && !it->spoke)
+                dropClient(socket);
+        });
     }
 }
 
@@ -533,13 +659,19 @@ void BrowserBridge::onGone(QWebSocket *socket)
         return;
     const bool paired = it->paired;
     m_clients.erase(it);
-    for (const auto &t : m_tabs.values()) {
-        if (t.socket == socket)
-            removeTab(t.key);
-    }
+    removeTabs(socket);
     socket->deleteLater();
     if (paired)
         emit browsersChanged();
+}
+
+void BrowserBridge::dropClient(QWebSocket *socket)
+{
+    if (!m_clients.contains(socket))
+        return;
+    socket->disconnect(this);
+    socket->close();
+    onGone(socket);
 }
 
 void BrowserBridge::send(QWebSocket *socket, const QJsonObject &msg) const
@@ -554,9 +686,29 @@ void BrowserBridge::start() { qInfo("Browser extension bridge: built without Qt 
 void BrowserBridge::stop() {}
 void BrowserBridge::onConnection() {}
 void BrowserBridge::onGone(QWebSocket *) {}
+void BrowserBridge::dropClient(QWebSocket *) {}
 void BrowserBridge::send(QWebSocket *, const QJsonObject &) const {}
 
 #endif
+
+void BrowserBridge::removeTabs(QWebSocket *socket)
+{
+    const auto tabs = m_tabs.values();
+    for (const auto &t : tabs) {
+        if (t.socket == socket)
+            removeTab(t.key);
+    }
+}
+
+// The same browser again, its old connection still open: the old one goes, or its tabs show twice.
+void BrowserBridge::replaceTwins(QWebSocket *socket, const QString &token)
+{
+    const auto sockets = m_clients.keys();
+    for (QWebSocket *s : sockets) {
+        if (s != socket && m_clients.value(s).paired && m_clients.value(s).token == token)
+            dropClient(s);
+    }
+}
 
 void BrowserBridge::sendTheme(QWebSocket *socket) const
 {
@@ -593,33 +745,53 @@ void BrowserBridge::onMessage(QWebSocket *socket, const QString &text)
     const QString browser = msg.value(QStringLiteral("browser")).toString().left(40);
 
     if (type == QLatin1String("hello")) {
-        it->browser = browser;
-        const bool paired = tokenKnown(msg.value(QStringLiteral("token")).toString());
+        const QString token = msg.value(QStringLiteral("token")).toString();
+        const bool paired = tokenKnown(token);
         const bool was = it->paired;
+        const bool renamed = it->browser != browser;
+        it->spoke = true;
+        it->browser = browser;
         it->paired = paired;
+        it->token = paired ? tokenHash(token) : QString();
+        if (!paired || renamed) // their ids carry the browser's name
+            removeTabs(socket);
+        if (paired)
+            replaceTwins(socket, tokenHash(token));
         send(socket, {{QStringLiteral("t"), QStringLiteral("welcome")},
                       {QStringLiteral("paired"), paired},
                       {QStringLiteral("app"), QStringLiteral(PROJECT_VERSION)}});
-        if (paired) {
+        if (paired)
             sendTheme(socket);
-            if (!was)
-                emit browsersChanged();
-        }
+        if (paired != was)
+            emit browsersChanged();
         return;
     }
     if (type == QLatin1String("pair")) {
         const QString code = msg.value(QStringLiteral("code")).toString().trimmed();
-        if (it->failedCodes >= kMaxFailedCodes || code.isEmpty() || code != m_code) {
-            // Too many guesses: a new code, so a million codes can't be tried one by one.
-            if (++it->failedCodes >= kMaxFailedCodes)
-                newPairingCode();
+        it->spoke = true;
+        // While waiting after wrong codes, even the right one is refused: else waiting means nothing.
+        const bool locked = m_lockMs > 0 && m_lockClock.elapsed() < m_lockMs;
+        if (locked || code.isEmpty() || code != m_code) {
             send(socket, {{QStringLiteral("t"), QStringLiteral("pair-failed")}});
+            if (!locked && !code.isEmpty() && ++m_failedGuesses % kMaxFailedCodes == 0) {
+                const int round = std::min(m_failedGuesses / kMaxFailedCodes - 1, 10);
+                m_lockMs = std::min(kFirstLockMs << round, kMaxLockMs);
+                m_lockClock.start();
+                rollCode();
+            }
             return;
         }
+        m_failedGuesses = 0;
+        m_lockMs = 0;
+        const bool renamed = it->browser != browser;
         it->browser = browser;
         it->paired = true;
-        send(socket, {{QStringLiteral("t"), QStringLiteral("paired")}, {QStringLiteral("token"), issueToken(browser)}});
-        newPairingCode(); // each code pairs once
+        const QString token = issueToken(browser);
+        m_clients[socket].token = tokenHash(token);
+        if (renamed)
+            removeTabs(socket);
+        send(socket, {{QStringLiteral("t"), QStringLiteral("paired")}, {QStringLiteral("token"), token}});
+        rollCode(); // each code pairs once
         sendTheme(socket);
         emit browsersChanged();
         return;
@@ -653,9 +825,11 @@ void BrowserBridge::updateTab(QWebSocket *socket, const QJsonObject &msg)
     if (url.startsWith(QLatin1String("https://")) && url.size() < 2048)
         t.url = url;
     t.playing = msg.value(QStringLiteral("playing")).toBool();
+    // (a number too big for qint64 can't be converted at all: ten million seconds is plenty)
+    const auto ms = [&msg](const QString &name) { return qint64(std::clamp(msg.value(name).toDouble(), 0.0, 1e10)); };
     if (msg.value(QStringLiteral("position")).isDouble())
-        t.positionMs = qMax<qint64>(0, qint64(msg.value(QStringLiteral("position")).toDouble()));
-    t.lengthMs = qMax<qint64>(0, qint64(msg.value(QStringLiteral("length")).toDouble()));
+        t.positionMs = ms(QStringLiteral("position"));
+    t.lengthMs = ms(QStringLiteral("length"));
     t.canSeek = msg.value(QStringLiteral("canSeek")).toBool();
     t.updatedAt = QDateTime::currentMSecsSinceEpoch();
     if (msg.value(QStringLiteral("shuffle")).isBool())
@@ -675,9 +849,14 @@ void BrowserBridge::updateTab(QWebSocket *socket, const QJsonObject &msg)
 
     const auto old = m_tabs.constFind(t.key);
     const bool isNew = old == m_tabs.cend();
+    if (isNew && std::count_if(m_tabs.cbegin(), m_tabs.cend(), [socket](const Tab &o) { return o.socket == socket; }) >= kMaxTabsPerBrowser)
+        return;
     const bool trackSame = !isNew && old->title == t.title && old->artist == t.artist && old->album == t.album
                            && old->art == t.art && old->lengthMs == t.lengthMs && old->url == t.url;
-    const bool flagsSame = !isNew && old->shuffle == t.shuffle && old->repeat == t.repeat && old->liked == t.liked
+    const bool settled = !isNew && old->resyncAt > 0 && t.updatedAt >= old->resyncAt;
+    if (!isNew && !settled)
+        t.resyncAt = old->resyncAt;
+    const bool flagsSame = !isNew && !settled && old->shuffle == t.shuffle && old->repeat == t.repeat && old->liked == t.liked
                            && old->canSeek == t.canSeek && old->volume == t.volume && old->muted == t.muted;
     const bool playingSame = !isNew && old->playing == t.playing;
     const bool matchSame = trackSame && playingSame;

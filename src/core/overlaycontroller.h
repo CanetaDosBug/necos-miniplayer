@@ -130,6 +130,9 @@ public:
     static QPoint snapToEdges(const QRect &window, const QRect &screen, int threshold, int margin);
     static QPoint clampInto(const QRect &window, const QRect &screen);
     static QString autostartPath();
+    // An autostart entry naming a program that is gone (an AppImage's old mount, a renamed
+    // AppImage) is pointed at this one. Linux only.
+    static void repairAutostart();
     static QString desktopExecArgument(const QString &arg); // Linux autostart: one quoted Exec argument
     // Shows a window behind every other window without taking focus (used by --snapshot/--render).
     void showBehindEverything(QWindow *window);

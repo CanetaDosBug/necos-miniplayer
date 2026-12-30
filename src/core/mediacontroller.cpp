@@ -19,6 +19,8 @@ MediaController *MediaController::s_instance = nullptr;
 
 // A browser tab reported by the extension (its app, for the source rules, is the browser).
 static bool isTab(const QString &id) { return id.startsWith(QLatin1String("neco-tab:")); }
+// How a picked tab is kept in the settings (not a player id: those are never written for tabs).
+static const QLatin1String kTabChoice("tab-of:");
 
 MediaController *MediaController::create(QQmlEngine *, QJSEngine *)
 {
@@ -34,6 +36,11 @@ MediaController::MediaController(QObject *parent, MediaBackend *backend)
 {
     s_instance = this;
     m_preferred = QSettings().value(QStringLiteral("media/preferred")).toString();
+    if (m_preferred.startsWith(kTabChoice))
+        m_preferredTab = m_preferred.mid(kTabChoice.size());
+    if (!m_preferredTab.isEmpty() || isTab(m_preferred)) // an old tab id names nothing any more
+        m_preferred.clear();
+    m_shownPreferred = preferredPlayer();
     m_filterSources = QSettings().value(QStringLiteral("sources/filter"), true).toBool();
 
     // Position is extrapolated locally; the player itself is only asked once per second.
@@ -248,12 +255,34 @@ QStringList MediaController::playerNames() const
 
 QString MediaController::playerName() const { return cur() ? cur()->identity : QString(); }
 
+QString MediaController::preferredPlayer() const
+{
+    if (m_preferredTab.isEmpty() || m_players.contains(m_preferred))
+        return m_preferred;
+    // The picked tab's browser and site, in whichever tab has them now (the playing one first).
+    QString pick;
+    qint64 best = -1;
+    for (auto it = m_players.cbegin(); it != m_players.cend(); ++it) {
+        if (!isTab(it.key()) || it->identity != m_preferredTab)
+            continue;
+        const qint64 score = (it->status == QLatin1String("Playing") ? 100'000'000'000'000LL : 0) + it->lastPlayingAt;
+        if (score > best || (score == best && it.key() < pick)) {
+            best = score;
+            pick = it.key();
+        }
+    }
+    // Not there now: still a choice, not "automatic".
+    return pick.isEmpty() ? kTabChoice + m_preferredTab : pick;
+}
+
 void MediaController::setPreferredPlayer(const QString &id)
 {
-    if (m_preferred == id)
+    if (preferredPlayer() == id)
         return;
     m_preferred = id;
-    QSettings().setValue(QStringLiteral("media/preferred"), id);
+    m_preferredTab = isTab(id) ? m_players.value(id).identity : QString();
+    QSettings().setValue(QStringLiteral("media/preferred"), m_preferredTab.isEmpty() ? id : kTabChoice + m_preferredTab);
+    m_shownPreferred = preferredPlayer();
     emit preferredPlayerChanged();
     chooseActive();
 }
@@ -435,8 +464,13 @@ void MediaController::releaseHolds()
 void MediaController::chooseActive()
 {
     QString pick;
-    if (!m_preferred.isEmpty() && m_players.contains(m_preferred) && allowed(m_preferred)) {
-        pick = m_preferred;
+    const QString preferred = preferredPlayer();
+    if (preferred != m_shownPreferred) {
+        m_shownPreferred = preferred;
+        emit preferredPlayerChanged();
+    }
+    if (m_players.contains(preferred) && allowed(preferred)) {
+        pick = preferred;
     } else {
         // Playing > paused > stopped; ties go to whoever played most recently. Filtered-out
         // sources (a video in a browser, an app you blocked) are ignored altogether.

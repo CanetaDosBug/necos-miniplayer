@@ -9,8 +9,11 @@
 #include <QJsonObject>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QTemporaryDir>
 #include <QWebSocket>
 #include <QtTest>
+#include <memory>
+#include <vector>
 
 namespace {
 // A browser playing a song: what MPRIS tells about Brave (no shuffle, no repeat).
@@ -342,6 +345,180 @@ private slots:
         QTRY_VERIFY(bridge.match(t));
         t.artist = QStringLiteral("A different artist");
         QVERIFY(!bridge.match(t));
+    }
+
+    static void sendCode(Client &c, const QString &code)
+    {
+        c.send({{QStringLiteral("t"), QStringLiteral("pair")}, {QStringLiteral("code"), code}, {QStringLiteral("browser"), QStringLiteral("Brave")}});
+    }
+
+    // Guessing over many connections: after five wrong codes nobody pairs for a while.
+    void reconnectingDoesNotGiveMoreGuesses()
+    {
+        BrowserBridge bridge(nullptr, 0);
+        bridge.activate();
+#ifndef HAVE_WEBSOCKETS
+        QSKIP("built without Qt WebSockets");
+#endif
+        for (int i = 0; i < 5; ++i) {
+            Client c(QStringLiteral("chrome-extension://x"));
+            QVERIFY(c.open(bridge.port()));
+            sendCode(c, QStringLiteral("x"));
+            QVERIFY(!c.take(QStringLiteral("pair-failed")).isEmpty());
+        }
+        Client next(QStringLiteral("chrome-extension://x"));
+        QVERIFY(next.open(bridge.port()));
+        sendCode(next, bridge.pairingCode()); // even the right one waits
+        QVERIFY(!next.take(QStringLiteral("pair-failed")).isEmpty());
+        QCOMPARE(bridge.pairedCount(), 0);
+        bridge.newPairingCode(); // the person asks for a new code: no more waiting
+        sendCode(next, bridge.pairingCode());
+        QVERIFY(!next.take(QStringLiteral("paired")).isEmpty());
+    }
+
+    void waitingConnectionsAreLimited()
+    {
+        BrowserBridge bridge(nullptr, 0);
+        bridge.activate();
+#ifndef HAVE_WEBSOCKETS
+        QSKIP("built without Qt WebSockets");
+#endif
+        std::vector<std::unique_ptr<Client>> idle;
+        for (int i = 0; i < 30; ++i) {
+            idle.push_back(std::make_unique<Client>(QStringLiteral("chrome-extension://x")));
+            QVERIFY(idle.back()->open(bridge.port()));
+        }
+        auto open = [&idle] {
+            return std::count_if(idle.begin(), idle.end(),
+                                 [](const auto &c) { return c->socket.state() == QAbstractSocket::ConnectedState; });
+        };
+        QTRY_COMPARE(open(), 8);
+        // …and the extension still gets in.
+        Client c(QStringLiteral("chrome-extension://abc"));
+        pair(c, bridge);
+    }
+
+    void reconnectingBrowserShowsItsTabsOnce()
+    {
+        auto *backend = new FakeBackend(nullptr);
+        MediaController media(nullptr, backend);
+        BrowserBridge bridge(nullptr, 0);
+        bridge.activate();
+        media.setBridge(&bridge);
+#ifndef HAVE_WEBSOCKETS
+        QSKIP("built without Qt WebSockets");
+#endif
+        Client first(QStringLiteral("chrome-extension://abc"));
+        QVERIFY(first.open(bridge.port()));
+        sendCode(first, bridge.pairingCode());
+        const QString token = first.take(QStringLiteral("paired")).value(QStringLiteral("token")).toString();
+        first.send(tab(QStringLiteral("Song"), QStringLiteral("Artist"), false, QStringLiteral("None"), false));
+        QTRY_COMPARE(media.players().size(), 1);
+        media.setPreferredPlayer(media.players().constFirst());
+        const QString oldId = media.preferredPlayer();
+
+        // The same browser again while the old connection lingers.
+        Client again(QStringLiteral("chrome-extension://abc"));
+        QVERIFY(again.open(bridge.port()));
+        again.send({{QStringLiteral("t"), QStringLiteral("hello")}, {QStringLiteral("token"), token}, {QStringLiteral("browser"), QStringLiteral("Brave")}});
+        QVERIFY(again.take(QStringLiteral("welcome")).value(QStringLiteral("paired")).toBool());
+        again.send(tab(QStringLiteral("Song"), QStringLiteral("Artist"), false, QStringLiteral("None"), false));
+        again.send(tab(QStringLiteral("Other"), QStringLiteral("Other"), false, QStringLiteral("None"), false, 8, QStringLiteral("ytmusic")));
+        QTRY_COMPARE(media.players().size(), 2);
+        QCOMPARE(bridge.browsers().size(), 1);
+        // The picked player is followed to its new id, and is what is kept for next time.
+        QVERIFY(media.preferredPlayer() != oldId);
+        QCOMPARE(media.playerNames().value(media.players().indexOf(media.preferredPlayer())), QStringLiteral("Spotify (Brave)"));
+        QCOMPARE(QSettings().value(QStringLiteral("media/preferred")).toString(), QStringLiteral("tab-of:Spotify (Brave)"));
+        {
+            MediaController later(nullptr, new FakeBackend(nullptr));
+            QCOMPARE(later.preferredPlayer(), QStringLiteral("tab-of:Spotify (Brave)"));
+        }
+        // An id saved by an earlier version names nothing: automatic.
+        QSettings().setValue(QStringLiteral("media/preferred"), QStringLiteral("neco-tab:brave/55d0c0de/7"));
+        MediaController old(nullptr, new FakeBackend(nullptr));
+        QCOMPARE(old.preferredPlayer(), QString());
+
+        // Forgetting takes the tabs away at once.
+        bridge.forgetBrowsers();
+        QCOMPARE(media.players().size(), 0);
+        media.setPreferredPlayer({});
+    }
+
+    // The ♥ is shown right away; a site that doesn't take it is believed a moment later.
+    void refusedLikeIsTakenBack()
+    {
+        MediaController media(nullptr, new FakeBackend(nullptr));
+        BrowserBridge bridge(nullptr, 0);
+        bridge.activate();
+        media.setBridge(&bridge);
+#ifndef HAVE_WEBSOCKETS
+        QSKIP("built without Qt WebSockets");
+#endif
+        Client c(QStringLiteral("chrome-extension://abc"));
+        pair(c, bridge);
+        const QJsonObject state = tab(QStringLiteral("Song"), QStringLiteral("Artist"), false, QStringLiteral("None"), false, 7,
+                                      QStringLiteral("spotify"), false);
+        c.send(state);
+        QTRY_VERIFY(media.likesInApp());
+        media.toggleLike();
+        QVERIFY(media.liked());
+        QTest::qWait(1700);
+        c.send(state); // unchanged: the site said no
+        QTRY_VERIFY(!media.liked());
+    }
+
+    void hostileTabsStayWithinLimits()
+    {
+        MediaController media(nullptr, new FakeBackend(nullptr));
+        BrowserBridge bridge(nullptr, 0);
+        bridge.activate();
+        media.setBridge(&bridge);
+#ifndef HAVE_WEBSOCKETS
+        QSKIP("built without Qt WebSockets");
+#endif
+        Client c(QStringLiteral("chrome-extension://abc"));
+        pair(c, bridge);
+        QJsonObject huge = tab(QStringLiteral("Song"), QStringLiteral("Artist"), false, QStringLiteral("None"), false);
+        huge.insert(QStringLiteral("position"), 1e308);
+        huge.insert(QStringLiteral("length"), 1e308);
+        c.send(huge);
+        QTRY_COMPARE(media.players().size(), 1);
+        QVERIFY(media.length() > 0 && media.length() <= qint64(1e10));
+        for (int i = 0; i < 100; ++i)
+            c.send(tab(QStringLiteral("Song %1").arg(i), QStringLiteral("A"), false, QStringLiteral("None"), false, 100 + i));
+        QTRY_COMPARE(media.players().size(), 32);
+        QTest::qWait(200);
+        QCOMPARE(media.players().size(), 32);
+    }
+
+    void extensionCopyFollowsTheBundledOne()
+    {
+        QTemporaryDir dir;
+        const QString from = dir.filePath(QStringLiteral("from")), to = dir.filePath(QStringLiteral("data/extension"));
+        auto write = [](const QString &path, const QByteArray &data) {
+            QDir().mkpath(QFileInfo(path).path());
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(data);
+        };
+        auto read = [](const QString &path) {
+            QFile f(path);
+            return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+        };
+        QCOMPARE(BrowserBridge::syncExtension(from, to), QString());
+        write(from + QStringLiteral("/manifest.json"), "{\"version\":\"1\"}");
+        write(from + QStringLiteral("/content/a.js"), "a");
+        write(dir.filePath(QStringLiteral("data/liked.json")), "mine");
+        write(dir.filePath(QStringLiteral("data/extension.new-abc123/half")), "left by a crash");
+        QCOMPARE(BrowserBridge::syncExtension(from, to), to);
+        QCOMPARE(read(to + QStringLiteral("/content/a.js")), QByteArray("a"));
+        write(from + QStringLiteral("/content/a.js"), "b"); // same version, new content
+        QCOMPARE(BrowserBridge::syncExtension(from, to), to);
+        QCOMPARE(read(to + QStringLiteral("/content/a.js")), QByteArray("b"));
+        QCOMPARE(read(dir.filePath(QStringLiteral("data/liked.json"))), QByteArray("mine"));
+        QCOMPARE(QDir(dir.filePath(QStringLiteral("data"))).entryList(QDir::AllEntries | QDir::NoDotAndDotDot, QDir::Name),
+                 (QStringList{QStringLiteral("extension"), QStringLiteral("liked.json")}));
     }
 
     void themeFromPlayer()

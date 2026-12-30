@@ -2,6 +2,7 @@
 
 #include "mediabackend.h"
 
+#include <QElapsedTimer>
 #include <QHash>
 #include <QJsonObject>
 #include <QObject>
@@ -68,6 +69,7 @@ public:
         std::optional<bool> liked;
         double volume = -1; // the site's own, 0…1 (-1 = it doesn't tell)
         bool muted = false;
+        qint64 resyncAt = 0; // a command is settling: after this, the tab's flags are told again
     };
 
     // No default argument for `parent` on purpose (see MediaController).
@@ -94,6 +96,7 @@ public:
     // Starts listening (when on). Pictures of the app (--render, --snapshot) never do.
     void activate();
 
+    // A new code, asked for by the person: also ends the wait after wrong guesses.
     Q_INVOKABLE void newPairingCode();
     // Puts the code on the clipboard, to paste in the extension's window.
     Q_INVOKABLE void copyPairingCode() const;
@@ -109,6 +112,9 @@ public:
     MediaBackend *backend() const;
     // "Brave" → "brave", "Microsoft Edge" → "msedge": the same keys as the system's players.
     static QString browserKey(const QString &browserName);
+    // Makes `to` the same as the extension folder `from` (swapped in whole, never half copied).
+    // Returns `to`, or "" when there is no extension there.
+    static QString syncExtension(const QString &from, const QString &to);
     // The player's look for the sites ({} = nothing to paint).
     void setTheme(const QJsonObject &theme);
     QJsonObject theme() const { return m_theme; }
@@ -131,7 +137,9 @@ private:
         QPointer<QWebSocket> socket;
         QString browser;
         bool paired = false;
-        int failedCodes = 0;
+        bool spoke = false; // said hello, or tried to pair
+        quint64 order = 0;  // who connected first
+        QString token;      // hash of the token it paired with
     };
 
     void start();
@@ -141,6 +149,10 @@ private:
     void onConnection();
     void onMessage(QWebSocket *socket, const QString &text);
     void onGone(QWebSocket *socket);
+    void dropClient(QWebSocket *socket);
+    void removeTabs(QWebSocket *socket);
+    void replaceTwins(QWebSocket *socket, const QString &token);
+    void rollCode();
     void send(QWebSocket *socket, const QJsonObject &msg) const;
     void sendTheme(QWebSocket *socket) const;
     bool tokenKnown(const QString &token) const;
@@ -160,5 +172,10 @@ private:
     TabBackend *m_backend = nullptr;
     QString m_code;
     QTimer m_codeTimer;
+    // Wrong codes from every connection together: reconnecting doesn't start over.
+    int m_failedGuesses = 0;
+    QElapsedTimer m_lockClock;
+    qint64 m_lockMs = 0;
+    quint64 m_connections = 0;
     QJsonObject m_theme;
 };

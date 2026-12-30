@@ -24,6 +24,23 @@ QString readResource(const QString &path)
 constexpr int kNudgeAfter = 3; // own players
 } // namespace
 
+QString AppInfo::appImage()
+{
+    const QString path = qEnvironmentVariable("APPIMAGE");
+    // Programs started from another AppImage (a terminal, a launcher) inherit its variables:
+    // ours only when this program is inside the mount.
+    const QString mount = qEnvironmentVariable("APPDIR");
+    if (!mount.isEmpty() && !QCoreApplication::applicationFilePath().startsWith(mount + QLatin1Char('/')))
+        return {};
+    return path;
+}
+
+QString AppInfo::programPath()
+{
+    const QString image = appImage();
+    return image.isEmpty() ? QCoreApplication::applicationFilePath() : image;
+}
+
 AppInfo *AppInfo::create(QQmlEngine *, QJSEngine *)
 {
     if (!s_instance)
