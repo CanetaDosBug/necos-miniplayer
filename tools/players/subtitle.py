@@ -4,7 +4,8 @@ from .kit import MIDDLE, WIDE, frame, free, lyrics, player, progress, text, tran
 W, H = 388, 76
 YELLOW = "#ffffee98"
 CAPTION = dict(font="Libre Franklin", size=18, weight="600", color=YELLOW, align="center",
-               outline="outline", outlineColor="#ff100f0c", transition="none", pin=WIDE)
+               transition="none", pin=WIDE,
+               fx=dict(outlineWidth=3, glowColor="#ff000000", shadowX=0, shadowY=1, blur=4, glow=.5))
 OVER = dict(show="hover", pin=MIDDLE)
 
 PLAYER = player(

@@ -1439,6 +1439,29 @@
     </message>
 </context>
 <context>
+    <name>Labels</name>
+    <message>
+        <source>Previous</source>
+        <translation>Voltar</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Tocar</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Pausa</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Próx.</translation>
+    </message>
+    <message>
+        <source>Like</source>
+        <translation>Curtir</translation>
+    </message>
+</context>
+<context>
     <name>Layers</name>
     <message>
         <source>Album art</source>
@@ -4167,6 +4190,10 @@
         <translation>Volume do sistema</translation>
     </message>
     <message>
+        <source>Playing or paused</source>
+        <translation>Tocando ou em pausa</translation>
+    </message>
+    <message>
         <source>Music app volume</source>
         <translation>Volume do app de música</translation>
     </message>
@@ -5969,6 +5996,10 @@
 </context>
 <context>
     <name>Templates</name>
+    <message>
+        <source>Turntable</source>
+        <translation>Toca-discos</translation>
+    </message>
     <message>
         <source>Fluffy Cloud</source>
         <translation>Nuvem Fofa</translation>

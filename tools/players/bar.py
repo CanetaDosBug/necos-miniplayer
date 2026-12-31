@@ -41,7 +41,7 @@ PLAYER = player(
 
         progress("Seek", H, H - 9, W - H - R, 9, thickness=3, ends="square", edge="bottom", knob=False,
                  color=INK, color2=INK, track="auto:light/22", show="hover", pin={"h": "stretch", "v": "bottom"}),
-        key("Previous", 7 + 2 * KEY, "previous", .48, show="hover"),
-        key("Play / pause", 7 + KEY, "playpause", .57),
-        key("Next", 7, "next", .48),
+        key("Previous", 7 + 2 * KEY, "previous", .60, show="hover"),
+        key("Play / pause", 7 + KEY, "playpause", .64),
+        key("Next", 7, "next", .60),
     ], window=dict(free(264, H, 640, H), songChange="none", clickEffect="none"), sample=5)

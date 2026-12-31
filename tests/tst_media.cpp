@@ -292,6 +292,51 @@ private slots:
         mc.setFilterSources(true);
     }
 
+    void visibleLyricsWaitForTheNextAnswer()
+    {
+        auto *backend = new ScriptedBackend(nullptr);
+        MediaController mc(nullptr, backend);
+        Lyrics lyrics(nullptr);
+        lyrics.setOnline(true);
+        const QString id = "spotify";
+        emit backend->playerAdded(id, id);
+        TrackInfo song;
+        song.title = "First";
+        emit backend->trackChanged(id, song);
+        QDir().mkpath(lyrics.cacheFolder());
+        auto cached = [&lyrics](const QString &title, const QString &ext, const QByteArray &data) {
+            QFile f(lyrics.cacheFolder() + "/" + Lyrics::cacheKey(title, {}, {}, 0) + ext);
+            return f.open(QIODevice::WriteOnly) && f.write(data) == data.size();
+        };
+        QVERIFY(cached("First", ".lrc", "[00:01.00]First line"));
+        QVERIFY(cached("Second", ".none", {}));
+        lyrics.setActive(true);
+        lyrics.lookUp(song.title, {}, {}, 0);
+        QVERIFY(lyrics.found() && !lyrics.lines().isEmpty());
+        QSignalSpy found(&lyrics, &Lyrics::foundChanged);
+        song.title = "Second";
+        emit backend->trackChanged(id, song);
+        QCOMPARE(lyrics.status(), "loading");
+        QVERIFY(lyrics.lines().isEmpty() && lyrics.timeline().isEmpty());
+        QVERIFY(lyrics.found());
+        QCOMPARE(found.count(), 0);
+        QTRY_COMPARE(lyrics.status(), "notfound");
+        QVERIFY(!lyrics.found());
+        QCOMPARE(found.count(), 1);
+        song.title = "First";
+        emit backend->trackChanged(id, song);
+        QCOMPARE(lyrics.status(), "loading");
+        QVERIFY(!lyrics.found());
+        QTRY_VERIFY(lyrics.found());
+        // The source can disappear during the debounce for another song.
+        song.title = "Second";
+        emit backend->trackChanged(id, song);
+        emit backend->playerRemoved(id);
+        QCOMPARE(lyrics.status(), "idle");
+        QVERIFY(!lyrics.found() && lyrics.lines().isEmpty());
+        lyrics.setOnline(false);
+    }
+
     void hiddenLyricsForgetThePreviousSong()
     {
         auto *backend = new ScriptedBackend(nullptr);

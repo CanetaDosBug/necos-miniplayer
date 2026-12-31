@@ -68,6 +68,31 @@
   },
   {
    "type": "text",
+   "name": "AM or PM",
+   "x": 24,
+   "y": 19,
+   "w": 16,
+   "h": 14,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Libre Franklin",
+    "size": 11,
+    "weight": "600",
+    "color": "#fffaf9f2",
+    "overflow": "shrink",
+    "transition": "none",
+    "text": "{ampm}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
    "name": "Minutes",
    "x": 158,
    "y": 0,

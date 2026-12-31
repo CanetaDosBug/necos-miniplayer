@@ -44,11 +44,16 @@
     "weight": "600",
     "color": "#ffffee98",
     "align": "center",
-    "outline": "outline",
-    "outlineColor": "#ff100f0c",
     "transition": "none"
    },
-   "fx": {},
+   "fx": {
+    "outlineWidth": 3,
+    "glowColor": "#ff000000",
+    "shadowX": 0,
+    "shadowY": 1,
+    "blur": 4,
+    "glow": 0.5
+   },
    "react": {},
    "anim": {},
    "show": "lyrics",
@@ -75,12 +80,17 @@
     "weight": "600",
     "color": "#ffffee98",
     "align": "center",
-    "outline": "outline",
-    "outlineColor": "#ff100f0c",
     "transition": "none",
     "text": "{title}"
    },
-   "fx": {},
+   "fx": {
+    "outlineWidth": 3,
+    "glowColor": "#ff000000",
+    "shadowX": 0,
+    "shadowY": 1,
+    "blur": 4,
+    "glow": 0.5
+   },
    "react": {},
    "anim": {},
    "show": "nolyrics",
@@ -107,12 +117,17 @@
     "weight": "600",
     "color": "#ffffee98",
     "align": "center",
-    "outline": "outline",
-    "outlineColor": "#ff100f0c",
     "transition": "none",
     "text": "{artist}"
    },
-   "fx": {},
+   "fx": {
+    "outlineWidth": 3,
+    "glowColor": "#ff000000",
+    "shadowX": 0,
+    "shadowY": 1,
+    "blur": 4,
+    "glow": 0.5
+   },
    "react": {},
    "anim": {},
    "show": "nolyrics",

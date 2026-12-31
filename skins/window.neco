@@ -83,7 +83,7 @@
     "color": "#ffffffff",
     "overflow": "elide",
     "transition": "none",
-    "text": "{title}"
+    "text": "{player}"
    },
    "fx": {},
    "react": {},

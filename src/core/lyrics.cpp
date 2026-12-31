@@ -138,10 +138,17 @@ void Lyrics::follow()
     if (!m_online || m_passive)
         return;
     // The menu can still change the timing while the lyrics are hidden.
-    if (auto *media = MediaController::instance(); media && !m_key.isEmpty()
-        && (!media->available() || cacheKey(media->title(), media->artist(), media->album(), media->length()) != m_key))
-        // With another song on, the layout of the player waits for its answer instead of flashing "no lyrics".
-        clear(m_active && media->available() && !media->title().trimmed().isEmpty() ? QStringLiteral("loading") : QStringLiteral("idle"));
+    if (auto *media = MediaController::instance()) {
+        // During the debounce the old key is already gone. Losing the player then
+        // must still clear "loading" and the previous song's found flag at once.
+        if (!media->available() || media->title().trimmed().isEmpty()) {
+            m_debounce.stop();
+            clear(QStringLiteral("idle"));
+            return;
+        }
+        if (!m_key.isEmpty() && cacheKey(media->title(), media->artist(), media->album(), media->length()) != m_key)
+            clear(m_active ? QStringLiteral("loading") : QStringLiteral("idle"));
+    }
     if (m_active)
         m_debounce.start();
 }

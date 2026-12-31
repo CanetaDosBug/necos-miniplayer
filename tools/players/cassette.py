@@ -24,10 +24,11 @@ PLAYER = player(
         hub("Left hub", LEFT_HUB, 20),
         hub("Right hub", RIGHT_HUB, -35),
         picture("Shell", 0, 0, W, H, "shell", fit="stretch"),
+        frame("Label", 62, 50, 262, 23, shape="rect", radius=2, fillType="solid", fill="#ff2d2d2d", strokeType="none"),
         text("Title", 66, 50, 254, 23, "{title}", font="Libre Franklin", size=16, weight="800", italic=True, color=INK, align="center"),
-        text("Artist", 100, 157, 186, 18, "{artist}", size=13, weight="500", color=INK, align="center", overflow="elide"),
+        text("Artist", 100, 157, 186, 18, "{artist}", size=13, weight="500", color=INK, align="center", overflow="fit", minSize=13),
         text("Position", 18, 14, 46, 18, "{position}", size=13, weight="600", color=INK, tabular=True),
         text("Length", 322, 14, 46, 18, "{duration}", size=13, weight="600", color=INK, align="right", tabular=True),
         progress("Tape path", 92, 180, 202, 12, style="line", color=INK, color2=INK, track="#40e9c987", thickness=2, knob=False),
-        *transport(145, 200, INK, size=32),
+        *transport(145, 200, INK, size=32, icon=.62),
     ], window=WHOLE, sample=3)

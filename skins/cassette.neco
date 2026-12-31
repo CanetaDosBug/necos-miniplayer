@@ -160,6 +160,29 @@
    "click": "none"
   },
   {
+   "type": "frame",
+   "name": "Label",
+   "x": 62,
+   "y": 50,
+   "w": 262,
+   "h": 23,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 2,
+    "fillType": "solid",
+    "fill": "#ff2d2d2d",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
    "type": "text",
    "name": "Title",
    "x": 66,
@@ -199,7 +222,8 @@
     "weight": "500",
     "color": "#ffe9c987",
     "align": "center",
-    "overflow": "elide",
+    "overflow": "fit",
+    "minSize": 13,
     "text": "{artist}"
    },
    "fx": {},
@@ -292,7 +316,7 @@
    "props": {
     "style": "plain",
     "color": "#ffe9c987",
-    "iconScale": 0.5,
+    "iconScale": 0.62,
     "action": "previous"
    },
    "fx": {},
@@ -314,7 +338,7 @@
    "props": {
     "style": "plain",
     "color": "#ffe9c987",
-    "iconScale": 0.5,
+    "iconScale": 0.62,
     "action": "playpause"
    },
    "fx": {},
@@ -336,7 +360,7 @@
    "props": {
     "style": "plain",
     "color": "#ffe9c987",
-    "iconScale": 0.5,
+    "iconScale": 0.62,
     "action": "next"
    },
    "fx": {},

@@ -15,7 +15,7 @@ def key(name, action, x):
 
 
 def lamp(name, x, color, **p):
-    return frame(name, CX + x - 2, 11, 4, 4, shape="circle", fillType="solid", fill=color, **p)
+    return frame(name, CX + x - 3.5, 9.5, 7, 7, shape="circle", fillType="solid", fill=color, strokeType="none", gloss=.25, bevel=.45, bevelSize=1, **p)
 
 
 PLAYER = player(
@@ -25,10 +25,12 @@ PLAYER = player(
         frame("Needle", CX - 0.75, 22, 1.5, 23, shape="rect", radius=0, fillType="solid", fill="#ffe5522f"),
         cover("Album cover", CX - 47, CY - 47, 94, 94, shape="circle", placeholder="#ff3a3734", click="playpause"),
         picture("Ring", CX - 50.25, CY - 50.25, 100.5, 100.5, "ring", fit="stretch"),
+        lamp("Tuned lamp, off", 0, "#ff102012", show="paused"),
+        lamp("Signal lamp, off", 46, "#ff2a100b", show="paused"),
         lamp("Tuned lamp", 0, "#ff7ee06a", show="playing"),
         lamp("Signal lamp", 46, "#ffe5522f", show="playing", react={"source": "level", "opacity": 1}),
         text("Title", 22, 18, 154, 24, "{title}", font=FRANKLIN, size=17, weight="600", color=INK),
-        text("Artist", 22, 41, 154, 18, "{artist}", font=FRANKLIN, size=13, weight="500", color=DIM, overflow="elide"),
+        text("Artist", 22, 41, 154, 18, "{artist}", font=FRANKLIN, size=13, weight="500", color=DIM, overflow="fit", minSize=13),
         *[key(*k) for k in KEYS],
         volume("Volume", 39, 159, 50, 50, style="knob", target="app", color="#00000000", bg="#00000000", fillColor="#00000000", track="#00000000"),
         picture("Volume mark", 39, 159, 50, 50, "pointer", fit="stretch", rotation=-150, follow={"source": "volume", "turn": 300}),

@@ -422,7 +422,8 @@
     "weight": 600,
     "size": 13,
     "color": "#ff25221e",
-    "overflow": "elide",
+    "overflow": "fit",
+    "minSize": 13,
     "transition": "fade",
     "text": "{artist}"
    },
@@ -475,7 +476,8 @@
     "weight": 600,
     "size": 13,
     "color": "#ff25221e",
-    "overflow": "elide",
+    "overflow": "fit",
+    "minSize": 13,
     "transition": "fade",
     "text": "{artist}"
    },
@@ -500,7 +502,7 @@
     "size": 13,
     "weight": 400,
     "color": "#ff25221e",
-    "otherColor": "#8c25221e",
+    "otherColor": "#bd25221e",
     "pastColor": "#00000000",
     "otherScale": 1,
     "align": "left",
@@ -511,6 +513,7 @@
     "lineSpacing": 0.15,
     "distanceDim": 0,
     "fadeEdges": true,
+    "fadeBottom": 8,
     "overflow": "wrap"
    },
    "fx": {},

@@ -25,7 +25,7 @@ PLAYER = player(
         picture("Light", SX, SY, SLEEVE, SLEEVE, "light", fit="stretch"),
         picture("Wear", SX, SY, SLEEVE, SLEEVE, "wear", fit="stretch"),
         text("Title", 24, 198, 296, 22, "{title}", font=FRANKLIN, size=17, weight="600", color=INK),
-        text("Artist", 24, 220.5, 196, 18, "{artist}", font=FRANKLIN, size=13, weight="500", color=DIM, overflow="elide"),
+        text("Artist", 24, 220.5, 196, 18, "{artist}", font=FRANKLIN, size=13, weight="500", color=DIM, overflow="fit", minSize=13),
         text("Times", 230, 220.5, 90, 18, "{position} / {duration}", font=FRANKLIN, size=13, weight="500", color=DIM, align="right", tabular=True, show="nothover"),
         key("Previous", "previous", 226.5), key("Play / pause", "playpause", 260.5, 0.6), key("Next", "next", 294.5),
         progress("Seek line", 24, 190, 296, 7, style="line", color=INK, color2=INK, track="#66f5eddf", thickness=4.5, knobColor=INK, knobSize=0.7, show="hover"),

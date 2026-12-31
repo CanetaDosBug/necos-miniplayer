@@ -69,6 +69,8 @@ Item {
         let at = 0;
         if (fo.source === "position")
             at = now.scrub >= 0 ? now.scrub : now.length > 0 ? now.position / now.length : 0;
+        else if (fo.source === "playing")
+            at = now.playing ? 1 : 0;
         else if (fo.source === "volume")
             at = now.appMuted ? 0 : now.appVolume;
         else
@@ -85,7 +87,7 @@ Item {
         id: followEase
         target: host
         property: "followT"
-        duration: 260
+        duration: host.fo.source === "playing" ? 700 : 260
     }
     // The song's time comes four times a second: the steps between are smoothed, unless they are
     // too small to see (then nothing has to be drawn in between), and jumps are eased. It goes
@@ -94,7 +96,7 @@ Item {
         const to = followAt, step = Math.abs(to - followT);
         const byTime = fo.source === "position";
         // (a VU needle has its own way of moving; it only eases down when the music pauses)
-        const held = !!now && (byTime ? now.scrub >= 0 : fo.source === "volume" ? now.volumeHeld : live);
+        const held = !!now && (byTime ? now.scrub >= 0 : fo.source === "volume" ? now.volumeHeld : fo.source === "playing" ? preview && !live : live);
         followEase.stop();
         if (!placed || still || held || step * followReach < 0.25 || (!live && now && now.playing)) {
             followT = to;
@@ -251,6 +253,7 @@ Item {
             color: host.now && host.fx.glowColor ? host.now.color(host.fx.glowColor) : (host.fx.glowColor || "#aaff8fc7")
             // Softness: chosen by hand (px), or following the amount.
             radius: host.fx.blur > 0 ? host.fx.blur : 5 + 30 * Math.max(0.05, host.glowAmount)
+            outlineWidth: host.fx.outlineWidth || 0
             offsetX: host.fx.shadowX || 0
             offsetY: host.fx.shadowY || 0
             // Spread makes it denser, so it reaches further before fading.
@@ -316,7 +319,7 @@ Item {
 
     Component { id: cFrame; FrameElement { el: host.el; now: host.now; assets: host.assets; editMode: host.editMode; live: host.live; pixelScale: host.pixelScale; steady: host.steady; preview: host.preview } }
     Component { id: cCover; CoverElement { el: host.el; now: host.now; assets: host.assets; editMode: host.editMode; live: host.live; pixelScale: host.pixelScale; steady: host.steady; preview: host.preview } }
-    Component { id: cText; TextElement { el: host.el; now: host.now; assets: host.assets; editMode: host.editMode; live: host.live; pixelScale: host.pixelScale; steady: host.steady; preview: host.preview } }
+    Component { id: cText; TextElement { hovered: host.hovered; el: host.el; now: host.now; assets: host.assets; editMode: host.editMode; live: host.live; pixelScale: host.pixelScale; steady: host.steady; preview: host.preview } }
     Component { id: cProgress; ProgressElement { el: host.el; now: host.now; assets: host.assets; editMode: host.editMode; live: host.live; pixelScale: host.pixelScale; steady: host.steady; preview: host.preview } }
     Component { id: cButton; ButtonElement { el: host.el; now: host.now; assets: host.assets; editMode: host.editMode; live: host.live; pixelScale: host.pixelScale; steady: host.steady; preview: host.preview } }
     Component { id: cVisualizer; VisualizerElement { el: host.el; now: host.now; assets: host.assets; editMode: host.editMode; live: host.live; pixelScale: host.pixelScale; steady: host.steady; preview: host.preview } }

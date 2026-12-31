@@ -534,6 +534,38 @@ TestCase {
         verify(copy.contentWidth <= 160.5 && copy.contentHeight <= 56.5, "inside its box: " + copy.contentWidth + " x " + copy.contentHeight);
     }
 
+    function test_fitRevealsOnlyCutTextOnHover() {
+        failOnWarning(/.*/);
+        const el = { type: "text", x: 10, y: 10, w: 160, h: 56,
+                     props: { text: "{title}", overflow: "fit", size: 30, minSize: 12, transition: "none", valign: "top" } };
+        const r = createTemporaryObject(rendererComp, tc, { skin: skinWith(el), forceDemo: true });
+        const t = r.hostAt(0).content;
+        r.now.demoSays = { title: "Peer Gynt Suite ".repeat(12) };
+        verify(t.fitted.truncated && !t.scrolling);
+        r.hovered = true;
+        verify(t.scrolling && t.travelWidth > 500);
+        compare(t.fontSize, 30);
+        r.hovered = false;
+        verify(!t.scrolling);
+        compare(t.fontSize, 12);
+        r.reduceMotion = true;
+        r.hovered = true;
+        verify(!t.scrolling);
+        r.running = false;
+        r.preview = true;
+        r.reduceMotion = false;
+        verify(!t.scrolling);
+        r.running = true;
+        r.skin.elements[0] = Object.assign({}, el, { h: 22 });
+        r.rev++;
+        verify(t.scrolling && t.fontSize < 30 && t.fontSize >= 12, [t.scrolling, t.fontSize, t.height, t.travelWidth].join(" "));
+        r.now.demoSays = { title: "Odeon" };
+        verify(!t.scrolling && !t.fitted.truncated);
+        const size = t.fontSize;
+        r.hovered = false;
+        compare(t.fontSize, size);
+    }
+
     // ... and it goes from song to song like the others, at one size all along.
     function test_fitKeepsItsTransitions_data() { return test_everyTextTransitionPlays_data(); }
     function test_fitKeepsItsTransitions(data) {
@@ -1023,11 +1055,13 @@ TestCase {
         const n = r.now, before = Lang.language;
         n.clock = new Date(2026, 11, 31, 14, 5);
         Lang.language = "en";
+        compare(n.format("{ampm}"), "PM");
         compare(n.format("{hour}|{minute}|{weekday}"), "2|05|Thursday");
         n.clock = new Date(2026, 11, 31, 0, 30);
-        compare(n.format("{hour}:{minute}"), "12:30");
+        compare(n.format("{hour}:{minute} {ampm}"), "12:30 AM");
         Lang.language = "pt_BR";
         compare(n.format("{hour}:{minute}"), n.format("{time}"));
+        compare(n.format("{ampm}"), "");
         compare(n.format("{weekday}"), "quinta-feira");
         Lang.language = before;
     }

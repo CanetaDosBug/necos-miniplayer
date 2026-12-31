@@ -211,6 +211,7 @@ const QHash<QString, QString> kSuccessors = {
     QT_TRANSLATE_NOOP("Labels", "avec"),
 };
 [[maybe_unused]] const char *const kLayerNames[] = {
+    QT_TRANSLATE_NOOP("Layers", "AM or PM"),
     QT_TRANSLATE_NOOP("Layers", "Album"),
     QT_TRANSLATE_NOOP("Layers", "Album cover"),
     QT_TRANSLATE_NOOP("Layers", "Arm"),
@@ -259,6 +260,7 @@ const QHash<QString, QString> kSuccessors = {
     QT_TRANSLATE_NOOP("Layers", "Highlighter and handle"),
     QT_TRANSLATE_NOOP("Layers", "Hinges"),
     QT_TRANSLATE_NOOP("Layers", "Horizon"),
+    QT_TRANSLATE_NOOP("Layers", "Horizon mark"),
     QT_TRANSLATE_NOOP("Layers", "Hours"),
     QT_TRANSLATE_NOOP("Layers", "Housing"),
     QT_TRANSLATE_NOOP("Layers", "Knob cap"),
@@ -266,6 +268,7 @@ const QHash<QString, QString> kSuccessors = {
     QT_TRANSLATE_NOOP("Layers", "Label"),
     QT_TRANSLATE_NOOP("Layers", "Label's print"),
     QT_TRANSLATE_NOOP("Layers", "Lamp"),
+    QT_TRANSLATE_NOOP("Layers", "Lamp, off"),
     QT_TRANSLATE_NOOP("Layers", "Left dial, lamp off"),
     QT_TRANSLATE_NOOP("Layers", "Left dial, lamp on"),
     QT_TRANSLATE_NOOP("Layers", "Left hub"),
@@ -355,6 +358,7 @@ const QHash<QString, QString> kSuccessors = {
     QT_TRANSLATE_NOOP("Layers", "Shell"),
     QT_TRANSLATE_NOOP("Layers", "Shuffle"),
     QT_TRANSLATE_NOOP("Layers", "Signal lamp"),
+    QT_TRANSLATE_NOOP("Layers", "Signal lamp, off"),
     QT_TRANSLATE_NOOP("Layers", "Sky"),
     QT_TRANSLATE_NOOP("Layers", "Sleeve's shadow"),
     QT_TRANSLATE_NOOP("Layers", "Slider"),
@@ -383,6 +387,7 @@ const QHash<QString, QString> kSuccessors = {
     QT_TRANSLATE_NOOP("Layers", "Title, mouse over"),
     QT_TRANSLATE_NOOP("Layers", "Trackbar"),
     QT_TRANSLATE_NOOP("Layers", "Tuned lamp"),
+    QT_TRANSLATE_NOOP("Layers", "Tuned lamp, off"),
     QT_TRANSLATE_NOOP("Layers", "Turntable"),
     QT_TRANSLATE_NOOP("Layers", "Volume"),
     QT_TRANSLATE_NOOP("Layers", "Volume down"),
@@ -501,10 +506,10 @@ const QHash<QString, Ranges> &numberRanges()
             {QStringLiteral("lineSpacing"), {0, 5}}, {QStringLiteral("distanceDim"), {0, 1}},
             {QStringLiteral("sweepSoftness"), {0, 4}}, {QStringLiteral("glow"), {0, 1}},
             {QStringLiteral("distanceBlur"), {0, 1}}, {QStringLiteral("scrollTime"), {0, 5000}},
-            {QStringLiteral("gapMin"), {0.5, 60}}}},
+            {QStringLiteral("fadeBottom"), {0, 400}}, {QStringLiteral("gapMin"), {0.5, 60}}}},
         {QStringLiteral("fx"), {
             {QStringLiteral("glow"), {0, 1}}, {QStringLiteral("blur"), {0, 80}}, {QStringLiteral("spread"), {0, 1}},
-            {QStringLiteral("shadowX"), {-400, 400}}, {QStringLiteral("shadowY"), {-400, 400}}}},
+            {QStringLiteral("outlineWidth"), {0, 8}}, {QStringLiteral("shadowX"), {-400, 400}}, {QStringLiteral("shadowY"), {-400, 400}}}},
         {QStringLiteral("react"), {
             {QStringLiteral("scale"), {0, 2}}, {QStringLiteral("bounce"), {-400, 400}}, {QStringLiteral("rotate"), {-720, 720}},
             {QStringLiteral("opacity"), {0, 1}}, {QStringLiteral("glow"), {0, 1}}}},
@@ -1109,9 +1114,14 @@ QString SkinManager::validate(QJsonObject &skin)
         for (const auto &k : {QStringLiteral("fx"), QStringLiteral("react"), QStringLiteral("anim")})
             el[k] = clampNumbers(el.value(k).toObject(), k);
         // (only in the players that use it: the others stay as they were written)
-        if (el.value(QStringLiteral("follow")).isObject())
-            el[QStringLiteral("follow")] = clampNumbers(el.value(QStringLiteral("follow")).toObject(), QStringLiteral("follow"));
-        else
+        if (el.value(QStringLiteral("follow")).isObject()) {
+            static const QStringList sources = {QStringLiteral("none"), QStringLiteral("position"), QStringLiteral("playing"),
+                                                QStringLiteral("volume"), QStringLiteral("vu"), QStringLiteral("vuLeft"), QStringLiteral("vuRight")};
+            auto follow = clampNumbers(el.value(QStringLiteral("follow")).toObject(), QStringLiteral("follow"));
+            if (!sources.contains(follow.value(QStringLiteral("source")).toString()))
+                follow.remove(QStringLiteral("source"));
+            el[QStringLiteral("follow")] = follow;
+        } else
             el.remove(QStringLiteral("follow"));
         // Per-corner radii: exactly four finite numbers, or nothing.
         QJsonObject props = el.value(QStringLiteral("props")).toObject();

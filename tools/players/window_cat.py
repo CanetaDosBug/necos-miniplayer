@@ -23,9 +23,10 @@ PLAYER = player(
         picture("Window bars", 46, 53, 129, 52, "bars"),
         text("Artist", X, CAPTION - 17, WIDE, 17, "{artist}", font=SERIF, italic=True, size=13, color=FADED,
              overflow="elide", show="nothover", transition="fade"),
-        text("Title", X, CAPTION, WIDE, 44, "{title}", font=SERIF, size=16, minSize=15, lineHeight=0.9, color=INK,
+        text("Title", X, CAPTION, WIDE, 44, "{title}", font=SERIF, size=16, minSize=13, lineHeight=0.9, color=INK,
              overflow="fit", valign="top", show="nothover", transition="fade"),
-        text("Title on one line", X, CAPTION, WIDE, 20, "{title}", font=SERIF, size=16, lineHeight=0.9, color=INK, overflow="marquee",
+        # The buttons and time take the second row on hover.
+        text("Title on one line", X, CAPTION, WIDE, 20, "{title}", font=SERIF, size=16, lineHeight=0.9, color=INK, overflow="fit", minSize=16,
              valign="top", show="hover", transition="none"),
         progress("Line", X - 4, CAPTION - 16, WIDE + 8, 14, style="bar", thickness=1.5, color=INK, color2=INK, track=TRACK,
                  knob=True, knobSize=0.8, knobColor=INK, show="hover"),

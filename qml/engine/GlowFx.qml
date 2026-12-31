@@ -10,12 +10,13 @@ Item {
     property real offsetX: 0
     property real offsetY: 0
     property real strength: 1
+    property real outlineWidth: 0
     property real pixelScale: 1 // outside zoom, keeps the mip choice right
 
     // Blur radius actually used: a huge one would only make a huge, empty texture.
     readonly property real blurRadius: Math.max(0, Math.min(80, radius))
-    readonly property real pad: Math.ceil(blurRadius + 2)
-    readonly property real res: 0.5 // the glow is blurry anyway: half resolution is plenty
+    readonly property real pad: Math.ceil(blurRadius + outlineWidth + 2)
+    readonly property real res: outlineWidth > 0 ? Math.max(1, pixelScale * Screen.devicePixelRatio) : 0.5 // the glow is blurry anyway: half resolution is plenty
     x: -pad + offsetX
     y: -pad + offsetY
     width: (source ? source.width : 0) + pad * 2
@@ -42,6 +43,9 @@ Item {
         readonly property real lodBias: Math.max(0, Math.log2(Math.max(1, fx.blurRadius / 3 * fx.res)))
                                         - Math.log2(fx.res / Math.max(0.25, Screen.devicePixelRatio * fx.pixelScale))
         readonly property real strength: fx.strength
+        // Outline stays on the letters even when the shadow is offset.
+        readonly property vector4d outline: Qt.vector4d(fx.outlineWidth / fx.width, fx.outlineWidth / fx.height,
+                                                        fx.offsetX / fx.width, fx.offsetY / fx.height)
         fragmentShader: "qrc:/shaders/glow.frag.qsb"
     }
 }

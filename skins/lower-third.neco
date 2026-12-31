@@ -147,34 +147,7 @@
    "fx": {},
    "react": {},
    "anim": {},
-   "show": "nothover",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "center"
-   }
-  },
-  {
-   "type": "text",
-   "name": "Title, mouse over",
-   "x": 97,
-   "y": 0,
-   "w": 277,
-   "h": 46,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "font": "League Gothic",
-    "size": 38,
-    "color": "#ff14161a",
-    "transition": "none",
-    "text": "{title}"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "hover",
+   "show": "always",
    "click": "none",
    "pin": {
     "h": "stretch",

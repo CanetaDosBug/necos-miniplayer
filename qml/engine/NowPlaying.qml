@@ -217,6 +217,9 @@ QtObject {
                 const f = now.locale.timeFormat(Locale.ShortFormat), h = now.clock.getHours();
                 return String(/a/i.test(f) ? (h + 11) % 12 + 1 : h).padStart(/hh/i.test(f) ? 2 : 1, "0");
             }
+            case "ampm":
+                return /a/i.test(now.locale.timeFormat(Locale.ShortFormat))
+                    ? (now.clock.getHours() < 12 ? now.locale.amText : now.locale.pmText) : "";
             case "minute": return String(now.clock.getMinutes()).padStart(2, "0");
             case "weekday": return now.clock.toLocaleDateString(now.locale, "dddd");
             case "date": return now.clock.toLocaleDateString(now.locale, now.locale.name.startsWith("en") ? "MMM d" : "d MMM");

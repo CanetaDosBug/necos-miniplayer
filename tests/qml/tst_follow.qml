@@ -38,6 +38,21 @@ TestCase {
         return h;
     }
 
+    function test_playingStartsInPlaceAndEasesBothWays() {
+        const h = make({ follow: { source: "playing", x: 80 } });
+        compare(h.followX, 80);
+        h.now.playing = false;
+        wait(340);
+        verify(h.followT > 0 && h.followT < 1);
+        tryCompare(h, "followT", 0, 600);
+        h.now.playing = true;
+        verify(h.followT < 1);
+        tryCompare(h, "followT", 1, 1000);
+        h.now.reduceMotion = true;
+        h.now.playing = false;
+        compare(h.followT, 0);
+    }
+
     function test_movesTurnsAndGrowsWithTheSong() {
         const h = make({ rotation: 10, follow: { source: "position", x: 100, y: -20, turn: 90, size: 2 } });
         compare(h.followT, 0);

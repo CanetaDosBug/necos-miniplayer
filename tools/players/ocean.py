@@ -28,9 +28,11 @@ PLAYER = player(
         strip("clouds", 72, 92, -2),
         strip("water", 164, 52, 3),
         text("Title", 18, 10, W - 36, 32, "{title}", font="Departure Mono", size=22, color=WHITE, align="center", click="playpause"),
-        text("Artist", 18, 38, W - 36, 24, "{artist}", font="Departure Mono", size=11, color=WHITE, align="center", show="nothover"),
+        text("Artist", 18, 37, W - 36, 30, "{artist}", font="Departure Mono", size=22, color="#ffcae7ff", align="center", show="nothover"),
         key("Previous", 134, "previous", "previous"),
         key("Play / pause", 174, "play", "playpause"),
         key("Next", 214, "next", "next"),
+        frame("Horizon mark", 0, 160, 4, 8, shape="rect", radius=0, fillType="solid", fill=WHITE, strokeType="none",
+              show="hover", follow={"source": "position", "x": W - 4}),
         progress("Horizon", 0, 146, W, 36, color=CLEAR, color2=CLEAR, track=CLEAR, knob=False),
     ], window=WHOLE, sample=2)

@@ -217,6 +217,18 @@ private slots:
         QCOMPARE(QCoreApplication::translate("Schema", "Album art"), QStringLiteral("Capa do álbum"));
         QCOMPARE(QCoreApplication::translate("EditorPage", "Light"), QStringLiteral("Claro"));
         QCOMPARE(QCoreApplication::translate("Schema", "Light"), QStringLiteral("Fino"));
+        // Printed labels have their own translations, separate from the layer names.
+        auto keys = [&m] {
+            QStringList labels;
+            const auto page = QJsonDocument::fromJson(m.loadSkin("builtin:teletext").toUtf8()).object();
+            for (const auto &v : page.value("elements").toArray()) {
+                const auto el = v.toObject();
+                if (el.value("type") == "text" && el.value("click") != "none")
+                    labels << el.value("props").toObject().value("text").toString();
+            }
+            return labels;
+        };
+        QCOMPARE(keys(), (QStringList{"Voltar", "Tocar", "Pausa", "Próx.", "Curtir"}));
         // Opening a template in the editor: its name and its layers are in the app's language too.
         auto layerNames = [&m](const QString &id) {
             QStringList out;
@@ -230,6 +242,7 @@ private slots:
         QVERIFY2(ptLayers.contains("Título") && ptLayers.contains("Próxima"), qPrintable(ptLayers.join(", ")));
         lang.setLanguage(QStringLiteral("en"));
         QCOMPARE(nameOf("builtin:turntable"), QStringLiteral("Turntable"));
+        QCOMPARE(keys(), (QStringList{"Previous", "Play", "Pause", "Next", "Like"}));
         auto [enName, enLayers] = layerNames("builtin:turntable");
         QCOMPARE(enName, QStringLiteral("Turntable"));
         QVERIFY(enLayers.contains("Title") && enLayers.contains("Next"));
@@ -261,6 +274,19 @@ private slots:
         QCOMPARE(m.exportSkin(big, file), m.saveError());
         QCOMPARE(m.loadSkin(id), before);
         QVERIFY(m.deleteSkin(id));
+    }
+
+    void validateLimitsCombinedLayerArea()
+    {
+        auto skin = minimalSkin();
+        QJsonArray layers;
+        for (int i = 0; i < 20; ++i)
+            layers.append(QJsonObject{{"type", "frame"}, {"w", 4000}, {"h", 2500}});
+        skin["elements"] = layers;
+        QVERIFY(SkinManager::validate(skin).isEmpty());
+        layers.append(QJsonObject{{"type", "frame"}, {"w", 1}, {"h", 1}});
+        skin["elements"] = layers;
+        QVERIFY(!SkinManager::validate(skin).isEmpty());
     }
 
     void validateRejectsForeign()

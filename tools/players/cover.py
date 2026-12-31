@@ -26,7 +26,7 @@ PLAYER = player(
         frame("Edge", 0, 0, S, S, shape="rect", radius=0, fillType="none", strokeType="solid", stroke="#578c8c8c", strokeWidth=1),
         progress("Progress", 0, S - 16, S, 14, thickness=3, ends="square", edge="bottom", knob=False, color=INK, color2=INK, track="#00000000"),
 
-        words("Artist", M, 13, S - 2 * M, 18, "{artist}", 13, 500),
+        words("Artist", M, 13, S - 2 * M, 18, "{artist}", 13, 500, overflow="fit", minSize=13),
         words("Title", M, 33, S - 2 * M, 57, "{title}", 22, 600, overflow="fit", minSize=15, valign="top", lineHeight=.98),
         key("Previous", S / 2 - 62, 44, "previous", .5, style="plain", show="hover"),
         key("Play / pause", S / 2, 52, "playpause", .52, style="plain", show="hover"),

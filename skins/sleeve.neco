@@ -217,7 +217,8 @@
     "size": 13,
     "weight": "500",
     "color": "#ffd0bea6",
-    "overflow": "elide",
+    "overflow": "fit",
+    "minSize": 13,
     "text": "{artist}"
    },
    "fx": {},

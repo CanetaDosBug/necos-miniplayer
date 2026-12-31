@@ -24,6 +24,8 @@ PLAYER = player(
     "clock", "Flip clock", "A flip clock for the desk, with the song on the plate below the hour.", ["everyday"], W, H, [
         picture("Housing", 0, 0, W, H, "housing", fit="stretch"),
         digits("Hours", 82, "{hour}"),
+        text("AM or PM", 24, 19, 16, 14, "{ampm}", font="Libre Franklin", size=11, weight="600",
+             color="#fffaf9f2", overflow="shrink", transition="none"),
         digits("Minutes", 218, "{minute}"),
         picture("Hinges", 0, 0, W, H, "hinges", fit="stretch"),
         plate(False), plate(True),

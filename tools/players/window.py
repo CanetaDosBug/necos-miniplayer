@@ -15,7 +15,7 @@ def key(name, x, action, src=None, y=163, **p):
 PLAYER = player(
     "window", "Window", "A desktop program from 1995, with push buttons and a trackbar for seeking.", ["screens"], W, H, [
         picture("Window", 0, 0, W, H, "window", fit="stretch", pixelated=True),
-        text("Caption", 8, 3, 280, 18, "{title}", font=MONO, size=11, weight="700", color="#ffffffff", overflow="elide", transition="none"),
+        text("Caption", 8, 3, 280, 18, "{player}", font=MONO, size=11, weight="700", color="#ffffffff", overflow="elide", transition="none"),
         key("Minimize", 288, "collapse", y=0),
         key("Close", 320, "hide", y=0),
         cover("Album cover", 11, 30, 96, 96, radius=0, placeholder="#ff000000", placeholderImage="asset:disc", click="playpause"),

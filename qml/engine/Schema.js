@@ -228,7 +228,7 @@ var types = {
         description: QT_TR_NOOP("Title, artist, time, clock… or any text of yours."),
         fields: [
             { k: "text", l: QT_TR_NOOP("Text"), g: "content", t: "text", d: "{title}",
-              hint: "{title} {artist} {album} {position} {duration} {remaining} {player} {status} {time} {hour} {minute} {weekday} {date} {volume} {sleep}" },
+              hint: "{title} {artist} {album} {position} {duration} {remaining} {player} {status} {time} {hour} {ampm} {minute} {weekday} {date} {volume} {sleep}" },
             { k: "font", l: QT_TR_NOOP("Font"), g: "typography", t: "font", d: "" },
             { k: "size", l: QT_TR_NOOP("Size"), g: "typography", t: "num", d: 16, min: 6, max: 160 },
             { k: "color", l: QT_TR_NOOP("Color"), g: "typography", t: "color", d: "#ffffffff" },
@@ -572,7 +572,8 @@ var animFields = [
 // the way in which it all happens (a sunset in the last third of the song).
 var followFields = [
     { k: "source", l: QT_TR_NOOP("Follows"), t: "enum", d: "none", opts: [
-        ["none", QT_TR_NOOP("Nothing")], ["position", QT_TR_NOOP("The song, from start to end")], ["volume", QT_TR_NOOP("Music app volume")],
+        ["none", QT_TR_NOOP("Nothing")], ["position", QT_TR_NOOP("The song, from start to end")],
+        ["playing", QT_TR_NOOP("Playing or paused")], ["volume", QT_TR_NOOP("Music app volume")],
         ["vu", QT_TR_NOOP("A VU meter's needle")], ["vuLeft", QT_TR_NOOP("A VU meter's needle, left side")],
         ["vuRight", QT_TR_NOOP("A VU meter's needle, right side")]] },
     { k: "x", l: QT_TR_NOOP("Moves right (px)"), t: "num", d: 0, min: -2000, max: 2000, when: function (f) { return f.source !== "none"; } },

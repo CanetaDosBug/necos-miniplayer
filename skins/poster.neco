@@ -150,16 +150,43 @@
    "props": {
     "size": 17,
     "weight": "700",
+    "overflow": "fit",
+    "minSize": 17,
     "font": "Libre Franklin",
     "color": "auto:dark",
     "transition": "none",
-    "overflow": "elide",
     "text": "{artist}"
    },
    "fx": {},
    "react": {},
    "anim": {},
-   "show": "always",
+   "show": "nothover",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist, mouse over",
+   "x": 16,
+   "y": 164,
+   "w": 230,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 17,
+    "weight": "700",
+    "overflow": "fit",
+    "minSize": 17,
+    "font": "Libre Franklin",
+    "color": "auto:dark",
+    "transition": "none",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
    "click": "none"
   },
   {
@@ -176,11 +203,11 @@
     "size": 14,
     "weight": "600",
     "tabular": true,
+    "overflow": "elide",
     "align": "right",
     "font": "Libre Franklin",
     "color": "auto:dark",
     "transition": "none",
-    "overflow": "elide",
     "text": "{position} / {duration}"
    },
    "fx": {},

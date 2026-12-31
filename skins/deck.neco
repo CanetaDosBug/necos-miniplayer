@@ -258,7 +258,8 @@
     "size": 13,
     "weight": "500",
     "color": "#ff45474b",
-    "overflow": "elide",
+    "overflow": "fit",
+    "minSize": 13,
     "outline": "raised",
     "outlineColor": "#73ffffff",
     "text": "{artist}"

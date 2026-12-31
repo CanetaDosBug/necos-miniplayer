@@ -27,7 +27,7 @@ def line(name, x, w, show, **p):
 PLAYER = player(
     "chat-noir", "Chat Noir", "The line under the cat gets longer as the song plays.", ["paper"], W, H, [
         picture("Poster", 0, 0, W, H, "poster"),
-        *lettered("Title", 74, 115, "{title}", RED, BLACK, size=60, minSize=19, valign="bottom"),
+        *lettered("Title", 66, 115, "{title}", RED, BLACK, size=60, minSize=19, valign="bottom"),
         line("Line", 104, 186, "nothover", knob=False),
         line("Line and handle", 99, 196, "hover", knob=True, knobColor=BLACK),   # (it leaves room for half a handle)
         text("With", LEFT, 193, WIDTH, 28, "avec", font="asset:letters", size=24, color=CREAM, show="nothover"),

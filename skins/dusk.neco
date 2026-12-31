@@ -246,6 +246,28 @@
    "name": "Artist",
    "x": 18,
    "y": 180,
+   "w": 348,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Departure Mono",
+    "size": 22,
+    "color": "#ffffbdac",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "nothover",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist, mouse over",
+   "x": 18,
+   "y": 180,
    "w": 230,
    "h": 30,
    "rotation": 0,
@@ -260,7 +282,7 @@
    "fx": {},
    "react": {},
    "anim": {},
-   "show": "always",
+   "show": "hover",
    "click": "none"
   },
   {

@@ -14,7 +14,12 @@ ElementBase {
     }
     // Tabular figures: on for clocks ({position}, {time}…) unless the player says otherwise.
     readonly property bool tabularDigits: Schema.tabularDigits({ tabular: p.tabular, text: raw("text") })
-    readonly property bool scrolling: overflowMode === "marquee" && label.implicitWidth > width
+    property bool hovered: false
+    // Only the hidden copy decides whether to scroll. The visible line no longer elides
+    // on hover, so testing its own truncation would keep switching the layout back.
+    readonly property bool reveal: hovered && moves && !!fitted && fitted.truncated
+    readonly property real naturalWidth: label.implicitWidth
+    readonly property bool scrolling: reveal || (overflowMode === "marquee" && naturalWidth > width)
     // "Wrap and shrink to fit": the size is worked out on a hidden copy of the whole text (see
     // `fitter`), so a title doesn't change size while it types itself in.
     readonly property bool fitting: overflowMode === "fit"
@@ -22,17 +27,17 @@ ElementBase {
     readonly property real fullSize: Math.max(1, Math.min(400, v("size")))
     readonly property real minSize: Math.max(1, Math.min(fullSize, v("minSize")))
     readonly property int renderType: label.renderType
-    readonly property real fontSize: label.font.pixelSize
+    readonly property real fontSize: label.fontInfo.pixelSize
     // How wide the text really is (lyrics light up exactly that much).
-    readonly property real textWidth: Math.min(label.contentWidth, scrolling ? label.implicitWidth : width)
+    readonly property real textWidth: Math.min(label.contentWidth, scrolling ? naturalWidth : width)
     // A scrolling title fades out where the box cuts it, instead of slicing a letter in half.
     readonly property real fadeSize: Math.min(12, width / 6)
     readonly property real fadeLeft: scrolling ? Math.min(fadeSize, Math.max(0, -label.x)) : 0
-    readonly property real fadeRight: scrolling ? Math.min(fadeSize, Math.max(0, label.x + label.implicitWidth - width)) : 0
+    readonly property real fadeRight: scrolling ? Math.min(fadeSize, Math.max(0, label.x + naturalWidth - width)) : 0
     // Keep a fraction, so resizing a frozen marquee can't strand it beyond the end.
     // An unset horizontal alignment lets Qt pick the leading edge from the text itself.
     property real scrollPosition: 0
-    readonly property real travelWidth: scrolling ? label.implicitWidth - width : 0
+    readonly property real travelWidth: scrolling ? Math.max(0, naturalWidth - width) : 0
     readonly property real offset: travelWidth * (label.horizontalAlignment === Text.AlignRight ? scrollPosition - 1 : -scrollPosition)
     // Monospaced, pixel and segment faces keep one letter per cell: no "fi" ligature in "lofi".
     readonly property bool fixedPitch: /mono|vt323|press start|dseg|pixel/i.test(String(label.font.family))
@@ -143,7 +148,7 @@ ElementBase {
 
     // Typing a text that wraps: the letters still to come take their room already (unseen), so a
     // word never jumps to the next row halfway through.
-    readonly property bool typingRows: moving && transition === "typewriter" && (overflowMode === "wrap" || fitting)
+    readonly property bool typingRows: moving && transition === "typewriter" && !reveal && (overflowMode === "wrap" || fitting)
     function escaped(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>"); }
     readonly property string typedRich: typingRows ? escaped(shownStr) + "<font color=\"#00000000\">" + escaped(str.slice(shownStr.length)) + "</font>" : ""
 
@@ -222,7 +227,7 @@ ElementBase {
         y: root.height
         width: root.scrolling ? implicitWidth : root.width
         height: root.height
-        text: root.typingRows ? root.typedRich : root.shownStr
+        text: root.typingRows ? root.typedRich : root.reveal ? root.shownStr.replace(/[\r\n]+/g, " ") : root.shownStr
         // Plain: a title with tags in it is shown as it is written, never read as markup (which
         // could even fetch a picture from the net).
         textFormat: root.typingRows ? Text.StyledText : Text.PlainText
@@ -235,7 +240,7 @@ ElementBase {
         // "" = the app font (bundled Adwaita Sans)
         font.family: root.fontIsAsset ? (fontLoader.status === FontLoader.Ready ? fontLoader.font.family : appFont.font.family)
                                       : (root.fontRef || appFont.font.family)
-        font.pixelSize: root.fitted ? root.fitted.fontInfo.pixelSize : root.fullSize
+        font.pixelSize: root.fitted && !root.reveal ? root.fitted.fontInfo.pixelSize : root.fullSize
         font.weight: Number(root.v("weight"))
         font.italic: root.v("italic")
         font.letterSpacing: root.v("spacing")
@@ -250,11 +255,11 @@ ElementBase {
             : root.v("align") === "right" ? Text.AlignRight : Text.AlignLeft
         // Rows that don't fit the box end in "…" (a text that shrinks to fit: only when even its
         // smallest size is too big).
-        elide: root.overflowMode === "elide" || root.overflowMode === "wrap" || (root.fitted && root.fitted.truncated) ? Text.ElideRight : Text.ElideNone
-        wrapMode: root.fitted ? root.fitted.wrapMode : root.overflowMode === "wrap" ? Text.WordWrap : Text.NoWrap
-        maximumLineCount: root.overflowMode === "wrap" || root.fitting ? 100 : 1
-        fontSizeMode: root.overflowMode === "shrink" ? Text.HorizontalFit : Text.FixedSize
-        minimumPixelSize: 6
+        elide: root.overflowMode === "elide" || root.overflowMode === "wrap" || (!root.reveal && root.fitted && root.fitted.truncated) ? Text.ElideRight : Text.ElideNone
+        wrapMode: root.fitted && !root.reveal ? root.fitted.wrapMode : root.overflowMode === "wrap" ? Text.WordWrap : Text.NoWrap
+        maximumLineCount: root.overflowMode === "wrap" || (root.fitting && !root.reveal) ? 100 : 1
+        fontSizeMode: root.reveal ? Text.VerticalFit : root.overflowMode === "shrink" ? Text.HorizontalFit : Text.FixedSize
+        minimumPixelSize: root.reveal ? 1 : 6
         lineHeight: root.v("lineHeight")
     }
     }

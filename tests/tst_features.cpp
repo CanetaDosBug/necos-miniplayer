@@ -699,6 +699,27 @@ private slots:
         QCOMPARE(m.listSkins().size(), before + 2);
         QVERIFY(m.exists(r.value("id").toString()));
 
+        // Both pass validation. Pretty-printing the second pushes it past the on-disk
+        // limit, so writing fails after the first file has already been created.
+        auto large = player("Too large");
+        QJsonArray padding;
+        for (int i = 0; i < 85000; ++i)
+            padding.append(0);
+        for (int i = 0; i < 125; ++i)
+            padding = QJsonArray{padding};
+        large["padding"] = padding;
+        QVERIFY(SkinManager::validate(large).isEmpty());
+        const auto files = QDir(m.skinsFolder()).entryList(QDir::Files);
+        const auto stars = m.favorites();
+        const auto failed = m.importSkin(writePack("partial.necopack", makeZip({
+            {"one.neco", a}, {"big.neco", QJsonDocument(large).toJson(QJsonDocument::Compact)}})));
+        QVERIFY(!failed.value("ok").toBool());
+        QVERIFY(m.saveError().contains("MiB"));
+        QCOMPARE(QDir(m.skinsFolder()).entryList(QDir::Files), files);
+        QCOMPARE(m.favorites(), stars);
+        QCOMPARE(changed.count(), 1);
+        QCOMPARE(starred.count(), 1);
+
         // Unsafe names, a broken player or garbage: nothing gets in.
         for (const char *evil : {"../evil.neco", "/etc/evil.neco", "C:\\evil.neco", "ok/../../evil.neco"}) {
             const auto bad = m.importSkin(writePack("evil.necopack", makeZip({{"fine.neco", a}, {evil, b}})));

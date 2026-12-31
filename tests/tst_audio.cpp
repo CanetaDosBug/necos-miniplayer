@@ -330,6 +330,54 @@ private slots:
         QTRY_VERIFY(frames.size() > 1);
     }
 
+    void blockedCapturesAreBoundedAndRestart()
+    {
+        struct Gate {
+            QSemaphore entered, resume;
+            std::atomic<int> blocked{0};
+        };
+        struct Device : FakeCapture {
+            std::shared_ptr<Gate> gate;
+            bool open(QString *) override { return true; }
+            bool read(std::vector<float> &out, int frames, const std::atomic<bool> &stop) override
+            {
+                ++gate->blocked;
+                gate->entered.release();
+                gate->resume.acquire();
+                --gate->blocked;
+                return FakeCapture::read(out, frames, stop);
+            }
+        };
+        auto gate = std::make_shared<Gate>();
+        AudioAnalyzer::setCaptureFactory([gate] {
+            auto device = std::make_unique<Device>();
+            device->gate = gate;
+            return device;
+        });
+        AudioAnalyzer a(nullptr);
+        auto reset = qScopeGuard([&] {
+            a.setActive(false);
+            gate->resume.release(20);
+            AudioAnalyzer::setCaptureFactory({});
+        });
+        a.setRetryInterval(40);
+        a.setActive(true);
+        QVERIFY(gate->entered.tryAcquire(1, 1000));
+        for (int i = 0; i < 10; ++i) {
+            a.setActive(false);
+            a.setActive(true);
+            gate->entered.tryAcquire(1, 60);
+            QVERIFY(gate->blocked <= 5);
+        }
+        QVERIFY(gate->blocked >= 2);
+        const int waiting = gate->blocked;
+        gate->resume.release(waiting);
+        QTRY_VERIFY_WITH_TIMEOUT(gate->entered.available() > 0, 2000);
+        QTRY_COMPARE_WITH_TIMEOUT(gate->blocked.load(), 1, 2000);
+        gate->resume.release();
+        QTRY_VERIFY_WITH_TIMEOUT(a.bass() > 0.1, 2000);
+    }
+
     void stopDoesNotWaitForTheDevice()
     {
         struct Stalled : FakeCapture {
