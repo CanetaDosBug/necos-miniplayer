@@ -34,7 +34,7 @@ ElementBase {
         }
     }
     readonly property string imageRef: on && raw("imageOn") ? raw("imageOn") : raw("image")
-    readonly property bool pressedImage: !!imageRef && !!raw("imageDown") && ma.pressed
+    readonly property bool pressedImage: !!imageRef && ma.pressed && down.status === Image.Ready
     // A picture of a whole button fills its box; with an icon size below 1 it sits inside, like an icon.
     readonly property bool wholeImage: style === "plain" && v("iconScale") === 1
     component Picture: AnimatedImage {
@@ -116,6 +116,7 @@ ElementBase {
             source: root.imageRef ? root.assetUrl(root.imageRef) : ""
         }
         Picture { // loaded beforehand: it shows the moment the button goes down
+            id: down
             visible: root.pressedImage
             source: root.imageRef ? root.assetUrl(root.raw("imageDown")) : ""
         }

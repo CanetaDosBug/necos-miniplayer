@@ -548,6 +548,199 @@ TestCase {
     }
 
     // Every volume look draws, in both orientations, opened and closed, without a warning.
+    // ---- pictures ----
+    // (flat ones, small enough to write here)
+    readonly property string redPicture: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEElEQVR42mO8w4AATAxEcQAs2ADkTbGz2AAAAABJRU5ErkJggg=="
+    readonly property string bluePicture: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFElEQVR42mNkYLjDAANMDEgANwcAKyAA5MPv50AAAAAASUVORK5CYII="
+    readonly property string stripes: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAAFklEQVR42mO8w4AAKgwIHhMDDkC6BACsUAHkIrV/aQAAAABJRU5ErkJggg==" // left half red, right half blue
+    readonly property var grays: ({ // how dark → a picture that dark
+        0.75: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFElEQVR42mN0cHBggAEmBiSAmwMAJoQAyE4nHRoAAAAASUVORK5CYII=",
+        0.5: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFElEQVR42mNsaGhggAEmBiSAmwMATAQBiHvQRdYAAAAASUVORK5CYII=",
+        0.25: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFElEQVR42mPcv38/AwwwMSAB3BwAcO4CRRFNGMwAAAAASUVORK5CYII="
+    })
+    function needsShaders() {
+        if (tc.GraphicsInfo.api === GraphicsInfo.Software)
+            skip("needs a GPU renderer (set QT_QUICK_BACKEND=rhi)");
+    }
+    function show(el, assets) {
+        const skin = skinWith(el);
+        skin.assets = assets;
+        skin.window = { songChange: "none" }; // (its ripple would be in the picture)
+        const r = createTemporaryObject(rendererComp, tc, { skin: skin, forceDemo: true });
+        wait(200);
+        return r;
+    }
+    // Calls f(pixel) for the pixels of an element, but the outermost.
+    function eachPixel(r, el, f) {
+        const img = grabImage(tc), k = img.width / tc.width;
+        for (let y = Math.ceil((el.y + 2) * k); y < (el.y + el.h - 2) * k; ++y)
+            for (let x = Math.ceil((el.x + 2) * k); x < (el.x + el.w - 2) * k; ++x)
+                f(img.pixel(x, y));
+    }
+
+    // Printed in ink on paper, a gray comes out with as much ink as it is dark.
+    function test_printedGraysKeepTheirDarkness_data() {
+        const rows = [];
+        for (const look of ["halftone", "dither"])
+            for (const dark of [0.25, 0.5, 0.75])
+                rows.push({ tag: look + " " + dark, look: look, dark: dark });
+        return rows;
+    }
+    function test_printedGraysKeepTheirDarkness(data) {
+        needsShaders();
+        const el = { type: "sticker", x: 0, y: 0, w: 80, h: 80, props: { src: "asset:g", fit: "stretch", look: data.look, cell: 4, contrast: 1,
+                                                                         ink: "#ff000000", paper: "#ffffffff" } };
+        const r = show(el, { g: grays[data.dark] });
+        let ink = 0, n = 0;
+        eachPixel(r, el, c => { ink += 1 - c.g; ++n; });
+        fuzzyCompare(ink / n, data.dark, 0.05);
+    }
+
+    function test_everyLookPrints_data() {
+        return ["mono", "duotone", "halftone", "lines", "dither", "pixels", "mosaic"].map(l => ({ tag: l, look: l }));
+    }
+    function test_everyLookPrints(data) {
+        needsShaders();
+        failOnWarning(/.*/);
+        const props = { look: data.look, ink: "#ff800000", paper: "#ffffff00", cell: 5 };
+        const el = { type: "sticker", x: 0, y: 0, w: 80, h: 60, props: Object.assign({ src: "asset:p", fit: "stretch" }, props) };
+        // The same picture as an image and as the cover of a song without one.
+        const cover = { type: "cover", x: 0, y: 0, w: 80, h: 60, props: Object.assign({ shape: "rect", radius: 0, placeholderImage: "asset:p" }, props) };
+        const inks = { duotone: true, halftone: true, lines: true, dither: true };
+        for (const e of [el, cover]) {
+            const r = show(e, { p: stripes });
+            r.now.demoSays = { art: "" };
+            wait(50);
+            let wrong = 0, n = 0;
+            eachPixel(r, e, c => {
+                ++n;
+                // Greys have no color; inks and paper here have no blue; teletext has only pure colors.
+                const bad = data.look === "mono" ? Math.abs(c.r - c.b) > 0.02 || Math.abs(c.r - c.g) > 0.02 : inks[data.look] ? c.b > 0.02
+                    : data.look === "mosaic" ? [c.r, c.g, c.b].some(v => v > 0.02 && v < 0.98) : c.g > 0.02;
+                if (bad) ++wrong;
+            });
+            // (where two blocks meet a pixel may hold some of both)
+            verify(wrong <= (data.look === "mosaic" || data.look === "pixels" ? n * 0.05 : 0), e.type + ": " + wrong + " of " + n);
+            r.destroy();
+        }
+    }
+
+    // Tiles with a height of their own slide while the music plays, keep their place when it
+    // stops and always fill the element.
+    function test_tilesSlide() {
+        const el = { type: "sticker", x: 0, y: 0, w: 90, h: 40, props: { src: "asset:t", fit: "tile", tileHeight: 20, pixelated: true, scrollX: -80, scrollY: 30 } };
+        const r = show(el, { t: stripes }), s = r.hostAt(0).content;
+        compare(s.tileK, 5);
+        tryVerify(() => s.slideX > 0 && s.slideY > 0, 2000);
+        for (let i = 0; i < 5; ++i) {
+            const from = s.slideX;
+            tryVerify(() => s.slideX !== from, 1000);
+            fuzzyCompare(s.stripX / 5, Math.round(s.stripX / 5), 1e-6); // by whole pixels of its own
+            verify(s.stripX <= 0 && s.stripX >= -40 && s.stripY <= 0 && s.stripY >= -20);
+            let holes = 0;
+            eachPixel(r, el, c => { if (c.a < 0.99) ++holes; });
+            compare(holes, 0);
+        }
+        r.now.demoPlaying = false;
+        const kept = [s.slideX, s.slideY];
+        wait(150);
+        compare([s.slideX, s.slideY], kept);
+        r.now.demoPlaying = true;
+        tryVerify(() => s.slideX !== kept[0], 1000);
+        r.reduceMotion = true;
+        const still = s.slideX;
+        wait(150);
+        compare(s.slideX, still);
+    }
+
+    // Tiles as they always were: at their own size, from the middle.
+    function test_plainTilesStay() {
+        const s = show({ type: "sticker", x: 0, y: 0, w: 90, h: 40, props: { src: "asset:t", fit: "tile" } }, { t: stripes }).hostAt(0).content;
+        verify(!s.strip);
+        compare(s.picture.width, 90);
+        compare(s.picture.x, 0);
+        compare(s.picture.horizontalAlignment, Image.AlignHCenter);
+    }
+
+    // A button made of pictures: one for each state, over its whole box, and one for pressed.
+    function test_pictureButton() {
+        const el = { type: "button", x: 10, y: 10, w: 80, h: 30, props: { action: "playpause", style: "plain", iconScale: 1, press: "none", hover: "none",
+                     image: "asset:red", imageOn: "asset:red", imageDown: "asset:blue" } };
+        const r = show(el, { red: redPicture, blue: bluePicture });
+        const all = (want) => {
+            let wrong = 0;
+            eachPixel(r, el, c => { if ((want === "red" ? c.r : c.b) < 0.7) ++wrong; });
+            return wrong === 0;
+        };
+        mouseMove(tc, 300, 300);
+        verify(all("red"));
+        mousePress(r, 12, 12); // (its corner counts too)
+        tryVerify(() => all("blue"), 1000, "pressed");
+        const playing = r.now.playing;
+        mouseRelease(r, 12, 12);
+        tryVerify(() => all("red"), 1000, "let go");
+        compare(r.now.playing, !playing);
+    }
+
+    // A pressed picture that isn't there leaves the button as it was.
+    function test_missingPressedPicture() {
+        const el = { type: "button", x: 10, y: 10, w: 30, h: 30, props: { style: "plain", iconScale: 1, press: "none", image: "asset:red", imageDown: "asset:gone" } };
+        const r = show(el, { red: redPicture });
+        mousePress(r, 25, 25);
+        verify(!r.hostAt(0).content.pressedImage);
+        mouseRelease(r, 25, 25);
+    }
+
+    // A knob made of a picture turns from 7:30 to 4:30, like the drawn one.
+    function test_pictureKnob() {
+        const r = show({ type: "volume", x: 0, y: 0, w: 60, h: 60, props: { style: "knob", image: "asset:red" } }, { red: redPicture });
+        const find = (i) => i.source !== undefined && String(i.source).endsWith(".png") && i.visible ? i : i.children.map(find).find(c => !!c);
+        const knob = find(r.hostAt(0).content);
+        verify(knob);
+        for (const [volume, angle] of [[0, -135], [0.5, 0], [1, 135]]) {
+            r.now.demoVolume = volume; // (the volume shown; the real one is left alone)
+            tryCompare(knob, "rotation", angle, 1000);
+        }
+    }
+
+    // The clock in pieces, written the way {time} is in each language.
+    function test_clockPieces() {
+        const r = createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 0, y: 0, w: 80, h: 20, props: { text: "{hour}" } }), active: false });
+        const n = r.now, before = Lang.language;
+        n.clock = new Date(2026, 11, 31, 14, 5);
+        Lang.language = "en";
+        compare(n.format("{hour}|{minute}|{weekday}"), "2|05|Thursday");
+        n.clock = new Date(2026, 11, 31, 0, 30);
+        compare(n.format("{hour}:{minute}"), "12:30");
+        Lang.language = "pt_BR";
+        compare(n.format("{hour}:{minute}"), n.format("{time}"));
+        compare(n.format("{weekday}"), "quinta-feira");
+        Lang.language = before;
+    }
+
+    // --render: the same player in any moment.
+    Component { id: renderComp; RenderHost {} }
+    function test_renderStates() {
+        const skin = skinWith({ type: "text", x: 0, y: 0, w: 80, h: 20, show: "hover", props: { text: "{title}" } });
+        const h = createTemporaryObject(renderComp, null, { skinJson: JSON.stringify(skin), song: { title: "A", artist: "B", album: "", art: "" },
+                                                            at: 0.5, volume: 0.25, paused: true, hover: true });
+        const n = h.player.now;
+        compare([n.title, n.artist, n.album, n.artUrl], ["A", "B", "", ""]);
+        verify(!n.playing);
+        compare(n.position, n.length / 2);
+        compare(n.positionNow(), n.length / 2);
+        compare([n.volume, n.appVolume, n.muted], [0.25, 0.25, false]);
+        verify(h.player.hostAt(0).shownNow);
+        const plain = createTemporaryObject(renderComp, null, { skinJson: JSON.stringify(skin) });
+        verify(plain.player.now.playing);
+        verify(plain.player.now.title.length > 0);
+        verify(!plain.player.hostAt(0).shownNow);
+        // The end of the song is its end, not its beginning again.
+        const end = createTemporaryObject(renderComp, null, { skinJson: JSON.stringify(skin), at: 1 });
+        wait(600);
+        compare(end.player.now.position, end.player.now.length);
+    }
+
     function test_everyVolumeLookRuns_data() {
         const rows = [];
         for (const look of ["pill", "bubble", "slider", "knob", "bars"])

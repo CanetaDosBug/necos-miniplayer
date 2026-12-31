@@ -349,6 +349,16 @@ if(NECO_BUILD_TESTS)
             "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=rhi;QSG_RHI_BACKEND=opengl;QSG_RENDER_LOOP=basic;QT_FORCE_STDERR_LOGGING=1;NECO_NO_WEB=1")
     endif()
 
+    # --render, the way the pictures of the docs are made: two players in one go, in a moment of our own.
+    if(NOT WIN32)
+        set(_out ${CMAKE_CURRENT_BINARY_DIR}/render-test)
+        add_test(NAME render COMMAND ${NECO_TEST_LAUNCHER} $<TARGET_FILE:necos-miniplayer>
+            --render ${CMAKE_CURRENT_SOURCE_DIR}/skins/polaroid.neco --render ${CMAKE_CURRENT_SOURCE_DIR}/skins/lyrics-card.neco
+            --out ${_out}/ --scale 1 --song "Title|Artist|Album" --no-art --paused --hover --at 0.5 --volume 0.3)
+        set_tests_properties(render PROPERTIES PASS_REGULAR_EXPRESSION "Saved: .*polaroid.png.*Saved: .*lyrics-card.png" ENVIRONMENT
+            "QT_QPA_PLATFORM=offscreen;NECO_NO_WEB=1;XDG_CONFIG_HOME=${_out}/config;XDG_DATA_HOME=${_out}/data;XDG_CACHE_HOME=${_out}/cache")
+    endif()
+
     # These write to (and empty) the same test data folder: one at a time.
     foreach(_t IN ITEMS skins liked features fuzz bridge media qml)
         if(TEST ${_t})

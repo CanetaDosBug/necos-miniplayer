@@ -30,6 +30,12 @@ struct FakeCapture : AudioCapture
         return !stop;
     }
     QString sourceName() const override { return QStringLiteral("fake"); }
+    static inline std::atomic<bool> stereo{false}; // the left side twice as loud as the right one
+    bool sides(float *left, float *right) const override
+    {
+        *left = 0.4f, *right = 0.2f;
+        return stereo;
+    }
     long m_t = 0;
 };
 
@@ -94,6 +100,73 @@ private slots:
         const auto high = AudioDsp::analyze(sine(6000, 0.6), 0, 1.0);
         QVERIFY(high.treble > high.bass + 0.3f);
         QVERIFY(high.bassEnergy < low.bassEnergy / 100);
+    }
+
+    // A VU needle is 99 % of the way in 0.3 s, goes 1 to 1.5 % too far, and falls as it rose.
+    void vuNeedleMovesLikeOne()
+    {
+        for (int fps : {30, 60, 120}) {
+            const double dt = 1.0 / fps;
+            VuNeedle n;
+            double there = 0, top = 0;
+            for (double t = dt; t < 2; t += dt) {
+                top = std::max(top, n.step(0.7, dt));
+                if (there == 0 && n.place() >= 0.99 * 0.7)
+                    there = t;
+            }
+            QVERIFY2(there > 0.26 && there < 0.35, qPrintable(QString("%1 s at %2 fps").arg(there).arg(fps)));
+            QVERIFY2(top > 1.009 * 0.7 && top < 1.016 * 0.7, qPrintable(QString::number(top / 0.7)));
+            QVERIFY(qAbs(n.place() - 0.7) < 0.001);
+            double down = 0;
+            for (double t = dt; down == 0; t += dt)
+                if (n.step(0, dt) <= 0.01 * 0.7)
+                    down = t;
+            QVERIFY2(down > 0.26 && down < 0.35, qPrintable(QString("%1 s down").arg(down)));
+            for (int i = 0; i < fps; ++i)
+                QVERIFY(n.step(9, dt) <= 1.0); // the pin at the end
+        }
+    }
+
+    // The scale is a real one (even in amplitude) and finds 0 VU in the music itself.
+    void vuScaleFindsZero()
+    {
+        for (double loud : {0.3, 0.01}) { // (a loud system and a quiet one)
+            VuScale s;
+            for (int i = 0; i < 60 * 60; ++i)
+                s.follow(loud, 1 / 60.0);
+            QVERIFY(qAbs(s.place(loud) - 0.707) < 0.02);
+            QVERIFY(qAbs(s.place(loud * 0.3162) - 0.2236) < 0.01); // -10 VU
+            QVERIFY(qAbs(s.place(loud * 0.1) - 0.0707) < 0.01);    // -20 VU
+            QCOMPARE(s.place(loud * 2), 1.0);                      // +6: past the end of the scale
+            for (int i = 0; i < 6000; ++i)
+                s.follow(0, 1 / 60.0); // silence says nothing about how loud the music is
+            QVERIFY(qAbs(s.place(loud) - 0.707) < 0.02);
+            for (int i = 0; i < 60 * 60; ++i)
+                s.follow(loud / 2, 1 / 60.0); // a quieter song: a minute later it fills the scale too
+            QVERIFY(s.place(loud / 2) > 0.65);
+        }
+        VuScale nothing;
+        nothing.follow(0.0004, 1); // the noise of a sound card isn't music
+        QVERIFY(nothing.place(0.0004) < 0.08);
+    }
+
+    void vuHasTwoSides()
+    {
+        FakeCapture::failing = false;
+        AudioAnalyzer::setCaptureFactory([] { return std::make_unique<FakeCapture>(); });
+        AudioAnalyzer a(nullptr);
+        a.setActive(true);
+        QTRY_VERIFY_WITH_TIMEOUT(a.vu() > 0.5, 3000);
+        QVERIFY(qAbs(a.vuLeft() - a.vuRight()) < 1e-6); // one channel: both needles together
+        FakeCapture::stereo = true;
+        QTRY_VERIFY_WITH_TIMEOUT(a.vuLeft() > 1.9 * a.vuRight() && a.vuLeft() > 0.5, 3000);
+        QVERIFY(a.vu() < a.vuLeft() && a.vu() > a.vuRight());
+        a.setActive(false);
+        QTRY_COMPARE_WITH_TIMEOUT(a.vuLeft(), 0.0, 3000);
+        QCOMPARE(a.vuRight(), 0.0);
+        FakeCapture::stereo = false;
+        FakeCapture::failing = true;
+        AudioAnalyzer::setCaptureFactory({});
     }
 
     void silenceIsZero()

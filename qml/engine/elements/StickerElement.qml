@@ -30,23 +30,23 @@ ElementBase {
     readonly property Item picture: isSvg ? drawing : anim
     readonly property real tileK: strip && v("tileHeight") > 0 && picture.implicitHeight > 0 ? v("tileHeight") / picture.implicitHeight : 1
     readonly property bool sliding: moves && (v("scrollWhen") === "always" || (!!now && now.playing))
-    // How far it has slid, in tiles: after a whole one it looks the same again. Pausing keeps the
-    // place. Pixel art moves by whole pixels of its own.
-    component Slide: NumberAnimation {
-        property real speed: 0   // px per second
-        property real length: 0  // px of a tile
-        from: speed > 0 ? 0 : 1
-        to: speed > 0 ? 1 : 0
-        duration: Math.max(16, length / Math.max(0.01, Math.abs(speed)) * 1000)
-        loops: Animation.Infinite
-        running: root.strip && speed !== 0 && length > 0
-        paused: running && !root.sliding
-    }
+    // How far it has slid, in tiles: after a whole one it looks the same again. Pausing keeps the place.
     property real slideX: 0
     property real slideY: 0
-    Slide on slideX { speed: root.v("scrollX"); length: root.picture.implicitWidth * root.tileK }
-    Slide on slideY { speed: root.v("scrollY"); length: root.picture.implicitHeight * root.tileK }
-    function slid(part, size) { return ((pixelated ? Math.round(part * size) : part * size) - size) * tileK; }
+    FrameAnimation {
+        running: root.strip && root.sliding && (root.v("scrollX") !== 0 || root.v("scrollY") !== 0)
+        onTriggered: {
+            const step = Math.min(0.1, frameTime) / root.tileK;
+            const x = root.slideX + root.v("scrollX") * step / Math.max(1, root.picture.implicitWidth);
+            const y = root.slideY + root.v("scrollY") * step / Math.max(1, root.picture.implicitHeight);
+            root.slideX = x - Math.floor(x);
+            root.slideY = y - Math.floor(y);
+        }
+    }
+    // Pixel art moves by whole pixels of its own, the rest by quarters of a pixel of the screen
+    // (smaller steps can't be seen, and drawing them would cost a slow cloud 60 pictures a second).
+    readonly property real slideStep: pixelated ? 1 : 0.25 / (tileK * texScale)
+    function slid(part, size) { return (Math.round(part * size / slideStep) * slideStep - size) * tileK; }
     readonly property real stripX: strip ? slid(slideX, picture.implicitWidth) : 0
     readonly property real stripY: strip ? slid(slideY, picture.implicitHeight) : 0
 
@@ -127,7 +127,7 @@ ElementBase {
                 playing: root.animating && frameCount > 1
                 speed: root.v("gifSpeed") * (root.v("gifBeat") ? 0.45 + Audio.level * 1.8 : 1)
                 smooth: !root.pixelated
-                mipmap: !root.pixelated && (root.fit !== "tile" || root.tileK * root.texScale < 0.9)
+                mipmap: !root.pixelated && (root.fit !== "tile" || root.strip)
                 cache: true
             }
             Image {

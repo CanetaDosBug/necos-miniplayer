@@ -32,7 +32,8 @@ Settings), or run `necos-miniplayer --toggle`. A click on the bubble expands it 
 | `--screen DP-1` | Move the player to a monitor |
 | `--editor`, `--gallery` | Open the editor or the gallery |
 | `--diagnose` | Print what the app sees: monitors, music apps, audio capture |
-| `--render file.neco --out file.png` | Render a player to an image (thumbnails, docs) |
+| `--render file.neco --out file.png` | Render a player to an image (thumbnails, docs). Repeat `--render` and give a folder to `--out` for one image each |
+| `--render` with `--song "Title\|Artist\|Album"`, `--art file`, `--no-art`, `--paused`, `--hover`, `--at 0.5`, `--volume 0.3` | The same player with another song, in another moment (`--at`: how far along the song is, from 0 to 1) |
 | `file.neco`, `pack.necopack` | Import a player, or every player in a template pack |
 
 ## Music sources
@@ -178,14 +179,14 @@ player is made of layers, and there are 13 kinds of element:
 |---|---|
 | **Shape** | 17 ready-made shapes (rectangle with **each corner rounded on its own**, squircle, cloud, scallop, sci-fi HUD, pixel art, ticket, speech bubble, heart, star…), a **shape that morphs on the beat** (floral, geometric, bubbly…), a blob that **dances with the music**, **any SVG path**, or a shape cut out by an image. Solid, linear, radial or **spinning conic** fills, images, the **blurred album art**. Solid, gradient or **spinning neon** borders, dashed, dotted or marching, with adjustable dash lengths. **Glass and depth**: a glossy sheen, 3D edges (soft or classic, raised or sunken), inner glow. **Frosted glass** on KDE. |
 | **Album art** | Rectangle (any corner rounding) or circle, with a glassy sheen if you like; spins like vinyl, with a hole of any size and color; 9 transitions to the next cover (crossfade, slide, push, flip, spin, blur…); your own image when there is no art |
-| **Text** | `{title}` `{artist}` `{album}` `{position}` `{duration}` `{remaining}` `{player}` `{status}` `{time}` `{date}` `{volume}`, any font (14 are bundled, and you can embed your own), marquee, wrap, line height, outline; fades, slides or zooms to the next song |
+| **Text** | `{title}` `{artist}` `{album}` `{position}` `{duration}` `{remaining}` `{player}` `{status}` `{time}` `{date}` `{volume}`, the clock in pieces (`{hour}` `{minute}` `{weekday}`), any font (14 are bundled, and you can embed your own), marquee, wrap, line height, outline; fades, slides or zooms to the next song |
 | **Lyrics** | The song's synced lyrics, **scrolling** with as many lines before and after the one being sung as you like (or just that line, with the text transitions); words that **light up as they are sung**, letter by letter, in a color of their own or with a **highlighter mark**; dots during long breaks; any font |
 | **Progress bar** | Bar, line, neon, **animated wave**, **ring**, dots, pixel blocks; song time, **the music app's volume** or the system volume; knob of any size |
-| **Button** | Play/pause, previous/next, ±10 s, shuffle, repeat, volume, mute, **like**, **sleep timer**, open the music app, shrink to bubble, hide, open the menu… with a built-in icon **or your own image/GIF**; plain, circle, rounded, outline or a **glossy glass orb**; squish, bounce, pop, spin or jelly when pressed |
-| **Volume control** | A button that grows into a slider, a button with a pop-up slider card, a slider that is always there, a **rotary knob** or a row of **rising bars**; controls only the music app (or the whole system) |
+| **Button** | Play/pause, previous/next, ±10 s, shuffle, repeat, volume, mute, **like**, **sleep timer**, open the music app, shrink to bubble, hide, open the menu… with a built-in icon **or your own images** (one more while it is on, another while it is pressed); plain, circle, rounded, outline or a **glossy glass orb**; squish, bounce, pop, spin or jelly when pressed |
+| **Volume control** | A button that grows into a slider, a button with a pop-up slider card, a slider that is always there, a **rotary knob** (drawn, or a picture of one that turns) or a row of **rising bars**; controls only the music app (or the whole system) |
 | **Sound visualizer** | Bars, mirrored, wave, rays, pulsing ring, LEDs, oscilloscope, rainbow |
 | **Bass orb** | The ball that pulses with the bass and **sends out a wave on every beat** |
-| **Image or GIF** | PNG, **animated GIF**, WebP, SVG; crisp pixel art; 9-slice frames; tiles; **remove a background color**; hue shifts on the beat; GIFs that only move while music plays or **speed up with the sound**; built-in stickers like the **kitty that wags its tail** |
+| **Image or GIF** | PNG, **animated GIF**, WebP, SVG; crisp pixel art; 9-slice frames; tiles, which can **slide along** like clouds or a road; **remove a background color**; hue shifts on the beat; GIFs that only move while music plays or **speed up with the sound**; built-in stickers like the **kitty that wags its tail** |
 | **Particles** | Sparkles, snow, bubbles, hearts, notes, stars, paws or **your own image**, bursting on the beats |
 | **Lava** | Soft blobs that drift, swell with the music and melt into each other, like a lava lamp |
 | **HTML and CSS** | **Paste HTML + CSS from sites like uiverse.io**: conic gradients, keyframes, filters, pseudo-elements… |
@@ -195,6 +196,18 @@ heartbeat, breathe, blink), **reactions to the sound** (grow, jump, turn, flash 
 bass, mids, treble, volume or beats), when it shows up (always, only while playing, only while
 paused, **only on hover**), what a click does, glow/shadow, and how it follows the player when
 it is resized (stay left/right/centered, stretch or scale, hide when too small).
+
+**Follows the song** makes an element move, turn, grow or fade little by little instead of dancing.
+Put it where it starts, say how far it goes, and it gets there when the song ends (or when the
+volume is all the way up). That is how a cassette winds its tape, how a needle crosses the dial of a
+tuner and how a knob made of a picture turns. *From* and *until* keep it to a part of the song, like a
+sunset in the last third. It can also be the needle of a **VU meter**, for both sides or one of them:
+0 VU is at 0.7 of the way, and it moves as lazily as a real one. An animation that only moves while
+music plays stops where it is; a spin slows down and picks up speed like a record.
+
+**Printed as** turns the album art or an image into newspaper dots, an engraving, two inks, a 1-bit
+screen, big pixels or teletext, in the ink and on the paper you pick (see-through paper shows what is
+behind it).
 
 Colors can follow the song: `auto:main`, `auto:second`, `auto:dark`, `auto:light` and
 `auto:text` are picked from the album art, with smooth transitions. Or keep your colors and turn

@@ -11,6 +11,6 @@ QtObject {
     Behavior on speed { NumberAnimation { duration: 700; easing.type: Easing.InOutSine } }
     property FrameAnimation clock: FrameAnimation {
         running: motor.on || motor.speed > 0
-        onTriggered: motor.angle = (motor.angle + 360 * motor.speed * frameTime / Math.max(0.05, motor.turnSeconds)) % 360
+        onTriggered: motor.angle = (motor.angle + 360 * motor.speed * Math.min(0.1, frameTime) / Math.max(0.05, motor.turnSeconds)) % 360
     }
 }

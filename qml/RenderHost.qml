@@ -18,6 +18,7 @@ Window {
     property real volume: -1
     property bool paused: false
     property bool hover: false
+    property alias player: renderer
     Component.onCompleted: {
         const now = renderer.now;
         now.demoSays = song;

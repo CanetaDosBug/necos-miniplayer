@@ -176,10 +176,24 @@ visualizador de som, orbe do grave,
 imagem ou GIF, partículas, **lava** e **HTML e CSS** (cole componentes do
 uiverse.io). Em **qualquer** elemento: animações, reação ao som, quando aparece (inclusive **só
 com o mouse em cima**), o que o clique faz, brilho/sombra e como ele acompanha o player quando
-é redimensionado. As cores podem acompanhar a música (`auto:main`, `auto:dark`…), ou você
+é redimensionado. O texto também mostra o relógio em pedaços (`{hour}`, `{minute}`, `{weekday}`), o
+botão aceita uma imagem pra cada estado (parado, ligado, apertado) e a imagem repetida pode
+**deslizar**, como nuvens ou uma estrada. As cores podem acompanhar a música (`auto:main`, `auto:dark`…), ou você
 mantém as suas e liga **Tingir com as cores do álbum** (clique num espaço vazio do palco → Na
 tela): a paleta inteira puxa pra cor da capa, mantendo os tons claros e escuros, e o cinza
 continua cinza.
+
+**Acompanha a música** faz um elemento andar, girar, crescer ou sumir aos poucos, em vez de dançar.
+Ponha ele onde começa, diga até onde vai, e ele chega lá quando a música acaba (ou com o volume no
+máximo). É assim que uma fita cassete enrola, que o ponteiro atravessa o mostrador de um rádio e que
+um botão feito de imagem gira. *A partir* e *até* deixam isso só num trecho da música, como um
+pôr do sol no último terço. Ele também pode ser o ponteiro de um **VU**, dos dois lados ou de um só:
+o 0 VU fica em 0,7 do caminho, e ele se mexe com a calma de um de verdade. Uma animação que só se
+mexe com a música para onde está; um giro perde e ganha velocidade como um disco.
+
+**Impressa como** transforma a capa ou uma imagem em pontinhos de jornal, gravura, duas tintas, tela
+de 1 bit, pixels grandes ou teletexto, com a tinta e o papel que você escolher (o papel transparente
+mostra o que está atrás).
 
 ![Adicionando um elemento](pt-BR/add-element.png)
 
