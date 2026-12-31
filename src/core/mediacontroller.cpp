@@ -544,7 +544,7 @@ void MediaController::chooseActive()
 
 MediaController::Palette MediaController::defaultPalette()
 {
-    return {QColor(0xff8fc7), QColor(0xb07cff), QColor(0x1d1a2b), QColor(0xfff0f8), QColor(0x15131b)};
+    return {QColor(0x8fa1b0), QColor(0x5f7182), QColor(0x1f262c), QColor(0xe4eaee), QColor(0x15131b)}; // no cover: a quiet slate
 }
 
 MediaController::Palette MediaController::paletteFromImage(const QImage &source)
