@@ -8,7 +8,7 @@ TITLE = dict(font="League Gothic", size=38, color="#ff14161a", transition="none"
 ARTIST = dict(font="Libre Franklin", size=18, weight="600", color=WHITE, transition="none", pin=WIDE)
 
 PLAYER = player(
-    "lower-third", "Lower third", "A broadcast caption puts the artist on a strip in the album's color.", ["stream"], W, H, [
+    "lower-third", "Lower third", "The caption television puts under a guest, with the artist on a strip in the album's color.", ["stream"], W, H, [
         frame("Headline", H, 0, W - H, 50, fill="#fff7f7f5", **STRIP),
         frame("Artist strip", H, 50, W - H, 34, fill="auto:main", **STRIP),
         frame("Shade", H, 50, W - H, 34, fill="#90000000", **STRIP),

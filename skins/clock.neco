@@ -4,7 +4,7 @@
  "meta": {
   "name": "Flip clock",
   "author": "Neco's Miniplayer",
-  "description": "A desk clock flips the hours and minutes above the song.",
+  "description": "A flip clock for the desk, with the song on the plate below the hour.",
   "tags": [
    "everyday"
   ],

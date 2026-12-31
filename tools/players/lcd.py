@@ -14,7 +14,7 @@ def key(name, x, w, action):
 
 
 PLAYER = player(
-    "lcd", "LCD", "The cover and track time share a pocket organiser's reflective display.", ["screens"], W, H, [
+    "lcd", "LCD", "The cover and the time on the gray-green glass of a pocket organizer from the nineties.", ["screens"], W, H, [
         picture("Case and glass", 0, 0, W, H, "case", fit="stretch"),
         cover("Cover", 19, 19, 76, 76, radius=0, placeholder="#ffffffff", placeholderImage="asset:disc", look="dither",
               cell=1, ink=INK, paper="#00000000", contrast=1.25, transition="none", fx=SHADOW),

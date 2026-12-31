@@ -4,7 +4,7 @@
  "meta": {
   "name": "Window",
   "author": "Neco's Miniplayer",
-  "description": "A desktop window with push buttons and a trackbar for seeking.",
+  "description": "A desktop program from 1995, with push buttons and a trackbar for seeking.",
   "tags": [
    "screens"
   ],
@@ -93,7 +93,7 @@
   },
   {
    "type": "button",
-   "name": "Minimise",
+   "name": "Minimize",
    "x": 288,
    "y": 0,
    "w": 32,

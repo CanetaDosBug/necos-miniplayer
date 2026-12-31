@@ -21,7 +21,7 @@ def plate(over):
 
 
 PLAYER = player(
-    "clock", "Flip clock", "A desk clock flips the hours and minutes above the song.", ["everyday"], W, H, [
+    "clock", "Flip clock", "A flip clock for the desk, with the song on the plate below the hour.", ["everyday"], W, H, [
         picture("Housing", 0, 0, W, H, "housing", fit="stretch"),
         digits("Hours", 82, "{hour}"),
         digits("Minutes", 218, "{minute}"),

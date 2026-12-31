@@ -38,7 +38,7 @@ def number(name, x, w, what, **p):
 
 PLAYER = player(
     "spine", "Spine", "The spine of the album on a shelf, in the color of its cover, worn at the edges.",
-    ["everyday", "slim"], W, H, [
+    ["everyday"], W, H, [
         frame("Printed board", 0, 0, W, H, shape="mask", maskImage="asset:shape", fillType="solid", fill="auto:main", strokeType="none"),
         picture("Grain and light", 0, 0, W, H, "board", fit="stretch"),
         block("Rule under the artist", 0, HEAD - .5, LINE, 1, FAINT), block("Rule over the length", 0, FOOT - .5, LINE, 1, FAINT),
