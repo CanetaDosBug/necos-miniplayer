@@ -45,8 +45,8 @@ var builtinImages = [
 ];
 
 // Fonts bundled with the app (they look the same on every computer).
-var bundledFonts = ["Adwaita Sans", "Adwaita Mono", "Fantasque Sans Mono", "Noto Serif", "Selawik", "DSEG7 Classic", "VT323", "Comic Neue",
-                    "Fredoka", "Pacifico", "Quicksand", "Manrope", "Orbitron", "Press Start 2P"];
+var bundledFonts = ["Libre Franklin", "Adwaita Sans", "Manrope", "Selawik", "League Gothic", "Libre Caslon Text", "Noto Serif Display",
+                    "Chomsky", "Comic Neue", "Adwaita Mono", "Courier Prime", "Departure Mono", "Bedstead", "VT323", "DSEG7 Classic"];
 
 function shapeUses(p, list) { return isOneOf(p.shape, list); }
 
