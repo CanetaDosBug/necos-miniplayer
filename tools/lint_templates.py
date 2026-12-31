@@ -88,7 +88,7 @@ def picture_size(uri):
         from PIL import Image
     except ImportError:
         return None
-    if "svg" in uri[:30]:
+    if not uri.startswith("data:image") or "svg" in uri[:30]:
         return None
     return Image.open(io.BytesIO(base64.b64decode(uri.split(",", 1)[1]))).size
 

@@ -44,4 +44,4 @@ PLAYER = player(
         key("Previous", 7 + 2 * KEY, "previous", .48, show="hover"),
         key("Play / pause", 7 + KEY, "playpause", .57),
         key("Next", 7, "next", .48),
-    ], window=dict(free(264, H, 640, H), songChange="none", clickEffect="none"), sample=7)
+    ], window=dict(free(264, H, 640, H), songChange="none", clickEffect="none"), sample=5)
