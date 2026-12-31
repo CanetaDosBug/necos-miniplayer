@@ -10,6 +10,14 @@ ApplicationWindow {
     property string page: "gallery"
     readonly property alias editorPage: editor
     readonly property bool shortcutsOpen: shortcutsHelp.opened
+    WindowWatch { id: watch; window: win }
+    // (the pictures of the docs are taken of a hidden window)
+    readonly property bool onScreen: (visible && visibility !== Window.Minimized && watch.exposed) || !!(host && host.snapshotMode)
+    // What somebody can see right now needs the sound, the volume or the lyrics: the editor's stage,
+    // or the player under the mouse in the gallery.
+    readonly property bool showsAudio: onScreen && (editor.showsAudio || gallery.showsAudio || settings.showsAudio)
+    readonly property bool showsVolume: onScreen && (editor.showsVolume || gallery.showsVolume)
+    readonly property bool showsLyrics: onScreen && editor.showsLyrics
     signal closed()
 
     width: 1380
@@ -327,6 +335,7 @@ ApplicationWindow {
             toast: toast
             confirm: confirm
             active: win.page === "editor"
+            onScreen: win.onScreen
         }
         LikedPage {
             toast: toast
@@ -433,6 +442,7 @@ ApplicationWindow {
     component DeferredDialog: Loader {
         active: false
         readonly property bool opened: !!item && item.opened
+        readonly property bool showsAudio: opened && item.showsAudio === true
         function open(section) {
             active = true;
             if (section)

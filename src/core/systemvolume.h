@@ -20,8 +20,15 @@ public:
     void setVolume(double v);   // 0..1
     void toggleMute();
 
+    // While on, the system says when something about the sound changed (stirred), so nobody has to
+    // keep asking. Where it can't, listening() is false: ask now and then instead.
+    void listen(bool on);
+    bool listening() const;
+
 signals:
     void changed();
+    void stirred();
+    void listeningChanged();
 
 private:
     void publish(double volume, bool muted);

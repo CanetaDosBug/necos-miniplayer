@@ -48,6 +48,8 @@ public:
     static QString systemLanguage();
     static QString languageFor(const QStringList &uiLanguages);
     void setEngine(QQmlEngine *engine);    // so switching language retranslates the live UI
+    // A text in the letters people see: an emoji or an accented letter is one, however it is stored.
+    Q_INVOKABLE static QStringList letters(const QString &text);
 
 signals:
     void languageChanged();

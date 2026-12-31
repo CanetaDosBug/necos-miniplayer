@@ -13,6 +13,7 @@ Item {
     property var toast
     property var confirm
     property bool active: true
+    property bool onScreen: true // false = the window is minimized: nobody is looking
 
     // ------------------------------------------------------------------ state
     property var skin: null
@@ -21,6 +22,9 @@ Item {
     property bool dirty: false
     // The stage shows a lyrics element right now (the song's real lyrics, while music plays).
     readonly property bool showsLyrics: { rev; return active && Schema.usesLyrics(skin); }
+    // …and something that dances to the sound, or shows the volume.
+    readonly property bool showsAudio: { rev; return active && stageMoves && Schema.usesAudio(skin); }
+    readonly property bool showsVolume: { rev; return active && Schema.usesVolume(skin); }
     property real zoom: 2
     property bool autoZoom: true // keeps fitting the window until the zoom is changed by hand
     // Where the canvas sits: centered, plus however far it was moved by hand (pixels on screen).
@@ -32,7 +36,7 @@ Item {
     property bool tryingSong: false
     // The stage moves along with something: your music, the sample song, or a song change being
     // tried. With none, it is a still picture and costs nothing.
-    readonly property bool stageMoves: Media.playing || Audio.simulate || tryingSong
+    readonly property bool stageMoves: onScreen && (Media.playing || Audio.simulate || tryingSong)
     Binding {
         target: stageRenderer.now
         property: "demoPlaying"
@@ -260,9 +264,13 @@ Item {
     function paste() {
         if (!clipboard || !skin) return;
         remember("paste");
-        for (const k in clipboard.assets)
-            skin.assets[k] = clipboard.assets[k];
         const el = JSON.parse(JSON.stringify(clipboard.el));
+        // What it brings along may get another name here (another picture has it already).
+        for (const k in el.props) {
+            const ref = el.props[k];
+            if (typeof ref === "string" && ref.startsWith("asset:") && clipboard.assets[ref.slice(6)])
+                el.props[k] = "asset:" + storeAsset(ref.slice(6), clipboard.assets[ref.slice(6)]);
+        }
         el.x += 12; el.y += 12;
         el.locked = false;
         skin.elements.push(el);
@@ -407,6 +415,19 @@ Item {
     Timer { id: fitRetry; interval: 60; onTriggered: page.fitZoom() }
     onActiveChanged: if (active) Qt.callLater(fitZoom)
 
+    // Keeps a picture or font in the player and says under which name. Nothing that is there is
+    // ever replaced: other data under the same name gets a name of its own ("2-logo.png"). Long
+    // names are cut (they would be when saving), keeping the ending.
+    function storeAsset(name, data) {
+        for (const k in skin.assets)
+            if (skin.assets[k] === data) return k;
+        const dot = name.lastIndexOf("."), ending = dot > 0 && name.length - dot <= 10 ? name.slice(dot) : "";
+        const short = name.length <= 100 ? name : name.slice(0, 100 - ending.length).replace(/[\ud800-\udbff]$/, "") + ending;
+        let free = short, n = 2;
+        while (skin.assets[free]) free = (n++) + "-" + short;
+        skin.assets[free] = data;
+        return free;
+    }
     // Stores a file (image/GIF/font) inside the player and returns "asset:name".
     function addAsset(url) {
         const r = Skins.fileToAsset(url);
@@ -414,10 +435,7 @@ Item {
             toast.show(r.error, true);
             return null;
         }
-        let name = r.name, n = 2;
-        while (skin.assets[name] && skin.assets[name] !== r.data) name = (n++) + "-" + r.name;
-        skin.assets[name] = r.data;
-        return { ref: "asset:" + name, info: r };
+        return { ref: "asset:" + storeAsset(r.name, r.data), info: r };
     }
     function addImageElement(url, x, y) {
         const a = addAsset(url);
@@ -727,7 +745,7 @@ Item {
                         demo: true
                         forceDemo: page.tryingDemo
                         editMode: !page.previewing && !page.tryingSong
-                        active: page.active // on another page, not even the clock ticks
+                        active: page.active && page.onScreen // on another page, not even the clock ticks
                         running: page.active && page.stageMoves
                         pixelScale: page.zoom
                         viewWidth: stage.viewW

@@ -1,7 +1,9 @@
 // Tests media control against FAKE MPRIS players on D-Bus: the same protocol that
 // Spotify, Firefox, Chrome/Brave (YouTube, YT Music…) and VLC speak.
 #include "mediacontroller.h"
+#include "localization.h"
 #include "lyrics.h"
+#include "skinmanager.h"
 #include "appvolume.h"
 #include <QProcess>
 #include <QScopeGuard>
@@ -13,6 +15,8 @@
 #include <QDBusMessage>
 #include <QDBusObjectPath>
 #include <QImage>
+#include <QQmlComponent>
+#include <QQmlEngine>
 #include <QStandardPaths>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -154,6 +158,106 @@ private slots:
         QCoreApplication::setApplicationName(QStringLiteral("necos-test"));
         if (!QDBusConnection::sessionBus().isConnected())
             QSKIP("no D-Bus session bus");
+    }
+
+    // A gallery card at rest holds the moment it shows (following the song would draw it again four
+    // times a second), and takes the new one when the song changes or when it wakes up.
+    void aRestingCardHoldsItsMoment()
+    {
+        auto *backend = new ScriptedBackend(nullptr);
+        MediaController mc(nullptr, backend);
+        const bool filtered = mc.filterSources();
+        mc.setFilterSources(false);
+        Localization lang(nullptr);
+        SkinManager skins(nullptr);
+        Lyrics lyrics(nullptr);
+        QQmlEngine engine;
+        engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
+        QQmlComponent comp(&engine);
+        comp.setData("import Necos\nNowPlaying { running: false }", QUrl());
+        std::unique_ptr<QObject> card(comp.createWithInitialProperties({{"frozen", true}}));
+        QVERIFY2(card, qPrintable(comp.errorString()));
+        const auto shows = [&] { return card->property("position").toLongLong(); };
+
+        TrackInfo song;
+        song.title = QStringLiteral("One");
+        song.artist = QStringLiteral("Somebody");
+        song.lengthMs = 200000;
+        emit backend->playerAdded("p", "Player");
+        emit backend->trackChanged("p", song);
+        emit backend->statusChanged("p", "Paused");
+        emit backend->positionChanged("p", 30000);
+        const qint64 held = shows();
+        emit backend->positionChanged("p", 90000);
+        QCOMPARE(mc.position(), 90000);
+        QCOMPARE(shows(), held);
+        song.title = QStringLiteral("Two");
+        emit backend->trackChanged("p", song);
+        QCOMPARE(shows(), mc.position());
+        emit backend->positionChanged("p", 120000);
+        card->setProperty("frozen", false);
+        QCOMPARE(shows(), mc.position());
+        emit backend->positionChanged("p", 150000);
+        QCOMPARE(shows(), mc.position()); // awake, it follows
+        mc.setFilterSources(filtered);
+    }
+
+    // While the volume is on screen it is read when the system says it changed, not by starting a
+    // program every two seconds. If nobody can say so (any more), it is asked for again.
+    void volumeIsReadWhenItChanges()
+    {
+        QTemporaryDir dir;
+        const auto script = [&](const QString &name, const QByteArray &body) {
+            QFile f(dir.filePath(name));
+            const bool ok = f.open(QIODevice::WriteOnly) && f.write("#!/bin/sh\ncd " + dir.path().toUtf8() + "\n" + body + "\n") > 0;
+            f.close();
+            return ok && f.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        };
+        const auto put = [&](const char *name, const QByteArray &text) {
+            QFile f(dir.filePath(QLatin1String(name)));
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Append));
+            f.write(text);
+        };
+        const auto asked = [&] {
+            QFile f(dir.filePath(QStringLiteral("asked")));
+            return f.open(QIODevice::ReadOnly) ? f.readAll().count('\n') : 0;
+        };
+        QVERIFY(script("wpctl", "echo >> asked; read v < volume; echo \"Volume: $v\""));
+        // "subscribe" says what turns up in the file "says", until the file "quit" is there.
+        QVERIFY(script("pactl", "[ \"$1\" = subscribe ] || exit 1\n"
+                                "while [ ! -e quit ]; do [ -e says ] && /bin/cat says && /bin/rm says; /bin/sleep 0.02; done"));
+        put("volume", "0.20\n");
+        const auto path = qgetenv("PATH");
+        auto restore = qScopeGuard([&] { qputenv("PATH", path); });
+        qputenv("PATH", dir.path().toUtf8());
+
+        MediaController mc(nullptr, new ScriptedBackend(nullptr));
+        mc.setWatchSystemVolume(true);
+        QTRY_COMPARE(mc.systemVolume(), 0.20);
+        QTest::qWait(2300);
+        QCOMPARE(asked(), 1);
+
+        QVERIFY(QFile::remove(dir.filePath("volume")));
+        put("volume", "0.70\n");
+        put("says", "Event 'change' on client #7\n"); // not about a volume
+        QTest::qWait(300);
+        QCOMPARE(asked(), 1);
+        put("says", "Event 'change' on sink #55\nEvent 'change' on sink #55\n");
+        QTRY_COMPARE_WITH_TIMEOUT(mc.systemVolume(), 0.70, 1500);
+        QCOMPARE(asked(), 2);
+
+        // The sound server goes away: back to asking.
+        put("quit", "\n");
+        QTRY_VERIFY_WITH_TIMEOUT(asked() >= 3, 3500);
+        mc.setWatchSystemVolume(false);
+        QTRY_VERIFY(mc.findChildren<QProcess *>().isEmpty());
+
+        // Switched off, nothing is left running.
+        QVERIFY(QFile::remove(dir.filePath("quit")));
+        mc.setWatchSystemVolume(true);
+        QTRY_VERIFY(!mc.findChildren<QProcess *>().isEmpty());
+        mc.setWatchSystemVolume(false);
+        QTRY_VERIFY(mc.findChildren<QProcess *>().isEmpty());
     }
 
     void wheelUsesTheVolumeOfItsTarget()

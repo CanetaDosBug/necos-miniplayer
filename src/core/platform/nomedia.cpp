@@ -8,6 +8,8 @@ struct SystemVolume::Private {};
 SystemVolume::SystemVolume(QObject *parent) : QObject(parent), d(new Private) {}
 SystemVolume::~SystemVolume() { delete d; }
 bool SystemVolume::available() const { return false; }
+void SystemVolume::listen(bool) {}
+bool SystemVolume::listening() const { return false; }
 void SystemVolume::publish(double volume, bool muted)
 {
     m_volume = volume;

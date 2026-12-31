@@ -503,6 +503,76 @@ TestCase {
         compare(t.shownStr, r.now.title);
     }
 
+    // The wave goes letter by letter only where that looks like the text itself; the rest comes in
+    // whole, cut short or scrolling like it stays.
+    function test_waveKeepsTheTextWhole_data() {
+        return [
+            { tag: "short", text: "Blue Monday", overflow: "elide", waves: true, letters: 11 },
+            { tag: "emoji and accents", text: "Olé \ud83d\udc69\u200d\ud83d\udc69\u200d\ud83d\udc67 e\u0301", overflow: "elide", waves: true, letters: 7 },
+            { tag: "cut short", text: "A title that is far too long for the little box it has", overflow: "elide", waves: false },
+            { tag: "colorful heart", text: "I \u2764\ufe0f you", overflow: "elide", waves: true, letters: 7 },
+            { tag: "shrunk", text: "A title that is too long for its box", overflow: "shrink", waves: true, letters: 36 },
+            { tag: "joined letters", text: "\u0645\u0631\u062d\u0628\u0627", overflow: "elide", waves: false },
+        ];
+    }
+    function test_waveKeepsTheTextWhole(data) {
+        failOnWarning(/.*/);
+        const skin = skinWith({ type: "text", x: 10, y: 10, w: 180, h: 30, props: { text: "{title}", transition: "wave", transitionTime: 1200, overflow: data.overflow } });
+        const r = createTemporaryObject(rendererComp, tc, { skin: skin });
+        const t = r.hostAt(0).content;
+        wait(50);
+        r.now.demoSays = { title: data.text };
+        tryVerify(() => t.moving, 500, "starts");
+        compare(t.waves, data.waves);
+        const row = findChild(t, "wave");
+        verify(row);
+        compare(row.visible, data.waves);
+        compare(t.letters.length, data.waves ? data.letters : 0);
+        if (data.waves)
+            compare(t.letters.join(""), data.text);
+        tryVerify(() => !t.moving, 3000, "settles");
+        verify(!row.visible);
+    }
+
+    // The browser behind an HTML layer is only started for one that has to be seen: not by a
+    // gallery card at rest, nor by a layer that is switched off or hasn't shown up yet.
+    function test_htmlLayerStartsWhenSeen() {
+        const layer = { type: "html", x: 0, y: 0, w: 60, h: 40, props: { html: "<p>hi</p>" } };
+        const card = createTemporaryObject(rendererComp, tc, { skin: skinWith(layer), preview: true });
+        verify(!card.hostAt(0).webWanted);
+        card.hovered = true;
+        verify(card.hostAt(0).webWanted);
+        card.hovered = false;
+        verify(!card.hostAt(0).webWanted);
+
+        verify(createTemporaryObject(rendererComp, tc, { skin: skinWith(layer) }).hostAt(0).webWanted);
+        const hidden = createTemporaryObject(rendererComp, tc, { skin: skinWith(layer), active: false });
+        verify(!hidden.hostAt(0).webWanted); // the whole player is out of sight
+        hidden.active = true;
+        verify(hidden.hostAt(0).webWanted);
+        hidden.active = false;
+        verify(hidden.hostAt(0).webWanted);
+
+        const player = createTemporaryObject(rendererComp, tc, { skin: skinWith(Object.assign({ show: "hover" }, layer)) });
+        wait(250); // (it fades out)
+        const late = createTemporaryObject(rendererComp, tc, { skin: skinWith(Object.assign({}, layer, { visible: false })) });
+        verify(!late.hostAt(0) || !late.hostAt(0).webWanted);
+        player.hovered = true;
+        tryVerify(() => player.hostAt(0).webWanted, 500);
+        player.hovered = false;
+        wait(250);
+        verify(player.hostAt(0).webWanted); // it stays ready for the next time
+    }
+
+    // However far you zoom in, a big layer doesn't take hundreds of megabytes.
+    function test_zoomedInLayersHaveALimit() {
+        const skin = skinWith({ type: "frame", x: 0, y: 0, w: 1800, h: 1000, props: { shape: "rect" } });
+        skin.canvas = { width: 1800, height: 1000 };
+        const r = createTemporaryObject(rendererComp, tc, { skin: skin, pixelScale: 8 });
+        const k = r.hostAt(0).content.texScale;
+        verify(k * k * 1800 * 1000 <= 3840 * 2160 * 1.001, "at " + k);
+    }
+
     // A text with a clock in it just switches (it changes every second).
     function test_clockTextsDontAnimate() {
         const skin = skinWith({ type: "text", x: 10, y: 10, w: 180, h: 30, props: { text: "{position} {title}", transition: "slide" } });

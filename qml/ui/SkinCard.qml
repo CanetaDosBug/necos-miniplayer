@@ -29,6 +29,7 @@ Rectangle {
     readonly property bool focusInside: activeFocus || useButton.activeFocus || editButton.activeFocus
                                         || moreButton.activeFocus || starButton.activeFocus
     readonly property bool lively: hh.hovered || focusInside || showActions || menu.visible
+    readonly property bool moving: previewTime.running
     Timer { id: previewTime; interval: 8000; running: card.lively && card.visible && !Theme.reduceMotion }
     activeFocusOnTab: true
     Accessible.role: Accessible.Button

@@ -7,7 +7,6 @@ import "Layout.js" as Sizing
 QtObject {
     id: app
     property bool ready: false
-    property bool windowOpen: false
     property string requestedPage: "gallery"
     property var skin: null
     property bool idleHidden: false
@@ -89,7 +88,6 @@ QtObject {
         }
         mainWindow = windowComponent.createObject(app, { host: app, initialPage: page });
         mainWindow.closed.connect(() => Qt.callLater(closeWindow));
-        windowOpen = true;
     }
     function openGallery() { openWindow("gallery"); }
     function openEditor() { openWindow("editor"); }
@@ -100,7 +98,6 @@ QtObject {
             mainWindow.destroy();
             mainWindow = null;
         }
-        windowOpen = false;
     }
     function importFile(url) {
         const r = Skins.importSkin(url);
@@ -132,7 +129,8 @@ QtObject {
     // "Simulate music" with nothing really playing: the player shows a sample song meanwhile.
     readonly property bool simulating: Audio.simulate && !Media.available
     readonly property bool hasMusic: Media.available || Media.demoMode || simulating || !!previewSkin || peeking
-    readonly property bool wantVisible: ready && Floating.shown && !(Floating.hideWhenIdle && idleHidden)
+    // (asked for by name, "Show me", or shown for the editor's preview, it comes out of hiding too)
+    readonly property bool wantVisible: ready && Floating.shown && !(Floating.hideWhenIdle && idleHidden && !peeking && !previewSkin)
                                         && !Floating.fullscreenActive && (hasMusic || !Floating.onlyWithMusic)
 
     Component.onCompleted: {
@@ -267,23 +265,26 @@ QtObject {
         function onStatusChanged() { if (Media.playing) app.idleHidden = false; }
     }
 
-    // Audio and volume are only read when something will show them: saves CPU.
+    // Audio and volume are only read while something on screen shows them, in the player or in the
+    // main window (minimized, it shows nothing): saves CPU.
     property Binding audioOn: Binding {
         target: Audio
         property: "active"
-        value: (overlay.visible && !Floating.collapsed && app.needsAudio && Media.playing) || app.windowOpen
+        value: (overlay.visible && !Floating.collapsed && app.needsAudio && (Media.playing || app.simulating))
+               || (!!app.mainWindow && app.mainWindow.showsAudio === true)
     }
     // Lyrics are only looked up while something on screen shows them: the player, or the editor's stage.
     property Binding lyricsOn: Binding {
         target: Lyrics
         property: "active"
         value: (overlay.visible && !Floating.collapsed && (app.shownRev, Schema.usesLyrics(app.shownSkin)))
-               || (!!app.mainWindow && app.mainWindow.visible && app.mainWindow.editorPage.showsLyrics)
+               || (!!app.mainWindow && app.mainWindow.showsLyrics === true)
     }
     property Binding volumeOn: Binding {
         target: Media
         property: "watchSystemVolume"
-        value: (overlay.visible && !Floating.collapsed && (app.shownRev, Schema.usesVolume(app.shownSkin))) || app.windowOpen
+        value: (overlay.visible && !Floating.collapsed && (app.shownRev, Schema.usesVolume(app.shownSkin)))
+               || (!!app.mainWindow && app.mainWindow.showsVolume === true)
     }
 
     property Window overlay: Window {
@@ -331,6 +332,7 @@ QtObject {
                 viewWidth: app.layoutWidth
                 viewHeight: app.layoutHeight
                 active: overlay.visible && !Floating.collapsed
+                frozen: !overlay.visible // (the bubble shows how far the song is, from here)
                 // Animations only run while the music plays (or while you edit): a paused player is still.
                 running: active && (renderer.now.playing || !Floating.freezeWhenPaused || !!app.previewSkin)
                 pixelScale: app.totalScale

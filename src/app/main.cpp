@@ -29,6 +29,7 @@
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QResource>
 #include <QSGRendererInterface>
 #include <QSettings>
 #include <QStandardPaths>
@@ -81,8 +82,11 @@ void applyDarkPalette()
 void loadBundledFonts()
 {
     QDirIterator it(QStringLiteral(":/fonts"), {QStringLiteral("*.ttf"), QStringLiteral("*.otf")}, QDir::Files);
-    while (it.hasNext())
-        QFontDatabase::addApplicationFont(it.next());
+    while (it.hasNext()) {
+        const QResource font(it.next());
+        QFontDatabase::addApplicationFontFromData(font.compressionAlgorithm() == QResource::NoCompression
+            ? QByteArray::fromRawData(reinterpret_cast<const char *>(font.data()), font.size()) : font.uncompressedData());
+    }
 }
 
 // A Wayland window can only stay above the others through the layer-shell protocol. Where it is

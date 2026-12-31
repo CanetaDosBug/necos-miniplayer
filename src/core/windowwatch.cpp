@@ -1,0 +1,33 @@
+#include "windowwatch.h"
+
+#include <QEvent>
+
+void WindowWatch::setWindow(QQuickWindow *window)
+{
+    if (window == m_window)
+        return;
+    if (m_window)
+        m_window->removeEventFilter(this);
+    m_window = window;
+    if (window)
+        window->installEventFilter(this);
+    emit windowChanged();
+    update();
+}
+
+bool WindowWatch::eventFilter(QObject *o, QEvent *e)
+{
+    // (by the time the window hears about it, isExposed() is up to date)
+    if (e->type() == QEvent::Expose || e->type() == QEvent::Hide)
+        update();
+    return QObject::eventFilter(o, e);
+}
+
+void WindowWatch::update()
+{
+    const bool exposed = m_window && m_window->isExposed();
+    if (exposed == m_exposed)
+        return;
+    m_exposed = exposed;
+    emit exposedChanged();
+}

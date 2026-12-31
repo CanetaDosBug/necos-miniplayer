@@ -1,5 +1,6 @@
 import QtQuick
 import "Schema.js" as Schema
+import "Layout.js" as Sizing
 
 Item {
     id: base
@@ -13,9 +14,9 @@ Item {
     property bool steady: true
     // Gallery thumbnail: visualizers show a sample spectrum when there is no sound.
     property bool preview: false
-    // Decorations may move (spin, sway, drift, wave): live, and "Reduce motion" is off. What shows
-    // the music itself (visualizers, the orb, lyrics, progress) is not a decoration.
-    readonly property bool moves: live && !(now && now.reduceMotion)
+    // Decorations may move (spin, sway, drift, wave): live, on show, and "Reduce motion" is off. What
+    // shows the music itself (visualizers, the orb, lyrics, progress) is not a decoration.
+    readonly property bool moves: live && visible && !(now && now.reduceMotion)
     // Shader effects run (not with the software renderer, where an item with one would vanish:
     // there it shows without its gloss, bevel or color effects).
     readonly property bool canShade: base.GraphicsInfo.api !== GraphicsInfo.Software
@@ -23,7 +24,7 @@ Item {
     readonly property var p: el && el.props ? el.props : ({})
     // Pixels per logical pixel for offscreen textures: exactly what ends up on screen (zoom ×
     // screen scale). Bigger would alias when shrunk (gallery cards), smaller would blur.
-    readonly property real texScale: Math.max(0.25, pixelScale) * Screen.devicePixelRatio
+    readonly property real texScale: Sizing.textureScale(Math.max(0.25, pixelScale) * Screen.devicePixelRatio, width, height)
 
     // Raw property value, or the catalog default.
     function raw(key) {

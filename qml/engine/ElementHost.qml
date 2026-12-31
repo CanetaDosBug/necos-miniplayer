@@ -107,7 +107,7 @@ Item {
     }
     property bool placed: false // (nothing eases in when the player opens)
     onFollowAtChanged: follow()
-    Component.onCompleted: { followT = followAt; placed = true; }
+    Component.onCompleted: { followT = followAt; placed = true; wasSeen = inSight; }
     readonly property real followX: (fo.x || 0) * followT * (el && el.w > 0 ? width / el.w : 1)
     readonly property real followY: (fo.y || 0) * followT * (el && el.h > 0 ? height / el.h : 1)
     readonly property real followTurn: (fo.turn || 0) * followT
@@ -277,11 +277,17 @@ Item {
             }
         }
     }
-    // The HTML element pulls in Chromium (Qt WebEngine): it only loads if a player uses it.
+    // The HTML element pulls in Chromium (Qt WebEngine): it only loads once it has to be seen. In
+    // the gallery that is while the mouse is on the card; in a player, from the first time the
+    // layer shows up (one that comes and goes stays ready) until it is switched off.
+    readonly property bool inSight: visible && !(now && now.frozen)
+    property bool wasSeen: false
+    onInSightChanged: if (inSight) wasSeen = true
+    readonly property bool webWanted: type === "html" && (preview ? hovered : wasSeen && !!el && el.visible !== false)
     Loader {
         id: htmlLoader
         anchors.fill: parent
-        readonly property bool wanted: host.type === "html" && Skins.webEnabled
+        readonly property bool wanted: host.webWanted && Skins.webEnabled
         onWantedChanged: sync()
         Component.onCompleted: sync()
         function sync() {
@@ -292,12 +298,21 @@ Item {
         }
     }
 
-    Rectangle { // HTML turned off (NECO_NO_WEB) or Qt WebEngine missing: just an outline where it would be
+    // Just an outline where it would be: in a gallery card at rest, with HTML turned off
+    // (NECO_NO_WEB) or without Qt WebEngine.
+    Rectangle {
         anchors.fill: parent
-        visible: host.type === "html" && (!Skins.webEnabled || htmlLoader.status === Loader.Error)
-        color: "#22b07cff"
-        border.color: "#b07cff"
-        radius: 8
+        visible: host.type === "html" && !htmlLoader.item && (host.preview || !Skins.webEnabled || htmlLoader.status === Loader.Error)
+        color: "#1a808080"
+        border.color: "#80808080"
+        radius: 4
+        Text {
+            anchors.centerIn: parent
+            visible: implicitWidth + 8 < parent.width && implicitHeight < parent.height
+            text: "HTML"
+            color: "#c0808080"
+            font.pixelSize: 12
+        }
     }
 
     // Clicking any element can become a control (e.g. clicking the kitty pauses the music).

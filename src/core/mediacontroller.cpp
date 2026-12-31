@@ -59,10 +59,19 @@ MediaController::MediaController(QObject *parent, MediaBackend *backend)
     connect(m_systemVolume, &SystemVolume::changed, this, &MediaController::systemVolumeChanged);
     m_volumePoll.setInterval(2000);
     connect(&m_volumePoll, &QTimer::timeout, m_systemVolume, &SystemVolume::refresh);
+    connect(m_systemVolume, &SystemVolume::stirred, m_systemVolume, &SystemVolume::refresh);
+    // Asked every two seconds only where nobody tells when it changes.
+    connect(m_systemVolume, &SystemVolume::listeningChanged, this, [this] {
+        if (m_watchVolume && !m_systemVolume->listening())
+            m_volumePoll.start();
+        else
+            m_volumePoll.stop();
+    });
     m_appVolume = new AppVolume(this);
     connect(m_appVolume, &AppVolume::noStream, this, &MediaController::changeSystemVolume);
     connect(m_appVolume, &AppVolume::changed, this, &MediaController::appVolumeChanged);
     connect(&m_volumePoll, &QTimer::timeout, m_appVolume, &AppVolume::refresh);
+    connect(m_systemVolume, &SystemVolume::stirred, m_appVolume, &AppVolume::refresh);
     m_liked = new LikedSongs(this);
     connect(m_liked, &LikedSongs::saveFailed, this, &MediaController::likeSaveFailed);
     connect(m_liked, &LikedSongs::changed, this, &MediaController::likedChanged);
@@ -730,12 +739,13 @@ void MediaController::setWatchSystemVolume(bool on)
         return;
     m_watchVolume = on;
     emit watchSystemVolumeChanged();
+    m_volumePoll.stop();
+    m_systemVolume->listen(on);
     if (on) {
         m_systemVolume->refresh();
         m_appVolume->refresh();
-        m_volumePoll.start();
-    } else {
-        m_volumePoll.stop();
+        if (!m_systemVolume->listening())
+            m_volumePoll.start();
     }
 }
 
