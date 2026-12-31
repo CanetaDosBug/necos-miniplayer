@@ -1,0 +1,267 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 3,
+ "meta": {
+  "name": "Poster",
+  "author": "Neco's Miniplayer",
+  "description": "The title fills a gig poster in the album's colors.",
+  "tags": [
+   "everyday"
+  ],
+  "sample": 6
+ },
+ "canvas": {
+  "width": 380,
+  "height": 200
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Paper",
+   "x": 0,
+   "y": 0,
+   "w": 380,
+   "h": 200,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "auto:main",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Light ink",
+   "x": 0,
+   "y": 0,
+   "w": 380,
+   "h": 200,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "auto:light/64",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 14,
+   "y": 0,
+   "w": 352,
+   "h": 150,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "League Gothic",
+    "size": 130,
+    "minSize": 24,
+    "lineHeight": 0.85,
+    "color": "auto:dark",
+    "overflow": "fit",
+    "valign": "middle",
+    "transition": "none",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Rule",
+   "x": 16,
+   "y": 151,
+   "w": 348,
+   "h": 5,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "auto:dark",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "nothover",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Seek",
+   "x": 16,
+   "y": 146,
+   "w": 348,
+   "h": 15,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "thickness": 5,
+    "edge": "center",
+    "ends": "square",
+    "knob": false,
+    "color": "auto:dark",
+    "color2": "auto:dark",
+    "track": "auto:dark/30"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 16,
+   "y": 164,
+   "w": 235,
+   "h": 24,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 17,
+    "weight": "700",
+    "font": "Libre Franklin",
+    "color": "auto:dark",
+    "transition": "none",
+    "overflow": "elide",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Times",
+   "x": 252,
+   "y": 165,
+   "w": 112,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "size": 14,
+    "weight": "600",
+    "tabular": true,
+    "align": "right",
+    "font": "Libre Franklin",
+    "color": "auto:dark",
+    "transition": "none",
+    "overflow": "elide",
+    "text": "{position} / {duration}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "nothover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 263,
+   "y": 161,
+   "w": 34,
+   "h": 34,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "auto:dark",
+    "iconScale": 0.5,
+    "ripple": false,
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 297,
+   "y": 161,
+   "w": 34,
+   "h": 34,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "auto:dark",
+    "iconScale": 0.55,
+    "ripple": false,
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 331,
+   "y": 161,
+   "w": 34,
+   "h": 34,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "auto:dark",
+    "iconScale": 0.5,
+    "ripple": false,
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  }
+ ],
+ "window": {
+  "resize": "scale",
+  "songChange": "none",
+  "clickEffect": "none"
+ }
+}

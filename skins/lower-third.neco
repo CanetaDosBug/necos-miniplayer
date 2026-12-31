@@ -1,0 +1,361 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 3,
+ "meta": {
+  "name": "Lower third",
+  "author": "Neco's Miniplayer",
+  "description": "A broadcast caption puts the artist on a strip in the album's color.",
+  "tags": [
+   "stream"
+  ],
+  "sample": 5
+ },
+ "canvas": {
+  "width": 388,
+  "height": 84
+ },
+ "assets": {
+  "test": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4TIIAAAAvp8ApAFegKJKk5tIrkUEgBpHFFwfYUBDbpjRkEEA2BZXb+YuRAEgAo83GCu94wux85z/+/4ts3HaZDlipZZoejp1B7KgUKGokKcLCWMACFrCwFtYCFrCwFhDam/C+Ivo/AY4HNtxx4IkX/v77/jttcOHAwoaFHZ91arqkW1pb/mUA"
+ },
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Headline",
+   "x": 84,
+   "y": 0,
+   "w": 304,
+   "h": 50,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "#fff7f7f5",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Artist strip",
+   "x": 84,
+   "y": 50,
+   "w": 304,
+   "h": 34,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "auto:main",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Shade",
+   "x": 84,
+   "y": 50,
+   "w": 304,
+   "h": 34,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "#90000000",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "cover",
+   "name": "Cover",
+   "x": 0,
+   "y": 0,
+   "w": 84,
+   "h": 84,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "radius": 0,
+    "transition": "none",
+    "placeholderImage": "asset:test"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 97,
+   "y": 0,
+   "w": 277,
+   "h": 46,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "overflow": "fit",
+    "minSize": 17,
+    "lineHeight": 0.95,
+    "font": "League Gothic",
+    "size": 38,
+    "color": "#ff14161a",
+    "transition": "none",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "nothover",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Title, mouse over",
+   "x": 97,
+   "y": 0,
+   "w": 277,
+   "h": 46,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "League Gothic",
+    "size": 38,
+    "color": "#ff14161a",
+    "transition": "none",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 98,
+   "y": 50,
+   "w": 276,
+   "h": 34,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "overflow": "elide",
+    "font": "Libre Franklin",
+    "size": 18,
+    "weight": "600",
+    "color": "#ffffffff",
+    "transition": "none",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "nothover",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Artist, mouse over",
+   "x": 98,
+   "y": 50,
+   "w": 175,
+   "h": 34,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Libre Franklin",
+    "size": 18,
+    "weight": "600",
+    "color": "#ffffffff",
+    "transition": "none",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "progress",
+   "name": "Seek",
+   "x": 84,
+   "y": 39,
+   "w": 304,
+   "h": 11,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "thickness": 3,
+    "edge": "bottom",
+    "ends": "square",
+    "color": "#ff14161a",
+    "color2": "#ff14161a",
+    "track": "#ffb8bbc0",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 280,
+   "y": 50,
+   "w": 34,
+   "h": 34,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "iconScale": 0.54,
+    "ripple": false,
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 314,
+   "y": 50,
+   "w": 34,
+   "h": 34,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "iconScale": 0.6,
+    "ripple": false,
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 348,
+   "y": 50,
+   "w": 34,
+   "h": 34,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffffff",
+    "iconScale": 0.54,
+    "ripple": false,
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
+  }
+ ],
+ "window": {
+  "resize": "free",
+  "minWidth": 300,
+  "minHeight": 84,
+  "maxWidth": 760,
+  "maxHeight": 84,
+  "songChange": "none",
+  "clickEffect": "none"
+ }
+}

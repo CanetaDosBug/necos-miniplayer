@@ -1,0 +1,270 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 3,
+ "meta": {
+  "name": "Subtitle",
+  "author": "Neco's Miniplayer",
+  "description": "The words appear as film subtitles, with the title and artist when there are no lyrics.",
+  "tags": [
+   "lyrics"
+  ],
+  "sample": 1
+ },
+ "canvas": {
+  "width": 388,
+  "height": 76
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "lyrics",
+   "name": "Subtitle",
+   "x": 8,
+   "y": 32,
+   "w": 372,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "linesBefore": 0,
+    "linesAfter": 0,
+    "overflow": "wrap",
+    "highlight": "none",
+    "gapIndicator": "none",
+    "scroll": "instant",
+    "scrollTime": 0,
+    "stagger": false,
+    "fadeEdges": false,
+    "plainLyrics": "static",
+    "otherColor": "#ffffee98",
+    "lineSpacing": 0,
+    "font": "Libre Franklin",
+    "size": 18,
+    "weight": "600",
+    "color": "#ffffee98",
+    "align": "center",
+    "outline": "outline",
+    "outlineColor": "#ff100f0c",
+    "transition": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "lyrics",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 8,
+   "y": 32,
+   "w": 372,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "overflow": "elide",
+    "font": "Libre Franklin",
+    "size": 18,
+    "weight": "600",
+    "color": "#ffffee98",
+    "align": "center",
+    "outline": "outline",
+    "outlineColor": "#ff100f0c",
+    "transition": "none",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "nolyrics",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 8,
+   "y": 54,
+   "w": 372,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "overflow": "elide",
+    "font": "Libre Franklin",
+    "size": 18,
+    "weight": "600",
+    "color": "#ffffee98",
+    "align": "center",
+    "outline": "outline",
+    "outlineColor": "#ff100f0c",
+    "transition": "none",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "nolyrics",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Control plate",
+   "x": 82,
+   "y": 0,
+   "w": 224,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "radius": 0,
+    "fillType": "solid",
+    "fill": "#ff191919",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "center",
+    "v": "center"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 86,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffee98",
+    "iconScale": 0.5,
+    "ripple": false,
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "center",
+    "v": "center"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 118,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffee98",
+    "iconScale": 0.57,
+    "ripple": false,
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "center",
+    "v": "center"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 150,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "color": "#ffffee98",
+    "iconScale": 0.5,
+    "ripple": false,
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "center",
+    "v": "center"
+   }
+  },
+  {
+   "type": "progress",
+   "name": "Seek",
+   "x": 190,
+   "y": 0,
+   "w": 104,
+   "h": 32,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "thickness": 3,
+    "ends": "square",
+    "knob": false,
+    "color": "#ffffee98",
+    "color2": "#ffffee98",
+    "track": "#ff77756c"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none",
+   "pin": {
+    "h": "center",
+    "v": "center"
+   }
+  }
+ ],
+ "window": {
+  "resize": "free",
+  "minWidth": 240,
+  "minHeight": 76,
+  "maxWidth": 900,
+  "maxHeight": 76,
+  "songChange": "none",
+  "clickEffect": "none"
+ }
+}
