@@ -35,7 +35,7 @@ ElementBase {
     property real slideX: 0
     property real slideY: 0
     FrameAnimation {
-        running: root.strip && root.sliding && (root.v("scrollX") !== 0 || root.v("scrollY") !== 0)
+        running: root.visible && root.strip && root.sliding && (root.v("scrollX") !== 0 || root.v("scrollY") !== 0)
         onTriggered: {
             const step = Math.min(0.1, frameTime) / root.tileK;
             const x = root.slideX + root.v("scrollX") * step / Math.max(1, root.picture.implicitWidth);

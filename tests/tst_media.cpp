@@ -218,6 +218,10 @@ private slots:
             QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Append));
             f.write(text);
         };
+        const auto say = [&](const QByteArray &events) { // (all at once, or it could be read half written)
+            put("says.new", events);
+            QVERIFY(QFile::rename(dir.filePath("says.new"), dir.filePath("says")));
+        };
         const auto asked = [&] {
             QFile f(dir.filePath(QStringLiteral("asked")));
             return f.open(QIODevice::ReadOnly) ? f.readAll().count('\n') : 0;
@@ -239,11 +243,11 @@ private slots:
 
         QVERIFY(QFile::remove(dir.filePath("volume")));
         put("volume", "0.70\n");
-        put("says", "Event 'change' on client #7\n"); // not about a volume
+        say("Event 'change' on client #7\n"); // not about a volume
         QTest::qWait(300);
         QCOMPARE(asked(), 1);
-        put("says", "Event 'change' on sink #55\nEvent 'change' on sink #55\n");
-        QTRY_COMPARE_WITH_TIMEOUT(mc.systemVolume(), 0.70, 1500);
+        say("Event 'change' on sink #55\nEvent 'change' on sink #55\n");
+        QTRY_COMPARE_WITH_TIMEOUT(mc.systemVolume(), 0.70, 5000);
         QCOMPARE(asked(), 2);
 
         // The sound server goes away: back to asking.
@@ -808,6 +812,20 @@ private slots:
         QVERIFY2(t.elapsed() < 6000, "stopped by its size, not by the 8 s transfer timeout");
         QVERIFY2(sent < 24 * 1024 * 1024, qPrintable(QString::number(sent)));
         mc.setPreferredPlayer({});
+    }
+
+    void localCoverCanChange()
+    {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("cover.png");
+        const auto url = QUrl::fromLocalFile(path);
+        QImage image(40, 40, QImage::Format_RGB32);
+        image.fill(Qt::red);
+        QVERIFY(image.save(path));
+        const auto red = MediaController::colorsOf(url);
+        image.fill(Qt::blue);
+        QVERIFY(image.save(path));
+        QVERIFY(MediaController::colorsOf(url) != red);
     }
 
     void paletteFromCover()

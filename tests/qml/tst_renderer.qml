@@ -505,33 +505,27 @@ TestCase {
         compare(t.shownStr, r.now.title);
     }
 
-    // The wave goes letter by letter only where that looks like the text itself; the rest comes in
-    // whole, cut short or scrolling like it stays.
-    function test_waveKeepsTheTextWhole_data() {
+    // A line that doesn't fit its box doesn't wave (its letters would run out of it): it fades in
+    // whole, cut short like it stays.
+    function test_waveStaysInItsBox_data() {
         return [
-            { tag: "short", text: "Blue Monday", overflow: "elide", waves: true, letters: 11 },
-            { tag: "emoji and accents", text: "Olé \ud83d\udc69\u200d\ud83d\udc69\u200d\ud83d\udc67 e\u0301", overflow: "elide", waves: true, letters: 7 },
+            { tag: "fits", text: "Blue Monday", overflow: "elide", waves: true },
             { tag: "cut short", text: "A title that is far too long for the little box it has", overflow: "elide", waves: false },
-            { tag: "colorful heart", text: "I \u2764\ufe0f you", overflow: "elide", waves: true, letters: 7 },
-            { tag: "shrunk", text: "A title that is too long for its box", overflow: "shrink", waves: true, letters: 36 },
-            { tag: "joined letters", text: "\u0645\u0631\u062d\u0628\u0627", overflow: "elide", waves: false },
+            { tag: "scrolls", text: "A title that is far too long for the little box it has", overflow: "marquee", waves: false },
+            { tag: "shrunk to fit", text: "A title that is too long for its box", overflow: "shrink", waves: true },
         ];
     }
-    function test_waveKeepsTheTextWhole(data) {
+    function test_waveStaysInItsBox(data) {
         failOnWarning(/.*/);
         const skin = skinWith({ type: "text", x: 10, y: 10, w: 180, h: 30, props: { text: "{title}", transition: "wave", transitionTime: 1200, overflow: data.overflow } });
         const r = createTemporaryObject(rendererComp, tc, { skin: skin });
-        const t = r.hostAt(0).content;
+        const t = r.hostAt(0).content, row = findChild(t, "wave");
+        verify(row);
         wait(50);
         r.now.demoSays = { title: data.text };
         tryVerify(() => t.moving, 500, "starts");
-        compare(t.waves, data.waves);
-        const row = findChild(t, "wave");
-        verify(row);
         compare(row.visible, data.waves);
-        compare(t.letters.length, data.waves ? data.letters : 0);
-        if (data.waves)
-            compare(t.letters.join(""), data.text);
+        verify(row.width * row.fitK <= t.width + 1, "as wide as " + row.width * row.fitK);
         tryVerify(() => !t.moving, 3000, "settles");
         verify(!row.visible);
     }
@@ -682,6 +676,25 @@ TestCase {
         tryVerify(() => line.scrollPosition > 0, 5000, "then it scrolls");
     }
 
+    function test_waveKeepsComplexAndLongTitlesTogether() {
+        const r = createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 0, y: 0, w: 180, h: 30,
+            props: { text: "{title}", overflow: "elide", transition: "wave" } }) });
+        const t = r.hostAt(0).content;
+        for (const title of ["مرحبا", "🎶", "x".repeat(4096)]) {
+            r.now.demoSays = { title: title };
+            compare(t.transition, "slide");
+            compare(t.shownStr, title);
+        }
+        r.now.demoSays = { title: "Odeon" };
+        compare(t.transition, "wave");
+        for (const kind of ["typewriter", "scramble"]) {
+            const line = createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 0, y: 0, w: 180, h: 30,
+                props: { text: "{title}", transition: kind } }) });
+            line.now.demoSays = { title: "🎶" };
+            compare(line.hostAt(0).content.transition, "slide");
+        }
+    }
+
     // What comes with the song is shown letter by letter as it is, never read as markup (which
     // could fetch a picture from the net).
     function test_titlesAreNeverMarkup() {
@@ -788,6 +801,11 @@ TestCase {
     function progressSkin(props) {
         return { canvas: { width: 200, height: 24 }, elements: [{ type: "progress", x: 0, y: 0, w: 200, h: 24, props: Object.assign(
             { thickness: 6, knob: false, color: "#ffff0000", color2: "#ffff0000", track: "#ff0000ff" }, props) }] };
+    }
+    function test_inactiveProgressSkipsAnimation() {
+        const r = createTemporaryObject(rendererComp, tc, { skin: progressSkin({}), forceDemo: true, running: false });
+        r.now.demoPos = r.now.demoLength;
+        compare(r.hostAt(0).content.shown, 1);
     }
     function progressAt(props, fraction) {
         const r = createTemporaryObject(rendererComp, tc, { skin: progressSkin(props), forceDemo: true });
@@ -1001,6 +1019,12 @@ TestCase {
         compare([s.slideX, s.slideY], kept);
         r.now.demoPlaying = true;
         tryVerify(() => s.slideX !== kept[0], 1000);
+        r.visible = false;
+        const hidden = s.slideX;
+        wait(150);
+        compare(s.slideX, hidden);
+        r.visible = true;
+        tryVerify(() => s.slideX !== hidden, 1000);
         r.reduceMotion = true;
         const still = s.slideX;
         wait(150);

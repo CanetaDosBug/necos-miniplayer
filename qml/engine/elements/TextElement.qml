@@ -40,8 +40,18 @@ ElementBase {
     // ---- song change: the old line leaves first, then the new one comes in ----
     // (two lines never sit on top of each other: the new one starts once the old one is gone)
     // Texts with a clock in them ({position}, {time}…) change every second: they just switch.
-    // (letters can't wave in one by one over several rows: they slide in together)
-    readonly property string transition: fitting && v("transition") === "wave" ? "slide" : v("transition")
+    // Letter by letter only where that looks like the text itself. The whole line slides in instead
+    // when it has several rows, is very long, or its letters join, run from right to left or are made
+    // of parts (emoji, loose accents).
+    readonly property string transition: {
+        const kind = v("transition");
+        if (kind === "wave" && (fitting || overflowMode === "wrap" || /[\u0590-\u109f\u1780-\u18af\ufb1d-\ufdff\ufe70-\ufefc]/.test(str)))
+            return "slide";
+        if ((kind === "wave" || kind === "typewriter" || kind === "scramble")
+                && (str.length > 256 || /[\u0300-\u036f\ud800-\udfff]/.test(str)))
+            return "slide";
+        return kind;
+    }
     readonly property bool transitionable: !/\{(position|remaining|time|date|volume|status)\}/.test(String(raw("text")))
     property string curStr: ""
     property string leavingStr: ""
@@ -88,12 +98,8 @@ ElementBase {
     function easeBack(t) { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
     readonly property real tIn: moving ? enterT : 1
     readonly property bool letterByLetter: transition === "typewriter" || transition === "scramble" || transition === "wave"
-    // The wave lifts the letters one by one. A line that wouldn't look like itself that way comes in
-    // whole: cut short with "…", scrolling, on several rows, very long, or in a script that joins
-    // its letters or runs from right to left. And a letter is what people call one: an emoji, an é.
-    readonly property bool waves: transition === "wave" && str.length <= 100 && (overflowMode === "shrink" || label.implicitWidth <= width)
-                                  && !/[\n\u0590-\u109f\u1780-\u18af\ufb1d-\ufdff\ufe70-\ufefc]/.test(str)
-    readonly property var letters: moving && waves ? Lang.letters(str) : []
+    // (cut short with "…" or scrolling, a line doesn't wave either: it fades in whole)
+    readonly property bool waves: transition === "wave" && (overflowMode === "shrink" || label.implicitWidth <= width)
     // The handoff: the old line has the first part of the time to leave (a short, soft exit), the
     // new one the rest. A flip turns the old line edge-on, then the new one round; letter-by-letter
     // lines clear the old one quickly and spend the time on the letters.
@@ -296,12 +302,11 @@ ElementBase {
         x: root.v("align") === "center" ? (root.width - width * fitK) / 2 : root.v("align") === "right" ? root.width - width * fitK : 0
         height: root.height
         Repeater {
-            model: root.letters
+            model: waveRow.visible ? root.str.length : 0
             Text {
                 required property int index
-                required property string modelData
-                readonly property real ti: Math.max(0, Math.min(1, root.inT * 1.7 - index / Math.max(1, root.letters.length) * 0.7))
-                text: modelData
+                readonly property real ti: Math.max(0, Math.min(1, root.inT * 1.7 - index / Math.max(1, root.str.length) * 0.7))
+                text: root.str[index]
                 textFormat: Text.PlainText
                 height: root.height
                 y: (1 - root.easeBack(ti)) * root.travel * 0.8

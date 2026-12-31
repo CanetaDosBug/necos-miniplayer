@@ -6,7 +6,6 @@
 #include <QLocale>
 #include <QQmlEngine>
 #include <QSettings>
-#include <QTextBoundaryFinder>
 
 Localization *Localization::s_instance = nullptr;
 
@@ -63,15 +62,6 @@ QVariantList Localization::languages() const
 void Localization::setEngine(QQmlEngine *engine)
 {
     m_engine = engine;
-}
-
-QStringList Localization::letters(const QString &text)
-{
-    QStringList out;
-    QTextBoundaryFinder finder(QTextBoundaryFinder::Grapheme, text);
-    for (qsizetype from = 0, to; (to = finder.toNextBoundary()) > 0; from = to)
-        out << text.mid(from, to - from);
-    return out;
 }
 
 void Localization::setLanguage(const QString &code)

@@ -12,8 +12,7 @@ Item {
     property var host
     property var toast
     property var confirm
-    property bool active: true
-    property bool onScreen: true // false = the window is minimized: nobody is looking
+    property bool active: true // false = another page is open, or the window can't be seen
 
     // ------------------------------------------------------------------ state
     property var skin: null
@@ -36,7 +35,7 @@ Item {
     property bool tryingSong: false
     // The stage moves along with something: your music, the sample song, or a song change being
     // tried. With none, it is a still picture and costs nothing.
-    readonly property bool stageMoves: onScreen && (Media.playing || Audio.simulate || tryingSong)
+    readonly property bool stageMoves: Media.playing || Audio.simulate || tryingSong
     Binding {
         target: stageRenderer.now
         property: "demoPlaying"
@@ -281,7 +280,7 @@ Item {
     function hitTest(px, py) {
         for (let i = skin.elements.length - 1; i >= 0; --i) {
             const e = skin.elements[i], h = stageRenderer.hostAt(i);
-            if (e.visible === false || e.locked || !h || h.gone)
+            if (e.visible === false || e.locked || !h || h.gone || h.followScale === 0)
                 continue;
             const p = h.mapFromItem(stageRenderer, px, py);
             if (p.x >= 0 && p.y >= 0 && p.x <= e.w && p.y <= e.h)
@@ -745,7 +744,7 @@ Item {
                         demo: true
                         forceDemo: page.tryingDemo
                         editMode: !page.previewing && !page.tryingSong
-                        active: page.active && page.onScreen // on another page, not even the clock ticks
+                        active: page.active // on another page, not even the clock ticks
                         running: page.active && page.stageMoves
                         pixelScale: page.zoom
                         viewWidth: stage.viewW
@@ -923,7 +922,7 @@ Item {
                             color: Theme.text
                             border.color: Theme.accent
                             border.width: 2
-                            visible: !(page.selEl && page.selEl.locked)
+                            visible: !!selBox.host && selBox.k > 0 && !(page.selEl && page.selEl.locked)
                             MouseArea {
                                 anchors.centerIn: parent
                                 // As big as it can be without two handles overlapping.
@@ -942,6 +941,8 @@ Item {
                                 }
                                 onPositionChanged: (m) => {
                                     const p = mapToItem(stage, m.x, m.y);
+                                    if (!selBox.host || selBox.k <= 0)
+                                        return;
                                     // How far along the element's own sides (it may be turned).
                                     const px = (p.x - start.x) / selBox.k, py = (p.y - start.y) / selBox.k;
                                     const a = selBox.rotation * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);

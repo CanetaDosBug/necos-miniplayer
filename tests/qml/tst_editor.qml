@@ -121,31 +121,6 @@ TestCase {
         compare(ed.selEl.x, 17);
     }
 
-    // Pasting brings the layer's picture along. One that is there under the same name stays as it
-    // is, and so does the layer that shows it.
-    function test_pasteKeepsBothPictures() {
-        const red = "data:image/png;base64,UkVE", blue = "data:image/png;base64,QkxVRQ==";
-        const ed = makeEditor();
-        ed.addElement("sticker");
-        ed.skin.assets["logo.png"] = red;
-        ed.mutate(e => e.props.src = "asset:logo.png", "p.src");
-        ed.copySelected();
-
-        ed.startFrom("");
-        ed.addElement("sticker");
-        ed.skin.assets["logo.png"] = blue;
-        ed.mutate(e => e.props.src = "asset:logo.png", "p.src");
-        const n = ed.skin.elements.length;
-        ed.paste();
-        compare(ed.skin.elements[n - 1].props.src, "asset:logo.png");
-        compare(ed.skin.assets["logo.png"], blue);
-        compare(ed.skin.elements[n].props.src, "asset:2-logo.png");
-        compare(ed.skin.assets["2-logo.png"], red);
-        ed.paste(); // again: that picture is here by now
-        compare(ed.selEl.props.src, "asset:2-logo.png");
-        compare(Object.keys(ed.skin.assets).length, 2);
-    }
-
     // A name longer than a player file can hold gets a shorter one right away, and never the same
     // one for two pictures: after saving, every layer still finds its own.
     function test_longPictureNames() {
@@ -180,6 +155,25 @@ TestCase {
         ed.active = false;
         verify(!ed.showsAudio && !ed.showsVolume);
         Audio.simulate = simulated;
+    }
+
+    function test_pasteKeepsBothPicturesWithTheSameName() {
+        const ed = makeEditor();
+        ed.startFrom("builtin:vu");
+        const panel = ed.skin.assets.front;
+        ed.sel = ed.skin.elements.findIndex(e => e.props.src === "asset:front");
+        verify(ed.sel >= 0);
+        ed.copySelected();
+        ed.startFrom("builtin:deck");
+        const original = ed.skin.assets.front;
+        verify(!!original && !!panel && original !== panel);
+        ed.paste();
+        const pasted = ed.selEl.props.src.slice(6);
+        compare(ed.fileCopy().assets[pasted], panel);
+        compare(ed.fileCopy().assets.front, original);
+        ed.undo();
+        compare(ed.fileCopy().assets.front, original);
+        verify(ed.fileCopy().assets[pasted] === undefined);
     }
 
     function test_hitTestRespectsLockAndVisibility() {
@@ -241,6 +235,12 @@ TestCase {
         const after = h.mapToItem(h.parent, 0, 0);
         fuzzyCompare(after.x, across.x, 1);
         fuzzyCompare(after.y, across.y, 1);
+
+        // A zero-size layer has no inverse transform and cannot be resized by dragging.
+        ed.mutate(e => e.follow = { source: "position", size: 0, from: 0, to: 0 }, "zero");
+        tryCompare(box, "k", 0);
+        verify(!handle.visible);
+        compare(ed.hitTest(10, 10), 0);
 
         // Once it has faded out, a click goes to what is behind it.
         ed.mutate(e => e.follow = { source: "position", opacity: -1, from: 0, to: 0 }, "f2");
@@ -391,13 +391,13 @@ TestCase {
         Audio.simulate = true;
         ed.addElement("visualizer");
         ed.addElement("volume");
-        verify(win.showsAudio && win.showsVolume && ed.stageMoves);
+        const stage = findChild(ed, "stageRenderer");
+        verify(win.showsAudio && win.showsVolume && stage.running && !stage.now.frozen);
         win.showMinimized();
         tryVerify(() => !win.onScreen, 1000);
-        verify(!win.showsAudio && !win.showsVolume && !ed.stageMoves);
-        verify(findChild(ed, "stageRenderer").now.frozen);
+        verify(!win.showsAudio && !win.showsVolume && !stage.running && stage.now.frozen);
         win.showNormal();
-        tryVerify(() => win.showsAudio && ed.stageMoves, 1000);
+        tryVerify(() => win.showsAudio && stage.running && !stage.now.frozen, 1000);
         Audio.simulate = simulated;
     }
 

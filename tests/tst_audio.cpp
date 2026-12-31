@@ -92,6 +92,19 @@ private slots:
         QVERIFY(f.bands[far] < f.bands[peak] - 0.3f);
     }
 
+    void bandsBelowFirstBinStayFinite()
+    {
+        // At high device rates the first bin is above 40 Hz. A tone in bin 3
+        // makes bin 2 louder than bin 1, so extrapolating backwards goes negative.
+        const auto tone = sine(3.0 * AudioDsp::kSampleRate / AudioDsp::kFftSize, 0.5);
+        for (int rate : {96000, 192000}) {
+            const auto f = AudioDsp::analyze(tone, 0, 1.0, rate);
+            for (float band : f.bands)
+                QVERIFY(std::isfinite(band));
+            QVERIFY(std::isfinite(f.bass));
+        }
+    }
+
     void bassVersusTreble()
     {
         const auto low = AudioDsp::analyze(sine(60, 0.6), 0, 1.0);
@@ -288,6 +301,33 @@ private slots:
             a.setActive(false);
         }
         AudioAnalyzer::setCaptureFactory({});
+    }
+
+    void busyUiHasOnlyOneFrameWaiting()
+    {
+        struct Device : FakeCapture {
+            std::shared_ptr<QSemaphore> reads;
+            bool open(QString *) override { return true; }
+            bool read(std::vector<float> &out, int frames, const std::atomic<bool> &stop) override
+            {
+                reads->release();
+                return FakeCapture::read(out, frames, stop);
+            }
+        };
+        auto reads = std::make_shared<QSemaphore>();
+        AudioAnalyzer::setCaptureFactory([reads] {
+            auto device = std::make_unique<Device>();
+            device->reads = reads;
+            return device;
+        });
+        auto reset = qScopeGuard([] { AudioAnalyzer::setCaptureFactory({}); });
+        AudioAnalyzer a(nullptr);
+        QSignalSpy frames(&a, &AudioAnalyzer::frame);
+        a.setActive(true);
+        QVERIFY(reads->tryAcquire(8, 2000));
+        QCoreApplication::sendPostedEvents(&a, QEvent::MetaCall);
+        QCOMPARE(frames.size(), 1);
+        QTRY_VERIFY(frames.size() > 1);
     }
 
     void stopDoesNotWaitForTheDevice()

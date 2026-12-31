@@ -7,6 +7,9 @@ import "Layout.js" as Sizing
 QtObject {
     id: app
     property bool ready: false
+    // Whether somebody can see the main window, and the player as a player (not as a bubble).
+    readonly property bool windowOpen: !!mainWindow && mainWindow.onScreen
+    readonly property bool playerOpen: overlay.visible && overlay.visibility !== Window.Minimized && !Floating.collapsed
     property string requestedPage: "gallery"
     property var skin: null
     property bool idleHidden: false
@@ -270,21 +273,18 @@ QtObject {
     property Binding audioOn: Binding {
         target: Audio
         property: "active"
-        value: (overlay.visible && !Floating.collapsed && app.needsAudio && (Media.playing || app.simulating))
-               || (!!app.mainWindow && app.mainWindow.showsAudio === true)
+        value: (app.playerOpen && app.needsAudio && (Media.playing || app.simulating)) || (app.windowOpen && app.mainWindow.showsAudio)
     }
     // Lyrics are only looked up while something on screen shows them: the player, or the editor's stage.
     property Binding lyricsOn: Binding {
         target: Lyrics
         property: "active"
-        value: (overlay.visible && !Floating.collapsed && (app.shownRev, Schema.usesLyrics(app.shownSkin)))
-               || (!!app.mainWindow && app.mainWindow.showsLyrics === true)
+        value: (app.playerOpen && (app.shownRev, Schema.usesLyrics(app.shownSkin))) || (app.windowOpen && app.mainWindow.showsLyrics)
     }
     property Binding volumeOn: Binding {
         target: Media
         property: "watchSystemVolume"
-        value: (overlay.visible && !Floating.collapsed && (app.shownRev, Schema.usesVolume(app.shownSkin)))
-               || (!!app.mainWindow && app.mainWindow.showsVolume === true)
+        value: (app.playerOpen && (app.shownRev, Schema.usesVolume(app.shownSkin))) || (app.windowOpen && app.mainWindow.showsVolume)
     }
 
     property Window overlay: Window {
@@ -331,10 +331,10 @@ QtObject {
                 rev: app.previewSkin ? app.previewRev : 0
                 viewWidth: app.layoutWidth
                 viewHeight: app.layoutHeight
-                active: overlay.visible && !Floating.collapsed
+                active: app.playerOpen
                 frozen: !overlay.visible // (the bubble shows how far the song is, from here)
                 // Animations only run while the music plays (or while you edit): a paused player is still.
-                running: active && (renderer.now.playing || !Floating.freezeWhenPaused || !!app.previewSkin)
+                running: active && (renderer.now.playing || !Floating.freezeWhenPaused || (app.windowOpen && !!app.previewSkin))
                 pixelScale: app.totalScale
                 hovered: hover.hovered
                 reduceMotion: AppInfo.reduceMotion

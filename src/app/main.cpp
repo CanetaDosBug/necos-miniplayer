@@ -31,6 +31,7 @@
 #include <QQuickWindow>
 #include <QResource>
 #include <QSGRendererInterface>
+#include <QSet>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QThread>
@@ -317,7 +318,19 @@ int main(int argc, char *argv[])
             QString out;
         };
         QList<Shot> shots;
+        QSet<QString> outputs;
         for (const QString &file : files) {
+            const QString output = toFolder ? QDir(out).filePath(QFileInfo(file).completeBaseName() + QStringLiteral(".png")) : out;
+#ifdef Q_OS_WIN
+            const QString key = output.toCaseFolded();
+#else
+            const QString key = output;
+#endif
+            if (outputs.contains(key)) {
+                qCritical("%s", qPrintable(QCoreApplication::translate("main", "Two players would write to %1.").arg(output)));
+                return 1;
+            }
+            outputs.insert(key);
             QFile f(file);
             if (!f.open(QIODevice::ReadOnly)) {
                 qCritical("Could not open %s", qPrintable(file));
@@ -356,7 +369,7 @@ int main(int argc, char *argv[])
             // (drawn in software, the cover is a canvas, which only paints in a window that is on screen)
             if (frames > 1 || hasHtml || window->rendererInterface()->graphicsApi() == QSGRendererInterface::Software)
                 overlay.showBehindEverything(window);
-            shots << Shot{window, toFolder ? QDir(out).filePath(QFileInfo(file).completeBaseName() + QStringLiteral(".png")) : out};
+            shots << Shot{window, output};
         }
         // Without a GPU (e.g. the offscreen platform) Qt draws in software, which has no shaders.
         if (shots.first().window->rendererInterface()->graphicsApi() == QSGRendererInterface::Software)
@@ -369,7 +382,8 @@ int main(int argc, char *argv[])
                 QString name = shot.out;
                 if (frames > 1) {
                     const QFileInfo fi(shot.out);
-                    name = QStringLiteral("%1/%2-%3.%4").arg(fi.path(), fi.completeBaseName()).arg(done, 3, 10, QLatin1Char('0')).arg(fi.suffix());
+                    name = fi.dir().filePath(fi.completeBaseName() + QLatin1Char('-') + QString::number(done).rightJustified(3, QLatin1Char('0'))
+                                             + QLatin1Char('.') + fi.suffix());
                 }
                 if (!shot.window->grabWindow().save(name)) {
                     qCritical("Could not save %s", qPrintable(name));

@@ -1,9 +1,9 @@
 ; Windows installer for Neco's Miniplayer (Inno Setup 6). The CI builds it like this:
-;   iscc /DAppVersion=1.3.0 /DSourceDir=<deployed app> /DOutputDir=<folder> necos-miniplayer.iss
+;   iscc /DAppVersion=1.5.0 /DSourceDir=<deployed app> /DOutputDir=<folder> necos-miniplayer.iss
 ; It installs for the current user (no admin rights needed) and opens .neco files with the app.
 
 #ifndef AppVersion
-  #define AppVersion "1.3.0"
+  #define AppVersion "1.5.0"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\..\dist"

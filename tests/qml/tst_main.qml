@@ -59,6 +59,7 @@ TestCase {
     // (A stand-in for the app window: the real one is tested with the editor.)
     QtObject {
         id: windowStub
+        property bool onScreen: true
         property bool showsLyrics: false
         property bool showsAudio: false
         property bool showsVolume: false
@@ -74,6 +75,10 @@ TestCase {
         app.mainWindow = windowStub; // the gallery is open
         compare(Lyrics.active, false); // the gallery's cards only sing sample lines
         windowStub.showsLyrics = true; // the editor's stage shows the Lyrics Card
+        compare(Lyrics.active, true);
+        windowStub.onScreen = false; // minimized
+        compare(Lyrics.active, false);
+        windowStub.onScreen = true;
         compare(Lyrics.active, true);
         windowStub.showsLyrics = false;
         compare(Lyrics.active, false);
@@ -93,7 +98,12 @@ TestCase {
         windowStub.showsAudio = false;
         windowStub.showsVolume = true;
         verify(!Audio.active && Media.watchSystemVolume);
-        windowStub.showsVolume = false;
+        windowStub.showsAudio = true;
+        windowStub.onScreen = false; // minimized
+        verify(!Audio.active && !Media.watchSystemVolume);
+        windowStub.onScreen = true;
+        verify(Audio.active && Media.watchSystemVolume);
+        windowStub.showsAudio = windowStub.showsVolume = false;
         verify(!Audio.active && !Media.watchSystemVolume);
         app.mainWindow = null;
         Skins.activeSkinId = Skins.defaultSkinId;

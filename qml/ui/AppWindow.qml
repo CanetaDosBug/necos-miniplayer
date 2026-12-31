@@ -13,11 +13,11 @@ ApplicationWindow {
     WindowWatch { id: watch; window: win }
     // (the pictures of the docs are taken of a hidden window)
     readonly property bool onScreen: (visible && visibility !== Window.Minimized && watch.exposed) || !!(host && host.snapshotMode)
-    // What somebody can see right now needs the sound, the volume or the lyrics: the editor's stage,
-    // or the player under the mouse in the gallery.
-    readonly property bool showsAudio: onScreen && (editor.showsAudio || gallery.showsAudio || settings.showsAudio)
-    readonly property bool showsVolume: onScreen && (editor.showsVolume || gallery.showsVolume)
-    readonly property bool showsLyrics: onScreen && editor.showsLyrics
+    // What is shown needs the sound, the volume or the lyrics: the editor's stage, or the player
+    // under the mouse in the gallery.
+    readonly property bool showsAudio: editor.showsAudio || gallery.showsAudio || settings.showsAudio
+    readonly property bool showsVolume: editor.showsVolume || gallery.showsVolume
+    readonly property bool showsLyrics: editor.showsLyrics
     signal closed()
 
     width: 1380
@@ -336,8 +336,7 @@ ApplicationWindow {
             host: win.host
             toast: toast
             confirm: confirm
-            active: win.page === "editor"
-            onScreen: win.onScreen
+            active: win.page === "editor" && win.onScreen
         }
         LikedPage {
             toast: toast

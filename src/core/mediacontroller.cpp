@@ -6,6 +6,7 @@
 
 #include <QDateTime>
 #include <QDesktopServices>
+#include <QFile>
 #include <QJSEngine>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -648,12 +649,15 @@ MediaController::Palette MediaController::paletteFromImage(const QImage &source)
 QVariantMap MediaController::colorsOf(const QUrl &picture)
 {
     const QString path = picture.scheme() == QLatin1String("qrc") ? QLatin1Char(':') + picture.path() : picture.toLocalFile();
-    static QHash<QString, QVariantMap> known; // (every gallery card asks)
+    static QHash<QString, QVariantMap> known; // only the bundled covers: a file can change
     auto it = known.constFind(path);
     if (it == known.constEnd()) {
         const Palette p = path.isEmpty() ? defaultPalette() : paletteFromImage(QImage(path));
-        it = known.insert(path, {{QStringLiteral("main"), p.main}, {QStringLiteral("second"), p.second}, {QStringLiteral("dark"), p.dark},
-                                 {QStringLiteral("light"), p.light}, {QStringLiteral("text"), p.text}});
+        const QVariantMap colors{{QStringLiteral("main"), p.main}, {QStringLiteral("second"), p.second}, {QStringLiteral("dark"), p.dark},
+                                 {QStringLiteral("light"), p.light}, {QStringLiteral("text"), p.text}};
+        if (!path.startsWith(QLatin1String(":/samples/")) || !QFile::exists(path))
+            return colors;
+        it = known.insert(path, colors);
     }
     return *it;
 }
