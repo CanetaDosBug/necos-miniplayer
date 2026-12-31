@@ -194,6 +194,8 @@ TestCase {
         verify(!Schema.usesLyrics({ elements: [Object.assign(Schema.create("lyrics", { width: 300, height: 120 }), { visible: false })] }));
         verify(!Schema.usesLyrics({ elements: [Schema.create("text", { width: 100, height: 50 })] }));
         verify(!Schema.usesLyrics(null));
+        // (what shows only with or without them needs to know, too)
+        verify(Schema.usesLyrics({ elements: [Object.assign(Schema.create("text", { width: 100, height: 50 }), { show: "nolyrics" })] }));
         verify(Schema.isColorKey("lyrics", "color") && Schema.isColorKey("lyrics", "karaokeColor"));
         verify(Schema.isColorKey("frame", "fill") && Schema.isColorKey("frame", "stroke2"));
         verify(!Schema.isColorKey("text", "text") && !Schema.isColorKey("frame", "shape") && !Schema.isColorKey("nope", "color"));

@@ -118,6 +118,8 @@ QtObject {
     readonly property string demoLyricNext: demoLine(demoLyricStep + 1)
 
     readonly property bool lyricsAvailable: useDemo || Lyrics.synced
+    // This song has words, timed or not (a search keeps the last answer until it ends).
+    readonly property bool hasLyrics: useDemo || Lyrics.found
     readonly property string lyricPrevious: useDemo ? demoLyricPrevious : Lyrics.previousLine
     readonly property string lyricCurrent: useDemo ? demoLyricCurrent : Lyrics.currentLine
     readonly property string lyricNext: useDemo ? demoLyricNext : Lyrics.nextLine

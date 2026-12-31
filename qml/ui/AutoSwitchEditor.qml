@@ -69,6 +69,7 @@ ColumnLayout {
                 spacing: 10
                 Label {
                     text: modelData.name
+                    textFormat: Text.PlainText
                     color: Theme.text
                     elide: Text.ElideRight
                     Layout.fillWidth: true

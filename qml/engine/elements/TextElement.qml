@@ -15,6 +15,12 @@ ElementBase {
     // Tabular figures: on for clocks ({position}, {time}…) unless the player says otherwise.
     readonly property bool tabularDigits: Schema.tabularDigits({ tabular: p.tabular, text: raw("text") })
     readonly property bool scrolling: overflowMode === "marquee" && label.implicitWidth > width
+    // "Wrap and shrink to fit": the size is worked out on a hidden copy of the whole text (see
+    // `fitter`), so a title doesn't change size while it types itself in.
+    readonly property bool fitting: overflowMode === "fit"
+    readonly property var fitted: fitter.item
+    readonly property real fullSize: Math.max(1, Math.min(400, v("size")))
+    readonly property real minSize: Math.max(1, Math.min(fullSize, v("minSize")))
     readonly property int renderType: label.renderType
     readonly property real fontSize: label.font.pixelSize
     // How wide the text really is (lyrics light up exactly that much).
@@ -34,7 +40,8 @@ ElementBase {
     // ---- song change: the old line leaves first, then the new one comes in ----
     // (two lines never sit on top of each other: the new one starts once the old one is gone)
     // Texts with a clock in them ({position}, {time}…) change every second: they just switch.
-    readonly property string transition: v("transition")
+    // (letters can't wave in one by one over several rows: they slide in together)
+    readonly property string transition: fitting && v("transition") === "wave" ? "slide" : v("transition")
     readonly property bool transitionable: !/\{(position|remaining|time|date|volume|status)\}/.test(String(raw("text")))
     property string curStr: ""
     property string leavingStr: ""
@@ -58,6 +65,8 @@ ElementBase {
     }
 
     onScrollingChanged: if (!scrolling) scrollPosition = 0
+    // Shown again (under the mouse, with the lyrics…): a long title starts from its beginning.
+    onVisibleChanged: if (visible) scrollPosition = 0
 
     onStrChanged: {
         scrollPosition = 0;
@@ -125,11 +134,53 @@ ElementBase {
 
     // Typing a text that wraps: the letters still to come take their room already (unseen), so a
     // word never jumps to the next row halfway through.
-    readonly property bool typingRows: moving && transition === "typewriter" && overflowMode === "wrap"
+    readonly property bool typingRows: moving && transition === "typewriter" && (overflowMode === "wrap" || fitting)
     function escaped(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>"); }
     readonly property string typedRich: typingRows ? escaped(shownStr) + "<font color=\"#00000000\">" + escaped(str.slice(shownStr.length)) + "</font>" : ""
 
     TextMetrics { id: appFont } // its font is the app font (Qt.application.font is gone in Qt 6)
+
+    // The largest size, from minSize to size, at which the wrapped text fits the box both ways.
+    // Words stay whole; only one wider than the box even at the smallest size (a web address, a
+    // title without spaces) breaks wherever it has to.
+    Loader {
+        id: fitter
+        active: root.fitting
+        sourceComponent: Text {
+            visible: false
+            width: root.width
+            height: root.height
+            text: root.str
+            textFormat: Text.PlainText
+            renderType: label.renderType
+            font.family: label.font.family
+            font.pixelSize: root.fullSize
+            font.weight: label.font.weight
+            font.italic: label.font.italic
+            font.letterSpacing: label.font.letterSpacing
+            font.features: label.font.features
+            lineHeight: label.lineHeight
+            fontSizeMode: Text.Fit
+            minimumPixelSize: root.minSize
+            wrapMode: widest.contentWidth > root.width + 0.5 ? Text.Wrap : Text.WordWrap
+            elide: Text.ElideRight
+            Text {
+                id: widest
+                visible: false
+                width: root.width
+                text: root.str
+                textFormat: Text.PlainText
+                renderType: label.renderType
+                font.family: label.font.family
+                font.pixelSize: root.minSize
+                font.weight: label.font.weight
+                font.italic: label.font.italic
+                font.letterSpacing: label.font.letterSpacing
+                font.features: label.font.features
+                wrapMode: Text.WordWrap
+            }
+        }
+    }
 
     FontLoader {
         id: fontLoader
@@ -163,7 +214,9 @@ ElementBase {
         width: root.scrolling ? implicitWidth : root.width
         height: root.height
         text: root.typingRows ? root.typedRich : root.shownStr
-        textFormat: root.typingRows ? Text.StyledText : Text.AutoText
+        // Plain: a title with tags in it is shown as it is written, never read as markup (which
+        // could even fetch a picture from the net).
+        textFormat: root.typingRows ? Text.StyledText : Text.PlainText
         // While the letters wave in, they are drawn one by one below instead.
         visible: root.scrolling || !(root.moving && root.transition === "wave")
         color: root.v("color")
@@ -173,7 +226,7 @@ ElementBase {
         // "" = the app font (bundled Adwaita Sans)
         font.family: root.fontIsAsset ? (fontLoader.status === FontLoader.Ready ? fontLoader.font.family : appFont.font.family)
                                       : (root.fontRef || appFont.font.family)
-        font.pixelSize: Math.max(1, Math.min(400, root.v("size")))
+        font.pixelSize: root.fitted ? root.fitted.fontInfo.pixelSize : root.fullSize
         font.weight: Number(root.v("weight"))
         font.italic: root.v("italic")
         font.letterSpacing: root.v("spacing")
@@ -182,13 +235,15 @@ ElementBase {
         style: root.v("outline") === "outline" ? Text.Outline : root.v("outline") === "raised" ? Text.Raised
              : root.v("outline") === "sunken" ? Text.Sunken : Text.Normal
         styleColor: root.v("outlineColor")
-        verticalAlignment: Text.AlignVCenter
+        verticalAlignment: root.v("valign") === "top" ? Text.AlignTop : root.v("valign") === "bottom" ? Text.AlignBottom : Text.AlignVCenter
         horizontalAlignment: root.scrolling ? undefined
             : root.v("align") === "center" ? Text.AlignHCenter
             : root.v("align") === "right" ? Text.AlignRight : Text.AlignLeft
-        elide: root.overflowMode === "elide" ? Text.ElideRight : Text.ElideNone
-        wrapMode: root.overflowMode === "wrap" ? Text.WordWrap : Text.NoWrap
-        maximumLineCount: root.overflowMode === "wrap" ? 100 : 1
+        // Rows that don't fit the box end in "…" (a text that shrinks to fit: only when even its
+        // smallest size is too big).
+        elide: root.overflowMode === "elide" || root.overflowMode === "wrap" || (root.fitted && root.fitted.truncated) ? Text.ElideRight : Text.ElideNone
+        wrapMode: root.fitted ? root.fitted.wrapMode : root.overflowMode === "wrap" ? Text.WordWrap : Text.NoWrap
+        maximumLineCount: root.overflowMode === "wrap" || root.fitting ? 100 : 1
         fontSizeMode: root.overflowMode === "shrink" ? Text.HorizontalFit : Text.FixedSize
         minimumPixelSize: 6
         lineHeight: root.v("lineHeight")
@@ -239,6 +294,7 @@ ElementBase {
                 required property int index
                 readonly property real ti: Math.max(0, Math.min(1, root.inT * 1.7 - index / Math.max(1, root.str.length) * 0.7))
                 text: root.str[index]
+                textFormat: Text.PlainText
                 height: root.height
                 y: (1 - root.easeBack(ti)) * root.travel * 0.8
                 opacity: Math.min(1, ti * 2.5)
@@ -247,7 +303,7 @@ ElementBase {
                 font: label.font
                 style: label.style
                 styleColor: label.styleColor
-                verticalAlignment: Text.AlignVCenter
+                verticalAlignment: label.verticalAlignment
             }
         }
     }
@@ -259,6 +315,7 @@ ElementBase {
         width: root.width
         height: root.height
         text: root.leavingStr
+        textFormat: Text.PlainText
         opacity: root.outOpacity
         transform: [
             Translate { x: root.outX; y: root.outY },
@@ -269,15 +326,15 @@ ElementBase {
         layer.effect: MultiEffect { blurEnabled: true; blur: root.outBlur; blurMax: 24 }
         color: label.color
         renderType: Text.CurveRendering
-        font: label.font
+        font: root.fitted ? root.fitted.font : label.font // (fitted again, to the size it had)
         style: label.style
         styleColor: label.styleColor
         verticalAlignment: label.verticalAlignment
         horizontalAlignment: root.v("align") === "center" ? Text.AlignHCenter : root.v("align") === "right" ? Text.AlignRight : Text.AlignLeft
         // Leaves looking like it did: shrunk if it was shrunk, never cut when it wasn't.
-        elide: root.overflowMode === "marquee" || root.overflowMode === "elide" ? Text.ElideRight : Text.ElideNone
-        fontSizeMode: label.fontSizeMode
-        minimumPixelSize: label.minimumPixelSize
+        elide: root.overflowMode === "shrink" ? Text.ElideNone : Text.ElideRight
+        fontSizeMode: root.fitting ? Text.Fit : label.fontSizeMode
+        minimumPixelSize: root.fitting ? root.minSize : label.minimumPixelSize
         wrapMode: label.wrapMode
         maximumLineCount: label.maximumLineCount
         lineHeight: label.lineHeight
@@ -293,7 +350,7 @@ ElementBase {
     onLiveChanged: rest()
     SequentialAnimation {
         id: scroll
-        running: root.scrolling
+        running: root.scrolling && root.visible
         onRunningChanged: Qt.callLater(root.rest) // after Qt has finished starting it
         loops: Animation.Infinite
         PauseAnimation { duration: 2200 }

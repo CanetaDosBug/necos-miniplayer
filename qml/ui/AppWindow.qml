@@ -312,6 +312,8 @@ ApplicationWindow {
     StackLayout {
         anchors.fill: parent
         currentIndex: win.page === "editor" ? 1 : win.page === "liked" ? 2 : 0
+        // The tooltip every item shares: names and descriptions of players others made are plain text.
+        Component.onCompleted: ToolTip.toolTip.contentItem.textFormat = Text.PlainText
 
         Gallery {
             id: gallery

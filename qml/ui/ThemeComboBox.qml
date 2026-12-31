@@ -35,6 +35,7 @@ ComboBox {
 
     contentItem: Text {
         text: control.displayText
+        textFormat: Text.PlainText
         font: control.font
         color: control.enabled ? Theme.text : Theme.disabled
         verticalAlignment: Text.AlignVCenter
@@ -63,6 +64,7 @@ ComboBox {
         rightPadding: 10
         contentItem: Text {
             text: control.textAt(option.index)
+            textFormat: Text.PlainText
             font.family: Theme.font
             font.pixelSize: control.font.pixelSize
             font.weight: control.currentIndex === option.index ? Font.DemiBold : Font.Normal

@@ -52,6 +52,7 @@ Dialog {
     }
     component Hint: Label {
         Layout.fillWidth: true
+        textFormat: Text.PlainText
         wrapMode: Text.Wrap
         color: Theme.dim
     }
@@ -396,6 +397,7 @@ Dialog {
                             }
                             Label {
                                 text: modelData.name
+                                textFormat: Text.PlainText
                                 color: Theme.text
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
@@ -436,6 +438,7 @@ Dialog {
                         Label {
                             Layout.fillWidth: true
                             wrapMode: Text.Wrap
+                            textFormat: Text.PlainText
                             color: Theme.text
                             text: !Bridge.available ? qsTr("This copy of the app was built without Qt WebSockets: the extension can't connect.")
                                 : Bridge.portBusy ? qsTr("Can't wait for the extension: port %1 is taken by another program.").arg(Bridge.port)

@@ -98,7 +98,7 @@ def never_together(a, b):
     if a["type"] == b["type"] == "progress" and a["x"] == b["x"] and a["w"] == b["w"]:
         return True
     pair = {a.get("show", "always"), b.get("show", "always")}
-    return pair in ({"hover", "nothover"}, {"playing", "paused"})
+    return pair in ({"hover", "nothover"}, {"playing", "paused"}, {"lyrics", "nolyrics"})
 
 
 def seen_text(e):
@@ -164,7 +164,7 @@ def lint(path):
                 out.append(f"'{e['name']}' is {side:g} px to click on, {side * smallest:.0f} at the player's smallest (at least {MIN_CLICK} and {MIN_CLICK_SMALLEST})")
         if t in ("text", "lyrics"):
             size, font = p.get("size", 16 if t == "text" else 18), p.get("font", "")
-            if font not in FONTS:
+            if font not in FONTS and not font.startswith("asset:"):
                 out.append(f"'{e['name']}' is set in '{font}', which the app doesn't bring along")
             if size < MIN_TEXT:
                 out.append(f"'{e['name']}' is {size:g} px (at least {MIN_TEXT})")

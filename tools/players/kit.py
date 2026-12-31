@@ -7,7 +7,8 @@ import base64
 import os
 
 ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), "art")
-MIME = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".gif": "image/gif"}
+MIME = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".gif": "image/gif",
+        ".ttf": "font/ttf", ".otf": "font/otf"}
 AUTHOR = "Neco's Miniplayer"
 
 # Everything an element has besides its own properties.

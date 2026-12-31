@@ -38,6 +38,7 @@ Dialog {
         Label {
             Layout.fillWidth: true
             text: dlg.message
+            textFormat: Text.PlainText
             wrapMode: Text.Wrap
             color: Theme.text
             font.pixelSize: Theme.title
