@@ -32,7 +32,7 @@ def amount(name, x, y, w, h, source, shows):
 
 PLAYER = player(
     "controls", "Controls", "Every control on one grid: time and volume are squares that fill up.",
-    ["everyday", "wide"], W, H, [
+    ["everyday"], W, H, [
         frame("Paper", 0, 0, W, H, fill=PAPER, pin=TOP_STRETCH, **FLAT),
         cover("Cover", 0, 0, 2 * U, 2 * U, radius=0, placeholderImage="asset:no-cover", transition="slideleft", pin=TOP_LEFT),
         amount("Time", 0, 2 * U, W, SEEK, "position", "time"),

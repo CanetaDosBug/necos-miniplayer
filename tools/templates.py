@@ -19,7 +19,7 @@ import sys
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-ORDER = ["card", "bar", "cover", "controls", "cassette", "tuner", "vu", "deck", "turntable", "sleeve", "chat-noir", "dusk", "ocean", "teletext", "window"]
+ORDER = ["card", "bar", "cover", "controls", "cassette", "tuner", "vu", "deck", "turntable", "sleeve", "chat-noir", "museum", "dusk", "ocean", "teletext", "window"]
 
 
 def load(name):

@@ -1,0 +1,348 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 3,
+ "meta": {
+  "name": "Dusk",
+  "author": "Neco's Miniplayer",
+  "description": "Drag the moon across the mountains to move through the song.",
+  "tags": [
+   "screens"
+  ],
+  "sample": 1
+ },
+ "canvas": {
+  "width": 384,
+  "height": 224
+ },
+ "assets": {
+  "clouds": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARAAAAAeCAYAAADkd0HRAAABpElEQVR42u3cQXKDMAyFYTzDSXuMHCDH6FXTVWa6aAkJNpbQ95aZBGLp+cfYsttC1En3r/ujUntv37dWPeeN7Qk0wAVACDTABEB6GXpU0s68F2gACYAEN/TepL57v+xmAQxAuSRAshk7ukmAgjdeeWLrf67MvZjHINrwxPPzv0DSGLzuUBRExnngVWwjeeaID9rWj2c2MrK5rf+DVTYPjIp/23vhGQGLZDrQqA2WzPkfGePQAIlgNuCImVurZzH6zL8AqbwMCRpUCSDv+v33NZuAggaRUnYiDxsA+eQ1pGdCq5aq05y5tuzealHLy3tca8REG5iABpB0BIhiJHABDQABDWY4lPcMbY7q28x+aaDBKGfl+ez2Z/Bs9vqqFRjorM726T2uOKKb3aZe+W4AUnsEUuV4BJOkY2Kx6tbgUS3+R8rbM5fGj8i3EUgBgNgJW7dYbHTujUAuCg8PBkvvZ3hgzZZQRxrWhoZam1heWLOZ4vldBw6BB42N6R5PdZ8Didx5KhZ4AQSN9FmXp7nE595wOBNAvLNcdzeu7czABA5ERDREP1DKTVuutJAlAAAAAElFTkSuQmCC",
+  "firs": "data:image/png;base64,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",
+  "forest": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARAAAAA3CAYAAADE1BUvAAADUUlEQVR42u3c3WrjMBCG4cSwsFew9399vYJCD3aPshhjSzOy5J/keaEUmsiSRppPM6M0jwdwI/78/vWXFa7DxAS4i4O+xkZEgIs66OuHwAE43UF7Pu8OAieFwceLR9ZBt94/KuX4+v55Wi0C4vS+aNiecdCSSLyeM39ebS41Mdp6T6QdbiYgn7R4o07b7HOPdtCSSNR+t851KXBb7Y4oun66QE0q5n1P7d7hdeYUP8NBIyKxnEOLjUrz33ruqDVxK3SAgIxevE+IQKIO2mLz0jiX/UZErNT32tij9ioJ0tkRyN33eA+7vH0EcpX6wdbmjo47coqv2TzSTzRiqYlOTdj2REyRCOz1njXbjdgHd45Aeo19ulJB7mwj9awflP7W6ujROS0dqbXAGBXDSMpRi5gyr2+JyVZk02Lvd78Vao2elnabrlSQO8JIR9QP1kL1UhSREYVM1BF10Mz6RqKQ6Bq32nzr71vzKdl71B5/xwhkrc1zGR6uGSX7eutrI1OX0ik2bxM5dSP2mD9r7bW1aCFz3XmHE64077NP3oj4nLGPS3twhH+0RCDzNlOPglyPinlGDK5UPygJxFYEUks1oo4WteUZIXZ2zY5IGzLisWePv+OV/VZBfzrCobJGulP9oBQ5rM29NO6sEGRvMu5+Rb53Tq01rOwev2vKHfWv+TinIx0qchos+9mKHvbUD0pts/WDUmjeung+tDRm3rW16r3Hr3hln/W3mh2m0Q6VrZhHo4fshDN9ZzdTzzqN/wE5R4i+vn+etb0U2eM9Uo0RKfdrT9c+bJc9kKfRDlWKQDIquqd+sNZ23nep/5FOWyrMiUDO+SqDnnv8Sil3NAKpZQhLW01HONReUdpbP1gLOaNXeSOvoXsU83Dt6OYqKXc2vYt+bcIhV2u168yS2mWuBUvpVWvftQWJjL1Xno7HrQq9W8XWO1zZR/3i/+cVznaoiCCU+t477is4OfG4l1hE0uWSX2UOvKXw9N7nre1sWAAPXygEgIAAICAACAgAEBAABAQAAQFAQAAQEAAgIAAICAACAoCAAAABAUBAABAQAAQEAAEBAAICgIAAICAACAgAEBAABAQAAQFAQAAQEAAgIAAICAACAoCAAAABAUBAAFyAfxnBlk8PJrBEAAAAAElFTkSuQmCC",
+  "moon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC0AAAAtCAYAAAA6GuKaAAAAzklEQVR42u3ZQQqDUBADUCc7L+H9z+UlurQrQaT2q518kzJ/LcxziCgmhqSzvOaldU2MU2TMCiaSdRPxBPZXfDyJvYuHCvjKHKiAr8yDEvjsXKiBz8yHIrjlgCr4mwfK4CMXBsMD9S1/8vluWn3L+217Z7rQ7K9BlzxXPApd6EIX2gid9auq29twnKLiUegW2iXXq9M7Hurb3vr8H0TVbe9dYPUizB/tYBY6rGYA7CaKUWWgR4WW3b2gV/eXWRaB2fex2q3/7hGtG1uFbvwNw8ZofBqdA28AAAAASUVORK5CYII=",
+  "next": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAAAPUlEQVR42mNgGAUDB/5/f/QfnxwueSZSNeACTOS6jiSDSHEdE7XCloWQAkZOOUaKvUasIThdRIoBo2AAAAAGjB9GrF+ewAAAAABJRU5ErkJggg==",
+  "pause": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAAAJklEQVR42mNgGAUDD/5/f/T///dH/3Hx0QETtSweNWgoGjQK6AgA69IPa6ebnxQAAAAASUVORK5CYII=",
+  "play": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAAAO0lEQVR42mNgGAUDD/5/f/SfFPVMhAwj1kAmarmOiRSv4jOQiVphykKsQkZOOUaKvUbIEKpG/yigIwAAKYgbQrWgLW4AAAAASUVORK5CYII=",
+  "previous": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAAARElEQVR42mNgGAUDC/5/f/T///dH//HJo4uxkGoBLjkmahhClIsIGUCyiyg2iJFTjpGRU46Rai4iZBhJXiPWdaOAxgAAH+cX6tsugvAAAAAASUVORK5CYII=",
+  "ridge": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARAAAAA8CAYAAACuE+XsAAADjUlEQVR42u3du3HrMBCFYUDD1IFLYANWqhacuWynrkAlKFABdKQZDYcECBCP3cV/wjuiR9YefReiQNM7Qirl5+t7Wf/b/flwf/dfz6tjIwySNIFjjch7AAVACGgssces4QAR/bnwEpAWeMRynW8LryQrEAIcyasPViOsQAh4FAurEVYgBDyyVh+sRgCEAEcxQIAEQMjgH1dKANICk/ffk/0qAEIM4lELkvXvyV4VACECTpLWBKTUG3xvxywfpQCEdP52pRUguW/wFDxABEBIw69lW+OR8iYP/b5HnzeQAAhwVNzP0ROQ0Js89VodEBECyJHBoboNPKQA4pxz88dn1ec8cme9lJJy1tsGGpoBYcObIEBKXScBJDrxkATIUUzOPt8Ru+q1bHMGEj1wSAZkD5FSz3W0nvreBU0dHJDIh0MyHnuIlHy+I3XUa9ylCCJy4dACiBO8sc00IJJ2KAKJPDjAY6x++h7lZLloEw4AGa+f3soOxVEhAQ8QEQfIdb4tKZtvJBVsFEikwQEeY/bSty5li5JZRkQiHAAybi+95Z2J1gYGHiAyLCCSr8wEDvCgj3ldnCgYcDDbtrnOt0UTIqEeeuuXc2vUXwMc4GG3iylfolQDREO5pA1QCxzgYbOD7/fj6QaIxmJJGCKrDhCRAEfq30/x2v54rrVhsuogvRDZugNg6v6vIoBYLFaLgYIH6dG7vVuH5mwe9S0vxWeo+uAADzuIhO45nLvz3Ne6wzrDBQ8iA5LYzcrPXLZyCBBKdG642tBg7voRiaFRAo8oIBTo/KA14sHc9UJyFI4SeAQBoUT5g9a64mDuejFJgaMUHpuAUCDX7B4k4EHOQlITjlcfQsdMFAg8mL1Te01N7fvjxI6ZKJB9PGKFYPb0MwcP55ybKI9dPI7MlvnTz9we3J8Pd+HltZmtQtS8Fwqx3ZW9YyZePlsrjz0UwIOO5nYldAyAGMEjBAJ4kLMfWfYeDyCC8DjytdmZIgAHPU39zyb2eAAxjsfr54EHPY11IOcYABGER+nHgwc9rT1/AOmIx3qwR89885GFlFpBbB2b0hsA6YAHEJBaHc3pSi4eACIIj5wTXoSU7EnOzwCQRniUPPNNiISVC4AI+MgCHkTzygVAOq06ON9BLARAKuCRc+YbPAiADIxH6pufPRoEQMDj9NdmhADIQHiUWjGw8iAAYhyPWm9y8CAAwvUChAyff89g0iQQJQqKAAAAAElFTkSuQmCC",
+  "sky": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARAAAABwCAYAAADWiS/7AAAE5ElEQVR42u3dy5HTWBQGYFk7XM3aARCAI5oEWE8GbFgwkRDAxEEABMAaqlmaBeVGfdHr6h49/X1VU7dO+aEH0q+ja3v69Pn9p1sFMEFtFwACBBAggAABBAiAAAEECCBAAAECCBAAAQIIEECAAAIEQIAAAgQQIIAAAQQIgAABBAggQAABAiBAAAECCBBAgAACBECAAAIEECCAAAEQIIAAAQQIIEAAAQIgQAABAggQQIAACBA27uv3n4dengCBGb17++bQyxMgAAIEKA6Q9B5QrT56/XQ+vfrP/plWnz6//3STozyKNCxSP56dDpNvYSSr+sj1UHhUA5/OqP+udSDoPHQeMXMgxv4xTeJH2d6p2730/krnNbrmOFJfvj3Puh5HPk50IBy+u1ii8+hbhyN3N/WYK0X0lST3/dZev7nXt3R5petfLfQNz6jtTx/PPUG/fHuufjzfOjuP3O0ZCrD743Md36X7TwcCK811TOl+jtSRmAN54DmNuTuPNca+kzO34xjarqm3TkMdyS7nQL5+//nqNwFp3bYz+55fWi+9vLXXd+j1ue9fbeAHcZHbN2YiNH2/p/PpJVCi90/JvEtbJ7L146+rrptFM1nSOh3fvX3zaqb5ejl31mPef8zytlyXru/Q63PffwvhEbF9Yz5Fqarqr+Mt7Tiay4vqrKJCaA/HX1edPQdSOuMdfWUtvRJHP3/uTqrawU/xI6580Vf4qP3Z7Gr6tm/s+g/Nh5Qen9HHU/r6Ovdz7dLEvV7OxVfWkuf3vX7JK2vUlSLiyhh5T1y6PfdOIiI82vZLejJNmWMZs33NT3lK9n/J8Rx1PPW9vnMOJOIfMeeedWtzGNFJ39z5zTH6+dHrPzSWrn/f49fLufj4mrr/ouro5a+9PYNzIBGdxtCVofmP23Xwt9XRcxglV+qpy0/H6OdHr//QWLr+fY83v6/RN1Yd/5Ogqfsvso5e/lzb0zeH2VefPv7z4XY/mebuOtrmQOa+x4ueQ9j6p0Fq9dg64nyvm53HHJ1GcyztBJbqNKKXr1ZvpW52EhHndz31JBtqK3PvoXNO3pwx8ktRU5ZvNG5lLJlTSs/7lzmQqbPeURuVO/s75f2FhvERxubcRNsYOXd5H+upncaedu7U2xSjcS+dxVzzl33n+/Vyrk7///vfres3A+mnH2q1elt1xG3JmI/C25Z/vZz/dCDNDuO+Uulcglqt3lZd+sFG15fd0tuVtuVXVfX7Y9z7g0/n08sbSnq1ep91syuZ+3yum8X9SzmSXa3eb51+yW7O5b10INVB/gSiv3NK9DG252Nq7vWvmyfinsau+7/mY0Zj6dg252D9/4ydHUhpcuW+fszzcyeNopd/pCvV2us7tPy9X/nXPt6i91/X+9VzJVfu64eeP+VbpUsm9d6uVGuv79Dy937lX/t4i95/Xe+3izmQkl/OAtUyf9ZhzE/q16xzw2Pr26NW770+XAei84CFO5Cue5+huYTSJBv7frnBMXZ5udsz9/4pff/of5/o9V37+dHHR+4Y/fqo86vk+Nr190AAcyBqtdocCPDQcyCSVa1W59Q6ECBmDgRAgAACBBAggAABECCAAAEECCBAAAECIEAAAQIIEECAAAgQQIAAAgQQIIAAARAggAABBAggQAAECCBAAAECCBBAgAAIEGBOvwDrZi3KlAcuIAAAAABJRU5ErkJggg==",
+  "summit": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARAAAABGCAYAAAAEqstLAAACh0lEQVR42u3dPU4bQRiA4dloTkJLRIOUC9DABbhBCqq0WIIqlqipc4NcIGm4QCQa5LQUXMRUiewoEqz3b76Z560QkpsVPPpmd2bdJY3eZrXe/vu7j3c3nSuj2souwbRw/On8+GL78/cPiKiq/EFPDMdu9w9Pf3/+9uu7ay+AgKNfu4jARAABRxoDEZgIIPAYDAhQBBBwjIoISAQQcAwCBCgCCDhGAwQmAgg8JgkoAkiFcMwFCFAEkArhWAoQmAggFcABEQEEHFUgAhMBJCgcpSECFAEkGBylAgITASQAHFEQgYmaBCQKHpEQAYmqByQaHNEAgYmqBSQqHlEBAYk6cIADImoSkIhw1AIGSBQWkAhw1A4FSBQOEHCARACpEg9wgKTFPsADHnP0+dPl1lUwgYADHCYRlT+BRH40K5OICQQeJhDTiKIBAg+QCCDVL1sAAhIVAoiTs4IIQGxHF0gAAg54QEQFA+L0rEACkOb2dsADIkrLbCSDh5INaCYQcMgkolkAgYdAApAmz7HAAyKaEZBaDr+BAyRK895EhYeSG6wmkJaP3MPDNKIZATF1CCTqWn7JDzxgopkAMXEIJOoFiMexgol6A+LFPgKJDgKkZDxgIZgUCEiJaMBCMAkAyBJ4wEEwid9mtd5mWEjp3TtdYbK/YsnAkPpj0iIk/1utZGBIIDl0K0cGhzQMktoQ6XNfNENDavseyZAHKRkaUptLmzGewGZwSG0tbcbcupGhIc3zoqOlQJlyr1fnbU5SqmoD28vV9d7/9NfH5zc/8+XsBCBSi5gcAsYQSHZXKgCRgnZ7ejQKGmmKm6iSym4pNNISX20pKflaB0kCiCSASAKIJIBIAogkvaNXbWHG3U7rI0cAAAAASUVORK5CYII="
+ },
+ "elements": [
+  {
+   "type": "sticker",
+   "name": "Sky",
+   "x": 0,
+   "y": 0,
+   "w": 384,
+   "h": 224,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fit": "tile",
+    "tileHeight": 224,
+    "pixelated": true,
+    "scrollX": -0.25,
+    "scrollWhen": "music",
+    "src": "asset:sky"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Moon",
+   "x": 8,
+   "y": 14,
+   "w": 90,
+   "h": 90,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fit": "stretch",
+    "pixelated": true,
+    "src": "asset:moon"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "follow": {
+    "source": "position",
+    "x": 278
+   }
+  },
+  {
+   "type": "sticker",
+   "name": "Clouds",
+   "x": 0,
+   "y": 0,
+   "w": 384,
+   "h": 60,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fit": "tile",
+    "tileHeight": 60,
+    "pixelated": true,
+    "scrollX": -1.5,
+    "scrollWhen": "music",
+    "src": "asset:clouds"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Summit",
+   "x": 0,
+   "y": 84,
+   "w": 384,
+   "h": 140,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fit": "tile",
+    "tileHeight": 140,
+    "pixelated": true,
+    "scrollX": -0.5,
+    "scrollWhen": "music",
+    "src": "asset:summit"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Ridge",
+   "x": 0,
+   "y": 104,
+   "w": 384,
+   "h": 120,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fit": "tile",
+    "tileHeight": 120,
+    "pixelated": true,
+    "scrollX": -1,
+    "scrollWhen": "music",
+    "src": "asset:ridge"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Forest",
+   "x": 0,
+   "y": 114,
+   "w": 384,
+   "h": 110,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fit": "tile",
+    "tileHeight": 110,
+    "pixelated": true,
+    "scrollX": -2,
+    "scrollWhen": "music",
+    "src": "asset:forest"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "sticker",
+   "name": "Firs",
+   "x": 0,
+   "y": 106,
+   "w": 384,
+   "h": 118,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fit": "tile",
+    "tileHeight": 118,
+    "pixelated": true,
+    "scrollX": -3,
+    "scrollWhen": "music",
+    "src": "asset:firs"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Moon path",
+   "x": 53,
+   "y": 14,
+   "w": 278,
+   "h": 90,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#00000000",
+    "color2": "#00000000",
+    "track": "#00000000",
+    "knob": false
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 18,
+   "y": 152,
+   "w": 348,
+   "h": 32,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Departure Mono",
+    "size": 22,
+    "color": "#fffff7e2",
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "playpause"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 18,
+   "y": 180,
+   "w": 230,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Departure Mono",
+    "size": 22,
+    "color": "#ffffbdac",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 266,
+   "y": 178,
+   "w": 36,
+   "h": 36,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "image": "asset:previous",
+    "imageOn": "",
+    "pixelated": true,
+    "hover": "none",
+    "iconScale": 1,
+    "ripple": false,
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 302,
+   "y": 178,
+   "w": 36,
+   "h": 36,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "image": "asset:play",
+    "imageOn": "asset:pause",
+    "pixelated": true,
+    "hover": "none",
+    "iconScale": 1,
+    "ripple": false,
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 338,
+   "y": 178,
+   "w": 36,
+   "h": 36,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "style": "plain",
+    "image": "asset:next",
+    "imageOn": "",
+    "pixelated": true,
+    "hover": "none",
+    "iconScale": 1,
+    "ripple": false,
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  }
+ ],
+ "window": {
+  "resize": "scale"
+ }
+}

@@ -211,14 +211,14 @@ private slots:
             o.setOnlyWithMusic(false);
             o.setAboveFullscreen(true);
             o.setFreezeWhenPaused(false);
-            o.setPlayerSize(QStringLiteral("builtin:fluffy-cloud"), 420, 190);
+            o.setPlayerSize(QStringLiteral("builtin:card"), 420, 190);
         }
         OverlayController again(nullptr);
         QCOMPARE(again.chromeMode(), QStringLiteral("hover"));
         QVERIFY(!again.onlyWithMusic());
         QVERIFY(again.aboveFullscreen());
         QVERIFY(!again.freezeWhenPaused());
-        QCOMPARE(again.playerSize(QStringLiteral("builtin:fluffy-cloud")), QSizeF(420, 190));
+        QCOMPARE(again.playerSize(QStringLiteral("builtin:card")), QSizeF(420, 190));
         QVERIFY(!again.playerSize(QStringLiteral("builtin:never-resized")).isValid());
         again.setChromeMode(QStringLiteral("auto"));
         again.setOnlyWithMusic(true);

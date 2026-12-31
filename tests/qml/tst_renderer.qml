@@ -18,10 +18,12 @@ TestCase {
     }
 
     function test_allBuiltinSkinsRender_data() {
-        return Skins.listSkins().filter(s => s.builtin).map(s => ({ tag: s.id, id: s.id }));
+        // (and some of 1.4: players made from them, or shared by others, still draw)
+        return Skins.listSkins().filter(s => s.builtin).map(s => ({ tag: s.id, id: s.id }))
+            .concat(["fluffy-cloud", "webcore", "frosted-glass", "matcha"].map(n => ({ tag: "1.4: " + n, id: n, old: true })));
     }
     function test_allBuiltinSkinsRender(data) {
-        const skin = JSON.parse(Skins.loadSkin(data.id));
+        const skin = JSON.parse(data.old ? TestFiles.oldPlayer(data.id) : Skins.loadSkin(data.id));
         const r = createTemporaryObject(rendererComp, tc, { skin: skin });
         verify(r, "renderer created");
         compare(r.width, skin.canvas.width);
@@ -36,7 +38,7 @@ TestCase {
     }
 
     function test_editModeAndRev() {
-        const skin = JSON.parse(Skins.loadSkin("builtin:pixel-retro"));
+        const skin = JSON.parse(Skins.loadSkin("builtin:dusk"));
         const r = createTemporaryObject(rendererComp, tc, { skin: skin, editMode: true });
         const before = skin.elements[0].w;
         skin.elements[0] = Object.assign({}, skin.elements[0], { w: before / 2 });
@@ -48,7 +50,7 @@ TestCase {
 
     // The Lyrics Card shows sample lines with the sample songs, and they follow the position.
     function test_lyricsFollowTheSampleSong() {
-        const r = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(Skins.loadSkin("builtin:lyrics-card")), forceDemo: true });
+        const r = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(Skins.loadSkin("builtin:lyric-sheet")), forceDemo: true });
         const n = r.now;
         verify(n.lyricsAvailable);
         n.demoPos = 1000;
@@ -106,7 +108,7 @@ TestCase {
 
     function test_lyricsOffLeavesAHint() {
         compare(Lyrics.status, "off");
-        const skin = JSON.parse(Skins.loadSkin("builtin:lyrics-card"));
+        const skin = JSON.parse(Skins.loadSkin("builtin:lyric-sheet"));
         const lyricsOf = r => {
             for (let i = 0; i < r.skin.elements.length; ++i)
                 if (r.skin.elements[i].type === "lyrics")
@@ -157,7 +159,7 @@ TestCase {
     // "Tint with album colors": colorful colors turn toward the album's hue; grays and players
     // without the setting don't change.
     function test_albumTintTurnsColors() {
-        const skin = JSON.parse(Skins.loadSkin("builtin:matcha"));
+        const skin = JSON.parse(TestFiles.oldPlayer("matcha"));
         const plain = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(JSON.stringify(skin)), forceDemo: true });
         verify(!plain.now.tint);
         compare(plain.now.color("#ff7ee0a8"), "#ff7ee0a8");
@@ -211,7 +213,7 @@ TestCase {
     }
 
     function test_nowPlayingTokens() {
-        const r = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(Skins.loadSkin("builtin:fluffy-cloud")) });
+        const r = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(Skins.loadSkin("builtin:card")) });
         const n = r.now;
         verify(n.useDemo || n.live);
         compare(n.time(0), "0:00");
@@ -226,10 +228,10 @@ TestCase {
     }
 
     function test_blurHostsFound() {
-        const r = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(Skins.loadSkin("builtin:frosted-glass")) });
+        const r = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(TestFiles.oldPlayer("frosted-glass")) });
         wait(50);
         compare(r.blurHosts().length, 1);
-        const r2 = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(Skins.loadSkin("builtin:neon-hud")) });
+        const r2 = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(Skins.loadSkin("builtin:card")) });
         compare(r2.blurHosts().length, 0);
     }
 

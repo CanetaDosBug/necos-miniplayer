@@ -684,7 +684,7 @@ private slots:
         bridge.followTheme(skins, media);
         bridge.activate();
         QSignalSpy requests(&bridge, &BrowserBridge::themeRequested);
-        skins.setActiveSkinId("builtin:synthwave");
+        skins.setActiveSkinId("builtin:teletext");
         emit media.paletteChanged();
         QVERIFY(requests.isEmpty());
         bridge.setThemeSites(false);
@@ -695,8 +695,8 @@ private slots:
         QVERIFY(requests.isEmpty());
         bridge.setThemeSites(true);
         const auto theme = c.take("theme")["theme"].toObject();
-        QCOMPARE(theme["font"].toString(), QStringLiteral("Pacifico"));
-        const QString id = skins.duplicateSkin("builtin:synthwave");
+        QCOMPARE(theme["font"].toString(), QStringLiteral("Bedstead"));
+        const QString id = skins.duplicateSkin("builtin:teletext");
         QVERIFY(!id.isEmpty());
         skins.setActiveSkinId(id);
         const auto copy = c.take("theme")["theme"].toObject();
@@ -705,28 +705,28 @@ private slots:
         QVERIFY(QFile::remove(skins.skinsFolder() + "/" + id + ".neco"));
         emit media.paletteChanged();
         QCOMPARE(bridge.theme(), copy);
-        skins.setActiveSkinId("builtin:fluffy-cloud");
+        skins.setActiveSkinId("builtin:controls");
         QVERIFY(c.take("theme")["theme"].toObject() != theme);
     }
 
     void themeFromPlayer()
     {
-        QFile f(QStringLiteral(":/skins/synthwave.neco"));
+        QFile f(QStringLiteral(":/skins/teletext.neco"));
         QVERIFY(f.open(QIODevice::ReadOnly));
         const QJsonObject theme = BrowserBridge::themeFromSkin(QJsonDocument::fromJson(f.readAll()).object());
         QVERIFY(theme.value(QStringLiteral("dark")).toBool());
         for (const char *key : {"base", "bg", "surface", "highlight", "text", "subtext", "accent", "accentText"})
             QVERIFY2(QColor(theme.value(QLatin1String(key)).toString()).isValid(), key);
-        QCOMPARE(theme.value(QStringLiteral("font")).toString(), QStringLiteral("Pacifico"));
+        QCOMPARE(theme.value(QStringLiteral("font")).toString(), QStringLiteral("Bedstead"));
         QVERIFY(theme.value(QStringLiteral("fontData")).toString().size() > 1000);
         // A font imported into the player has no name for a site: its colors still go.
         f.seek(0);
-        const QByteArray imported = f.readAll().replace("\"Pacifico\"", "\"asset:Pacifico.ttf\"");
+        const QByteArray imported = f.readAll().replace("\"Bedstead\"", "\"asset:Bedstead.otf\"");
         const QJsonObject t1 = BrowserBridge::themeFromSkin(QJsonDocument::fromJson(imported).object());
         QVERIFY(!t1.contains(QStringLiteral("font")));
         QCOMPARE(t1.value(QStringLiteral("bg")), theme.value(QStringLiteral("bg")));
         // A light player: dark text, readable.
-        QFile light(QStringLiteral(":/skins/fluffy-cloud.neco"));
+        QFile light(QStringLiteral(":/skins/controls.neco"));
         QVERIFY(light.open(QIODevice::ReadOnly));
         const QJsonObject t2 = BrowserBridge::themeFromSkin(QJsonDocument::fromJson(light.readAll()).object());
         QVERIFY(!t2.value(QStringLiteral("dark")).toBool());

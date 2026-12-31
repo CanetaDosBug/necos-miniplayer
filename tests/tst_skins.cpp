@@ -47,15 +47,10 @@ private slots:
         QStringList ids;
         for (const auto &v : list)
             ids << v.toMap().value("id").toString();
-        for (const auto &expected : {"builtin:fluffy-cloud", "builtin:neon-hud", "builtin:living-cover", "builtin:bass-orb",
-                                     "builtin:frosted-glass", "builtin:pixel-retro", "builtin:tiny-pill", "builtin:synthwave",
-                                     "builtin:album-card", "builtin:lava-lamp", "builtin:jelly", "builtin:polaroid",
-                                     "builtin:retro-radio", "builtin:square-widget", "builtin:kitty-window", "builtin:pulse"})
-            QVERIFY2(ids.contains(QString::fromLatin1(expected)), expected);
-        // Gallery order: the most characterful players open the list; the default is one of them.
-        QCOMPARE(ids.first(), QStringLiteral("builtin:bubblegum"));
-        QVERIFY(ids.indexOf(SkinManager::kDefaultSkin) >= 0 && ids.indexOf(SkinManager::kDefaultSkin) < 12);
-        QVERIFY(ids.size() >= 35);
+        // Few, on purpose, and the one everybody starts with opens the list.
+        QCOMPARE(ids.first(), SkinManager::kDefaultSkin);
+        QVERIFY2(ids.size() >= 20 && ids.size() <= 30, qPrintable(QString::number(ids.size())));
+        const QStringList families{"everyday", "hifi", "paper", "screens", "lyrics", "stream"};
         int upright = 0;
         for (const auto &v : list) {
             const auto map = v.toMap();
@@ -68,11 +63,12 @@ private slots:
             // Built-in templates: English name, a description, tags, and they fit a gallery card at 1:1.
             QVERIFY2(!map.value("displayName").toString().isEmpty(), qPrintable(id));
             QVERIFY2(!map.value("description").toString().isEmpty(), qPrintable(id));
-            QVERIFY2(!map.value("tags").toStringList().isEmpty(), qPrintable(id));
+            const QStringList tags = map.value("tags").toStringList(); // the shelf of the gallery it stands on
+            QVERIFY2(tags.size() == 1 && families.contains(tags.first()), qPrintable(id));
             const auto canvas = obj.value("canvas").toObject();
             // (a slim bar for the edge of the screen may stand taller: the gallery still shows it at 1:1)
             const int cw = canvas.value("width").toInt(), ch = canvas.value("height").toInt();
-            QVERIFY2((cw <= 390 && ch <= 264) || (cw <= 96 && ch <= 360), qPrintable(id));
+            QVERIFY2((cw <= 390 && ch <= 264) || (cw <= 264 && ch <= 360) || (cw <= 96 && ch <= 360), qPrintable(id));
             // The gallery sorts players by their real shape ("Square & tall").
             QCOMPARE(map.value("width").toDouble(), canvas.value("width").toDouble());
             QCOMPARE(map.value("height").toDouble(), canvas.value("height").toDouble());
@@ -83,7 +79,45 @@ private slots:
             for (const auto &e : obj.value("elements").toArray())
                 QVERIFY2(e.toObject().value("type").toString() != "html", qPrintable(id));
         }
-        QVERIFY2(upright >= 8, "square and portrait templates");
+        QVERIFY2(upright >= 3, "square and upright players");
+    }
+
+    // The 60 built-in players of 1.4: whoever used, starred or scheduled one finds the closest new one.
+    void goneBuiltinsHandOver()
+    {
+        const QStringList before{
+            "aero-bubble", "album-card", "aurora", "bare-text", "bass-orb", "blueprint", "bubblegum",
+            "bus-sign", "calculator", "cassette", "chrome-y2k", "classic-98", "clean-card", "cyber-glitch",
+            "daylight", "departures", "edge-ticker", "fluffy-cloud", "folio", "frosted-glass", "glossy-blue",
+            "glossy-green", "herbarium", "jelly", "karaoke-tv", "kitty-window", "lava-lamp", "living-cover",
+            "lofi-cafe", "luna", "lyric-notebook", "lyrics-card", "matcha", "matinee", "midnight", "neco-says",
+            "neon-alley", "neon-hud", "night-drive", "night-shift", "ocean", "pixel-retro", "pocket-mp3",
+            "polaroid", "prism", "pulse", "retro-radio", "rgb-gamer", "sakura", "school-binder", "sky-gadget",
+            "square-widget", "strawberry-milk", "subtitle-strip", "swiss", "synthwave", "terminal", "tiny-pill",
+            "vinyl-deck", "webcore"};
+        QCOMPARE(before.size(), 60);
+        {
+            SkinManager m(nullptr);
+            for (const auto &name : before) {
+                const QString now = SkinManager::current("builtin:" + name);
+                QVERIFY2(m.exists(now), qPrintable(name + " -> " + now));
+                QVERIFY(!m.loadSkin(now).isEmpty());
+            }
+            QCOMPARE(SkinManager::current("builtin:card"), QStringLiteral("builtin:card"));
+            QCOMPARE(SkinManager::current("my-own-player"), QStringLiteral("my-own-player"));
+            QCOMPARE(SkinManager::current(""), QString());
+        }
+        QSettings s;
+        const QVariant active = s.value("skin/active"), favorites = s.value("skin/favorites");
+        s.setValue("skin/active", "builtin:vinyl-deck");
+        s.setValue("skin/favorites", QStringList{"builtin:fluffy-cloud", "builtin:kitty-window", "builtin:neon-hud", "mine"});
+        {
+            SkinManager m(nullptr);
+            QCOMPARE(m.activeSkinId(), QStringLiteral("builtin:turntable"));
+            QCOMPARE(m.favorites(), (QStringList{"builtin:window-cat", "builtin:vu", "mine"})); // (one star for two that became one)
+        }
+        active.isValid() ? s.setValue("skin/active", active) : s.remove("skin/active");
+        favorites.isValid() ? s.setValue("skin/favorites", favorites) : s.remove("skin/favorites");
     }
 
     // Your own SVG shapes in players made before format 3 keep their look: cut with even-odd, and
@@ -175,11 +209,11 @@ private slots:
             return QString();
         };
         lang.setLanguage(QStringLiteral("en"));
-        QCOMPARE(nameOf("builtin:fluffy-cloud"), QStringLiteral("Fluffy Cloud"));
+        QCOMPARE(nameOf("builtin:turntable"), QStringLiteral("Turntable"));
         // English stays English even if something else installed translators for the system language.
-        QCOMPARE(QCoreApplication::translate("Templates", "Fluffy Cloud"), QStringLiteral("Fluffy Cloud"));
+        QCOMPARE(QCoreApplication::translate("Templates", "Turntable"), QStringLiteral("Turntable"));
         lang.setLanguage(QStringLiteral("pt_BR"));
-        QCOMPARE(nameOf("builtin:fluffy-cloud"), QStringLiteral("Nuvem Fofa"));
+        QCOMPARE(nameOf("builtin:turntable"), QStringLiteral("Toca-discos"));
         QCOMPARE(QCoreApplication::translate("Schema", "Album art"), QStringLiteral("Capa do álbum"));
         QCOMPARE(QCoreApplication::translate("EditorPage", "Light"), QStringLiteral("Claro"));
         QCOMPARE(QCoreApplication::translate("Schema", "Light"), QStringLiteral("Fino"));
@@ -191,18 +225,18 @@ private slots:
                 out << e.toObject().value("name").toString();
             return std::pair{obj.value("meta").toObject().value("name").toString(), out};
         };
-        auto [ptName, ptLayers] = layerNames("builtin:fluffy-cloud");
-        QCOMPARE(ptName, QStringLiteral("Nuvem Fofa"));
-        QVERIFY2(ptLayers.contains("Gatinho") && ptLayers.contains("Nuvem") && ptLayers.contains("Capa do álbum"), qPrintable(ptLayers.join(", ")));
+        auto [ptName, ptLayers] = layerNames("builtin:turntable");
+        QCOMPARE(ptName, QStringLiteral("Toca-discos"));
+        QVERIFY2(ptLayers.contains("Título") && ptLayers.contains("Próxima"), qPrintable(ptLayers.join(", ")));
         lang.setLanguage(QStringLiteral("en"));
-        QCOMPARE(nameOf("builtin:fluffy-cloud"), QStringLiteral("Fluffy Cloud"));
-        auto [enName, enLayers] = layerNames("builtin:fluffy-cloud");
-        QCOMPARE(enName, QStringLiteral("Fluffy Cloud"));
-        QVERIFY(enLayers.contains("Kitty") && enLayers.contains("Cloud"));
+        QCOMPARE(nameOf("builtin:turntable"), QStringLiteral("Turntable"));
+        auto [enName, enLayers] = layerNames("builtin:turntable");
+        QCOMPARE(enName, QStringLiteral("Turntable"));
+        QVERIFY(enLayers.contains("Title") && enLayers.contains("Next"));
         // Your own players keep their names in every language.
-        const QString id = m.saveSkin(json(minimalSkin(QStringLiteral("Fluffy Cloud"))));
+        const QString id = m.saveSkin(json(minimalSkin(QStringLiteral("Turntable"))));
         lang.setLanguage(QStringLiteral("pt_BR"));
-        QCOMPARE(nameOf(id), QStringLiteral("Fluffy Cloud"));
+        QCOMPARE(nameOf(id), QStringLiteral("Turntable"));
         lang.setLanguage(QStringLiteral("en"));
         QVERIFY(m.deleteSkin(id));
     }
@@ -435,22 +469,22 @@ private slots:
     void saveBuiltinCreatesCopy()
     {
         SkinManager m(nullptr);
-        const QString txt = m.loadSkin("builtin:neon-hud");
+        const QString txt = m.loadSkin("builtin:vu");
         const QString id = m.saveSkin(txt);
         QVERIFY(!id.isEmpty());
         QVERIFY(!m.isBuiltin(id));
         QVERIFY(m.exists(id));
-        QVERIFY(m.exists("builtin:neon-hud"));
+        QVERIFY(m.exists("builtin:vu"));
     }
 
     void pathTraversalRejected()
     {
         SkinManager m(nullptr);
         QVERIFY(m.loadSkin("../../etc/passwd").isEmpty());
-        QVERIFY(m.loadSkin("builtin:../fluffy-cloud").isEmpty());
+        QVERIFY(m.loadSkin("builtin:../card").isEmpty());
         QVERIFY(m.loadSkin("").isEmpty());
         QVERIFY(!m.deleteSkin("../x"));
-        QVERIFY(!m.deleteSkin("builtin:fluffy-cloud"));
+        QVERIFY(!m.deleteSkin("builtin:card"));
         QJsonObject evil = minimalSkin();
         evil["id"] = "../../../tmp/pwned";
         const QString id = m.saveSkin(json(evil));
@@ -489,7 +523,7 @@ private slots:
     void duplicateAndDelete()
     {
         SkinManager m(nullptr);
-        const QString id = m.duplicateSkin("builtin:pixel-retro");
+        const QString id = m.duplicateSkin("builtin:dusk");
         QVERIFY(!id.isEmpty());
         const auto obj = QJsonDocument::fromJson(m.loadSkin(id).toUtf8()).object();
         QVERIFY(obj["meta"].toObject()["name"].toString().endsWith("(copy)"));
@@ -506,10 +540,10 @@ private slots:
             SkinManager m(nullptr);
             m.setActiveSkinId("does-not-exist");
             QVERIFY(m.activeSkinId() != "does-not-exist");
-            m.setActiveSkinId("builtin:bass-orb");
+            m.setActiveSkinId("builtin:vu");
         }
         SkinManager again(nullptr);
-        QCOMPARE(again.activeSkinId(), QStringLiteral("builtin:bass-orb"));
+        QCOMPARE(again.activeSkinId(), QStringLiteral("builtin:vu"));
         again.setActiveSkinId(SkinManager::kDefaultSkin);
     }
 

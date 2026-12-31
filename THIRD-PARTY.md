@@ -31,4 +31,29 @@ CC0 or in the public domain; they were cropped, recoloured or taken apart for th
 `credits.json` next to each picture says what changed).
 
 <!-- pictures: written by tools/templates.py -->
+| Picture | Author | Licence | Where |
+|---|---|---|---|
+| [Mountain at dusk](https://opengameart.org/content/mountain-at-dusk-background) | Luis Zuno (ansimuz), 2015 | CC0-1.0 | Dusk |
+| [Warped ocean view](https://opengameart.org/content/warped-ocean-view) | Luis Zuno (ansimuz), 2021 | CC0-1.0 | Ocean |
+| [Scolopendrium Vulgare (cyanotype)](https://clevelandart.org/art/1995.26) | Anna Atkins, 1852-54 | CC0 1.0 | cover of the sample song The Blue Danube |
+| [Palais de Glace](https://www.artic.edu/artworks/218856) | Jules Chéret, 1891 | CC0 1.0 | cover of the sample song The Entertainer |
+| [A&M Records 12" LP (Side 1)](https://commons.wikimedia.org/wiki/File:A%26M_Records_12%22_LP_(Side_1).jpg) | DiscoA340, 2023 | CC0 1.0 | Turntable; Record sleeve |
+| [walnut_veneer](https://polyhaven.com/a/walnut_veneer) | Jenelle van Heerden / Poly Haven, 2026 | CC0 1.0 | Record sleeve |
+| [Mitsukuni Defying the Skeleton Spectre Invoked by Princess Takiyasha](https://commons.wikimedia.org/wiki/File:Mitsukuni_defying_the_skeleton_spectre_invoked_by_princess_Takiyasha.jpg) | Utagawa Kuniyoshi, c. 1844 | Public domain | cover of the sample song Danse macabre |
+| [Flower Clouds](https://www.artic.edu/artworks/76395) | Odilon Redon, c. 1903 | CC0 1.0 | cover of the sample song Gymnopédie No. 1 |
+| [Still Life with Flowers](https://www.artic.edu/artworks/110982) | Odilon Redon, 1905 | CC0 1.0 | cover of the sample song Maple Leaf Rag |
+| [Flowers of a Hundred Worlds (Momoyogusa): Dancing (Odori)](https://clevelandart.org/art/1989.85.4) | Kamisaka Sekka, 1909 | CC0 1.0 | cover of the sample song Odeon |
+| [Flowers of a Hundred Worlds (Momoyogusa): Flower-draped Carts](https://clevelandart.org/art/1989.85.2) | Kamisaka Sekka, 1909 | CC0 1.0 | cover of the sample song Corta-Jaca |
+| [Tournée du Chat noir avec Rodolphe Salis](https://commons.wikimedia.org/wiki/File:Tourn%C3%A9e_du_Chat_noir_avec_Rodolphe_Salis,_RP-P-1969-78.jpg) | Théophile-Alexandre Steinlen, 1896 | CC0 | Chat Noir |
+| [Fujiwara no Yasumasa Playing His Flute in the Moonlight](https://www.artic.edu/artworks/102619) | Tsukioka Yoshitoshi, about 1883 | CC0 1.0 | cover of the sample song Clair de lune |
+| [Paper002](https://ambientcg.com/view?id=Paper002) | ambientCG | CC0 | Museum |
+| [Paper002 (grey board)](https://ambientcg.com/view?id=Paper002) | ambientCG | CC0 1.0 | Record sleeve |
+| [Paper006 (brown kraft)](https://ambientcg.com/view?id=Paper006) | ambientCG | CC0 1.0 | Record sleeve |
+| [AGFA HR-S-90 Compact Cassette (1989)](https://commons.wikimedia.org/wiki/File:AGFA_HR-S-90_Compact_Cassette_(1989).svg) | Retired electrician, 2023 | CC0 1.0 | Cassette |
+| [Epos 001 drawing](https://commons.wikimedia.org/wiki/File:Epos_001_drawing.svg) | Retired electrician, 2023 | CC0 1.0 | Turntable |
+| [Nakamichi 630 (matte black) drawing](https://commons.wikimedia.org/wiki/File:Nakamichi_630_(matte_black)_drawing.svg) | Retired electrician, 2023 | CC0 1.0 | FM tuner; VU meters |
+| [Nakamichi 700 (1973-1977, alt-1) drawing](https://commons.wikimedia.org/wiki/File:Nakamichi_700_(1973-1977,_alt-1)_drawing.svg) | Retired electrician, 2023 | CC0 1.0 | Cassette deck |
+| [Noname compact cassette, black shell](https://commons.wikimedia.org/wiki/File:Noname_compact_cassette,_black_shell.svg) | Retired electrician, 2023 | CC0 1.0 | Cassette deck |
+| [Uher CG330 VU meter dial (warm)](https://commons.wikimedia.org/wiki/File:Uher_CG330_VU_meter_dial_(warm).svg) | Retired electrician, 2023 | CC0 1.0 | VU meters |
+| [Ogee frame](https://www.metmuseum.org/art/collection/search/461660) | Unknown maker, late 19th or early 20th century | CC0 | Museum |
 <!-- /pictures -->

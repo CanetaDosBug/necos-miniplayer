@@ -122,7 +122,7 @@ private slots:
 
     void players()
     {
-        const QByteArray json = resource(QStringLiteral(":/skins/synthwave.neco"));
+        const QByteArray json = resource(QStringLiteral(":/skins/teletext.neco"));
         QVERIFY(!SkinManager::validateJson(json).isEmpty());
         const QJsonObject skin = QJsonDocument::fromJson(json).object();
         for (int i = 0; i < 400; ++i) {

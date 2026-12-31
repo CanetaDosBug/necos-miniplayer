@@ -17,7 +17,7 @@ def key(name, x, size, action, icon, **p):
 
 PLAYER = player(
     "cover", "Cover", "The album cover and a thin line for the time; the title and the buttons come up under the mouse.",
-    ["minimal", "everyday", "square"], S, S, [
+    ["everyday"], S, S, [
         cover("Cover", 0, 0, S, S, radius=0, placeholderImage="asset:no-cover", transition="slideleft"),
         key("Play, while paused", S / 2, 52, "playpause", .52, style="circle", bg="auto:dark", show="paused"),
         frame("Shade", 0, 0, S, S, fill="auto:dark/78", show="hover", **FLAT),

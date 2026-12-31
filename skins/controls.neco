@@ -1,0 +1,788 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 3,
+ "meta": {
+  "name": "Controls",
+  "author": "Neco's Miniplayer",
+  "description": "Every control on one grid: time and volume are squares that fill up.",
+  "tags": [
+   "everyday"
+  ],
+  "sample": 7
+ },
+ "canvas": {
+  "width": 352,
+  "height": 162
+ },
+ "assets": {
+  "no-cover": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PHBhdGggZmlsbD0iIzNiMzU0OSIgZD0iTTAgMGgxMjB2MTIwSDB6Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNDMiIGZpbGw9IiMxZDFhMmIiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMDkiIHN0cm9rZS13aWR0aD0iLjciPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM3Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMzEiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSIyNSIvPjwvZz48Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSIxNiIgZmlsbD0iI2ZmOGZjNyIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjIuMiIgZmlsbD0iIzFkMWEyYiIvPjwvc3ZnPgo="
+ },
+ "elements": [
+  {
+   "type": "frame",
+   "name": "Paper",
+   "x": 0,
+   "y": 0,
+   "w": 352,
+   "h": 162,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "#fff1efea",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "type": "cover",
+   "name": "Cover",
+   "x": 0,
+   "y": 0,
+   "w": 88,
+   "h": 88,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "radius": 0,
+    "placeholderImage": "asset:no-cover",
+    "transition": "slideleft"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "progress",
+   "name": "Time, color",
+   "x": 0,
+   "y": 88,
+   "w": 352,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "auto:main/55",
+    "color2": "auto:main/55",
+    "interactive": false,
+    "source": "position",
+    "thickness": 30,
+    "ends": "square",
+    "knob": false,
+    "track": "#00000000"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "type": "progress",
+   "name": "Time",
+   "x": 0,
+   "y": 88,
+   "w": 352,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#171d1c1a",
+    "color2": "#171d1c1a",
+    "source": "position",
+    "thickness": 30,
+    "ends": "square",
+    "knob": false,
+    "track": "#00000000"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "type": "progress",
+   "name": "Volume, color",
+   "x": 264,
+   "y": 118,
+   "w": 88,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "auto:main/55",
+    "color2": "auto:main/55",
+    "interactive": false,
+    "source": "appVolume",
+    "thickness": 44,
+    "ends": "square",
+    "knob": false,
+    "track": "#00000000"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "type": "progress",
+   "name": "Volume",
+   "x": 264,
+   "y": 118,
+   "w": 88,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "#171d1c1a",
+    "color2": "#171d1c1a",
+    "source": "appVolume",
+    "thickness": 44,
+    "ends": "square",
+    "knob": false,
+    "track": "#00000000"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Line beside the cover",
+   "x": 88,
+   "y": 0,
+   "w": 1,
+   "h": 88,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "#2e1d1c1a",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Line above the time",
+   "x": 0,
+   "y": 88,
+   "w": 352,
+   "h": 1,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "#2e1d1c1a",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Line below the time",
+   "x": 0,
+   "y": 118,
+   "w": 352,
+   "h": 1,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "#2e1d1c1a",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Line 1",
+   "x": 44,
+   "y": 118,
+   "w": 1,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "#2e1d1c1a",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Line 2",
+   "x": 88,
+   "y": 118,
+   "w": 1,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "#2e1d1c1a",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Line 3",
+   "x": 132,
+   "y": 118,
+   "w": 1,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "#2e1d1c1a",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Line 4",
+   "x": 176,
+   "y": 118,
+   "w": 1,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "#2e1d1c1a",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Line 5",
+   "x": 220,
+   "y": 118,
+   "w": 1,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "#2e1d1c1a",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Line 6",
+   "x": 264,
+   "y": 118,
+   "w": 1,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "#2e1d1c1a",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 102,
+   "y": 9,
+   "w": 236,
+   "h": 50,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Libre Franklin",
+    "size": 20,
+    "weight": 600,
+    "color": "#ff1d1c1a",
+    "overflow": "fit",
+    "minSize": 15,
+    "valign": "top",
+    "lineHeight": 0.98,
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 102,
+   "y": 61,
+   "w": 236,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Libre Franklin",
+    "size": 13,
+    "weight": 500,
+    "color": "#a61d1c1a",
+    "overflow": "elide",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Time so far",
+   "x": 14,
+   "y": 94,
+   "w": 60,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Libre Franklin",
+    "size": 12,
+    "weight": 500,
+    "color": "#ff1d1c1a",
+    "tabular": true,
+    "text": "{position}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "text",
+   "name": "Length",
+   "x": 278,
+   "y": 94,
+   "w": 60,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Libre Franklin",
+    "size": 12,
+    "weight": 500,
+    "color": "#ff1d1c1a",
+    "align": "right",
+    "tabular": true,
+    "text": "{duration}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "top"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Shuffle",
+   "x": 0,
+   "y": 118,
+   "w": 44,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "iconScale": 0.42,
+    "ripple": false,
+    "style": "plain",
+    "color": "#a61d1c1a",
+    "activeColor": "#ffd2301c",
+    "action": "shuffle"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 44,
+   "y": 118,
+   "w": 44,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "iconScale": 0.46,
+    "ripple": false,
+    "style": "plain",
+    "color": "#ff1d1c1a",
+    "activeColor": "#ffd2301c",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 88,
+   "y": 118,
+   "w": 44,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "iconScale": 0.5,
+    "ripple": false,
+    "style": "rounded",
+    "color": "#fff1efea",
+    "activeColor": "#ffd2301c",
+    "radius": 0,
+    "bg": "#ff1d1c1a",
+    "hover": "glow",
+    "press": "none",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 132,
+   "y": 118,
+   "w": 44,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "iconScale": 0.46,
+    "ripple": false,
+    "style": "plain",
+    "color": "#ff1d1c1a",
+    "activeColor": "#ffd2301c",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Repeat",
+   "x": 176,
+   "y": 118,
+   "w": 44,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "iconScale": 0.42,
+    "ripple": false,
+    "style": "plain",
+    "color": "#a61d1c1a",
+    "activeColor": "#ffd2301c",
+    "action": "repeat"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "button",
+   "name": "Like",
+   "x": 220,
+   "y": 118,
+   "w": 44,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "iconScale": 0.42,
+    "ripple": false,
+    "style": "plain",
+    "color": "#ff1d1c1a",
+    "activeColor": "#ffd2301c",
+    "action": "like"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Speaker",
+   "x": 277,
+   "y": 131,
+   "w": 18,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "custom",
+    "viewBox": "0 0 24 24",
+    "fill": "#ff1d1c1a",
+    "fillType": "solid",
+    "strokeType": "none",
+    "path": "M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Edge",
+   "x": 0,
+   "y": 0,
+   "w": 352,
+   "h": 162,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "none",
+    "strokeType": "solid",
+    "stroke": "#401d1c1a",
+    "strokeWidth": 1
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  }
+ ],
+ "window": {
+  "resize": "free",
+  "minWidth": 308,
+  "minHeight": 162,
+  "maxWidth": 640,
+  "maxHeight": 162,
+  "songChange": "none",
+  "clickEffect": "none"
+ }
+}

@@ -543,7 +543,7 @@ void MediaController::chooseActive()
 
 MediaController::Palette MediaController::defaultPalette()
 {
-    return {QColor(0xff8fc7), QColor(0xb07cff), QColor(0x1d1a2b), QColor(0xfff0f8), QColor(Qt::white)};
+    return {QColor(0xff8fc7), QColor(0xb07cff), QColor(0x1d1a2b), QColor(0xfff0f8), QColor(0x15131b)};
 }
 
 MediaController::Palette MediaController::paletteFromImage(const QImage &source)
@@ -627,8 +627,12 @@ MediaController::Palette MediaController::paletteFromImage(const QImage &source)
     const float h = std::max(0.0f, p.main.hsvHueF());
     p.dark = QColor::fromHsvF(h, std::min(0.6f, p.main.hsvSaturationF()), 0.14f);
     p.light = QColor::fromHsvF(h, std::min(0.22f, p.main.hsvSaturationF()), 0.97f);
-    const double lum = 0.2126 * p.main.redF() + 0.7152 * p.main.greenF() + 0.0722 * p.main.blueF();
-    p.text = lum > 0.6 ? QColor(0x15, 0x13, 0x1b) : QColor(Qt::white);
+    // Text on the main color: whichever of the two reads better (the WCAG contrast formula).
+    auto linear = [](double c) { return c <= 0.04045 ? c / 12.92 : std::pow((c + 0.055) / 1.055, 2.4); };
+    auto luminance = [&linear](const QColor &c) { return 0.2126 * linear(c.redF()) + 0.7152 * linear(c.greenF()) + 0.0722 * linear(c.blueF()); };
+    const QColor ink(0x15, 0x13, 0x1b);
+    const double on = luminance(p.main) + 0.05;
+    p.text = on / (luminance(ink) + 0.05) > 1.05 / on ? ink : QColor(Qt::white);
     return p;
 }
 

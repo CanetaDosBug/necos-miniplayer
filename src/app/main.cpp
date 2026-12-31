@@ -223,7 +223,7 @@ int main(int argc, char *argv[])
     cli.addVersionOption();
     QCommandLineOption editorOpt(QStringLiteral("editor"), QStringLiteral("Open the editor for the active player."));
     QCommandLineOption galleryOpt(QStringLiteral("gallery"), QStringLiteral("Open the \"My players\" gallery."));
-    QCommandLineOption useOpt(QStringLiteral("use"), QStringLiteral("Switch the active player (id or name, e.g. neon-hud, \"Fluffy Cloud\")."), QStringLiteral("player"));
+    QCommandLineOption useOpt(QStringLiteral("use"), QStringLiteral("Switch the active player (id or name, e.g. turntable, \"Record sleeve\")."), QStringLiteral("player"));
     QCommandLineOption screenOpt(QStringLiteral("screen"), QStringLiteral("Move the player to a monitor (e.g. DP-1)."), QStringLiteral("name"));
     QCommandLineOption toggleOpt(QStringLiteral("toggle"), QStringLiteral("Show or hide the player."));
     QCommandLineOption diagnoseOpt(QStringLiteral("diagnose"), QStringLiteral("Print diagnostics and exit."));
@@ -349,7 +349,8 @@ int main(int argc, char *argv[])
             if (engine.rootObjects().size() == before)
                 return 1;
             auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().last());
-            if (frames > 1 || hasHtml)
+            // (drawn in software, the cover is a canvas, which only paints in a window that is on screen)
+            if (frames > 1 || hasHtml || window->rendererInterface()->graphicsApi() == QSGRendererInterface::Software)
                 overlay.showBehindEverything(window);
             shots << Shot{window, toFolder ? QDir(out).filePath(QFileInfo(file).completeBaseName() + QStringLiteral(".png")) : out};
         }
@@ -459,7 +460,7 @@ int main(int argc, char *argv[])
 
     auto handle = [root, &skins, &overlay](const QString &msg) {
         if (msg.startsWith(QStringLiteral("use:"))) {
-            // Accepts the id ("neon-hud", "builtin:neon-hud", "my-player") or the name ("Neon HUD").
+            // Accepts the id ("turntable", "builtin:turntable", "my-player") or the name ("Turntable").
             const QString want = msg.mid(4).trimmed();
             for (const auto &v : skins.listSkins()) {
                 const auto m = v.toMap();

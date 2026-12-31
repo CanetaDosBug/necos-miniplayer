@@ -34,7 +34,7 @@ TestCase {
     function makeEditor() {
         const ed = createTemporaryObject(editorComp, tc);
         verify(ed);
-        ed.openSkin("builtin:fluffy-cloud");
+        ed.openSkin("builtin:card");
         verify(ed.skin);
         compare(ed.dirty, false);
         return ed;
@@ -44,7 +44,7 @@ TestCase {
     function test_stageShowsLyrics() {
         const ed = makeEditor();
         verify(!ed.showsLyrics);
-        ed.openSkin("builtin:lyrics-card");
+        ed.openSkin("builtin:lyric-sheet");
         verify(ed.showsLyrics);
         ed.active = false; // another page is open
         verify(!ed.showsLyrics);
@@ -199,6 +199,7 @@ TestCase {
         const ed = makeEditor();
         const r = findChild(ed, "stageRenderer");
         verify(r);
+        const before = r.width;
         ed.setCanvas(300, 120);
         compare(r.width, 300);
         compare(r.height, 120);
@@ -210,7 +211,7 @@ TestCase {
         compare(r.clickEffect === "hearts", false);
         ed.undo();
         ed.undo();
-        compare(r.width, 380);
+        compare(r.width, before);
     }
 
     function test_saveBuiltinMakesCopyAndApply() {
@@ -221,7 +222,7 @@ TestCase {
         verify(!Skins.isBuiltin(id));
         verify(Skins.exists(id));
         compare(ed.dirty, false);
-        verify(Skins.exists("builtin:fluffy-cloud"));
+        verify(Skins.exists("builtin:card"));
         ed.mutate(e => e.x += 1, "x", 0);
         ed.apply();
         compare(Skins.activeSkinId, id);
@@ -349,7 +350,7 @@ TestCase {
         win.requestActivate();
         tryVerify(() => win.active, 3000);
         const ed = win.editorPage;
-        ed.openSkin("builtin:fluffy-cloud"); // (has a stored picture: the longest line)
+        ed.openSkin("builtin:cassette"); // (has a stored picture: the longest line)
         const panel = descendants(ed, i => i.hasOwnProperty("labelWidth") && i.hasOwnProperty("fieldGroups"), [])[0];
         verify(panel);
         const shown = () => descendants(panel, i => i.visible && i.width > 0 && i.text !== undefined, []);

@@ -23,7 +23,7 @@ def key(name, right, action, icon, **p):
 
 PLAYER = player(
     "bar", "Bar", "A thin strip that fills up with the album's color as the song plays.",
-    ["minimal", "everyday", "wide"], W, H, [
+    ["everyday"], W, H, [
         frame("Strip", 0, 0, W, H, radius=R, fill="auto:dark", pin=WHOLE_BOX, **FLAT),
         progress("Played", H, 0, W - H - R, H, thickness=H, ends="square", knob=False, interactive=False,
                  color=PLAYED, color2=PLAYED, track="#00000000", pin=WHOLE_BOX),

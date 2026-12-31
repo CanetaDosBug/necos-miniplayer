@@ -361,9 +361,9 @@ if(NECO_BUILD_TESTS)
     if(NOT WIN32)
         set(_out ${CMAKE_CURRENT_BINARY_DIR}/render-test)
         add_test(NAME render COMMAND ${NECO_TEST_LAUNCHER} $<TARGET_FILE:necos-miniplayer>
-            --render ${CMAKE_CURRENT_SOURCE_DIR}/skins/polaroid.neco --render ${CMAKE_CURRENT_SOURCE_DIR}/skins/lyrics-card.neco
+            --render ${CMAKE_CURRENT_SOURCE_DIR}/skins/sleeve.neco --render ${CMAKE_CURRENT_SOURCE_DIR}/skins/lyric-sheet.neco
             --out ${_out}/ --scale 1 --song "Title|Artist|Album" --no-art --paused --hover --at 0.5 --volume 0.3)
-        set_tests_properties(render PROPERTIES PASS_REGULAR_EXPRESSION "Saved: .*polaroid.png.*Saved: .*lyrics-card.png" ENVIRONMENT
+        set_tests_properties(render PROPERTIES PASS_REGULAR_EXPRESSION "Saved: .*sleeve.png.*Saved: .*lyric-sheet.png" ENVIRONMENT
             "QT_QPA_PLATFORM=offscreen;NECO_NO_WEB=1;XDG_CONFIG_HOME=${_out}/config;XDG_DATA_HOME=${_out}/data;XDG_CACHE_HOME=${_out}/cache")
     endif()
 
