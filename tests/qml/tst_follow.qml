@@ -43,6 +43,7 @@ TestCase {
         compare(h.followT, 0);
         compare(h.rotation, 10);
         compare(h.scale, 1);
+        verify(!h.steady && make({}).steady); // (its text can't use pixel-exact letters)
         h.now.position = 100000; // half-way: too far to jump there
         verify(h.followT < 0.5);
         tryCompare(h, "followT", 0.5, 1000);
@@ -172,6 +173,8 @@ TestCase {
         tryVerify(() => h.followT > 0.2 && r.followT > 0.2, 3000, "the needles rise");
         fuzzyCompare(h.followT, Audio.vuLeft, 1e-6);
         tryVerify(() => Math.abs(h.followT - r.followT) > 0.01, 3000, "each side has its own");
+        const jumpy = make({ react: { source: "vu", rotate: 50 } }); // (reacting to it works too)
+        fuzzyCompare(jumpy.rotation, 50 * Audio.vu, 1e-6);
         Audio.active = false;
         tryCompare(h, "followT", 0, 3000);
         compare(Audio.vu, 0);

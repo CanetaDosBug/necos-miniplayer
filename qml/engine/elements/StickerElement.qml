@@ -1,4 +1,5 @@
 import QtQuick
+import "Schema.js" as Schema
 
 // Image / GIF / sticker: your files (PNG, animated GIF, WebP, SVG) or built-in stickers.
 // Remove a background color, shift hues on the beat, keep pixel art sharp, use it as a
@@ -50,8 +51,7 @@ ElementBase {
     readonly property real stripX: strip ? slid(slideX, picture.implicitWidth) : 0
     readonly property real stripY: strip ? slid(slideY, picture.implicitHeight) : 0
 
-    readonly property bool printing: printer.mode > 0 && canShade && !builtin
-    PrintFx { id: printer; visible: false; look: root.v("look") } // (only to know whether it is one)
+    readonly property bool printing: canShade && !builtin && Schema.looks.indexOf(v("look")) >= 0
 
     Item {
         id: printed
