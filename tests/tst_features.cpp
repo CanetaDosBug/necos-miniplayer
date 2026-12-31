@@ -393,6 +393,7 @@ private slots:
         QVERIFY(StreamShare::write(folder, StreamShare::Song{}));
         QVERIFY(txt.open(QIODevice::ReadOnly));
         QVERIFY(txt.readAll().isEmpty());
+        txt.close();
         // Nowhere to write.
         QFile blocker(dir.path() + "/file");
         QVERIFY(blocker.open(QIODevice::WriteOnly));

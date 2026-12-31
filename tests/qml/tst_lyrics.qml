@@ -141,16 +141,19 @@ TestCase {
         const top = Math.max(0, Math.floor(p.y + (band ? band[0] : 0)));
         const bottom = Math.min(img.height, Math.ceil(p.y + (band ? band[1] : line.height * line.scale)));
         let lit = 0, any = 0;
+        const columns = new Array(img.width).fill(0); // lit pixels, by x
         for (let y = top; y < bottom; ++y) {
             for (let x = 0; x < img.width; ++x) {
                 const c = img.pixel(x, y);
                 if (c.r > 0.2)
                     ++any;
-                if (c.r > 0.85)
+                if (c.r > 0.85) {
                     ++lit;
+                    ++columns[x];
+                }
             }
         }
-        return { lit: lit, any: any };
+        return { lit: lit, any: any, columns: columns };
     }
 
     function test_sweepReachesTheEndOnTime_data() {
@@ -159,29 +162,36 @@ TestCase {
     function test_sweepReachesTheEndOnTime(data) {
         const e = song[data.index];
         // Jumping lines (no glide) so two runs look the same at the same moment.
-        // (`enough`: a slow machine can show the picture from before twice in a row)
-        const lightAt = (highlight, ms, enough) => {
+        const lightAt = (highlight, ms) => {
             const r = make({ scroll: "instant", highlight: highlight });
             seek(e.end - 400);
             settle(r, data.index);
             fake.pos = ms;
             const line = settle(r, data.index);
-            const out = { pos: line.litPos / line.text.length, px: steadyPixels(r, line).lit };
-            for (let i = 0; i < 40 && out.px < enough; ++i)
-                out.px = steadyPixels(r, line).lit;
+            const seen = steadyPixels(r, line);
+            const out = { pos: line.litPos / line.text.length, px: seen.lit, columns: seen.columns };
             r.destroy();
             wait(0);
             return out;
         };
         // A millisecond before the next line starts, the line is lit to its last letter…
-        const full = lightAt("line", e.end - 1, 1);
-        verify(full.px > 0);
-        const almost = lightAt("sweep", e.end - 1, full.px * 0.971);
+        const almost = lightAt("sweep", e.end - 1);
         verify(almost.pos >= 0.99, "lit " + almost.pos);
-        // …as much as a line lit all at once.
-        verify(almost.px / full.px > 0.97, "lit pixels " + almost.px + " of " + full.px);
+        // …like a line lit all at once: as a whole (the two are drawn in different ways, so the
+        // letters' borders differ a little) and in its last letters.
+        const full = lightAt("line", e.end - 1);
+        verify(full.px > 0);
+        let last = full.columns.length - 1;
+        while (full.columns[last] === 0)
+            --last;
+        const ending = columns => columns.slice(last - 15, last + 1).reduce((sum, n) => sum + n, 0);
+        const told = "lit pixels " + almost.px + " of " + full.px + ", in the last letters "
+            + ending(almost.columns) + " of " + ending(full.columns);
+        console.log(data.tag + ": " + told);
+        verify(almost.px / full.px > 0.9, told);
+        verify(ending(almost.columns) / ending(full.columns) > 0.85, told);
         // Halfway through the time, halfway through the letters.
-        const half = lightAt("sweep", e.start + (e.end - e.start) / 2, 0);
+        const half = lightAt("sweep", e.start + (e.end - e.start) / 2);
         verify(Math.abs(half.pos - 0.5) <= 0.03, "half: " + half.pos);
     }
 
