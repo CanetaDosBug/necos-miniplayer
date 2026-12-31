@@ -1,20 +1,20 @@
 [
- {
-  "title": "Uher CG330 VU meter dial (warm)",
-  "author": "Retired electrician",
-  "year": "2021",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Uher_CG330_VU_meter_dial_(warm).svg",
-  "licence": "CC0 1.0",
-  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "changes": "Noise-reduction mark and drawn needle removed; needles made movable; a second version with the lamp off"
- },
- {
-  "title": "Nakamichi 630 (matte black) drawing",
-  "author": "Retired electrician",
-  "year": "2021",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Nakamichi_630_(matte_black)_drawing.svg",
-  "licence": "CC0 1.0",
-  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "changes": "Panel and one key used in a new front; maker's name and lettering removed"
- }
+  {
+    "title": "Uher CG330 VU meter dial (warm)",
+    "author": "Retired electrician",
+    "year": 2023,
+    "source_url": "https://commons.wikimedia.org/wiki/File:Uher_CG330_VU_meter_dial_(warm).svg",
+    "licence": "CC0 1.0",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "Noise-reduction mark and drawn needle removed; needles made movable; a second version with the lamp off"
+  },
+  {
+    "title": "Nakamichi 630 (matte black) drawing",
+    "author": "Retired electrician",
+    "year": 2023,
+    "source_url": "https://commons.wikimedia.org/wiki/File:Nakamichi_630_(matte_black)_drawing.svg",
+    "licence": "CC0 1.0",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "Panel and one key used in a new front; maker's name and lettering removed"
+  }
 ]

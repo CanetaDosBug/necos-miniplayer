@@ -7,7 +7,7 @@ INK, QUIET = "auto:light", "auto:light/92"
 WHOLE_BOX = {"h": "stretch", "v": "stretch"}
 FLAT = dict(shape="rect", fillType="solid", strokeType="none")
 TEXT = H + 14          # where the words start: past the cover
-KEY = 36
+KEY = 34
 R = 6
 PLAYED = "auto:main/30"
 
@@ -30,18 +30,18 @@ PLAYER = player(
         # The played part is cut straight: its last few pixels, with the strip's round corners, come in as the song ends.
         frame("Played, round end", W - R, 0, R, H, corners=[0, R, R, 0], radius=0, fill=PLAYED, opacity=0,
               follow={"source": "position", "opacity": 1, "from": .975}, pin={"h": "right", "v": "stretch"}, **FLAT),
-        cover("Cover", 0, 0, H, H, corners=[R, 0, 0, R], radius=0, placeholder="auto:light/20", placeholderImage="asset:no-cover",
+        cover("Cover", 0, 0, H, H, corners=[R, 0, 0, R], radius=0, placeholderImage="asset:no-cover",
               transition="slideup", pin=LEFT),
         frame("Edge", 0, 0, W, H, shape="rect", radius=R, fillType="none", strokeType="solid", stroke="#578c8c8c", strokeWidth=1, pin=WHOLE_BOX),
 
-        line("Title", 8, 20, "{title}", 15, 600, INK, 86, overflow="elide", show="nothover"),
-        line("Artist", 27, 17, "{artist}", 13, 400, QUIET, 86, overflow="elide", show="nothover"),
-        line("Title, mouse over", 8, 20, "{title}", 15, 600, INK, 122, show="hover"),
-        line("Times, mouse over", 27, 17, "{position} / {duration}", 13, 400, QUIET, 122, tabular=True, show="hover"),
+        line("Title", 8, 20, "{title}", 15, 600, INK, 84, overflow="elide", show="nothover"),
+        line("Artist", 27, 17, "{artist}", 13, 400, QUIET, 84, overflow="elide", show="nothover"),
+        line("Title, mouse over", 8, 20, "{title}", 15, 600, INK, 118, show="hover"),
+        line("Times, mouse over", 27, 17, "{position} / {duration}", 13, 400, QUIET, 118, tabular=True, show="hover"),
 
-        progress("Seek", H, H - 12, W - H - R, 12, thickness=3, ends="square", edge="bottom", knob=False,
+        progress("Seek", H, H - 9, W - H - R, 9, thickness=3, ends="square", edge="bottom", knob=False,
                  color=INK, color2=INK, track="auto:light/22", show="hover", pin={"h": "stretch", "v": "bottom"}),
-        key("Previous", 78, "previous", .46, show="hover"),
-        key("Play / pause", 42, "playpause", .54),
-        key("Next", 6, "next", .46),
-    ], window=dict(free(264, H, 640, H), songChange="none", clickEffect="none"))
+        key("Previous", 7 + 2 * KEY, "previous", .48, show="hover"),
+        key("Play / pause", 7 + KEY, "playpause", .57),
+        key("Next", 7, "next", .48),
+    ], window=dict(free(264, H, 640, H), songChange="none", clickEffect="none"), sample=7)

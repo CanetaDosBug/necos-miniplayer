@@ -93,9 +93,17 @@ def picture_size(uri):
     return Image.open(io.BytesIO(base64.b64decode(uri.split(",", 1)[1]))).size
 
 
+def action(e):
+    p = e.get("props") or {}
+    if e["type"] == "progress":
+        return "seek" if p.get("interactive", True) else ""     # "" = only a picture of the time: takes no clicks
+    return p.get("action", "") if e["type"] == "button" else e["type"]
+
+
 def never_together(a, b):
-    """Two layers that are not on screen at the same time, or one seek bar drawn as two (line and handle)."""
-    if a["type"] == b["type"] == "progress" and a["x"] == b["x"] and a["w"] == b["w"]:
+    """Two layers that are not on screen at the same time, or that can't be mixed up: one of them
+    takes no clicks, or both do the same (a seek bar drawn as a line and a handle)."""
+    if a["type"] in CONTROLS and b["type"] in CONTROLS and (action(a) == action(b) or not action(a) or not action(b)):
         return True
     pair = {a.get("show", "always"), b.get("show", "always")}
     return pair in ({"hover", "nothover"}, {"playing", "paused"}, {"lyrics", "nolyrics"})
