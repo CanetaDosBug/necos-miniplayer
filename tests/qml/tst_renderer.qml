@@ -547,6 +547,86 @@ TestCase {
         verify(Skins.deleteSkin(id));
     }
 
+    // Straight ends, and the line along the top or the bottom of its box (flush with the side of
+    // the player): nothing is cut, the knob stays whole, and the whole box still takes the click.
+    function progressSkin(props) {
+        return { canvas: { width: 200, height: 24 }, elements: [{ type: "progress", x: 0, y: 0, w: 200, h: 24, props: Object.assign(
+            { thickness: 6, knob: false, color: "#ffff0000", color2: "#ffff0000", track: "#ff0000ff" }, props) }] };
+    }
+    function progressAt(props, fraction) {
+        const r = createTemporaryObject(rendererComp, tc, { skin: progressSkin(props), forceDemo: true });
+        r.now.demoPlaying = false;
+        r.now.demoPos = fraction * r.now.demoLength;
+        const bar = r.hostAt(0).content;
+        tryCompare(bar, "shown", fraction);
+        return { r: r, bar: bar, part: (name) => findChild(bar, name) };
+    }
+    // The first and the last row of the picture with something drawn in it.
+    function drawnRows(item) {
+        const img = grabImage(item);
+        let first = -1, last = -1;
+        for (let y = 0; y < img.height; ++y)
+            for (let x = 0; x < img.width; ++x)
+                if (img.pixel(x, y).a > 0.3) {
+                    if (first < 0) first = y;
+                    last = y;
+                    break;
+                }
+        return [first, last, img.height - 1];
+    }
+    function test_progressEnds() {
+        const round = progressAt({}, 0);
+        compare(round.part("track").radius, 3);
+        compare(round.part("played").width, 6); // room for its two round ends, even at the start
+        const straight = progressAt({ ends: "square" }, 0);
+        compare(straight.part("track").radius, 0);
+        compare(straight.part("played").width, 0);
+        straight.r.now.demoPos = straight.r.now.demoLength;
+        tryCompare(straight.part("played"), "width", 200);
+        const img = grabImage(straight.r);
+        verify(Qt.colorEqual(img.pixel(0, 9), "#ff0000") && Qt.colorEqual(img.pixel(199, 14), "#ff0000"), "filled into its corners");
+    }
+    function test_progressAlongAnEdge_data() {
+        const rows = [];
+        for (const style of ["bar", "line", "glow", "wave", "dots", "segments"])
+            for (const ends of ["round", "square"])
+                rows.push({ tag: style + "-" + ends, style: style, ends: ends });
+        return rows;
+    }
+    function test_progressAlongAnEdge(data) {
+        failOnWarning(/.*/);
+        const middle = drawnRows(progressAt({ style: data.style, ends: data.ends }, 0.4).r);
+        const top = drawnRows(progressAt({ style: data.style, ends: data.ends, edge: "top" }, 0.4).r);
+        const bottom = drawnRows(progressAt({ style: data.style, ends: data.ends, edge: "bottom" }, 0.4).r);
+        const tall = middle[1] - middle[0];
+        verify(middle[0] > 0 && middle[1] < middle[2], "in the middle: " + middle);
+        if (data.style === "wave") { // paused, it is a straight line, with the room its crests need
+            verify(top[0] < middle[0] && top[0] <= 6, "near the top: " + top);
+            verify(bottom[1] > middle[1] && bottom[1] >= bottom[2] - 6, "near the bottom: " + bottom);
+        } else {
+            compare(top[0], 0);
+            compare(bottom[1], bottom[2]);
+        }
+        verify(Math.abs(top[1] - top[0] - tall) <= 1 || data.style === "glow", "as tall as in the middle: " + top + " / " + middle);
+        verify(Math.abs(bottom[1] - bottom[0] - tall) <= 1 || data.style === "glow", "as tall as in the middle: " + bottom + " / " + middle);
+    }
+    function test_progressOnAnEdgeKeepsItsKnobAndItsClicks() {
+        for (const edge of ["top", "bottom"])
+            for (const style of ["bar", "line", "glow", "wave"]) {
+                const p = progressAt({ edge: edge, ends: "square", style: style, knob: true, thickness: 3 }, 0.5);
+                const knob = p.part("knob");
+                mouseMove(p.r, 100, 12);
+                tryVerify(() => knob.width > p.bar.knobSize * 1.1); // it grows under the mouse
+                verify(knob.y >= 0 && knob.y + knob.height <= 24, edge + " " + style + ": the knob is whole, " + knob.y + " + " + knob.height);
+                fuzzyCompare(knob.x + knob.width / 2, 100, 0.01);
+                // Far from the line, but inside the box.
+                mouseClick(p.r, 50, edge === "top" ? 22 : 2);
+                fuzzyCompare(p.r.now.demoPos / p.r.now.demoLength, (50 - p.bar.trackX) / p.bar.trackW, 0.01);
+                mouseMove(tc, 800, 600);
+                p.r.destroy();
+            }
+    }
+
     // Every volume look draws, in both orientations, opened and closed, without a warning.
     function test_everyVolumeLookRuns_data() {
         const rows = [];

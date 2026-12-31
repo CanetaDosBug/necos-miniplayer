@@ -3,6 +3,8 @@ import QtQuick.Shapes
 
 // Song progress (or system volume) in many styles: bar, line, neon, animated wave, ring, dots
 // and blocks. Click/drag seeks (or changes the volume); the mouse wheel changes the volume.
+// The line may sit on an edge of its box: thin, flush with the side of the player, and still with
+// the whole box to click on.
 ElementBase {
     id: root
     readonly property bool isVolume: v("source") === "volume" || v("source") === "appVolume"
@@ -19,6 +21,17 @@ ElementBase {
     readonly property real trackX: linear ? knobSize / 2 : 0
     readonly property real trackW: Math.max(1, width - trackX * 2)
     readonly property real lineH: style === "line" ? Math.max(1, th / 3) : th
+    readonly property bool square: v("ends") === "square"
+    readonly property string edge: ring ? "center" : v("edge")
+
+    // Where something h tall goes to sit where the line does. In the middle, on whole pixels, like
+    // the anchors do it: a line one pixel thick never turns into two gray ones.
+    function middle(h) { const n = Math.floor(h); return n % 2 ? (n + 1) / 2 : h / 2; }
+    function lineTop(h) { return edge === "top" ? 0 : edge === "bottom" ? height - h : middle(height) - middle(h); }
+    // The wave needs room to swing: on an edge, its crests are what touches it.
+    readonly property real waveSwing: Math.min(height / 2 - th * 0.4, th * 0.8)
+    readonly property real waveY: edge === "top" ? waveSwing + th * 0.3 : edge === "bottom" ? height - waveSwing - th * 0.3 : height / 2
+    readonly property real lineMid: style === "wave" ? waveY : edge === "center" ? height / 2 : lineTop(lineH) + lineH / 2
 
     property bool dragging: false
     property real dragValue: 0
@@ -40,28 +53,31 @@ ElementBase {
     // ---- bar / line / neon ----
     Rectangle {
         visible: root.linear && root.style !== "wave"
+        objectName: "track"
         x: root.trackX; width: root.trackW
+        y: root.lineTop(height)
         height: root.lineH
-        anchors.verticalCenter: parent.verticalCenter
-        radius: height / 2
+        radius: root.square ? 0 : height / 2
         color: root.v("track")
     }
     Rectangle { // neon halo
         visible: root.style === "glow"
         x: root.trackX - root.th; width: Math.max(root.th * 3, root.trackW * root.shown + root.th * 2)
         height: root.th * 3.2
-        anchors.verticalCenter: parent.verticalCenter
-        radius: height / 2
+        y: root.lineTop(root.lineH) + (root.lineH - height) / 2 // around the line, wherever it is
+        radius: root.square ? 0 : height / 2
         color: root.v("color")
         opacity: 0.18
     }
     Rectangle {
         visible: root.linear && root.style !== "wave"
+        objectName: "played"
         x: root.trackX
-        width: Math.max(height, root.trackW * root.shown)
+        // (round ends need room for themselves; cut straight, the start of the song is really empty)
+        width: Math.max(root.square ? 0 : height, root.trackW * root.shown)
+        y: root.lineTop(height)
         height: root.lineH
-        anchors.verticalCenter: parent.verticalCenter
-        radius: height / 2
+        radius: root.square ? 0 : height / 2
         gradient: Gradient {
             orientation: Gradient.Horizontal
             GradientStop { position: 0; color: root.v("color") }
@@ -78,22 +94,22 @@ ElementBase {
             fillColor: "transparent"
             strokeColor: root.v("track")
             strokeWidth: Math.max(1, root.th * 0.6)
-            capStyle: ShapePath.RoundCap
-            PathSvg {
-                path: root.style !== "wave" ? "" : "M" + (root.trackX + root.trackW * root.shown + root.th) + " " + root.height / 2 + " H" + (root.trackX + root.trackW)
+            capStyle: root.square ? ShapePath.FlatCap : ShapePath.RoundCap
+            PathSvg { // (the gap before it looks the same with and without round ends)
+                path: root.style !== "wave" ? "" : "M" + (root.trackX + root.trackW * root.shown + root.th * (root.square ? 0.4 : 1)) + " " + root.waveY + " H" + (root.trackX + root.trackW)
             }
         }
         ShapePath {
             fillColor: "transparent"
             strokeColor: root.v("color")
             strokeWidth: root.th * 0.6
-            capStyle: ShapePath.RoundCap
+            capStyle: root.square ? ShapePath.FlatCap : ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
             PathSvg {
                 path: {
                     if (root.style !== "wave")
                         return "";
-                    const cy = root.height / 2, amp = Math.min(root.height / 2 - root.th * 0.4, root.th * 0.8) * root.waveAmp;
+                    const cy = root.waveY, amp = root.waveSwing * root.waveAmp;
                     const wl = Math.max(8, root.th * 4.5), x0 = root.trackX, x1 = root.trackX + root.trackW * root.shown;
                     let d = "M" + x0 + " " + cy;
                     for (let x = x0 + 2; x <= x1; x += 2)
@@ -126,8 +142,8 @@ ElementBase {
             strokeColor: root.v("color")
             strokeWidth: root.th
             // A thick ring (a band more than half as wide as its radius) fills like a pie, with
-            // straight ends; a thin one keeps its rounded tip.
-            capStyle: root.th > ringShape.r * 0.5 ? ShapePath.FlatCap : ShapePath.RoundCap
+            // straight ends; a thin one keeps its rounded tip, unless it was asked for straight ones.
+            capStyle: root.square || root.th > ringShape.r * 0.5 ? ShapePath.FlatCap : ShapePath.RoundCap
             PathAngleArc {
                 centerX: root.width / 2; centerY: root.height / 2
                 radiusX: ringShape.r; radiusY: ringShape.r
@@ -141,7 +157,7 @@ ElementBase {
         id: dotsRow
         objectName: "dots"
         visible: root.style === "dots" || root.style === "segments"
-        anchors.verticalCenter: parent.verticalCenter
+        y: root.lineTop(root.th)
         readonly property bool blocks: root.style === "segments"
         readonly property real gap: blocks ? Math.max(1, root.th * 0.3) : root.th * 0.6
         // At most 200 of them, however wide and thin the bar is.
@@ -154,7 +170,7 @@ ElementBase {
                 required property int index
                 width: dotsRow.blocks ? dotsRow.cell : root.th
                 height: root.th
-                radius: dotsRow.blocks ? Math.min(2, root.th / 4) : root.th / 2
+                radius: !dotsRow.blocks ? root.th / 2 : root.square ? 0 : Math.min(2, root.th / 4)
                 color: (index + 0.5) / dotsRow.count <= root.shown ? root.v("color") : root.v("track")
             }
         }
@@ -162,6 +178,7 @@ ElementBase {
 
     // ---- drag knob ----
     Rectangle {
+        objectName: "knob"
         visible: root.hasKnob
         width: root.knobSize * (ma.containsMouse || ma.pressed ? 1.15 : 1)
         height: width
@@ -171,7 +188,11 @@ ElementBase {
         readonly property real ringR: Math.min(root.width, root.height) / 2 - root.th / 2 - root.knobSize / 4
         readonly property real ang: (root.shown * 360 - 90) * Math.PI / 180
         x: root.ring ? root.width / 2 + Math.cos(ang) * ringR - width / 2 : root.trackX + root.trackW * root.shown - width / 2
-        y: root.ring ? root.height / 2 + Math.sin(ang) * ringR - height / 2 : (root.height - height) / 2
+        // On an edge it stays whole: it stands on the line instead of hanging over the side.
+        y: root.ring ? root.height / 2 + Math.sin(ang) * ringR - height / 2
+         : root.edge === "top" ? Math.max(0, root.lineMid - height / 2)
+         : root.edge === "bottom" ? Math.min(root.height - height, root.lineMid - height / 2)
+         : (root.height - height) / 2
     }
 
     MouseArea {
