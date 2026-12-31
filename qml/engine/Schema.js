@@ -262,6 +262,11 @@ var types = {
             { k: "color2", l: QT_TR_NOOP("Color 2 (gradient)"), t: "color", d: "#ffb07cff" },
             { k: "track", l: QT_TR_NOOP("Track color"), t: "color", d: "#33ffffff" },
             { k: "thickness", l: QT_TR_NOOP("Thickness"), t: "num", d: 6, min: 1, max: 60 },
+            { k: "ends", l: QT_TR_NOOP("Ends"), t: "enum", d: "round", opts: [["round", QT_TR_NOOP("Round")], ["square", QT_TR_NOOP("Straight")]],
+              when: function (p) { return p.style !== "dots"; } },
+            { k: "edge", l: QT_TR_NOOP("Place in its box"), t: "enum", d: "center", opts: [
+                ["center", QT_TR_NOOP("In the middle")], ["top", QT_TR_NOOP("Along the top edge")], ["bottom", QT_TR_NOOP("Along the bottom edge")]],
+              when: function (p) { return p.style !== "ring"; } },
             { k: "knob", l: QT_TR_NOOP("Drag knob"), g: "knob", t: "bool", d: true, when: function (p) { return !isOneOf(p.style, ["dots", "segments"]); } },
             { k: "knobColor", l: QT_TR_NOOP("Knob color"), t: "color", d: "#ffffffff", g: "knob", when: function (p) { return p.knob && !isOneOf(p.style, ["dots", "segments"]); } },
             { k: "knobSize", l: QT_TR_NOOP("Knob size"), t: "slider", d: 1, min: 0.4, max: 3, step: 0.05, g: "knob", when: function (p) { return p.knob && !isOneOf(p.style, ["dots", "segments"]); } },
