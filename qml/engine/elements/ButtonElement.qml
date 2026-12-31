@@ -34,6 +34,18 @@ ElementBase {
         }
     }
     readonly property string imageRef: on && raw("imageOn") ? raw("imageOn") : raw("image")
+    readonly property bool pressedImage: !!imageRef && !!raw("imageDown") && ma.pressed
+    // A picture of a whole button fills its box; with an icon size below 1 it sits inside, like an icon.
+    readonly property bool wholeImage: style === "plain" && v("iconScale") === 1
+    component Picture: AnimatedImage {
+        anchors.centerIn: parent
+        width: root.wholeImage ? root.width : root.side * root.v("iconScale") / 0.55 * 0.9
+        height: root.wholeImage ? root.height : width
+        fillMode: root.wholeImage ? Image.Stretch : Image.PreserveAspectFit
+        playing: root.live
+        smooth: !root.v("pixelated")
+        mipmap: !root.v("pixelated")
+    }
     readonly property real side: Math.min(width, height)
     readonly property bool glossy: style === "glossy"
     readonly property bool round: style === "circle" || glossy
@@ -99,16 +111,13 @@ ElementBase {
             name: root.iconName
             color: root.highlightOn ? root.v("activeColor") : root.v("color")
         }
-        AnimatedImage {
-            anchors.centerIn: parent
-            visible: !!root.imageRef
-            width: root.side * root.v("iconScale") / 0.55 * 0.9
-            height: width
+        Picture {
+            visible: !!root.imageRef && !root.pressedImage
             source: root.imageRef ? root.assetUrl(root.imageRef) : ""
-            fillMode: Image.PreserveAspectFit
-            playing: root.live
-            smooth: !root.v("pixelated")
-            mipmap: !root.v("pixelated")
+        }
+        Picture { // loaded beforehand: it shows the moment the button goes down
+            visible: root.pressedImage
+            source: root.imageRef ? root.assetUrl(root.raw("imageDown")) : ""
         }
     }
 

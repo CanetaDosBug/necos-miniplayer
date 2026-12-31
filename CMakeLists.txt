@@ -83,6 +83,8 @@ set(QML_SOURCES
     qml/engine/Icon.qml
     qml/engine/ImageFx.qml
     qml/engine/GlowFx.qml
+    qml/engine/Motor.qml
+    qml/engine/PrintFx.qml
     qml/engine/MaterialFx.qml
     qml/engine/BurstFx.qml
     qml/engine/elements/ElementBase.qml
@@ -162,7 +164,7 @@ qt_add_shaders(necos_core "necos_shaders"
     PREFIX /
     FILES shaders/imagefx.frag shaders/glow.frag shaders/gradient.frag
           shaders/roundmask.frag shaders/alphamask.frag shaders/liquid.frag shaders/ripple.frag
-          shaders/material.frag shaders/playerfx.frag
+          shaders/material.frag shaders/playerfx.frag shaders/print.frag
 )
 
 file(GLOB BUILTIN_SKINS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS skins/*.neco)

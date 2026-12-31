@@ -27,10 +27,17 @@ QtObject {
         [qsTr("Neon Rain"), qsTr("Midnight Arcade"), qsTr("City Lights")]
     ]
     readonly property var demoSong: demoTracks[((demoTrack % demoTracks.length) + demoTracks.length) % demoTracks.length]
-    readonly property string title: useDemo ? demoSong[0] : (Media.title || qsTr("Nothing playing"))
-    readonly property string artist: useDemo ? demoSong[1] : Media.artist
-    readonly property string album: useDemo ? demoSong[2] : Media.album
-    readonly property string artUrl: useDemo ? "" : Media.artUrl
+    // --render can show the sample song in other words, with another cover (or none: ""), at
+    // another volume and stopped at one moment, to see how a player takes them.
+    property var demoSays: ({})
+    property real demoVolume: -1
+    property bool demoHeld: false
+    readonly property string title: useDemo ? (demoSays.title ?? demoSong[0]) : (Media.title || qsTr("Nothing playing"))
+    readonly property string artist: useDemo ? (demoSays.artist ?? demoSong[1]) : Media.artist
+    readonly property string album: useDemo ? (demoSays.album ?? demoSong[2]) : Media.album
+    readonly property string artUrl: useDemo ? (demoSays.art ?? "") : Media.artUrl
+    readonly property var demoColors: useDemo && demoSays.art !== undefined ? Media.colorsOf(demoSays.art)
+        : { main: "#ff8fc7", second: "#b07cff", dark: "#1d1a2b", light: "#fff0f8", text: "#ffffff" }
     readonly property real length: useDemo ? demoLength : Media.length
     readonly property real position: useDemo ? demoPos : Media.position
     readonly property bool playing: useDemo ? demoPlaying : Media.playing
@@ -42,12 +49,16 @@ QtObject {
     readonly property bool canLoop: useDemo || Media.canLoop
     readonly property bool needsExtension: !useDemo && Media.needsExtension
     readonly property string playerName: useDemo ? qsTr("Sample") : Media.playerName
-    readonly property real volume: Media.systemVolume
-    readonly property bool muted: Media.systemMuted
+    readonly property real volume: useDemo && demoVolume >= 0 ? demoVolume : Media.systemVolume
+    readonly property bool muted: useDemo && demoVolume >= 0 ? false : Media.systemMuted
     // Just the music app (falls back to the system volume when its stream can't be found).
     readonly property bool appVolumeAvailable: Media.appVolumeAvailable
-    readonly property real appVolume: Media.appVolumeAvailable ? Media.appVolume : Media.systemVolume
-    readonly property bool appMuted: Media.appVolumeAvailable ? Media.appMuted : Media.systemMuted
+    readonly property real appVolume: useDemo && demoVolume >= 0 ? demoVolume : Media.appVolumeAvailable ? Media.appVolume : Media.systemVolume
+    readonly property bool appMuted: useDemo && demoVolume >= 0 ? false : Media.appVolumeAvailable ? Media.appMuted : Media.systemMuted
+    // While someone drags a progress bar: how far along the song their hand is (0..1; -1 = nobody
+    // does). And whether they are moving the volume. What follows them goes with the hand.
+    property real scrub: -1
+    property bool volumeHeld: false
     property bool demoLiked: false
     readonly property bool liked: useDemo ? demoLiked : Media.liked
     // Bumps on every new song: elements use it to play their change transitions.
@@ -59,11 +70,11 @@ QtObject {
     onTrackKeyChanged: trackSerial++
 
     // Album-art palette, with a smooth transition when the song changes.
-    property color main: useDemo ? "#ff8fc7" : Media.coverColor
-    property color second: useDemo ? "#b07cff" : Media.coverColor2
-    property color dark: useDemo ? "#1d1a2b" : Media.coverDark
-    property color light: useDemo ? "#fff0f8" : Media.coverLight
-    property color textColor: useDemo ? "#ffffff" : Media.coverText
+    property color main: useDemo ? demoColors.main : Media.coverColor
+    property color second: useDemo ? demoColors.second : Media.coverColor2
+    property color dark: useDemo ? demoColors.dark : Media.coverDark
+    property color light: useDemo ? demoColors.light : Media.coverLight
+    property color textColor: useDemo ? demoColors.text : Media.coverText
     Behavior on main { ColorAnimation { duration: 700 } }
     Behavior on second { ColorAnimation { duration: 700 } }
     Behavior on dark { ColorAnimation { duration: 700 } }
@@ -164,7 +175,7 @@ QtObject {
     function positionNow() {
         if (!useDemo)
             return Media.position;
-        if (!demoPlaying || !running)
+        if (!demoPlaying || !running || demoHeld)
             return demoPos;
         return Math.min(demoLength, demoPos + Math.max(0, Math.min(1000, Date.now() - demoStamp)));
     }
@@ -187,7 +198,7 @@ QtObject {
     property Timer demoClock: Timer {
         interval: 250
         repeat: true
-        running: now.running && now.useDemo && now.demoPlaying
+        running: now.running && now.useDemo && now.demoPlaying && !now.demoHeld
         // Real time since the last step (a late timer doesn't slow the sample song down).
         onTriggered: now.demoPos = (now.demoPos + Math.max(0, Math.min(1000, Date.now() - now.demoStamp))) % now.demoLength
     }
@@ -212,6 +223,13 @@ QtObject {
             case "player": return now.playerName;
             case "status": return now.playing ? qsTr("Playing") : qsTr("Paused");
             case "time": return now.clock.toLocaleTimeString(now.locale, Locale.ShortFormat);
+            // The clock in pieces. The hour is written like in {time}, without its AM or PM.
+            case "hour": {
+                const f = now.locale.timeFormat(Locale.ShortFormat), h = now.clock.getHours();
+                return String(/a/i.test(f) ? (h + 11) % 12 + 1 : h).padStart(/hh/i.test(f) ? 2 : 1, "0");
+            }
+            case "minute": return String(now.clock.getMinutes()).padStart(2, "0");
+            case "weekday": return now.clock.toLocaleDateString(now.locale, "dddd");
             case "date": return now.clock.toLocaleDateString(now.locale, now.locale.name.startsWith("en") ? "MMM d" : "d MMM");
             case "volume": return Math.round(now.volume * 100) + "%";
             case "sleep": return now.sleepMinutes > 0 ? qsTr("%1 min").arg(now.sleepMinutes) : "";

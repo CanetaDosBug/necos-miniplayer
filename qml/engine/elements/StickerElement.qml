@@ -2,7 +2,8 @@ import QtQuick
 
 // Image / GIF / sticker: your files (PNG, animated GIF, WebP, SVG) or built-in stickers.
 // Remove a background color, shift hues on the beat, keep pixel art sharp, use it as a
-// 9-slice frame, tile it, and make the GIF animate only while the music plays.
+// 9-slice frame, tile it (still or sliding along), print it like a newspaper, and make the GIF
+// animate only while the music plays.
 ElementBase {
     id: root
     readonly property string src: String(raw("src"))
@@ -24,73 +25,137 @@ ElementBase {
     }
     readonly property bool fxOn: v("chroma") || v("hue") !== 0 || v("hueBeat") || v("saturation") !== 1 || v("brightness") !== 0
 
+    // ---- tiles at a height of their own, or sliding along (clouds, a road, a chequered floor) ----
+    readonly property bool strip: fit === "tile" && !builtin && (v("tileHeight") > 0 || v("scrollX") !== 0 || v("scrollY") !== 0)
+    readonly property Item picture: isSvg ? drawing : anim
+    readonly property real tileK: strip && v("tileHeight") > 0 && picture.implicitHeight > 0 ? v("tileHeight") / picture.implicitHeight : 1
+    readonly property bool sliding: moves && (v("scrollWhen") === "always" || (!!now && now.playing))
+    // How far it has slid, in tiles: after a whole one it looks the same again. Pausing keeps the
+    // place. Pixel art moves by whole pixels of its own.
+    component Slide: NumberAnimation {
+        property real speed: 0   // px per second
+        property real length: 0  // px of a tile
+        from: speed > 0 ? 0 : 1
+        to: speed > 0 ? 1 : 0
+        duration: Math.max(16, length / Math.max(0.01, Math.abs(speed)) * 1000)
+        loops: Animation.Infinite
+        running: root.strip && speed !== 0 && length > 0
+        paused: running && !root.sliding
+    }
+    property real slideX: 0
+    property real slideY: 0
+    Slide on slideX { speed: root.v("scrollX"); length: root.picture.implicitWidth * root.tileK }
+    Slide on slideY { speed: root.v("scrollY"); length: root.picture.implicitHeight * root.tileK }
+    function slid(part, size) { return ((pixelated ? Math.round(part * size) : part * size) - size) * tileK; }
+    readonly property real stripX: strip ? slid(slideX, picture.implicitWidth) : 0
+    readonly property real stripY: strip ? slid(slideY, picture.implicitHeight) : 0
+
+    readonly property bool printing: printer.mode > 0 && canShade && !builtin
+    PrintFx { id: printer; visible: false; look: root.v("look") } // (only to know whether it is one)
+
     Item {
-        id: box
+        id: printed
         anchors.fill: parent
-        transform: Scale {
-            origin.x: box.width / 2; origin.y: box.height / 2
-            xScale: root.v("flip") ? -1 : 1
-            yScale: root.v("flipV") ? -1 : 1
-        }
-        layer.enabled: root.fxOn && root.canShade
-        layer.smooth: !root.pixelated
-        layer.mipmap: !root.pixelated && root.pixelScale < 1
+        layer.enabled: root.printing
+        layer.smooth: true
+        layer.mipmap: true
         layer.textureSize: Qt.size(Math.ceil(width * root.texScale), Math.ceil(height * root.texScale))
-        layer.effect: ImageFx {
-            keyColor: root.v("chromaColor")
-            tolerance: root.v("chromaTolerance")
-            chroma: root.v("chroma") ? 1 : 0
-            hue: (root.v("hue") + root.hueKick) * Math.PI / 180
-            saturation: root.v("saturation")
-            brightness: root.v("brightness")
+        layer.effect: PrintFx {
+            look: root.v("look")
+            ink: root.v("ink")
+            paper: root.v("paper")
+            cell: root.v("cell")
+            degrees: root.v("angle")
+            contrast: root.v("contrast")
+            levels: root.v("levels")
+            texels: root.texScale
         }
 
-        Loader {
+        Item {
+            id: box
             anchors.fill: parent
-            active: root.kind === "cat"
-            sourceComponent: CatSticker {
-                color: root.v("color")
-                accent: root.v("color2")
-                speed: root.v("speed")
-                dance: root.v("beatSync")
-                live: root.moves
+            clip: root.strip
+            transform: Scale {
+                origin.x: box.width / 2; origin.y: box.height / 2
+                xScale: root.v("flip") ? -1 : 1
+                yScale: root.v("flipV") ? -1 : 1
             }
-        }
-        Icon {
-            anchors.fill: parent
-            visible: root.builtin && root.kind !== "cat"
-            name: root.kind
-            color: root.v("color")
-        }
-        AnimatedImage {
-            id: anim
-            anchors.fill: parent
-            visible: !root.builtin && !root.isSvg && root.fit !== "nineslice"
-            source: visible ? root.url : ""
-            fillMode: root.fit === "cover" ? Image.PreserveAspectCrop : root.fit === "stretch" ? Image.Stretch
-                    : root.fit === "tile" ? Image.Tile : Image.PreserveAspectFit
-            playing: root.animating && frameCount > 1
-            speed: root.v("gifSpeed") * (root.v("gifBeat") ? 0.45 + Audio.level * 1.8 : 1)
-            smooth: !root.pixelated
-            mipmap: !root.pixelated && root.fit !== "tile"
-            cache: true
-        }
-        Image {
-            anchors.fill: parent
-            visible: !root.builtin && root.isSvg && root.fit !== "nineslice"
-            source: visible ? root.url : ""
-            fillMode: anim.fillMode
-            sourceSize: Qt.size(Math.ceil(width * root.texScale), Math.ceil(height * root.texScale))
-            smooth: true
-        }
-        BorderImage {
-            anchors.fill: parent
-            visible: !root.builtin && root.fit === "nineslice"
-            source: visible ? root.url : ""
-            border { left: root.v("slice"); right: root.v("slice"); top: root.v("slice"); bottom: root.v("slice") }
-            horizontalTileMode: BorderImage.Stretch
-            verticalTileMode: BorderImage.Stretch
-            smooth: !root.pixelated
+            layer.enabled: root.fxOn && root.canShade
+            layer.smooth: !root.pixelated
+            layer.mipmap: !root.pixelated && root.pixelScale < 1
+            layer.textureSize: Qt.size(Math.ceil(width * root.texScale), Math.ceil(height * root.texScale))
+            layer.effect: ImageFx {
+                keyColor: root.v("chromaColor")
+                tolerance: root.v("chromaTolerance")
+                chroma: root.v("chroma") ? 1 : 0
+                hue: (root.v("hue") + root.hueKick) * Math.PI / 180
+                saturation: root.v("saturation")
+                brightness: root.v("brightness")
+            }
+
+            Loader {
+                anchors.fill: parent
+                active: root.kind === "cat"
+                sourceComponent: CatSticker {
+                    color: root.v("color")
+                    accent: root.v("color2")
+                    speed: root.v("speed")
+                    dance: root.v("beatSync")
+                    live: root.moves
+                }
+            }
+            Icon {
+                anchors.fill: parent
+                visible: root.builtin && root.kind !== "cat"
+                name: root.kind
+                color: root.v("color")
+            }
+            AnimatedImage {
+                id: anim
+                x: root.stripX
+                y: root.stripY
+                width: root.strip ? parent.width / root.tileK + implicitWidth : parent.width
+                height: root.strip ? parent.height / root.tileK + implicitHeight : parent.height
+                transformOrigin: Item.TopLeft
+                scale: root.tileK
+                horizontalAlignment: root.strip ? Image.AlignLeft : Image.AlignHCenter
+                verticalAlignment: root.strip ? Image.AlignTop : Image.AlignVCenter
+                visible: !root.builtin && !root.isSvg && root.fit !== "nineslice"
+                source: visible ? root.url : ""
+                fillMode: root.fit === "cover" ? Image.PreserveAspectCrop : root.fit === "stretch" ? Image.Stretch
+                        : root.fit === "tile" ? Image.Tile : Image.PreserveAspectFit
+                playing: root.animating && frameCount > 1
+                speed: root.v("gifSpeed") * (root.v("gifBeat") ? 0.45 + Audio.level * 1.8 : 1)
+                smooth: !root.pixelated
+                mipmap: !root.pixelated && (root.fit !== "tile" || root.tileK * root.texScale < 0.9)
+                cache: true
+            }
+            Image {
+                id: drawing
+                x: root.stripX
+                y: root.stripY
+                width: root.strip ? parent.width / root.tileK + implicitWidth : parent.width
+                height: root.strip ? parent.height / root.tileK + implicitHeight : parent.height
+                transformOrigin: Item.TopLeft
+                scale: root.tileK
+                horizontalAlignment: anim.horizontalAlignment
+                verticalAlignment: anim.verticalAlignment
+                visible: !root.builtin && root.isSvg && root.fit !== "nineslice"
+                source: visible ? root.url : ""
+                fillMode: anim.fillMode
+                sourceSize: root.strip ? Qt.size(0, Math.ceil(root.v("tileHeight") * root.texScale))
+                                       : Qt.size(Math.ceil(parent.width * root.texScale), Math.ceil(parent.height * root.texScale))
+                smooth: true
+            }
+            BorderImage {
+                anchors.fill: parent
+                visible: !root.builtin && root.fit === "nineslice"
+                source: visible ? root.url : ""
+                border { left: root.v("slice"); right: root.v("slice"); top: root.v("slice"); bottom: root.v("slice") }
+                horizontalTileMode: BorderImage.Stretch
+                verticalTileMode: BorderImage.Stretch
+                smooth: !root.pixelated
+            }
         }
     }
 }

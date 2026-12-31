@@ -617,6 +617,19 @@ MediaController::Palette MediaController::paletteFromImage(const QImage &source)
     return p;
 }
 
+QVariantMap MediaController::colorsOf(const QUrl &picture)
+{
+    const QString path = picture.scheme() == QLatin1String("qrc") ? QLatin1Char(':') + picture.path() : picture.toLocalFile();
+    static QHash<QString, QVariantMap> known; // (every gallery card asks)
+    auto it = known.constFind(path);
+    if (it == known.constEnd()) {
+        const Palette p = path.isEmpty() ? defaultPalette() : paletteFromImage(QImage(path));
+        it = known.insert(path, {{QStringLiteral("main"), p.main}, {QStringLiteral("second"), p.second}, {QStringLiteral("dark"), p.dark},
+                                 {QStringLiteral("light"), p.light}, {QStringLiteral("text"), p.text}});
+    }
+    return *it;
+}
+
 void MediaController::setPalette(const Palette &p)
 {
     if (p.main == m_palette.main && p.second == m_palette.second && p.dark == m_palette.dark)

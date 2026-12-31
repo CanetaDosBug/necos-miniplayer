@@ -39,6 +39,7 @@ Rectangle {
     readonly property var animFull: { editor.rev; return el ? Schema.withDefaults(Schema.animFields, el.anim || {}) : ({}); }
     readonly property var fxFull: { editor.rev; return el ? Schema.withDefaults(Schema.fxFields, el.fx || {}) : ({}); }
     readonly property var reactFull: { editor.rev; return el ? Schema.withDefaults(Schema.reactFields, el.react || {}) : ({}); }
+    readonly property var followFull: { editor.rev; return el ? Schema.withDefaults(Schema.followFields, el.follow || {}) : ({}); }
     readonly property var assets: { editor.rev; return editor.skin ? editor.skin.assets : ({}); }
     readonly property var fieldGroups: {
         if (!type)
@@ -482,6 +483,30 @@ Rectangle {
                             field: modelData
                             value: insp.reactFull[modelData.k]
                             onEdited: (v) => { const k = modelData.k; insp.editor.mutate(e => { e.react = e.react || {}; e.react[k] = v; }, "react." + k); }
+                        }
+                    }
+                }
+
+                InspectorSection {
+                    title: qsTr("Follows the song")
+                    open: false
+                    badge: insp.followFull.source && insp.followFull.source !== "none" ? qsTr("On") : ""
+                    Label {
+                        Layout.fillWidth: true
+                        wrapMode: Text.Wrap
+                        color: Theme.dim
+                        font.pixelSize: Theme.small
+                        text: qsTr("Moves, turns, grows or fades the element little by little as the song goes on: a tape that winds, the hand of a dial. The values say where it ends up.")
+                    }
+                    Repeater {
+                        model: Schema.followFields
+                        delegate: FieldRow {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            visible: !modelData.when || !!modelData.when(insp.followFull)
+                            field: modelData
+                            value: insp.followFull[modelData.k]
+                            onEdited: (v) => { const k = modelData.k; insp.editor.mutate(e => { e.follow = e.follow || {}; e.follow[k] = v; }, "follow." + k); }
                         }
                     }
                 }

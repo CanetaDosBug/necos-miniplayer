@@ -31,6 +31,9 @@ ElementBase {
     readonly property bool hoverOpen: openMode === "hover" && (hoverArea.hovered || popupHovered || dragging)
     readonly property bool opened: !editMode && (openMode === "always" || hoverOpen || pinnedOpen)
     property bool dragging: false
+    // Whatever follows the volume (a knob made of a picture) goes along with the hand.
+    onDraggingChanged: if (now) now.volumeHeld = dragging
+    Component.onDestruction: if (dragging && now) now.volumeHeld = false
     property real openT: opened ? 1 : 0
     // Its slider pops out of the element: the renderer lifts it over the other layers meanwhile.
     readonly property bool popupOpen: openT > 0 && (look === "pill" || look === "bubble")
@@ -241,7 +244,18 @@ ElementBase {
             id: knob
             readonly property real d: Math.min(root.width, root.height)
             readonly property real angle: -135 + 270 * root.shown
+            readonly property string picture: root.assetUrl(root.raw("image"))
+            Image { // a knob of the player's own: the picture itself turns
+                anchors.fill: parent
+                visible: knob.picture !== ""
+                source: knob.picture
+                fillMode: Image.PreserveAspectFit
+                mipmap: true
+                rotation: knob.angle
+                Behavior on rotation { enabled: !root.dragging; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+            }
             Shape { // the level arc around the knob
+                visible: knob.picture === ""
                 anchors.centerIn: parent
                 width: knob.d
                 height: knob.d
@@ -262,6 +276,7 @@ ElementBase {
                 }
             }
             Rectangle { // the knob itself: lit from above, it does not turn
+                visible: knob.picture === ""
                 anchors.centerIn: parent
                 width: knob.d * 0.7
                 height: width
@@ -293,6 +308,7 @@ ElementBase {
                 onPressed: (m) => { startY = m.y; startLevel = root.level; root.dragging = true; }
                 onPositionChanged: (m) => { if (pressed) root.setLevel(startLevel + (startY - m.y) / Math.max(60, knob.d * 2.5)); }
                 onReleased: root.dragging = false
+                onCanceled: root.dragging = false
                 onDoubleClicked: root.toggleMute()
             }
         }

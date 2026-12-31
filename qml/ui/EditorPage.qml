@@ -269,10 +269,14 @@ Item {
         sel = skin.elements.length - 1;
         touch();
     }
+    // Asks the drawn elements: one that is turned, or that follows the song, isn't where its box was put.
     function hitTest(px, py) {
         for (let i = skin.elements.length - 1; i >= 0; --i) {
-            const e = skin.elements[i];
-            if (e.visible !== false && !e.locked && px >= e.x && py >= e.y && px <= e.x + e.w && py <= e.y + e.h)
+            const e = skin.elements[i], h = stageRenderer.hostAt(i);
+            if (e.visible === false || e.locked || !h || h.gone)
+                continue;
+            const p = h.mapFromItem(stageRenderer, px, py);
+            if (p.x >= 0 && p.y >= 0 && p.x <= e.w && p.y <= e.h)
                 return i;
         }
         return -1;
@@ -868,11 +872,23 @@ Item {
                 // Selection (paw pink) + handles on the four corners (10 px to see, 36 to grab)
                 Rectangle {
                     id: selBox
+                    objectName: "selBox"
                     visible: !!page.selEl && !page.previewing
-                    x: page.selEl ? page.selEl.x * page.zoom - 1 : 0
-                    y: page.selEl ? page.selEl.y * page.zoom - 1 : 0
-                    width: page.selEl ? page.selEl.w * page.zoom + 2 : 0
-                    height: page.selEl ? page.selEl.h * page.zoom + 2 : 0
+                    // Around the element as it is drawn: turned as it is, and wherever the song has taken it.
+                    readonly property var host: { page.rev; stageRenderer.hostCount; return page.sel >= 0 ? stageRenderer.hostAt(page.sel) : null; }
+                    readonly property real k: page.zoom * (host ? host.followScale : 1)
+                    readonly property point middle: {
+                        const e = page.selEl;
+                        if (!e)
+                            return Qt.point(0, 0);
+                        const p = host ? host.restPoint(0.5, 0.5, e.w, e.h) : Qt.point(e.w / 2, e.h / 2);
+                        return Qt.point((e.x + p.x) * page.zoom, (e.y + p.y) * page.zoom);
+                    }
+                    x: middle.x - width / 2
+                    y: middle.y - height / 2
+                    width: page.selEl ? page.selEl.w * k + 2 : 0
+                    height: page.selEl ? page.selEl.h * k + 2 : 0
+                    rotation: host ? host.restRotation : 0
                     color: "transparent"
                     border.color: Theme.accent
                     border.width: 1.5
@@ -898,26 +914,30 @@ Item {
                                 cursorShape: (parent.hx === parent.hy) ? Qt.SizeFDiagCursor : Qt.SizeBDiagCursor
                                 property point start
                                 property rect orig
+                                property point anchor // the corner across, which stays where it is
                                 onPressed: (m) => {
                                     page.takeFocus();
+                                    const e = page.selEl, a = selBox.host.restPoint(1 - parent.hx, 1 - parent.hy, e.w, e.h);
                                     start = mapToItem(stage, m.x, m.y);
-                                    orig = Qt.rect(page.selEl.x, page.selEl.y, page.selEl.w, page.selEl.h);
+                                    orig = Qt.rect(e.x, e.y, e.w, e.h);
+                                    anchor = Qt.point(e.x + a.x, e.y + a.y);
                                 }
                                 onPositionChanged: (m) => {
                                     const p = mapToItem(stage, m.x, m.y);
-                                    let dx = (p.x - start.x) / page.zoom, dy = (p.y - start.y) / page.zoom;
+                                    // How far along the element's own sides (it may be turned).
+                                    const px = (p.x - start.x) / selBox.k, py = (p.y - start.y) / selBox.k;
+                                    const a = selBox.rotation * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+                                    let dx = px * c + py * s, dy = py * c - px * s;
                                     const hx = parent.hx, hy = parent.hy;
                                     if (m.modifiers & Qt.ShiftModifier) { // Shift keeps proportions
                                         const k = Math.max((hx ? dx : -dx) / orig.width, (hy ? dy : -dy) / orig.height);
                                         dx = (hx ? 1 : -1) * k * orig.width;
                                         dy = (hy ? 1 : -1) * k * orig.height;
                                     }
-                                    let x = orig.x, y = orig.y, w = orig.width, h = orig.height;
-                                    if (hx) w = orig.width + dx; else { w = orig.width - dx; x = orig.x + dx; }
-                                    if (hy) h = orig.height + dy; else { h = orig.height - dy; y = orig.y + dy; }
-                                    if (w < 4) { if (!hx) x -= 4 - w; w = 4; }
-                                    if (h < 4) { if (!hy) y -= 4 - h; h = 4; }
-                                    page.mutate(e => { e.x = Math.round(x); e.y = Math.round(y); e.w = Math.round(w); e.h = Math.round(h); }, "resize");
+                                    const w = Math.max(4, Math.round(orig.width + (hx ? dx : -dx)));
+                                    const h = Math.max(4, Math.round(orig.height + (hy ? dy : -dy)));
+                                    const at = selBox.host.restPoint(1 - hx, 1 - hy, w, h);
+                                    page.mutate(e => { e.x = Math.round(anchor.x - at.x); e.y = Math.round(anchor.y - at.y); e.w = w; e.h = h; }, "resize");
                                 }
                                 onReleased: page.lastTag = ""
                             }
