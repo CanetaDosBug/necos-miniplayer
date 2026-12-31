@@ -819,6 +819,12 @@ private slots:
         QCOMPARE(p.text, QColor(Qt::white));
         QVERIFY(p.dark.valueF() < 0.2);
         QVERIFY(p.light.valueF() > 0.9);
+        // Medium colors: the one of the two that reads better, not white by habit.
+        for (const QColor &c : {QColor(230, 120, 40), QColor(90, 170, 120), QColor(200, 150, 190)}) {
+            QImage plain(40, 40, QImage::Format_ARGB32);
+            plain.fill(c);
+            QCOMPARE(MediaController::paletteFromImage(plain).text, QColor(0x15, 0x13, 0x1b));
+        }
 
         QImage two(40, 40, QImage::Format_ARGB32);
         two.fill(QColor(30, 60, 220));

@@ -12,6 +12,7 @@ MenuItem {
     font.pixelSize: Theme.body
     contentItem: Text {
         text: item.text
+        textFormat: Text.PlainText
         font: item.font
         color: !item.enabled ? Theme.disabled : item.danger ? Theme.danger : item.highlighted ? Theme.accent : Theme.text
         verticalAlignment: Text.AlignVCenter

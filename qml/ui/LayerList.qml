@@ -91,6 +91,7 @@ Rectangle {
                             visible: !nameEdit.visible
                             horizontalAlignment: Text.AlignLeft // right-to-left names too
                             text: row.e ? (row.e.name || qsTranslate("Schema", Schema.types[row.e.type].label)) : ""
+                            textFormat: Text.PlainText
                             color: row.selected ? Theme.text : row.e && row.e.visible === false ? Theme.disabled : Theme.text
                             ToolTip.visible: truncated && rowHover.hovered
                             ToolTip.text: text

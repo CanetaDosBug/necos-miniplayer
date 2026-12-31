@@ -38,4 +38,4 @@ PLAYER = player(
         text("Artist", LEFT, 159, 230, 18, "{artist}", font=FRANKLIN, size=13, weight="500", color=DIM, overflow="elide", show="nothover"),
         text("Times", LEFT, 159, 230, 18, "{position} / {duration}", font=FRANKLIN, size=13, weight="500", color=DIM, tabular=True, show="hover"),
         key("Previous", "previous", 274), key("Play / pause", "playpause", 315), key("Next", "next", 356),
-    ], window=WHOLE)
+    ], window=WHOLE, sample=2)

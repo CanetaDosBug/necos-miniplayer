@@ -18,10 +18,12 @@ TestCase {
     }
 
     function test_allBuiltinSkinsRender_data() {
-        return Skins.listSkins().filter(s => s.builtin).map(s => ({ tag: s.id, id: s.id }));
+        // (and some of 1.4: players made from them, or shared by others, still draw)
+        return Skins.listSkins().filter(s => s.builtin).map(s => ({ tag: s.id, id: s.id }))
+            .concat(["fluffy-cloud", "webcore", "frosted-glass", "matcha"].map(n => ({ tag: "1.4: " + n, id: n, old: true })));
     }
     function test_allBuiltinSkinsRender(data) {
-        const skin = JSON.parse(Skins.loadSkin(data.id));
+        const skin = JSON.parse(data.old ? TestFiles.oldPlayer(data.id) : Skins.loadSkin(data.id));
         const r = createTemporaryObject(rendererComp, tc, { skin: skin });
         verify(r, "renderer created");
         compare(r.width, skin.canvas.width);
@@ -36,7 +38,7 @@ TestCase {
     }
 
     function test_editModeAndRev() {
-        const skin = JSON.parse(Skins.loadSkin("builtin:pixel-retro"));
+        const skin = JSON.parse(Skins.loadSkin("builtin:dusk"));
         const r = createTemporaryObject(rendererComp, tc, { skin: skin, editMode: true });
         const before = skin.elements[0].w;
         skin.elements[0] = Object.assign({}, skin.elements[0], { w: before / 2 });
@@ -48,7 +50,7 @@ TestCase {
 
     // The Lyrics Card shows sample lines with the sample songs, and they follow the position.
     function test_lyricsFollowTheSampleSong() {
-        const r = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(Skins.loadSkin("builtin:lyrics-card")), forceDemo: true });
+        const r = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(Skins.loadSkin("builtin:lyric-sheet")), forceDemo: true });
         const n = r.now;
         verify(n.lyricsAvailable);
         n.demoPos = 1000;
@@ -106,7 +108,7 @@ TestCase {
 
     function test_lyricsOffLeavesAHint() {
         compare(Lyrics.status, "off");
-        const skin = JSON.parse(Skins.loadSkin("builtin:lyrics-card"));
+        const skin = JSON.parse(Skins.loadSkin("builtin:lyric-sheet"));
         const lyricsOf = r => {
             for (let i = 0; i < r.skin.elements.length; ++i)
                 if (r.skin.elements[i].type === "lyrics")
@@ -157,7 +159,7 @@ TestCase {
     // "Tint with album colors": colorful colors turn toward the album's hue; grays and players
     // without the setting don't change.
     function test_albumTintTurnsColors() {
-        const skin = JSON.parse(Skins.loadSkin("builtin:matcha"));
+        const skin = JSON.parse(TestFiles.oldPlayer("matcha"));
         const plain = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(JSON.stringify(skin)), forceDemo: true });
         verify(!plain.now.tint);
         compare(plain.now.color("#ff7ee0a8"), "#ff7ee0a8");
@@ -211,7 +213,7 @@ TestCase {
     }
 
     function test_nowPlayingTokens() {
-        const r = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(Skins.loadSkin("builtin:fluffy-cloud")) });
+        const r = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(Skins.loadSkin("builtin:card")) });
         const n = r.now;
         verify(n.useDemo || n.live);
         compare(n.time(0), "0:00");
@@ -226,10 +228,10 @@ TestCase {
     }
 
     function test_blurHostsFound() {
-        const r = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(Skins.loadSkin("builtin:frosted-glass")) });
+        const r = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(TestFiles.oldPlayer("frosted-glass")) });
         wait(50);
         compare(r.blurHosts().length, 1);
-        const r2 = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(Skins.loadSkin("builtin:neon-hud")) });
+        const r2 = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(Skins.loadSkin("builtin:card")) });
         compare(r2.blurHosts().length, 0);
     }
 
@@ -573,6 +575,140 @@ TestCase {
         verify(k * k * 1800 * 1000 <= 3840 * 2160 * 1.001, "at " + k);
     }
 
+    // "Wrap and shrink to fit": as big as the box allows, up to the size asked for. Words stay
+    // whole, and only a text too long for even the smallest size ends in "…".
+    function test_fitWrapsAndShrinks_data() {
+        return [
+            { tag: "short: as big as asked", text: "Odeon", big: true, rows: 1 },
+            { tag: "long: smaller, on several rows", text: "In the Hall of the Mountain King" },
+            { tag: "one long word: smaller, in one piece", text: "Unbelievableness", rows: 1 },
+            { tag: "japanese breaks between letters", text: "荒城の月と春の海とさくらさくら" },
+            { tag: "far too long: the smallest, cut", text: "Peer Gynt Suite No. 1 ".repeat(20), smallest: true, cut: true },
+            { tag: "an address: broken rather than cut off", text: "https://example.org/" + "a".repeat(30), anywhere: true }
+        ];
+    }
+    function test_fitWrapsAndShrinks(data) {
+        failOnWarning(/.*/);
+        const r = createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 10, y: 10, w: 160, h: 56,
+            props: { text: data.text, overflow: "fit", size: 30, minSize: 10 } }) });
+        const t = r.hostAt(0).content, copy = t.fitted;
+        verify(copy);
+        verify(data.big ? t.fontSize === 30 : t.fontSize < 30, "size " + t.fontSize);
+        verify(data.smallest ? t.fontSize === 10 : t.fontSize > 10, "size " + t.fontSize);
+        if (data.rows)
+            compare(copy.lineCount, data.rows);
+        else
+            verify(copy.lineCount > 1, "rows " + copy.lineCount);
+        compare(copy.truncated, !!data.cut);
+        compare(copy.wrapMode, data.anywhere ? Text.Wrap : Text.WordWrap);
+        verify(copy.contentWidth <= 160.5 && copy.contentHeight <= 56.5, "inside its box: " + copy.contentWidth + " x " + copy.contentHeight);
+    }
+
+    // ... and it goes from song to song like the others, at one size all along.
+    function test_fitKeepsItsTransitions_data() { return test_everyTextTransitionPlays_data(); }
+    function test_fitKeepsItsTransitions(data) {
+        failOnWarning(/.*/);
+        const r = createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 10, y: 10, w: 90, h: 44,
+            props: { text: "{title}", overflow: "fit", size: 34, minSize: 8, transition: data.kind, transitionTime: 300 } }) });
+        const t = r.hostAt(0).content;
+        wait(50);
+        r.now.act("next");
+        tryVerify(() => t.moving, 500, "starts");
+        const size = t.fontSize;
+        while (t.moving) {
+            compare(t.fontSize, size);
+            wait(20);
+        }
+        compare(t.shownStr, r.now.title);
+        compare(t.fontSize, size);
+    }
+
+    // Rows of ink in a picture of the player, as [first, last] (in its own pixels).
+    function inkRows(r) {
+        const img = grabImage(r), k = img.height / r.height;
+        let first = -1, last = -1;
+        for (let y = 0; y < img.height; ++y)
+            for (let x = 0; x < img.width; x += 2)
+                if (img.pixel(x, y).a * (1 - img.pixel(x, y).r) > 0.5) {
+                    if (first < 0)
+                        first = y / k;
+                    last = y / k;
+                    break;
+                }
+        return [first, last];
+    }
+    function test_verticalAlignment() {
+        const rows = {};
+        for (const valign of ["top", "middle", "bottom"]) {
+            const r = createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 10, y: 10, w: 180, h: 60,
+                props: { text: "HHHH", size: 16, color: "#000000", valign: valign } }) });
+            waitForRendering(r);
+            rows[valign] = inkRows(r);
+            r.visible = false; // (they are all in the same place)
+        }
+        verify(rows.top[0] > 9 && rows.top[1] < 30, "top " + rows.top);
+        verify(Math.abs((rows.middle[0] + rows.middle[1]) / 2 - 40) < 4, "middle " + rows.middle);
+        verify(rows.bottom[0] > 50 && rows.bottom[1] < 70, "bottom " + rows.bottom);
+    }
+
+    // A text that wraps stays in its box: the rows that don't fit give way to "…". One row is
+    // always there, in a box a little lower than its letters too.
+    function test_wrappedTextStaysInItsBox() {
+        const make = (h, text) => createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 10, y: 10, w: 150, h: h,
+            props: { text: text, size: 14, color: "#000000", overflow: "wrap", valign: "top" } }) });
+        const long = make(44, "HOLD THE LINE ".repeat(12));
+        waitForRendering(long);
+        const rows = inkRows(long);
+        verify(rows[1] > 28 && rows[1] < 56, "two rows " + rows);
+        long.visible = false;
+        const low = make(13, "HOLD");
+        waitForRendering(low);
+        verify(inkRows(low)[0] >= 0, "one row is always shown");
+    }
+
+    // A long title that comes up under the mouse starts from its beginning, and doesn't move
+    // while nobody sees it.
+    function test_hiddenMarqueeWaits() {
+        const el = { type: "text", x: 10, y: 10, w: 60, h: 28, show: "hover", props: { text: "A title too long for its box, by far" } };
+        const r = createTemporaryObject(rendererComp, tc, { skin: skinWith(el) });
+        const line = r.hostAt(0).content;
+        verify(line.scrolling && !line.visible);
+        line.scrollPosition = 0.4;
+        wait(2600);
+        compare(line.scrollPosition, 0.4);
+        r.hovered = true;
+        tryVerify(() => line.visible);
+        compare(line.scrollPosition, 0);
+        tryVerify(() => line.scrollPosition > 0, 5000, "then it scrolls");
+    }
+
+    // What comes with the song is shown letter by letter as it is, never read as markup (which
+    // could fetch a picture from the net).
+    function test_titlesAreNeverMarkup() {
+        failOnWarning(/.*/);
+        const evil = "<img src='http://127.0.0.1:9/x.png'><b>x</b>";
+        for (const overflow of ["marquee", "elide", "wrap", "shrink", "fit"]) {
+            const r = createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 10, y: 10, w: 180, h: 60,
+                props: { text: evil, size: 12, minSize: 12, overflow: overflow, transition: "typewriter" } }) });
+            const t = r.hostAt(0).content;
+            compare(t.shownStr, evil);
+            verify(t.textWidth > 120, overflow + ": as wide as its letters (" + t.textWidth + ")");
+        }
+    }
+
+    // Shown only with (or only without) lyrics: the sample song has them, a player with nothing
+    // playing doesn't; in the editor both are there, to be placed.
+    function test_showsWithOrWithoutLyrics() {
+        const skin = skinWith({ type: "text", x: 0, y: 0, w: 90, h: 30, show: "lyrics", props: { text: "words" } });
+        skin.elements.push({ type: "text", x: 0, y: 40, w: 90, h: 30, show: "nolyrics", props: { text: "no words" } });
+        const shown = (r) => [r.hostAt(0).shownNow, r.hostAt(1).shownNow];
+        const made = (props) => createTemporaryObject(rendererComp, tc, Object.assign({ skin: JSON.parse(JSON.stringify(skin)) }, props));
+        compare(shown(made({ forceDemo: true })), [true, false]);
+        compare(shown(made({ demo: false })), [false, true]);
+        compare(shown(made({ demo: false, preview: true })), [true, false]);
+        compare(shown(made({ demo: false, editMode: true })), [true, true]);
+    }
+
     // A text with a clock in it just switches (it changes every second).
     function test_clockTextsDontAnimate() {
         const skin = skinWith({ type: "text", x: 10, y: 10, w: 180, h: 30, props: { text: "{position} {title}", transition: "slide" } });
@@ -645,6 +781,124 @@ TestCase {
         checkHostile(r);
         verify(grabImage(r).width > 0);
         verify(Skins.deleteSkin(id));
+    }
+
+    // Straight ends, and the line along the top or the bottom of its box (flush with the side of
+    // the player): nothing is cut, the knob stays whole, and the whole box still takes the click.
+    function progressSkin(props) {
+        return { canvas: { width: 200, height: 24 }, elements: [{ type: "progress", x: 0, y: 0, w: 200, h: 24, props: Object.assign(
+            { thickness: 6, knob: false, color: "#ffff0000", color2: "#ffff0000", track: "#ff0000ff" }, props) }] };
+    }
+    function progressAt(props, fraction) {
+        const r = createTemporaryObject(rendererComp, tc, { skin: progressSkin(props), forceDemo: true });
+        r.now.demoPlaying = false;
+        r.now.demoPos = fraction * r.now.demoLength;
+        const bar = r.hostAt(0).content;
+        tryCompare(bar, "shown", fraction);
+        tryCompare(bar, "waveAmp", 0);
+        return { r: r, bar: bar, part: (name) => findChild(bar, name) };
+    }
+    // The first and the last row of the picture with something drawn in it. (It is a picture of the
+    // window, which is white: whatever was drawn before goes out of the way.)
+    function drawnRows(item) {
+        const img = grabImage(item);
+        item.visible = false;
+        let first = -1, last = -1;
+        for (let y = 0; y < img.height; ++y)
+            for (let x = 0; x < img.width; ++x) {
+                const c = img.pixel(x, y);
+                if (c.r + c.g + c.b < 2) {
+                    if (first < 0) first = y;
+                    last = y;
+                    break;
+                }
+            }
+        return [first, last, img.height - 1];
+    }
+    function test_progressEnds() {
+        const round = progressAt({}, 0);
+        compare(round.part("track").radius, 3);
+        tryCompare(round.part("played"), "width", 6); // room for its two round ends, even at the start
+        round.r.visible = false;
+        const straight = progressAt({ ends: "square" }, 0);
+        compare(straight.part("track").radius, 0);
+        tryCompare(straight.part("played"), "width", 0);
+        straight.r.now.demoPos = straight.r.now.demoLength;
+        tryCompare(straight.part("played"), "width", 200);
+        const img = grabImage(straight.r);
+        verify(Qt.colorEqual(img.pixel(0, 9), "#ff0000") && Qt.colorEqual(img.pixel(199, 14), "#ff0000"), "filled into its corners");
+    }
+    function test_progressAlongAnEdge_data() {
+        const rows = [];
+        for (const style of ["bar", "line", "glow", "wave", "dots", "segments"])
+            for (const ends of ["round", "square"])
+                rows.push({ tag: style + "-" + ends, style: style, ends: ends });
+        return rows;
+    }
+    function test_progressAlongAnEdge(data) {
+        failOnWarning(/.*/);
+        const middle = drawnRows(progressAt({ style: data.style, ends: data.ends }, 0.4).r);
+        const top = drawnRows(progressAt({ style: data.style, ends: data.ends, edge: "top" }, 0.4).r);
+        const bottom = drawnRows(progressAt({ style: data.style, ends: data.ends, edge: "bottom" }, 0.4).r);
+        const tall = middle[1] - middle[0];
+        verify(middle[0] > 0 && middle[1] < middle[2], "in the middle: " + middle);
+        if (data.style === "wave") { // paused, it is a straight line, with the room its crests need
+            verify(top[0] < middle[0] && top[0] <= 6, "near the top: " + top);
+            verify(bottom[1] > middle[1] && bottom[1] >= bottom[2] - 6, "near the bottom: " + bottom);
+        } else {
+            compare(top[0], 0);
+            compare(bottom[1], bottom[2]);
+        }
+        verify(Math.abs(top[1] - top[0] - tall) <= 1 || data.style === "glow", "as tall as in the middle: " + top + " / " + middle);
+        verify(Math.abs(bottom[1] - bottom[0] - tall) <= 1 || data.style === "glow", "as tall as in the middle: " + bottom + " / " + middle);
+    }
+    // While a song plays, a bar moves a pixel or two a second: it is drawn when there is something
+    // to see, not with every frame. A click still glides there, and a hand is followed at once.
+    SignalSpy { id: frames; signalName: "frameSwapped" }
+    function test_progressAtRestIsDrawnNowAndThen_data() {
+        return ["bar", "line", "glow", "ring", "dots", "segments"].map(style => ({ tag: style, style: style }));
+    }
+    function test_progressAtRestIsDrawnNowAndThen(data) {
+        const r = createTemporaryObject(rendererComp, tc, { skin: progressSkin({ style: data.style, thickness: 3 }), forceDemo: true });
+        const bar = r.hostAt(0).content;
+        wait(1000); // (the colors of the sample cover have come in)
+        const before = bar.shown;
+        frames.target = tc.Window.window;
+        frames.clear();
+        wait(1200);
+        verify(frames.count <= 24, frames.count + " frames in 1.2 seconds");
+        verify(bar.shown > before && bar.shown <= bar.frac, "it went on: " + before + " -> " + bar.shown);
+        r.now.demoPlaying = false;
+        r.now.seek(r.now.demoLength * 0.75);
+        verify(bar.shown < 0.5, "a jump starts from where it was");
+        tryCompare(bar, "shown", 0.75);
+        if (data.style === "ring")
+            return;
+        mousePress(r, 40, 12);
+        fuzzyCompare(bar.shown, (40 - bar.trackX) / bar.trackW, 0.01);
+        mouseMove(r, 90, 12);
+        fuzzyCompare(bar.shown, (90 - bar.trackX) / bar.trackW, 0.01);
+        fuzzyCompare(r.now.scrub, bar.shown, 0.0001);
+        mouseRelease(r, 90, 12);
+        fuzzyCompare(bar.shown, (90 - bar.trackX) / bar.trackW, 0.01);
+        compare(r.now.scrub, -1);
+        mouseMove(tc, 800, 600);
+    }
+    function test_progressOnAnEdgeKeepsItsKnobAndItsClicks() {
+        for (const edge of ["top", "bottom"])
+            for (const style of ["bar", "line", "glow", "wave"]) {
+                const p = progressAt({ edge: edge, ends: "square", style: style, knob: true, thickness: 3 }, 0.5);
+                const knob = p.part("knob");
+                mouseMove(p.r, 100, 12);
+                tryVerify(() => knob.width > p.bar.knobSize * 1.1); // it grows under the mouse
+                verify(knob.y >= 0 && knob.y + knob.height <= 24, edge + " " + style + ": the knob is whole, " + knob.y + " + " + knob.height);
+                fuzzyCompare(knob.x + knob.width / 2, 100, 0.01);
+                // Far from the line, but inside the box.
+                mouseClick(p.r, 50, edge === "top" ? 22 : 2);
+                fuzzyCompare(p.r.now.demoPos / p.r.now.demoLength, (50 - p.bar.trackX) / p.bar.trackW, 0.01);
+                mouseMove(tc, 800, 600);
+                p.r.destroy();
+            }
     }
 
     // Every volume look draws, in both orientations, opened and closed, without a warning.

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Writes the built-in players (skins/*.neco) from tools/players.
 
-    python3 tools/templates.py                  every player, and the lists the C++ code keeps
+    python3 tools/templates.py                  every player (others in skins/ go away), the lists the
+                                                C++ code keeps and the credits in THIRD-PARTY.md
     python3 tools/templates.py cassette lcd     only these
     python3 tools/templates.py --to folder …    into another folder
 
@@ -18,7 +19,8 @@ import sys
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-ORDER = ["cassette", "tuner", "vu", "dusk", "ocean", "teletext", "window"]
+ORDER = ["card", "bar", "cover", "controls", "spine", "clock", "poster", "cassette", "tuner", "vu", "deck", "turntable", "sleeve", "chat-noir", "window-cat", "museum",
+         "review", "lcd", "teletext", "window", "dusk", "ocean", "lyric-sheet", "subtitle", "lower-third"]
 
 
 def load(name):
@@ -54,6 +56,35 @@ def sync_cpp(players, path):
         print("updated", os.path.relpath(path, ROOT))
 
 
+def sync_credits(players, path):
+    """Keeps the picture credits in THIRD-PARTY.md in step with every credits.json."""
+    def rows(folder, used_in):
+        file = os.path.join(ROOT, folder, "credits.json")
+        if not os.path.exists(file):
+            return []
+        with open(file, encoding="utf-8") as f:
+            return [dict(r, used_in=r.get("used_in", used_in)) for r in json.load(f)]
+
+    seen, lines = {}, []
+    for r in [r for i in ORDER for r in rows("tools/players/art/" + i, players[i]["meta"]["name"])] + rows("qml/engine/samples", ""):
+        if r["author"] == "Neco's Miniplayer":
+            continue        # drawn for the app: covered by its own licence
+        seen.setdefault((r["title"], r["source_url"]), dict(r, used_in=[]))["used_in"].append(r["used_in"])
+    for r in sorted(seen.values(), key=lambda r: (r["author"].split()[-1], r["title"])):
+        year = ", %s" % r["year"] if r.get("year") else ""
+        lines.append("| [%s](%s) | %s%s | %s | %s |" % (r["title"].replace("|", "/"), r["source_url"], r["author"], year,
+                                                       r["licence"], "; ".join(dict.fromkeys(r["used_in"]))))
+    table = "| Picture | Author | Licence | Where |\n|---|---|---|---|\n" + "\n".join(lines) + "\n"
+    with open(path, encoding="utf-8") as f:
+        src = f.read()
+    new = re.sub(r"(<!-- pictures: written by tools/templates.py -->\n).*?(<!-- /pictures -->)", lambda m: m.group(1) + table + m.group(2), src, flags=re.S)
+    assert "<!-- /pictures -->" in new, "THIRD-PARTY.md lost its picture table markers"
+    if new != src:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(new)
+        print("updated", os.path.relpath(path, ROOT))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("names", nargs="*")
@@ -66,7 +97,12 @@ def main():
         write(data, path)
         print("%-16s %4d KB  %d layers" % (n, os.path.getsize(path) // 1024, len(data["elements"])))
     if not a.names and a.to == os.path.join(ROOT, "skins"):
+        for old in set(os.listdir(a.to)) - {n + ".neco" for n in ORDER}:
+            if old.endswith(".neco"):
+                os.remove(os.path.join(a.to, old))
+                print("removed", old)
         sync_cpp(players, os.path.join(ROOT, "src", "core", "skinmanager.cpp"))
+        sync_credits(players, os.path.join(ROOT, "THIRD-PARTY.md"))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,335 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 3,
+ "meta": {
+  "name": "Cover",
+  "author": "Neco's Miniplayer",
+  "description": "The album cover and a thin line for the time; the title and the buttons come up under the mouse.",
+  "tags": [
+   "everyday"
+  ],
+  "sample": 3
+ },
+ "canvas": {
+  "width": 240,
+  "height": 240
+ },
+ "assets": {
+  "no-cover": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PHBhdGggZmlsbD0iIzNiMzU0OSIgZD0iTTAgMGgxMjB2MTIwSDB6Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNDMiIGZpbGw9IiMxZDFhMmIiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMDkiIHN0cm9rZS13aWR0aD0iLjciPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM3Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMzEiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSIyNSIvPjwvZz48Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSIxNiIgZmlsbD0iI2ZmOGZjNyIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjIuMiIgZmlsbD0iIzFkMWEyYiIvPjwvc3ZnPgo="
+ },
+ "elements": [
+  {
+   "type": "cover",
+   "name": "Cover",
+   "x": 0,
+   "y": 0,
+   "w": 240,
+   "h": 240,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "radius": 0,
+    "placeholderImage": "asset:no-cover",
+    "transition": "slideleft"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play, while paused",
+   "x": 94,
+   "y": 94,
+   "w": 52,
+   "h": 52,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "auto:light",
+    "iconScale": 0.52,
+    "style": "circle",
+    "bg": "auto:dark",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "paused",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Shade",
+   "x": 0,
+   "y": 0,
+   "w": 240,
+   "h": 240,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "auto:dark/78",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Base of the line",
+   "x": 0,
+   "y": 233,
+   "w": 240,
+   "h": 7,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "auto:dark",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Edge",
+   "x": 0,
+   "y": 0,
+   "w": 240,
+   "h": 240,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "none",
+    "strokeType": "solid",
+    "stroke": "#578c8c8c",
+    "strokeWidth": 1
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "progress",
+   "name": "Progress",
+   "x": 0,
+   "y": 224,
+   "w": 240,
+   "h": 14,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "thickness": 3,
+    "ends": "square",
+    "edge": "bottom",
+    "knob": false,
+    "color": "auto:light",
+    "color2": "auto:light",
+    "track": "#00000000"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Artist",
+   "x": 16,
+   "y": 13,
+   "w": 208,
+   "h": 18,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Libre Franklin",
+    "size": 13,
+    "weight": 500,
+    "color": "auto:light",
+    "transition": "fade",
+    "text": "{artist}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Title",
+   "x": 16,
+   "y": 33,
+   "w": 208,
+   "h": 57,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Libre Franklin",
+    "size": 22,
+    "weight": 600,
+    "color": "auto:light",
+    "transition": "fade",
+    "overflow": "fit",
+    "minSize": 15,
+    "valign": "top",
+    "lineHeight": 0.98,
+    "text": "{title}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Previous",
+   "x": 36,
+   "y": 98,
+   "w": 44,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "auto:light",
+    "iconScale": 0.5,
+    "style": "plain",
+    "action": "previous"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Play / pause",
+   "x": 94,
+   "y": 94,
+   "w": 52,
+   "h": 52,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "auto:light",
+    "iconScale": 0.52,
+    "style": "plain",
+    "action": "playpause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "button",
+   "name": "Next",
+   "x": 160,
+   "y": 98,
+   "w": 44,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "color": "auto:light",
+    "iconScale": 0.5,
+    "style": "plain",
+    "action": "next"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Time",
+   "x": 16,
+   "y": 208,
+   "w": 60,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Libre Franklin",
+    "size": 12,
+    "weight": 500,
+    "color": "auto:light",
+    "transition": "fade",
+    "tabular": true,
+    "text": "{position}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Length",
+   "x": 164,
+   "y": 208,
+   "w": 60,
+   "h": 16,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Libre Franklin",
+    "size": 12,
+    "weight": 500,
+    "color": "auto:light",
+    "transition": "fade",
+    "align": "right",
+    "tabular": true,
+    "text": "{duration}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  }
+ ],
+ "window": {
+  "resize": "scale",
+  "songChange": "none",
+  "clickEffect": "none"
+ }
+}

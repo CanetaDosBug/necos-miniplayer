@@ -38,7 +38,7 @@ public:
     static inline const QString kFormat = QStringLiteral("necos-miniplayer-skin");
     static inline const QString kExtension = QStringLiteral(".neco");
     static inline const QString kPackExtension = QStringLiteral(".necopack"); // a ZIP of players
-    static inline const QString kDefaultSkin = QStringLiteral("builtin:fluffy-cloud");
+    static inline const QString kDefaultSkin = QStringLiteral("builtin:card");
 
     // No default argument on purpose: a default-constructible singleton would make QML create a
     // second instance instead of calling create() and using the app's one.
@@ -63,6 +63,8 @@ public:
     // Deleting from the gallery: only to the system's trash. {ok, trashed}
     Q_INVOKABLE QVariantMap removeSkin(const QString &id);
     Q_INVOKABLE bool isBuiltin(const QString &id) const;
+    // A built-in player that is gone → the one that took its place (any other id stays as it is).
+    static QString current(const QString &id);
     Q_INVOKABLE bool exists(const QString &id) const; // there and loadable (a broken file doesn't count)
     Q_INVOKABLE bool hasFile(const QString &id) const; // its file is there, loadable or not
     QStringList favorites() const { return m_favorites; }

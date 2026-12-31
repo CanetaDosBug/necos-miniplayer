@@ -344,6 +344,7 @@ private slots:
         lyrics.lookUp("Nowhere", "Nobody", "", 100000);
         QCOMPARE(lyrics.status(), QStringLiteral("loading"));
         QTRY_COMPARE_WITH_TIMEOUT(lyrics.status(), QStringLiteral("error"), 10000);
+        QVERIFY(!lyrics.found());
         QVERIFY(QDir(lyrics.cacheFolder()).entryList(QDir::Files).isEmpty());
 
         // In the cache: synced lyrics follow the position.
@@ -355,6 +356,7 @@ private slots:
         lyrics.lookUp("Song", "Artist", "Album", 200000);
         QCOMPARE(lyrics.status(), QStringLiteral("synced"));
         QCOMPARE(lyrics.lines(), (QStringList{"one", "two", "three"}));
+        QVERIFY(lyrics.found());
         QCOMPARE(lyrics.currentIndex(), -1);
         QSignalSpy line(&lyrics, &Lyrics::lineChanged);
         lyrics.updatePosition(4100);
@@ -378,6 +380,26 @@ private slots:
         lyrics.lookUp("Quiet", "Band", "", 90000);
         QCOMPARE(lyrics.status(), QStringLiteral("notfound"));
         QVERIFY(lyrics.lines().isEmpty());
+        QVERIFY(!lyrics.found());
+
+        // Whether a song has words is only said once its search ends: until then it stays as the
+        // last song left it. An instrumental has none.
+        lyrics.lookUp("Song", "Artist", "Album", 200000);
+        QVERIFY(lyrics.found());
+        QSignalSpy found(&lyrics, &Lyrics::foundChanged);
+        lyrics.lookUp("Nowhere else", "Nobody", "", 100000);
+        QCOMPARE(lyrics.status(), QStringLiteral("loading"));
+        QVERIFY(lyrics.found());
+        QCOMPARE(found.count(), 0);
+        QTRY_COMPARE_WITH_TIMEOUT(lyrics.status(), QStringLiteral("error"), 10000);
+        QVERIFY(!lyrics.found());
+        QCOMPARE(found.count(), 1);
+        QFile quiet(lyrics.cacheFolder() + "/" + Lyrics::cacheKey("Etude", "Pianist", "", 90000) + ".instrumental");
+        QVERIFY(quiet.open(QIODevice::WriteOnly));
+        quiet.close();
+        lyrics.lookUp("Etude", "Pianist", "", 90000);
+        QCOMPARE(lyrics.status(), QStringLiteral("instrumental"));
+        QVERIFY(!lyrics.found());
 
         // Nothing playing.
         // The timing correction of a song is remembered for that song only.
@@ -518,13 +540,13 @@ private slots:
         QVERIFY(AutoSwitch::inWindow(QTime(13, 0), QTime(14, 0), QTime(13, 59)));
         QVERIFY(!AutoSwitch::inWindow(QTime(13, 0), QTime(13, 0), QTime(13, 0)));
 
-        const QVariantList rules{QVariantMap{{"app", "spotify"}, {"skin", "builtin:neon-hud"}},
+        const QVariantList rules{QVariantMap{{"app", "spotify"}, {"skin", "builtin:vu"}},
                                  QVariantMap{{"app", "vlc"}, {"skin", ""}}};
-        QVariantMap night{{"on", true}, {"from", "22:00"}, {"to", "07:00"}, {"skin", "builtin:midnight"}};
-        QCOMPARE(AutoSwitch::pick(rules, night, "spotify", QTime(12, 0)), QStringLiteral("builtin:neon-hud"));
-        QCOMPARE(AutoSwitch::pick(rules, night, "spotify", QTime(23, 0)), QStringLiteral("builtin:neon-hud")); // the app is more specific
-        QCOMPARE(AutoSwitch::pick(rules, night, "firefox", QTime(23, 0)), QStringLiteral("builtin:midnight"));
-        QCOMPARE(AutoSwitch::pick(rules, night, "vlc", QTime(23, 0)), QStringLiteral("builtin:midnight"));
+        QVariantMap night{{"on", true}, {"from", "22:00"}, {"to", "07:00"}, {"skin", "builtin:dusk"}};
+        QCOMPARE(AutoSwitch::pick(rules, night, "spotify", QTime(12, 0)), QStringLiteral("builtin:vu"));
+        QCOMPARE(AutoSwitch::pick(rules, night, "spotify", QTime(23, 0)), QStringLiteral("builtin:vu")); // the app is more specific
+        QCOMPARE(AutoSwitch::pick(rules, night, "firefox", QTime(23, 0)), QStringLiteral("builtin:dusk"));
+        QCOMPARE(AutoSwitch::pick(rules, night, "vlc", QTime(23, 0)), QStringLiteral("builtin:dusk"));
         QCOMPARE(AutoSwitch::pick(rules, night, "firefox", QTime(12, 0)), QString());
         night["on"] = false;
         QCOMPARE(AutoSwitch::pick(rules, night, "firefox", QTime(23, 0)), QString());
@@ -533,59 +555,59 @@ private slots:
     void autoSwitchLeavesManualChoicesAlone()
     {
         SkinManager skins(nullptr);
-        skins.setActiveSkinId("builtin:fluffy-cloud");
+        skins.setActiveSkinId("builtin:card");
         AutoSwitch sw(nullptr);
-        sw.setRule("spotify", "builtin:neon-hud");
-        sw.setNight(true, "22:00", "7:00", "builtin:midnight");
+        sw.setRule("spotify", "builtin:vu");
+        sw.setNight(true, "22:00", "7:00", "builtin:dusk");
         QCOMPARE(sw.night().value("to").toString(), QStringLiteral("07:00"));
         QCOMPARE(sw.rules().size(), 1);
 
         sw.evaluate("spotify", QTime(12, 0)); // off: nothing happens
-        QCOMPARE(skins.activeSkinId(), QStringLiteral("builtin:fluffy-cloud"));
+        QCOMPARE(skins.activeSkinId(), QStringLiteral("builtin:card"));
         sw.setEnabled(true);
         sw.evaluate("spotify", QTime(12, 0));
-        QCOMPARE(skins.activeSkinId(), QStringLiteral("builtin:neon-hud"));
+        QCOMPARE(skins.activeSkinId(), QStringLiteral("builtin:vu"));
         // Picked by hand: it stays while nothing changes…
-        skins.setActiveSkinId("builtin:prism");
+        skins.setActiveSkinId("builtin:bar");
         sw.evaluate("spotify", QTime(12, 1));
-        QCOMPARE(skins.activeSkinId(), QStringLiteral("builtin:prism"));
+        QCOMPARE(skins.activeSkinId(), QStringLiteral("builtin:bar"));
         // …another app with no rule brings back the player you picked…
         sw.evaluate("firefox", QTime(12, 2));
-        QCOMPARE(skins.activeSkinId(), QStringLiteral("builtin:prism"));
+        QCOMPARE(skins.activeSkinId(), QStringLiteral("builtin:bar"));
         // …the night comes…
         sw.evaluate("firefox", QTime(22, 30));
-        QCOMPARE(skins.activeSkinId(), QStringLiteral("builtin:midnight"));
+        QCOMPARE(skins.activeSkinId(), QStringLiteral("builtin:dusk"));
         // …music stopping changes nothing, and the morning brings your player back.
         sw.evaluate("", QTime(23, 0));
-        QCOMPARE(skins.activeSkinId(), QStringLiteral("builtin:midnight"));
+        QCOMPARE(skins.activeSkinId(), QStringLiteral("builtin:dusk"));
         sw.evaluate("firefox", QTime(8, 0));
-        QCOMPARE(skins.activeSkinId(), QStringLiteral("builtin:prism"));
+        QCOMPARE(skins.activeSkinId(), QStringLiteral("builtin:bar"));
         // A rule for a player that is gone is skipped.
         sw.setRule("vlc", "no-such-player");
         sw.evaluate("vlc", QTime(12, 0));
-        QCOMPARE(skins.activeSkinId(), QStringLiteral("builtin:prism"));
+        QCOMPARE(skins.activeSkinId(), QStringLiteral("builtin:bar"));
         sw.setRule("spotify", "");
         sw.setRule("vlc", "");
         QVERIFY(sw.rules().isEmpty());
         // The clock is only watched for an active night rule.
         QVERIFY(sw.watchesClock());
-        sw.setNight(false, "22:00", "07:00", "builtin:midnight");
+        sw.setNight(false, "22:00", "07:00", "builtin:dusk");
         QVERIFY(!sw.watchesClock());
-        sw.setNight(true, "22:00", "07:00", "builtin:midnight");
+        sw.setNight(true, "22:00", "07:00", "builtin:dusk");
         QVERIFY(sw.watchesClock());
         sw.setEnabled(false);
         QVERIFY(!sw.watchesClock());
 
         // Pictures (--snapshot, --render) never switch players, nor remember one as picked by hand.
         sw.setEnabled(true);
-        sw.setRule("spotify", "builtin:neon-hud");
+        sw.setRule("spotify", "builtin:vu");
         sw.setPassive();
         QVERIFY(!sw.watchesClock());
         sw.evaluate("spotify", QTime(12, 0));
-        QCOMPARE(skins.activeSkinId(), QStringLiteral("builtin:prism"));
-        skins.setActiveSkinId("builtin:fluffy-cloud");
-        QCOMPARE(QSettings().value("autoswitch/manual").toString(), QStringLiteral("builtin:prism"));
-        skins.setActiveSkinId("builtin:prism");
+        QCOMPARE(skins.activeSkinId(), QStringLiteral("builtin:bar"));
+        skins.setActiveSkinId("builtin:card");
+        QCOMPARE(QSettings().value("autoswitch/manual").toString(), QStringLiteral("builtin:bar"));
+        skins.setActiveSkinId("builtin:bar");
         sw.setRule("spotify", "");
         sw.setNight(false, "22:00", "07:00", "");
         sw.setEnabled(false);
@@ -721,7 +743,7 @@ private slots:
         QVERIFY(m.exists(id));
         QVERIFY(m.isFavorite(id));
         QVERIFY(m.deleteSkin(id));
-        QVERIFY(!m.removeSkin("builtin:fluffy-cloud").value("ok").toBool());
+        QVERIFY(!m.removeSkin("builtin:card").value("ok").toBool());
     }
 
     void windowTintIsSanitized()

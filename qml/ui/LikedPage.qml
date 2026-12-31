@@ -137,6 +137,7 @@ Item {
                         Label {
                             Layout.fillWidth: true
                             text: row.modelData.title
+                            textFormat: Text.PlainText
                             horizontalAlignment: Text.AlignLeft // right-to-left titles stay in the column
                             color: Theme.text
                             font.weight: Font.DemiBold
@@ -145,6 +146,7 @@ Item {
                         Label {
                             Layout.fillWidth: true
                             text: row.modelData.artist || ""
+                            textFormat: Text.PlainText
                             horizontalAlignment: Text.AlignLeft
                             color: Theme.dim
                             elide: Text.ElideRight
@@ -154,6 +156,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.preferredWidth: 2
                         text: row.modelData.album || ""
+                        textFormat: Text.PlainText
                         horizontalAlignment: Text.AlignLeft
                         color: Theme.dim
                         elide: Text.ElideRight
@@ -161,6 +164,7 @@ Item {
                     Label {
                         Layout.preferredWidth: 120
                         text: row.modelData.app || ""
+                        textFormat: Text.PlainText
                         color: Theme.dim
                         elide: Text.ElideRight
                     }
@@ -195,6 +199,7 @@ Item {
                     Layout.maximumWidth: list.width - 48
                     elide: Text.ElideRight
                     text: qsTr("No liked song matches “%1”").arg(page.search)
+                    textFormat: Text.PlainText
                     color: Theme.text
                     font.pixelSize: Theme.heading
                     font.weight: Font.DemiBold

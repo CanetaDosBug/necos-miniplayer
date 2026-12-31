@@ -102,13 +102,13 @@ of the app itself, which can just link to the catalog.
   packs to this repository: everything in it is MIT.
 - **Bundled fonts (SIL Open Font License)** may be embedded in players you sell (a `.neco` embeds
   fonts as files) as long as the font's OFL license text goes along with the pack, but a font may
-  never be **sold on its own**. (Noto Serif is Apache 2.0: include its license too.)
-- **Reserved Font Names**: several bundled fonts reserve their names — **Selawik, DSEG, Quicksand,
-  Orbitron, Press Start 2P** (check `THIRD-PARTY.md` for the rest). Never ship a *modified* version
-  of those fonts under those names (subsetting or editing counts as modifying). Embed them
+  never be **sold on its own**.
+- **Reserved Font Names**: **Selawik** and **DSEG** reserve their names. Never ship a *modified*
+  version of those fonts under those names (subsetting or editing counts as modifying). Embed them
   unchanged, or rename modified ones.
-- **Photos**: the templates' photos are CC0 / public domain, so they are fine in paid packs. For
-  any other photo, check its license allows commercial use.
+- **Pictures**: everything in the built-in players is CC0 or in the public domain (the list is in
+  `THIRD-PARTY.md`), so it is fine in paid packs. For any other picture, check that its license
+  allows commercial use.
 - **Icons**: media and interface icons follow the Material Icons designs (Apache 2.0): keep the
   Apache NOTICE/attribution (`THIRD-PARTY.md`) with builds.
 - **Qt** is used under the **LGPLv3** and must stay **dynamically linked** (as the builds do now),

@@ -53,7 +53,7 @@ QtObject {
     readonly property bool canShuffle: useDemo || Media.canShuffle
     readonly property bool canLoop: useDemo || Media.canLoop
     readonly property bool needsExtension: !useDemo && Media.needsExtension
-    readonly property string playerName: useDemo ? qsTr("Sample") : Media.playerName
+    readonly property string playerName: useDemo ? qsTr("Music") : Media.playerName
     readonly property real volume: useDemo && demoVolume >= 0 ? demoVolume : Media.systemVolume
     readonly property bool muted: useDemo && demoVolume >= 0 ? false : Media.systemMuted
     // Just the music app (falls back to the system volume when its stream can't be found).
@@ -63,6 +63,8 @@ QtObject {
     // While someone drags a progress bar: how far along the song their hand is (0..1; -1 = nobody
     // does). And whether they are moving the volume. What follows them goes with the hand.
     property real scrub: -1
+    // The time to print: under your hand while you drag the bar, the song's own otherwise.
+    readonly property real shownPosition: scrub >= 0 ? scrub * length : position
     property bool volumeHeld: false
     property bool demoLiked: false
     readonly property bool liked: useDemo ? demoLiked : Media.liked
@@ -125,6 +127,8 @@ QtObject {
     readonly property string demoLyricNext: demoLine(demoLyricStep + 1)
 
     readonly property bool lyricsAvailable: useDemo || Lyrics.synced
+    // This song has words, timed or not (a search keeps the last answer until it ends).
+    readonly property bool hasLyrics: useDemo || Lyrics.found
     readonly property string lyricPrevious: useDemo ? demoLyricPrevious : Lyrics.previousLine
     readonly property string lyricCurrent: useDemo ? demoLyricCurrent : Lyrics.currentLine
     readonly property string lyricNext: useDemo ? demoLyricNext : Lyrics.nextLine
@@ -213,9 +217,9 @@ QtObject {
             case "title": return now.title;
             case "artist": return now.artist;
             case "album": return now.album;
-            case "position": return now.time(now.position);
+            case "position": return now.time(now.shownPosition);
             case "duration": return now.time(now.length);
-            case "remaining": return "-" + now.time(now.length - now.position);
+            case "remaining": return "-" + now.time(now.length - now.shownPosition);
             case "player": return now.playerName;
             case "status": return now.playing ? qsTr("Playing") : qsTr("Paused");
             case "time": return now.clock.toLocaleTimeString(now.locale, Locale.ShortFormat);

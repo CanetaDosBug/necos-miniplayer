@@ -60,8 +60,8 @@ TestCase {
 
     function test_pausedPlayerStopsDrawing_data() {
         return [
-            { tag: "particles and kitty", id: "builtin:fluffy-cloud", startPaused: false },
-            { tag: "particles and pulsing text", id: "builtin:webcore", startPaused: false },
+            { tag: "particles and kitty", id: "old:fluffy-cloud", startPaused: false },
+            { tag: "particles and pulsing text", id: "old:webcore", startPaused: false },
             { tag: "scrolling title", id: "", startPaused: false },
             { tag: "scrolling title, never played", id: "", startPaused: true },
             { tag: "shown while paused", id: "paused", startPaused: false },
@@ -70,7 +70,7 @@ TestCase {
     }
 
     function test_pausedPlayerStopsDrawing(data) {
-        const skin = data.id === "paused" ? pausedOnly() : data.id === "machine" ? machine() : data.id ? JSON.parse(Skins.loadSkin(data.id)) : marquee();
+        const skin = data.id === "paused" ? pausedOnly() : data.id === "machine" ? machine() : data.id ? JSON.parse(TestFiles.oldPlayer(data.id.slice(4))) : marquee();
         const w = createTemporaryObject(playerWindow, tc, { skin: skin, playing: !data.startPaused });
         verify(w);
         w.now.demoPlaying = !data.startPaused;

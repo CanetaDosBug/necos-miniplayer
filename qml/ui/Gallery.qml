@@ -361,6 +361,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.maximumWidth: Math.ceil(implicitWidth)
                     text: Media.title
+                    textFormat: Text.PlainText
                     color: Theme.text
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
@@ -370,6 +371,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.maximumWidth: Math.ceil(implicitWidth)
                     text: Media.artist
+                    textFormat: Text.PlainText
                     color: Theme.dim
                     elide: Text.ElideRight
                 }
@@ -379,6 +381,7 @@ Item {
                     Layout.maximumWidth: Math.ceil(implicitWidth)
                     elide: Text.ElideRight
                     text: qsTr("on %1").arg(Media.playerName)
+                    textFormat: Text.PlainText
                     color: Theme.dim
                 }
                 ThemeButton {

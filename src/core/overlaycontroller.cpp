@@ -962,6 +962,7 @@ void OverlayController::updateTrayTooltip()
     if (auto *media = MediaController::instance(); media && !media->title().isEmpty())
         tip += QLatin1Char('\n') + media->title() + (media->artist().isEmpty() ? QString() : QStringLiteral(" — ") + media->artist());
     tip += QLatin1Char('\n') + (m_shown ? tr("Click to hide the player") : tr("Click to show the player"));
+    tip.replace(QLatin1Char('<'), QChar(0x2039)); // some desktops read the tooltip as HTML: a title must stay text
     m_tray->setToolTip(tip);
 }
 

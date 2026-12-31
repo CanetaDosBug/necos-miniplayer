@@ -48,6 +48,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, toast.parent ? toast.parent.width - 110 - (actionButton.visible ? actionButton.width + 14 : 0) : implicitWidth)
             wrapMode: Text.Wrap
+            textFormat: Text.PlainText // (it may name a player or a song)
             maximumLineCount: 4
             elide: Text.ElideRight
             color: Theme.text

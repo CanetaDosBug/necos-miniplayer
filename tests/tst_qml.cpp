@@ -40,6 +40,11 @@ public:
         QFile f(path);
         return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
     }
+    // A built-in player of 1.4, as people may still have it: copied, customised, shared.
+    Q_INVOKABLE QString oldPlayer(const QString &name) const
+    {
+        return read(QStringLiteral(QUICK_TEST_SOURCE_DIR "/../data/players-1.4/%1.neco").arg(name));
+    }
 };
 
 class Setup : public QObject

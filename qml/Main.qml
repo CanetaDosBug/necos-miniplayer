@@ -369,6 +369,7 @@ QtObject {
                 Behavior on opacity { NumberAnimation { duration: Theme.enter; easing.type: Easing.OutCubic } }
                 Text {
                     id: hintText
+                    textFormat: Text.PlainText
                     anchors.fill: parent
                     anchors.margins: 6
                     anchors.leftMargin: 10

@@ -67,7 +67,7 @@ TestCase {
         // (the lyrics view going away while it waits to lay itself out is quiet about it)
         failOnWarning(/invalid context/);
         failOnWarning(/is not a function/);
-        Skins.activeSkinId = "builtin:lyrics-card";
+        Skins.activeSkinId = "builtin:lyric-sheet";
         const app = createTemporaryObject(mainComp, tc);
         verify(!app.overlay.visible);
         compare(Lyrics.active, false);

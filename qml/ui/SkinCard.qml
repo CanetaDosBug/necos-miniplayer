@@ -133,6 +133,7 @@ Rectangle {
         Label {
             Layout.fillWidth: true
             text: card.name
+            textFormat: Text.PlainText
             color: Theme.text
             font.pixelSize: Theme.title
             elide: Text.ElideRight

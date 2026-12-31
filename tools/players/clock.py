@@ -1,0 +1,33 @@
+"""The clock keeps time even with the player stopped."""
+from .kit import WHOLE, picture, player, progress, text, transport
+
+W, H = 300, 184
+INK = "#ff242320"
+
+
+def digits(name, x, token):
+    return text(name, x - 60, 0, 120, 141, token, font="League Gothic", size=122, color="#fffaf9f2",
+                tabular=True, align="center", overflow="shrink", transition="flip", transitionTime=290)
+
+
+def plate(over):
+    label = ", mouse over" if over else ""
+    p = dict(font="Libre Franklin", transition="none", show="hover" if over else "nothover", align="left" if over else "center")
+    w = 155 if over else 260
+    return [
+        text("Title" + label, 20, 135, w, 20, "{title}", size=15, weight="600", color=INK, **p),
+        text("Artist" + label, 20, 154, w, 16, "{artist}", size=12, weight="500", color="#ff514f47", overflow="elide", **p),
+    ]
+
+
+PLAYER = player(
+    "clock", "Flip clock", "A flip clock for the desk, with the song on the plate below the hour.", ["everyday"], W, H, [
+        picture("Housing", 0, 0, W, H, "housing", fit="stretch"),
+        digits("Hours", 82, "{hour}"),
+        digits("Minutes", 218, "{minute}"),
+        picture("Hinges", 0, 0, W, H, "hinges", fit="stretch"),
+        plate(False), plate(True),
+        transport(181, 135, INK, size=34, play=36, icon=.46, play_icon=.52, show="hover", hover="none", ripple=False),
+        progress("Seek", 18, 114, 264, 15, thickness=3, edge="bottom", ends="square", color="#fff9f7ed",
+                 color2="#fff9f7ed", track="#ff66635e", knob=False, show="hover"),
+    ], window=dict(WHOLE, songChange="none", clickEffect="none"), sample=2)

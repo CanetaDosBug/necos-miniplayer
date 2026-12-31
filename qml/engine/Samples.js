@@ -2,7 +2,7 @@
 
 // The songs a player is shown with while no music plays (the gallery, the editor, --render): real
 // ones, old enough to belong to everybody, like the pictures on their covers (their authors are in
-// tools/template-assets/README.md). meta.sample in a player says which one it starts with.
+// THIRD-PARTY.md). meta.sample in a player says which one it starts with.
 var songs = [
     { title: "Gymnopédie No. 1", artist: "Erik Satie", album: "Trois Gymnopédies", year: 1888, seconds: 185, art: "gymnopedie" },
     { title: "Clair de lune", artist: "Claude Debussy", album: "Suite bergamasque", year: 1905, seconds: 302, art: "clair-de-lune" },

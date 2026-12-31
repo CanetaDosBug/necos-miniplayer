@@ -21,7 +21,7 @@ def fast(name, col, cells, color, action):
 
 
 PLAYER = player(
-    "teletext", "Teletext", "Page 100 shows the cover in mosaic blocks and the words as they are sung.", ["pixel"], W, H, [
+    "teletext", "Teletext", "Page 100 shows the cover in mosaic blocks and the words as they are sung.", ["screens"], W, H, [
         frame("Screen", 0, 0, W, H, radius=10, fillType="solid", fill=BLACK, strokeType="none"),
         row("Page", 1, 4, 18, "P100", GREEN),
         row("Date", 6, 19, 18, "{weekday} {date}", WHITE, align="center"),

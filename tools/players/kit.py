@@ -7,7 +7,8 @@ import base64
 import os
 
 ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), "art")
-MIME = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".gif": "image/gif"}
+MIME = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".gif": "image/gif",
+        ".ttf": "font/ttf", ".otf": "font/otf"}
 AUTHOR = "Neco's Miniplayer"
 
 # Everything an element has besides its own properties.
@@ -86,8 +87,13 @@ def _refs(node):
         yield node[6:]
 
 
+FAMILIES = ("everyday", "hifi", "paper", "screens", "lyrics", "stream")     # the shelves of the gallery
+
+
 def player(id_, name, description, tags, w, h, elements, window=None, sample=0):
-    """`sample`: which of the sample songs it shows in the gallery (see NowPlaying.qml)."""
+    """`tags`: the shelf it stands on. `sample`: which of the sample songs it shows in the gallery
+    (see qml/engine/Samples.js)."""
+    assert len(tags) == 1 and tags[0] in FAMILIES, "%s: one of %s, not %s" % (id_, FAMILIES, tags)
     flat = []
     for e in elements:
         flat.extend(e if isinstance(e, list) else [e])

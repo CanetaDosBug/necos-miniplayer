@@ -139,6 +139,7 @@ Item {
         color: line.baseColor
         width: line.width
         text: line.text
+        textFormat: Text.PlainText
         font.family: line.lyr.fontFamily
         font.pixelSize: line.lyr.mainSize
         font.weight: line.lyr.fontWeight
@@ -266,6 +267,7 @@ Item {
             color: line.lyr.litColor
             width: base.width
             text: base.text
+            textFormat: base.textFormat
             font: base.font
             wrapMode: base.wrapMode
             elide: base.elide

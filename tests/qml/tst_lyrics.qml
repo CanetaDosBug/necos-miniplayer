@@ -358,6 +358,16 @@ TestCase {
         fake.clockFn = null;
     }
 
+    // A line with tags in it is drawn as it is written.
+    function test_linesAreNeverMarkup() {
+        const ink = (text) => {
+            const r = make({ highlight: "none", linesBefore: 0, linesAfter: 1, color: "#ffffffff" }, [entry(1000, 5000, text), entry(5000, 9000, "")]);
+            seek(1500);
+            return steadyPixels(r, settle(r, 0)).any;
+        };
+        verify(ink("<b>x</b>") > 3 * ink("x"));
+    }
+
     function test_repeatedLinesStillScroll() {
         const r = make();
         seek(23000);
