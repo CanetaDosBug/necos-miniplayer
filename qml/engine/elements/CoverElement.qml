@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import QtQuick.Effects
 import "Paths.js" as Paths
+import "Schema.js" as Schema
 
 // Album art: a rectangle (one radius, or one per corner) or a circle, spinning like a record if
 // you want. A tiny shader draws the art, so it always fits the element exactly, at any size,
@@ -29,8 +30,8 @@ ElementBase {
     // The software renderer (no GPU) can't run the shader below: there, a canvas paints the art.
     readonly property bool software: root.GraphicsInfo.api === GraphicsInfo.Software
     // Printed: newspaper dots, engraving lines, big pixels…
-    readonly property bool printing: printer.mode > 0 && canShade
-    readonly property bool inked: printing && ["duotone", "halftone", "lines", "dither"].indexOf(printer.look) >= 0
+    readonly property bool printing: canShade && Schema.looks.indexOf(v("look")) >= 0
+    readonly property bool inked: printing && ["duotone", "halftone", "lines", "dither"].indexOf(v("look")) >= 0
 
     Item {
         id: art
@@ -127,19 +128,17 @@ ElementBase {
     }
 
     // (between the picture and its shape: the pattern turns with a record and is cut like the art)
-    Item {
+    Loader {
         id: printed
         width: root.width
         height: root.height
         visible: false
+        active: root.printing
         layer.enabled: root.printing
         layer.smooth: true
         layer.textureSize: root.texSize
-        PrintFx {
-            id: printer
-            anchors.fill: parent
-            visible: root.printing
-            source: root.printing ? art : null
+        sourceComponent: PrintFx {
+            source: art
             look: root.v("look")
             ink: root.v("ink")
             paper: root.v("paper")

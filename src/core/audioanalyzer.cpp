@@ -271,6 +271,7 @@ void AudioAnalyzer::setSimulate(bool on)
     if (m_simulate == on)
         return;
     m_simulate = on;
+    m_vuScale = VuScale(); // (another sound, as loud as it likes)
     emit simulateChanged();
     updateRunning();
 }
@@ -450,6 +451,7 @@ void AudioAnalyzer::setCaptureAvailable(bool ok)
     if (ok == m_captureAvailable)
         return;
     m_captureAvailable = ok;
+    m_vuScale = VuScale();
     emit captureAvailableChanged();
     updateRunning();
 }

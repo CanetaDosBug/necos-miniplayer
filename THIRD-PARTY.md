@@ -15,6 +15,7 @@
 | [Quicksand](https://fonts.google.com/specimen/Quicksand), [Orbitron](https://fonts.google.com/specimen/Orbitron), [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) | SIL OFL 1.1 | `fonts/`, unmodified. Reserved Font Names "Quicksand", "Orbitron" and "Press Start 2P". Licenses: `fonts/LICENSE-Quicksand.txt`, `fonts/LICENSE-Orbitron.txt`, `fonts/LICENSE-PressStart2P.txt`. |
 | [Material Icons](https://fonts.google.com/icons) | Apache 2.0 | The media and interface icon paths in `qml/engine/Icon.qml` follow these designs. |
 | Photos from [Wikimedia Commons](https://commons.wikimedia.org) | CC0 | Photo backgrounds of the built-in templates: sources and authors in `tools/template-assets/README.md`. |
+| Pictures from the [Art Institute of Chicago](https://www.artic.edu), the [Cleveland Museum of Art](https://www.clevelandart.org) and [Wikimedia Commons](https://commons.wikimedia.org) | CC0 / public domain | Covers of the sample songs: titles and authors in `tools/template-assets/README.md`. |
 
 Adwaita, Fantasque Sans Mono and Noto Serif were subset (characters outside Latin, Greek, Cyrillic
 and common symbols removed) to keep the app small; song titles in other scripts fall back to your

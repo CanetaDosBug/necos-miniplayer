@@ -1216,6 +1216,8 @@ QString SkinManager::validate(QJsonObject &skin)
     meta[QStringLiteral("name")] = name.isEmpty() ? tr("Untitled player") : name;
     meta[QStringLiteral("author")] = meta.value(QStringLiteral("author")).toString().simplified().left(80);
     meta[QStringLiteral("description")] = meta.value(QStringLiteral("description")).toString().left(500);
+    if (meta.contains(QStringLiteral("sample"))) // the sample song it is shown with (Samples.js has 8)
+        meta[QStringLiteral("sample")] = qBound(0, meta.value(QStringLiteral("sample")).toInt(), 7);
     skin[QStringLiteral("meta")] = meta;
 
     auto canvas = skin.value(QStringLiteral("canvas")).toObject();

@@ -73,6 +73,7 @@ function groupOf(f) { return f.g || "look"; }
 
 // How a picture is printed or shown (album art and images; built-in stickers are drawn, not pictures).
 function isPicture(p) { return String(p.src).indexOf("builtin:") !== 0; }
+var looks = ["mono", "duotone", "halftone", "lines", "dither", "pixels", "mosaic"]; // (in the order print.frag counts them)
 var lookFields = [
     { k: "look", l: QT_TR_NOOP("Printed as"), t: "enum", d: "none", g: "look", opts: [
         ["none", QT_TR_NOOP("The picture as it is")], ["mono", QT_TR_NOOP("Black and white")], ["duotone", QT_TR_NOOP("Two inks")],
