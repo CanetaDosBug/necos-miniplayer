@@ -9,6 +9,8 @@ Dialog {
     id: dlg
     property var host // the app root (Main.qml)
     property string section: "general"
+    // The Visualizer section says whether the sound can be heard: it has to listen to know.
+    readonly property bool showsAudio: section === "visualizer"
     modal: true
     parent: Overlay.overlay
     x: Math.round(((parent ? parent.width : 0) - width) / 2)

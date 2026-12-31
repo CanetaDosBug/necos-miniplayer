@@ -41,6 +41,7 @@ qt_add_library(necos_core STATIC
     src/core/likedsongs.h src/core/likedsongs.cpp
     src/core/appvolume.h
     src/core/appinfo.h src/core/appinfo.cpp
+    src/core/windowwatch.h src/core/windowwatch.cpp
     src/core/lyrics.h src/core/lyrics.cpp
     src/core/streamshare.h src/core/streamshare.cpp
     src/core/autoswitch.h src/core/autoswitch.cpp
@@ -196,11 +197,13 @@ qt_add_resources(necos_core "necos_docs"
     PREFIX /docs
     FILES LICENSE THIRD-PARTY.md
 )
-# Bundled OFL fonts, so every template looks the same on every computer.
+# Bundled OFL fonts, so every template looks the same on every computer. Not compressed: they are
+# used right where they are in the program, instead of being unpacked into memory at every start.
 file(GLOB BUNDLED_FONTS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS fonts/*.ttf fonts/*.otf)
 qt_add_resources(necos_core "necos_fonts"
     PREFIX /
     FILES ${BUNDLED_FONTS}
+    OPTIONS --no-compress
 )
 
 # ---- Platform integration ----

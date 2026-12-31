@@ -42,11 +42,16 @@ Item {
             + "\n" + css + "\n</style></head><body>" + html + "</body></html>";
     }
     onDocChanged: reload.restart()
+    // Out of sight (this layer, or the whole player) it waits: a new song would only make Chromium
+    // draw for nobody.
+    readonly property bool seen: visible && !(now && now.frozen)
+    property bool stale: false
+    onSeenChanged: if (seen && stale) web.show()
 
     Timer {
         id: reload
         interval: 150
-        onTriggered: web.show()
+        onTriggered: { if (root.seen) web.show(); else root.stale = true; }
     }
 
     WebEngineView {
@@ -69,6 +74,7 @@ Item {
         property bool ownLoadPending: false
         function show() {
             ownLoadPending = true;
+            root.stale = false;
             loadHtml(root.doc, root.baseUrl);
         }
         onNavigationRequested: (request) => {

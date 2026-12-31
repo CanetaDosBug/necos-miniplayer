@@ -19,6 +19,11 @@ Item {
     signal newRequested(string templateId)
     signal settingsRequested(string section)
 
+    // The card that moves (the one under the mouse), and what it needs while it does.
+    property Item movingCard: null
+    readonly property bool showsAudio: !!movingCard && Schema.usesAudio(movingCard.skinData)
+    readonly property bool showsVolume: !!movingCard && Schema.usesVolume(movingCard.skinData)
+
     readonly property var categories: [
         { id: "all", label: qsTr("All") },
         { id: "favorites", label: qsTr("Favorites") },
@@ -123,6 +128,21 @@ Item {
                        qsTr("Turn it on…"), () => gallery.settingsRequested("music"));
         else
             toast.show(qsTr("Using “%1” now").arg(name));
+    }
+    // To the trash; where there is none (some disks), deleting for good is asked about on its own.
+    function removeSkin(id, name) {
+        confirm.ask(qsTr("Move “%1” to the trash?").arg(name), { yes: qsTr("Move to trash"), danger: true }, () => {
+            if (Skins.removeSkin(id).ok) {
+                toast.show(qsTr("Moved to trash"));
+                return;
+            }
+            confirm.ask(qsTr("“%1” couldn't be moved to the trash. Delete it for good? You can't get it back.").arg(name),
+                        { yes: qsTr("Delete for good"), danger: true },
+                        () => {
+                            const gone = Skins.deleteSkin(id);
+                            toast.show(gone ? qsTr("Deleted") : qsTr("Couldn't delete it"), !gone);
+                        });
+        });
     }
     function openImport() { importDialog.open(); }
     // One message for whatever came in: a player, several, a template pack.
@@ -548,15 +568,13 @@ Item {
                             exportDialog.selectedFile = Skins.suggestedFileName(Skins.loadSkin(s.id));
                             exportDialog.open();
                         }
-                        onRemove: gallery.confirm.ask(qsTr("Move “%1” to the trash?").arg(s.displayName),
-                                                      { yes: qsTr("Move to trash"), danger: true },
-                                                      () => {
-                                                          const r = Skins.removeSkin(s.id);
-                                                          if (r.ok)
-                                                              gallery.toast.show(r.trashed ? qsTr("Moved to trash") : qsTr("Deleted"));
-                                                          else
-                                                              gallery.toast.show(qsTr("Couldn't move it to the trash"), true);
-                                                      })
+                        onRemove: gallery.removeSkin(s.id, s.displayName)
+                        onMovingChanged: {
+                            if (moving)
+                                gallery.movingCard = tile;
+                            else if (gallery.movingCard === tile)
+                                gallery.movingCard = null;
+                        }
                     }
                 }
             }

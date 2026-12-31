@@ -5,6 +5,9 @@
 #include <QProcess>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QTimer>
+#include <csignal>
+#include <sys/prctl.h>
 #include <utility>
 
 struct SystemVolume::Private {
@@ -13,6 +16,8 @@ struct SystemVolume::Private {
     QPointer<QProcess> setter;
     double pending = -1;
     double delta = 0;
+    QPointer<QProcess> ear; // "pactl subscribe": sleeps until something changes
+    QTimer calm;            // a slider being dragged says a lot: one answer once it stops
 };
 
 SystemVolume::SystemVolume(QObject *parent)
@@ -23,9 +28,68 @@ SystemVolume::SystemVolume(QObject *parent)
         d->tool = QStringLiteral("wpctl");
     else if (!QStandardPaths::findExecutable(QStringLiteral("pactl")).isEmpty())
         d->tool = QStringLiteral("pactl");
+    d->calm.setSingleShot(true);
+    d->calm.setInterval(120);
+    connect(&d->calm, &QTimer::timeout, this, &SystemVolume::stirred);
 }
 
-SystemVolume::~SystemVolume() { delete d; }
+SystemVolume::~SystemVolume()
+{
+    if (d->ear) {
+        d->ear->disconnect(this);
+        d->ear->kill();
+        d->ear->waitForFinished(500);
+    }
+    delete d;
+}
+
+bool SystemVolume::listening() const { return d->ear != nullptr; }
+
+// PipeWire speaks PulseAudio's language too, so pactl knows about both.
+void SystemVolume::listen(bool on)
+{
+    if (on == listening())
+        return;
+    if (!on) {
+        QProcess *p = std::exchange(d->ear, nullptr);
+        p->disconnect(this);
+        connect(p, &QProcess::finished, p, &QObject::deleteLater);
+        p->kill();
+        d->calm.stop();
+        emit listeningChanged();
+        return;
+    }
+    const QString pactl = QStandardPaths::findExecutable(QStringLiteral("pactl"));
+    if (pactl.isEmpty())
+        return;
+    auto *p = new QProcess(this);
+    d->ear = p;
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert(QStringLiteral("LC_ALL"), QStringLiteral("C")); // it translates what it says
+    p->setProcessEnvironment(env);
+    p->setChildProcessModifier([] { ::prctl(PR_SET_PDEATHSIG, SIGTERM); }); // never outlives the app
+    connect(p, &QProcess::readyReadStandardOutput, this, [this, p] {
+        while (p->canReadLine()) { // "Event 'change' on sink #55": an output, an app's sound, or another output picked
+            const QByteArray line = p->readLine();
+            if (line.contains(" on sink") || line.contains(" on server"))
+                d->calm.start();
+        }
+    });
+    const auto gone = [this, p] { // no sound server, or it went away
+        p->deleteLater();
+        if (d->ear != p)
+            return;
+        d->ear = nullptr;
+        emit listeningChanged();
+    };
+    connect(p, &QProcess::finished, this, gone);
+    connect(p, &QProcess::errorOccurred, this, [gone](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart)
+            gone();
+    });
+    p->start(pactl, {QStringLiteral("subscribe")});
+    emit listeningChanged();
+}
 
 bool SystemVolume::available() const { return !d->tool.isEmpty(); }
 

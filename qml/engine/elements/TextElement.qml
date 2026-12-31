@@ -40,11 +40,12 @@ ElementBase {
     // ---- song change: the old line leaves first, then the new one comes in ----
     // (two lines never sit on top of each other: the new one starts once the old one is gone)
     // Texts with a clock in them ({position}, {time}…) change every second: they just switch.
-    // A wave builds one Text per UTF-16 unit. Keep long titles bounded and let Qt shape
-    // joined letters, right-to-left text and surrogate pairs together.
+    // Letter by letter only where that looks like the text itself. The whole line slides in instead
+    // when it has several rows, is very long, or its letters join, run from right to left or are made
+    // of parts (emoji, loose accents).
     readonly property string transition: {
         const kind = v("transition");
-        if (kind === "wave" && (fitting || overflowMode === "wrap" || /[\u0590-\u08ff]/.test(str)))
+        if (kind === "wave" && (fitting || overflowMode === "wrap" || /[\u0590-\u109f\u1780-\u18af\ufb1d-\ufdff\ufe70-\ufefc]/.test(str)))
             return "slide";
         if ((kind === "wave" || kind === "typewriter" || kind === "scramble")
                 && (str.length > 256 || /[\u0300-\u036f\ud800-\udfff]/.test(str)))
@@ -97,6 +98,8 @@ ElementBase {
     function easeBack(t) { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
     readonly property real tIn: moving ? enterT : 1
     readonly property bool letterByLetter: transition === "typewriter" || transition === "scramble" || transition === "wave"
+    // (cut short with "…" or scrolling, a line doesn't wave either: it fades in whole)
+    readonly property bool waves: transition === "wave" && (overflowMode === "shrink" || label.implicitWidth <= width)
     // The handoff: the old line has the first part of the time to leave (a short, soft exit), the
     // new one the rest. A flip turns the old line edge-on, then the new one round; letter-by-letter
     // lines clear the old one quickly and spend the time on the letters.
@@ -109,7 +112,7 @@ ElementBase {
     readonly property real sideTravel: Math.max(24, Math.min(80, width * 0.3))
 
     // The new line
-    readonly property real inOpacity: !moving ? 1 : inT <= 0 ? 0 : letterByLetter && !(transition === "wave" && scrolling) ? 1 : transition === "flip" ? 1 : e
+    readonly property real inOpacity: !moving ? 1 : inT <= 0 ? 0 : letterByLetter && (transition !== "wave" || waves) ? 1 : transition === "flip" ? 1 : e
     readonly property real inX: !moving ? 0 : transition === "slideleft" ? (1 - e) * sideTravel : transition === "slideright" ? -(1 - e) * sideTravel : 0
     readonly property real inY: !moving ? 0 : transition === "slide" ? (1 - e) * travel : transition === "slidedown" ? -(1 - e) * travel
                                 : transition === "bounce" ? (1 - easeBack(inT)) * travel : 0
@@ -227,7 +230,7 @@ ElementBase {
         // could even fetch a picture from the net).
         textFormat: root.typingRows ? Text.StyledText : Text.PlainText
         // While the letters wave in, they are drawn one by one below instead.
-        visible: root.scrolling || !(root.moving && root.transition === "wave")
+        visible: !(root.moving && root.waves)
         color: root.v("color")
         // Sharp text: hinted native glyphs when nothing transforms the element, otherwise
         // resolution-independent curves (zoom, rotation, scaling and animations stay smooth).
@@ -289,7 +292,8 @@ ElementBase {
     // Letters waving in, one after the other.
     Row {
         id: waveRow
-        visible: root.moving && root.transition === "wave" && !root.scrolling
+        objectName: "wave"
+        visible: root.moving && root.waves
         y: 0
         // A text that shrinks to fit waves in at the size it will settle at.
         readonly property real fitK: root.overflowMode === "shrink" ? Math.min(1, root.width / Math.max(1, childrenRect.width)) : 1
