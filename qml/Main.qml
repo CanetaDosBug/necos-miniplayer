@@ -7,7 +7,8 @@ import "Layout.js" as Sizing
 QtObject {
     id: app
     property bool ready: false
-    property bool windowOpen: false
+    readonly property bool windowOpen: !!mainWindow && mainWindow.visible && mainWindow.visibility !== Window.Minimized
+    readonly property bool playerOpen: overlay.visible && overlay.visibility !== Window.Minimized && !Floating.collapsed
     property string requestedPage: "gallery"
     property var skin: null
     property bool idleHidden: false
@@ -89,7 +90,6 @@ QtObject {
         }
         mainWindow = windowComponent.createObject(app, { host: app, initialPage: page });
         mainWindow.closed.connect(() => Qt.callLater(closeWindow));
-        windowOpen = true;
     }
     function openGallery() { openWindow("gallery"); }
     function openEditor() { openWindow("editor"); }
@@ -100,7 +100,6 @@ QtObject {
             mainWindow.destroy();
             mainWindow = null;
         }
-        windowOpen = false;
     }
     function importFile(url) {
         const r = Skins.importSkin(url);
@@ -271,19 +270,19 @@ QtObject {
     property Binding audioOn: Binding {
         target: Audio
         property: "active"
-        value: (overlay.visible && !Floating.collapsed && app.needsAudio && Media.playing) || app.windowOpen
+        value: (app.playerOpen && app.needsAudio && (Media.playing || app.simulating)) || app.windowOpen
     }
     // Lyrics are only looked up while something on screen shows them: the player, or the editor's stage.
     property Binding lyricsOn: Binding {
         target: Lyrics
         property: "active"
-        value: (overlay.visible && !Floating.collapsed && (app.shownRev, Schema.usesLyrics(app.shownSkin)))
-               || (!!app.mainWindow && app.mainWindow.visible && app.mainWindow.editorPage.showsLyrics)
+        value: (app.playerOpen && (app.shownRev, Schema.usesLyrics(app.shownSkin)))
+               || (app.windowOpen && app.mainWindow.editorPage.showsLyrics)
     }
     property Binding volumeOn: Binding {
         target: Media
         property: "watchSystemVolume"
-        value: (overlay.visible && !Floating.collapsed && (app.shownRev, Schema.usesVolume(app.shownSkin))) || app.windowOpen
+        value: (app.playerOpen && (app.shownRev, Schema.usesVolume(app.shownSkin))) || app.windowOpen
     }
 
     property Window overlay: Window {
@@ -330,9 +329,9 @@ QtObject {
                 rev: app.previewSkin ? app.previewRev : 0
                 viewWidth: app.layoutWidth
                 viewHeight: app.layoutHeight
-                active: overlay.visible && !Floating.collapsed
+                active: app.playerOpen
                 // Animations only run while the music plays (or while you edit): a paused player is still.
-                running: active && (renderer.now.playing || !Floating.freezeWhenPaused || !!app.previewSkin)
+                running: active && (renderer.now.playing || !Floating.freezeWhenPaused || (app.windowOpen && !!app.previewSkin))
                 pixelScale: app.totalScale
                 hovered: hover.hovered
                 reduceMotion: AppInfo.reduceMotion

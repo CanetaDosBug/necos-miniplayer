@@ -122,6 +122,12 @@ private slots:
         QVERIFY(!liked.contains("Two", "Band"));
         QVERIFY(QFile::exists(copy));
 
+        img.fill(Qt::green);
+        QVERIFY(img.save(tmp.filePath("other.png")));
+        QVERIFY(!liked.toggle(track("Three", "Band", QUrl::fromLocalFile(tmp.filePath("other.png")).toString()), "App"));
+        QCOMPARE(QDir(dataDir() + "/liked-art").entryList(QDir::Files).size(), 1);
+        QVERIFY(QFile::exists(copy));
+
         LikedSongs unreadable(nullptr);
         QVERIFY(QDir().rmdir(listFile()));
         QVERIFY(QFile::rename(listFile() + ".saved", listFile()));

@@ -92,10 +92,10 @@ QString LikedSongs::keepArt(const QString &artUrl) const
     QDir().mkpath(m_artDir);
     const QString path = m_artDir + QLatin1Char('/') + QString::fromLatin1(QCryptographicHash::hash(data, QCryptographicHash::Sha1).toHex())
                          + QStringLiteral(".img");
-    if (!QFile::exists(path)) {
-        QFile out(path);
-        if (out.open(QIODevice::WriteOnly))
-            out.write(data);
+    if (QFileInfo(path).size() != data.size()) {
+        QSaveFile out(path);
+        if (!out.open(QIODevice::WriteOnly) || out.write(data) != data.size() || !out.commit())
+            return {};
     }
     return QUrl::fromLocalFile(path).toString();
 }
@@ -125,16 +125,21 @@ bool LikedSongs::toggle(const TrackInfo &t, const QString &appName)
             return contains(t.title, t.artist);
         }
     }
+    const QString art = keepArt(t.artUrl);
     QJsonArray items = m_items;
     items.append(QJsonObject{
         {QStringLiteral("title"), t.title},
         {QStringLiteral("artist"), t.artist},
         {QStringLiteral("album"), t.album},
         {QStringLiteral("app"), appName},
-        {QStringLiteral("art"), keepArt(t.artUrl)},
+        {QStringLiteral("art"), art},
         {QStringLiteral("date"), QDateTime::currentDateTime().toString(Qt::ISODate)},
     });
-    return save(items);
+    if (save(items))
+        return true;
+    if (!m_readOnly)
+        dropArtIfUnused(art);
+    return false;
 }
 
 void LikedSongs::remove(int index)

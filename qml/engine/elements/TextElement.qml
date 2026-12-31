@@ -40,8 +40,17 @@ ElementBase {
     // ---- song change: the old line leaves first, then the new one comes in ----
     // (two lines never sit on top of each other: the new one starts once the old one is gone)
     // Texts with a clock in them ({position}, {time}…) change every second: they just switch.
-    // (letters can't wave in one by one over several rows: they slide in together)
-    readonly property string transition: fitting && v("transition") === "wave" ? "slide" : v("transition")
+    // A wave builds one Text per UTF-16 unit. Keep long titles bounded and let Qt shape
+    // joined letters, right-to-left text and surrogate pairs together.
+    readonly property string transition: {
+        const kind = v("transition");
+        if (kind === "wave" && (fitting || overflowMode === "wrap" || /[\u0590-\u08ff]/.test(str)))
+            return "slide";
+        if ((kind === "wave" || kind === "typewriter" || kind === "scramble")
+                && (str.length > 256 || /[\u0300-\u036f\ud800-\udfff]/.test(str)))
+            return "slide";
+        return kind;
+    }
     readonly property bool transitionable: !/\{(position|remaining|time|date|volume|status)\}/.test(String(raw("text")))
     property string curStr: ""
     property string leavingStr: ""
