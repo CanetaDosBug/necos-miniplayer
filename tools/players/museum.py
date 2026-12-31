@@ -35,4 +35,4 @@ PLAYER = player(
         key("Previous", IN - 6, 32, "previous", 0.62),
         key("Play / pause", IN + WIDE / 2 - 19, 38, "playpause", 0.7),
         key("Next", IN + WIDE - 26, 32, "next", 0.62),
-    ], window=dict(WHOLE, songChange="none", clickEffect="none"), sample=1)
+    ], window=dict(WHOLE, songChange="none", clickEffect="none"), sample=0)

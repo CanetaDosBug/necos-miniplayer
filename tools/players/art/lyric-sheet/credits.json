@@ -1,0 +1,27 @@
+[
+  {
+    "title": "Paper005",
+    "author": "ambientCG",
+    "source_url": "https://ambientcg.com/view?id=Paper005",
+    "licence": "CC0",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "Its creases, on a sheet tinted like typing paper; two holes and a shadow added."
+  },
+  {
+    "title": "Paper002",
+    "author": "ambientCG",
+    "source_url": "https://ambientcg.com/view?id=Paper002",
+    "licence": "CC0",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "Only its fibres, on the same sheet."
+  },
+  {
+    "title": "Courier Prime",
+    "author": "The Courier Prime Project Authors",
+    "year": "2015",
+    "source_url": "https://github.com/quoteunquoteapps/CourierPrime",
+    "licence": "OFL 1.1",
+    "licence_url": "https://openfontlicense.org/open-font-license-official-text/",
+    "changes": "The keys for previous, play, pause and next are typed with it, each letter struck twice."
+  }
+]

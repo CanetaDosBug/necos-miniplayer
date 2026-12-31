@@ -20,7 +20,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 ORDER = ["card", "bar", "cover", "controls", "spine", "clock", "poster", "cassette", "tuner", "vu", "deck", "turntable", "sleeve", "chat-noir", "window-cat", "museum",
-         "review", "lcd", "teletext", "window", "dusk", "ocean", "subtitle", "lower-third"]
+         "review", "lcd", "teletext", "window", "dusk", "ocean", "lyric-sheet", "subtitle", "lower-third"]
 
 
 def load(name):

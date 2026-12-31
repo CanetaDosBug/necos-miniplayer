@@ -30,4 +30,4 @@ PLAYER = player(
         transport(181, 135, INK, size=34, play=36, icon=.46, play_icon=.52, show="hover", hover="none", ripple=False),
         progress("Seek", 18, 114, 264, 15, thickness=3, edge="bottom", ends="square", color="#fff9f7ed",
                  color2="#fff9f7ed", track="#ff66635e", knob=False, show="hover"),
-    ], window=dict(WHOLE, songChange="none", clickEffect="none"), sample=7)
+    ], window=dict(WHOLE, songChange="none", clickEffect="none"), sample=2)

@@ -36,6 +36,7 @@ CC0 or in the public domain; they were cropped, recoloured or taken apart for th
 | [Mountain at dusk](https://opengameart.org/content/mountain-at-dusk-background) | Luis Zuno (ansimuz), 2015 | CC0-1.0 | Dusk |
 | [Warped ocean view](https://opengameart.org/content/warped-ocean-view) | Luis Zuno (ansimuz), 2021 | CC0-1.0 | Ocean |
 | [Scolopendrium Vulgare (cyanotype)](https://clevelandart.org/art/1995.26) | Anna Atkins, 1852-54 | CC0 1.0 | cover of the sample song The Blue Danube |
+| [Courier Prime](https://github.com/quoteunquoteapps/CourierPrime) | The Courier Prime Project Authors, 2015 | OFL 1.1 | Lyric sheet |
 | [Palais de Glace](https://www.artic.edu/artworks/218856) | Jules Chéret, 1891 | CC0 1.0 | cover of the sample song The Entertainer |
 | [A&M Records 12" LP (Side 1)](https://commons.wikimedia.org/wiki/File:A%26M_Records_12%22_LP_(Side_1).jpg) | DiscoA340, 2023 | CC0 1.0 | Turntable; Record sleeve |
 | [walnut_veneer](https://polyhaven.com/a/walnut_veneer) | Jenelle van Heerden / Poly Haven, 2026 | CC0 1.0 | Record sleeve |
@@ -48,8 +49,9 @@ CC0 or in the public domain; they were cropped, recoloured or taken apart for th
 | [Grand Piano](https://www.metmuseum.org/art/collection/search/503056) | John Broadwood & Sons, 1827 | CC0 | The Review |
 | [Tournée du Chat noir avec Rodolphe Salis](https://commons.wikimedia.org/wiki/File:Tourn%C3%A9e_du_Chat_noir_avec_Rodolphe_Salis,_RP-P-1969-78.jpg) | Théophile-Alexandre Steinlen, 1896 | CC0 | Chat Noir |
 | [Fujiwara no Yasumasa Playing His Flute in the Moonlight](https://www.artic.edu/artworks/102619) | Tsukioka Yoshitoshi, about 1883 | CC0 1.0 | cover of the sample song Clair de lune |
-| [Paper002](https://ambientcg.com/view?id=Paper002) | ambientCG | CC0 | Cat at the window; Museum; The Review |
+| [Paper002](https://ambientcg.com/view?id=Paper002) | ambientCG | CC0 | Cat at the window; Museum; The Review; Lyric sheet |
 | [Paper002 (grey board)](https://ambientcg.com/view?id=Paper002) | ambientCG, 2018 | CC0 1.0 | Spine; Record sleeve |
+| [Paper005](https://ambientcg.com/view?id=Paper005) | ambientCG | CC0 | Lyric sheet |
 | [Paper006 (brown kraft)](https://ambientcg.com/view?id=Paper006) | ambientCG, 2023 | CC0 1.0 | Spine; Record sleeve |
 | [AGFA HR-S-90 Compact Cassette (1989)](https://commons.wikimedia.org/wiki/File:AGFA_HR-S-90_Compact_Cassette_(1989).svg) | Retired electrician, 2023 | CC0 1.0 | Cassette |
 | [Epos 001 drawing](https://commons.wikimedia.org/wiki/File:Epos_001_drawing.svg) | Retired electrician, 2023 | CC0 1.0 | Turntable |

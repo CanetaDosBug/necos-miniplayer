@@ -38,4 +38,4 @@ PLAYER = player(
         text("Artist", 14, 242.5, 200, 17, "{artist}", font=FRANKLIN, size=12.5, weight="500", color=DIM, overflow="elide"),
         text("Times", 214, 242.5, 86, 17, "{position} / {duration}", font=FRANKLIN, size=12.5, weight="500", color=DIM, align="right", tabular=True),
         progress("Seek line", 14, 217, 286, 7, style="line", color="#fff1efe9", color2="#fff1efe9", track="#59f1efe9", thickness=4.5, knobColor="#fff1efe9", knobSize=0.7, show="hover"),
-    ], window=WHOLE, sample=1)
+    ], window=WHOLE, sample=6)

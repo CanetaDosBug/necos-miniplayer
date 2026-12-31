@@ -122,7 +122,8 @@ const QStringList kBuiltinOrder = {
     QStringLiteral("tuner"), QStringLiteral("vu"), QStringLiteral("deck"), QStringLiteral("turntable"),
     QStringLiteral("sleeve"), QStringLiteral("chat-noir"), QStringLiteral("window-cat"), QStringLiteral("museum"),
     QStringLiteral("review"), QStringLiteral("lcd"), QStringLiteral("teletext"), QStringLiteral("window"),
-    QStringLiteral("dusk"), QStringLiteral("ocean"), QStringLiteral("subtitle"), QStringLiteral("lower-third"),
+    QStringLiteral("dusk"), QStringLiteral("ocean"), QStringLiteral("lyric-sheet"), QStringLiteral("subtitle"),
+    QStringLiteral("lower-third"),
 };
 
 // The built-in players of 1.4 and before, and what comes closest today: whoever used or starred
@@ -192,6 +193,8 @@ const QHash<QString, QString> kSuccessors = {
     QT_TRANSLATE_NOOP("Templates", "Drag the moon across the mountains to move through the song."),
     QT_TRANSLATE_NOOP("Templates", "Ocean"),
     QT_TRANSLATE_NOOP("Templates", "Drag along the horizon to move from daylight through sunset to night."),
+    QT_TRANSLATE_NOOP("Templates", "Lyric sheet"),
+    QT_TRANSLATE_NOOP("Templates", "A typed page of lyrics; a highlighter follows the words as they are sung."),
     QT_TRANSLATE_NOOP("Templates", "Subtitle"),
     QT_TRANSLATE_NOOP("Templates", "The words appear as film subtitles, with the title and artist when there are no lyrics."),
     QT_TRANSLATE_NOOP("Templates", "Lower third"),
@@ -224,6 +227,7 @@ const QHash<QString, QString> kSuccessors = {
     QT_TRANSLATE_NOOP("Layers", "Control plate"),
     QT_TRANSLATE_NOOP("Layers", "Counter"),
     QT_TRANSLATE_NOOP("Layers", "Cover"),
+    QT_TRANSLATE_NOOP("Layers", "Dashes"),
     QT_TRANSLATE_NOOP("Layers", "Date"),
     QT_TRANSLATE_NOOP("Layers", "Day clouds"),
     QT_TRANSLATE_NOOP("Layers", "Day sky"),
@@ -243,6 +247,8 @@ const QHash<QString, QString> kSuccessors = {
     QT_TRANSLATE_NOOP("Layers", "Handle"),
     QT_TRANSLATE_NOOP("Layers", "Headline"),
     QT_TRANSLATE_NOOP("Layers", "Headline over the article"),
+    QT_TRANSLATE_NOOP("Layers", "Highlighter"),
+    QT_TRANSLATE_NOOP("Layers", "Highlighter and handle"),
     QT_TRANSLATE_NOOP("Layers", "Hinges"),
     QT_TRANSLATE_NOOP("Layers", "Horizon"),
     QT_TRANSLATE_NOOP("Layers", "Hours"),
@@ -316,6 +322,7 @@ const QHash<QString, QString> kSuccessors = {
     QT_TRANSLATE_NOOP("Layers", "Printed board"),
     QT_TRANSLATE_NOOP("Layers", "Progress"),
     QT_TRANSLATE_NOOP("Layers", "Repeat"),
+    QT_TRANSLATE_NOOP("Layers", "Ribbon"),
     QT_TRANSLATE_NOOP("Layers", "Ridge"),
     QT_TRANSLATE_NOOP("Layers", "Right dial, lamp off"),
     QT_TRANSLATE_NOOP("Layers", "Right dial, lamp on"),
@@ -364,6 +371,7 @@ const QHash<QString, QString> kSuccessors = {
     QT_TRANSLATE_NOOP("Layers", "Title"),
     QT_TRANSLATE_NOOP("Layers", "Title initials"),
     QT_TRANSLATE_NOOP("Layers", "Title on one line"),
+    QT_TRANSLATE_NOOP("Layers", "Title without lyrics"),
     QT_TRANSLATE_NOOP("Layers", "Title, mouse over"),
     QT_TRANSLATE_NOOP("Layers", "Trackbar"),
     QT_TRANSLATE_NOOP("Layers", "Tuned lamp"),
@@ -377,6 +385,7 @@ const QHash<QString, QString> kSuccessors = {
     QT_TRANSLATE_NOOP("Layers", "Window"),
     QT_TRANSLATE_NOOP("Layers", "Window bars"),
     QT_TRANSLATE_NOOP("Layers", "With"),
+    QT_TRANSLATE_NOOP("Layers", "Words"),
     QT_TRANSLATE_NOOP("Layers", "Worn ink"),
 };
 
