@@ -246,6 +246,12 @@ private slots:
         QVERIFY(!assets.contains("evil.html"));
         QVERIFY(!assets.contains("../escape.png"));
         QCOMPARE(s["meta"].toObject()["name"].toString().size(), 80);
+        QVERIFY(!s["meta"].toObject().contains("sample"));
+        for (const auto &[given, kept] : {std::pair<QJsonValue, int>{3, 3}, {99, 7}, {-2, 0}, {"5", 0}}) {
+            s["meta"] = QJsonObject{{"name", "x"}, {"sample", given}};
+            QVERIFY(SkinManager::validate(s).isEmpty());
+            QCOMPARE(s["meta"].toObject()["sample"].toInt(-1), kept);
+        }
     }
 
     // A skin is something people send to each other: no number inside an element may make the

@@ -72,6 +72,7 @@ set(QML_SOURCES
     qml/Main.qml
     qml/RenderHost.qml
     qml/Bubble.qml
+    qml/engine/Samples.js
     qml/engine/Schema.js
     qml/engine/Paths.js
     qml/engine/SvgPath.js
@@ -171,6 +172,13 @@ file(GLOB BUILTIN_SKINS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS s
 qt_add_resources(necos_core "necos_assets"
     PREFIX /
     FILES ${BUILTIN_SKINS}
+)
+# The covers of the sample songs.
+file(GLOB SAMPLE_COVERS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS qml/engine/samples/*.webp)
+qt_add_resources(necos_core "necos_samples"
+    PREFIX /samples
+    BASE qml/engine/samples
+    FILES ${SAMPLE_COVERS}
 )
 # The app icon, drawn at each size it is shown at (window, tray, gallery header, About).
 set(NECO_ICON_SIZES 16 22 24 32 48 64 128 256 512)

@@ -3055,120 +3055,12 @@
 <context>
     <name>NowPlaying</name>
     <message>
-        <source>Late-night lofi to code to</source>
-        <translation>Lofi pra codar de madrugada</translation>
-    </message>
-    <message>
         <source>Nothing playing</source>
         <translation>Nada tocando</translation>
     </message>
     <message>
-        <source>Kitten Records</source>
-        <translation>Gatinho Records</translation>
-    </message>
-    <message>
-        <source>Night Sessions</source>
-        <translation>Sessões Noturnas</translation>
-    </message>
-    <message>
-        <source>Strawberry Skies</source>
-        <translation>Céus de Morango</translation>
-    </message>
-    <message>
-        <source>Mochi Pop</source>
-        <translation>Mochi Pop</translation>
-    </message>
-    <message>
-        <source>Sweet Tooth</source>
-        <translation>Formiguinha</translation>
-    </message>
-    <message>
-        <source>Neon Rain</source>
-        <translation>Chuva Neon</translation>
-    </message>
-    <message>
-        <source>Midnight Arcade</source>
-        <translation>Fliperama da Meia-noite</translation>
-    </message>
-    <message>
-        <source>City Lights</source>
-        <translation>Luzes da Cidade</translation>
-    </message>
-    <message>
         <source>Sample</source>
         <translation>Exemplo</translation>
-    </message>
-    <message>
-        <source>Coffee&apos;s gone cold but the screen is still warm</source>
-        <translation>O café esfriou, mas a tela ainda tá quentinha</translation>
-    </message>
-    <message>
-        <source>A little cursor blinking like a heartbeat</source>
-        <translation>Um cursorzinho piscando feito coração</translation>
-    </message>
-    <message>
-        <source>One more bug and then I&apos;ll call it a night</source>
-        <translation>Só mais um bug e aí eu vou dormir</translation>
-    </message>
-    <message>
-        <source>Rain on the window keeps time with the keys</source>
-        <translation>A chuva na janela marca o tempo das teclas</translation>
-    </message>
-    <message>
-        <source>Save the file, save the feeling</source>
-        <translation>Salva o arquivo, salva o sentimento</translation>
-    </message>
-    <message>
-        <source>The cat&apos;s asleep on the warm laptop</source>
-        <translation>O gato dorme no notebook quentinho</translation>
-    </message>
-    <message>
-        <source>Pink clouds melting over the city</source>
-        <translation>Nuvens cor-de-rosa derretendo na cidade</translation>
-    </message>
-    <message>
-        <source>Sugar on my fingers, sunshine on my face</source>
-        <translation>Açúcar nos dedos, sol no rosto</translation>
-    </message>
-    <message>
-        <source>We could float all afternoon</source>
-        <translation>A gente podia flutuar a tarde inteira</translation>
-    </message>
-    <message>
-        <source>Strawberry skies, don&apos;t come down</source>
-        <translation>Céu de morango, não desce não</translation>
-    </message>
-    <message>
-        <source>Count the sprinkles, lose the time</source>
-        <translation>Conta os confeitos, perde a hora</translation>
-    </message>
-    <message>
-        <source>Sweet tooth, sweet tune</source>
-        <translation>Formiguinha, musiquinha doce</translation>
-    </message>
-    <message>
-        <source>Neon rain on an empty street</source>
-        <translation>Chuva de neon numa rua vazia</translation>
-    </message>
-    <message>
-        <source>The arcade hums a song for two</source>
-        <translation>O fliperama cantarola uma música pra dois</translation>
-    </message>
-    <message>
-        <source>Insert a coin, hold the light</source>
-        <translation>Põe uma ficha, segura a luz</translation>
-    </message>
-    <message>
-        <source>Midnight blue and electric pink</source>
-        <translation>Azul meia-noite e rosa elétrico</translation>
-    </message>
-    <message>
-        <source>High score, low lights</source>
-        <translation>Recorde alto, luz baixa</translation>
-    </message>
-    <message>
-        <source>Drive until the city sleeps</source>
-        <translation>Dirigir até a cidade dormir</translation>
     </message>
     <message>
         <source>Playing</source>

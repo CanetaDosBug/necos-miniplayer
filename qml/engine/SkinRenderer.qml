@@ -80,6 +80,7 @@ Item {
         tintKeyHue: renderer.keyHue
         demo: renderer.demo
         forceDemo: renderer.forceDemo
+        sample: { renderer.rev; return renderer.skin && renderer.skin.meta && renderer.skin.meta.sample || 0; }
         running: renderer.active
         reduceMotion: renderer.reduceMotion
         onGalleryRequested: renderer.galleryRequested()

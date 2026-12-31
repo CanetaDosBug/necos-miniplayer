@@ -1,4 +1,5 @@
 import QtQuick
+import "Samples.js" as Samples
 
 // "What is playing", as players see it. In the editor/gallery, with no music on, it shows sample data.
 QtObject {
@@ -13,33 +14,28 @@ QtObject {
     readonly property bool live: Media.available && Media.title !== ""
     readonly property bool useDemo: forceDemo || (demo && !live)
 
-    property real demoPos: 47000
+    // Sample songs: "next" and "previous" move between them, so song changes can be tried out.
+    property int sample: 0 // the one the player starts with
+    property int demoTrack: 0 // and how many songs further it is
+    readonly property var demoSong: Samples.song(sample + demoTrack)
+    readonly property int demoLength: demoSong.seconds * 1000
+    property real demoPos: Math.round(demoLength * 0.26) // (some way in, as you would find it)
     property bool demoPlaying: true
     property bool demoShuffle: false
     property string demoLoop: "None"
-    readonly property int demoLength: 184000
-
-    // Sample songs: "next" and "previous" move between them, so song changes can be tried out.
-    property int demoTrack: 0
-    readonly property var demoTracks: [
-        [qsTr("Late-night lofi to code to"), qsTr("Kitten Records"), qsTr("Night Sessions")],
-        [qsTr("Strawberry Skies"), qsTr("Mochi Pop"), qsTr("Sweet Tooth")],
-        [qsTr("Neon Rain"), qsTr("Midnight Arcade"), qsTr("City Lights")]
-    ]
-    readonly property var demoSong: demoTracks[((demoTrack % demoTracks.length) + demoTracks.length) % demoTracks.length]
     // --render can show the sample song in other words, with another cover (or none: ""), at
     // another volume and stopped at one moment, to see how a player takes them.
     property var demoSays: ({})
     property real demoVolume: -1
     property bool demoHeld: false
-    readonly property string title: useDemo ? (demoSays.title ?? demoSong[0]) : (Media.title || qsTr("Nothing playing"))
-    readonly property string artist: useDemo ? (demoSays.artist ?? demoSong[1]) : Media.artist
-    readonly property string album: useDemo ? (demoSays.album ?? demoSong[2]) : Media.album
-    readonly property string artUrl: useDemo ? (demoSays.art ?? "") : Media.artUrl
-    readonly property var demoColors: useDemo && demoSays.art !== undefined ? Media.colorsOf(demoSays.art)
-        : { main: "#ff8fc7", second: "#b07cff", dark: "#1d1a2b", light: "#fff0f8", text: "#ffffff" }
+    readonly property string title: useDemo ? (demoSays.title ?? demoSong.title) : (Media.title || qsTr("Nothing playing"))
+    readonly property string artist: useDemo ? (demoSays.artist ?? demoSong.artist) : Media.artist
+    readonly property string album: useDemo ? (demoSays.album ?? demoSong.album) : Media.album
+    readonly property string artUrl: useDemo ? (demoSays.art ?? "qrc:/samples/" + demoSong.art + ".webp") : Media.artUrl
+    // The colors of its cover, found like those of a real one.
+    readonly property var demoColors: useDemo ? Media.colorsOf(artUrl) : ({})
     readonly property real length: useDemo ? demoLength : Media.length
-    readonly property real position: useDemo ? demoPos : Media.position
+    readonly property real position: useDemo ? Math.min(demoPos, demoLength) : Media.position
     readonly property bool playing: useDemo ? demoPlaying : Media.playing
     readonly property real rate: useDemo ? 1 : Media.rate
     readonly property bool shuffle: useDemo ? demoShuffle : Media.shuffle
@@ -111,19 +107,8 @@ QtObject {
     }
 
     // ---- lyrics: the real ones (Lyrics, when turned on) or sample lines with the sample songs ----
-    readonly property var demoLyrics: [
-        [qsTr("Coffee's gone cold but the screen is still warm"), qsTr("A little cursor blinking like a heartbeat"),
-         qsTr("One more bug and then I'll call it a night"), qsTr("Rain on the window keeps time with the keys"),
-         qsTr("Save the file, save the feeling"), qsTr("The cat's asleep on the warm laptop")],
-        [qsTr("Pink clouds melting over the city"), qsTr("Sugar on my fingers, sunshine on my face"),
-         qsTr("We could float all afternoon"), qsTr("Strawberry skies, don't come down"),
-         qsTr("Count the sprinkles, lose the time"), qsTr("Sweet tooth, sweet tune")],
-        [qsTr("Neon rain on an empty street"), qsTr("The arcade hums a song for two"),
-         qsTr("Insert a coin, hold the light"), qsTr("Midnight blue and electric pink"),
-         qsTr("High score, low lights"), qsTr("Drive until the city sleeps")]
-    ]
     readonly property int demoLyricMs: 4200 // each sample line, after a short intro
-    readonly property var demoLines: demoLyrics[((demoTrack % demoLyrics.length) + demoLyrics.length) % demoLyrics.length]
+    readonly property var demoLines: Samples.lines
     readonly property int demoLyricStep: Math.floor((demoPos - 2600) / demoLyricMs) // -1 = the intro
     function demoLine(step) { return step < 0 ? "" : demoLines[step % demoLines.length]; }
     readonly property string demoLyricPrevious: demoLine(demoLyricStep - 1)

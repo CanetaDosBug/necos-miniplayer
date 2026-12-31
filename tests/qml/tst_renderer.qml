@@ -75,6 +75,35 @@ TestCase {
 
     // With lyrics turned off, the player says (in one faint line) how to get them; gallery cards
     // and pictures sing their sample lines instead.
+    // With no music on, players show real songs, each with its cover and the colors of that cover.
+    function test_sampleSongs() {
+        const skin = skinWith({ type: "cover", x: 0, y: 0, w: 60, h: 60, props: {} });
+        const seen = {};
+        for (let i = 0; i < 8; ++i) {
+            const r = createTemporaryObject(rendererComp, tc, { skin: Object.assign({}, skin, { meta: { name: "t", sample: i } }), forceDemo: true, active: false });
+            const n = r.now;
+            verify(n.title && n.artist && n.album && n.length > 60000, "song " + i);
+            verify(!seen[n.title] && !seen[n.artUrl]);
+            seen[n.title] = seen[n.artUrl] = true;
+            verify(n.position > 0 && n.position < n.length);
+            verify(Media.colorsOf(n.artUrl).main !== Media.colorsOf("").main, "it has colors of its own: " + n.artUrl);
+            compare(n.main, Media.colorsOf(n.artUrl).main);
+            const find = (x) => x.source !== undefined && String(x.source) === n.artUrl && x.status !== undefined ? x : x.children.map(find).find(c => !!c);
+            tryVerify(() => { const img = find(r.hostAt(0).content); return !!img && img.status === Image.Ready; }, 3000, "its cover loads");
+        }
+        // Next and previous go around the list, starting from the player's own.
+        const r = createTemporaryObject(rendererComp, tc, { skin: Object.assign({}, skin, { meta: { sample: 7 } }), forceDemo: true });
+        const last = r.now.title;
+        r.now.act("next");
+        compare(r.now.title, "Gymnopédie No. 1");
+        compare(r.now.position, 0);
+        r.now.act("previous");
+        compare(r.now.title, last);
+        // Another player in the same place (the editor): its own song.
+        r.skin = Object.assign({}, skin, { meta: { sample: 2 } });
+        compare(r.now.title, "Maple Leaf Rag");
+    }
+
     function test_lyricsOffLeavesAHint() {
         compare(Lyrics.status, "off");
         const skin = JSON.parse(Skins.loadSkin("builtin:lyrics-card"));
@@ -392,6 +421,7 @@ TestCase {
         const skin = skinWith({ type: "cover", x: 0, y: 0, w: 80, h: 80, props: { shape: "rounded", radius: 0, placeholderImage: "asset:fit.png" } });
         skin.assets["fit.png"] = asset.data;
         const box = createTemporaryObject(zoomedComp, tc, { zoom: data.zoom });
+        box.renderer.now.demoSays = { art: "" }; // a song without a cover
         box.renderer.skin = skin;
         wait(150);
         // Grab the whole stage: the zoom is part of what ends up on screen.
