@@ -1,6 +1,6 @@
 # Contributing to Neco's Miniplayer
 
-Thanks for wanting to help! Templates, translations, bug reports and code are all welcome.
+Thanks for wanting to help! Players, translations, bug reports and code are all welcome.
 
 ## Reporting a bug
 
@@ -10,32 +10,29 @@ Please include:
 - the output of `necos-miniplayer --diagnose`;
 - what you did, what you expected, and what happened (a screenshot helps a lot).
 
-## Sharing a template
+## Sharing a player
 
-Make it in the editor, export it as `.neco`, and open a pull request adding it to `skins/`. Then
-run the two template tools:
+Made one in the editor? Export it as `.neco` and send it to anyone, or open an issue with it.
+
+The app itself comes with few players, on purpose, so a new one has to bring an idea that none of
+them has. They are not exported from the editor: each is a short Python file in `tools/players/`
+with its pictures in `tools/players/art/<name>/` (start from one that is there; `kit.py` has the
+helpers). Add its name to `ORDER` in `tools/templates.py`, then:
 
 ```bash
-python3 tools/templates.py        # regenerates the built-in templates and syncs the C++ lists
-python3 tools/lint_templates.py   # checks spacing and layout of every template
+python3 tools/templates.py        # writes skins/, the lists in the C++ code and the picture credits
+python3 tools/lint_templates.py   # finds overlaps, cut text, small buttons and missing credits
 ```
 
-The first one also adds your template to the gallery order and marks its name, description and
-layer names for translation in `src/core/skinmanager.cpp` (add it to `ORDER` in
-`tools/templates.py` to choose where it shows up). The linter measures each element against the
-real outline of its panel (cloud valleys, ticket notches, rounded and cut corners) and flags tight
-spacing, off-center content, overlapping controls and text boxes too short for their font.
+What we look for:
 
-Built-in templates should:
-
-- pass the linter;
-- fit a 390 × 264 canvas (a slim bar for the edge of the screen, up to 96 wide, may be 360 tall),
-  so they preview at 1:1 in the gallery;
-- use only the bundled fonts (Adwaita Sans, Adwaita Mono, Fantasque Sans Mono, Noto Serif) or no
-  font at all;
-- look good with and without album art, and with long titles (they scroll);
-- not use the HTML/CSS element (it needs Chromium; keep the gallery light);
-- contain only art you made yourself or that is under a license allowing redistribution.
+- one idea, carried through, that still works with a long title, a Japanese title, no album art and
+  a white or a black wallpaper behind it;
+- 390 × 264 at most (264 × 360 upright, 96 × 360 for a strip), and as few KB as it can be;
+- the bundled typefaces, buttons of 26 px or more, text of 11 px or more;
+- no HTML/CSS element: it needs a whole browser engine in memory;
+- pictures that anyone may use and sell (CC0, public domain, or your own), each with its source and
+  licence in the `credits.json` next to it.
 
 ## Translating
 
@@ -46,8 +43,8 @@ cmake --build build --target update_translations   # refresh the .ts files from 
 linguist i18n/necos_pt_BR.ts                        # translate (or edit the XML)
 ```
 
-The names and layer names of the built-in templates are translated too (contexts `Templates` and
-`Layers`), so a template opened in the editor speaks the app's language.
+The names and layer names of the built-in players are translated too (contexts `Templates` and
+`Layers`), so a player opened in the editor speaks the app's language.
 
 To add a language, add its code to `I18N_TRANSLATED_LANGUAGES` and `TS_FILES` in
 `CMakeLists.txt` and to `Localization::languages()` in `src/core/localization.cpp`.
