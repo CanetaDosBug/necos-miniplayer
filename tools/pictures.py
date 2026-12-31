@@ -17,7 +17,7 @@ import tempfile
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-SURFACE, INK, DIM = (28, 27, 26), (245, 241, 233), (190, 185, 175)
+SURFACE, INK, DIM = (214, 210, 202), (28, 27, 26), (92, 88, 82)
 
 
 def font(name, size, weight=None):
@@ -37,13 +37,44 @@ def fit(im, w, h):
     return im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
 
 
-def sheet(renders, out, cols=5, w=300, h=214):
+def rows_of(sizes, width, gap):
+    """Splits the players, in their order, into rows no wider than `width`: the split that leaves
+    the rows most alike in length."""
+    n = len(sizes)
+    best = [0] + [float("inf")] * n
+    cut = [0] * (n + 1)
+    for end in range(1, n + 1):
+        for start in range(end - 1, -1, -1):
+            free = width - sum(w for w, _ in sizes[start:end]) - gap * (end - start - 1)
+            if free < 0:
+                break
+            tall = max(h for _, h in sizes[start:end])
+            cost = best[start] + (free / width) ** 2 + sum((tall - h) / tall for _, h in sizes[start:end]) * 0.02
+            if cost < best[end]:
+                best[end], cut[end] = cost, start
+    out, end = [], n
+    while end:
+        out.append((cut[end], end))
+        end = cut[end]
+    return out[::-1]
+
+
+def sheet(renders, out, width=1640, gap=44, edge=56):
+    """Every player at the size it has on the screen, all at the same scale."""
     names = order()
-    im = Image.new("RGB", (cols * w + 40, -(-len(names) // cols) * h + 40), SURFACE)
-    for i, n in enumerate(names):
-        a = fit(Image.open(f"{renders}/{n}.png").convert("RGBA"), w - 30, h - 30)
-        im.paste(a, (20 + i % cols * w + (w - a.width) // 2, 20 + i // cols * h + (h - a.height) // 2), a)
-    im.save(out, quality=88, optimize=True, progressive=True)
+    pics = [Image.open(f"{renders}/{n}.png").convert("RGBA") for n in names]
+    rows = rows_of([p.size for p in pics], width - 2 * edge, gap)
+    height = sum(max(p.height for p in pics[a:b]) for a, b in rows) + gap * (len(rows) - 1) + 2 * edge
+    im, y = Image.new("RGB", (width, height), SURFACE), edge
+    for a, b in rows:
+        row = pics[a:b]
+        tall = max(p.height for p in row)
+        x = (width - sum(p.width for p in row) - gap * (len(row) - 1)) // 2
+        for p in row:
+            im.paste(p, (x, y + (tall - p.height) // 2), p)
+            x += p.width + gap
+        y += tall + gap
+    im.save(out, quality=90, optimize=True, progressive=True)
 
 
 def demo(frames, out, names, cols=3, w=300, h=230):
