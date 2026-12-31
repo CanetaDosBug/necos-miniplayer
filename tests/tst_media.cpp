@@ -706,6 +706,20 @@ private slots:
         mc.setPreferredPlayer({});
     }
 
+    void localCoverCanChange()
+    {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("cover.png");
+        const auto url = QUrl::fromLocalFile(path);
+        QImage image(40, 40, QImage::Format_RGB32);
+        image.fill(Qt::red);
+        QVERIFY(image.save(path));
+        const auto red = MediaController::colorsOf(url);
+        image.fill(Qt::blue);
+        QVERIFY(image.save(path));
+        QVERIFY(MediaController::colorsOf(url) != red);
+    }
+
     void paletteFromCover()
     {
         QImage red(40, 40, QImage::Format_ARGB32);

@@ -328,7 +328,7 @@ ApplicationWindow {
             host: win.host
             toast: toast
             confirm: confirm
-            active: win.page === "editor"
+            active: win.page === "editor" && win.visible && win.visibility !== Window.Minimized
         }
         LikedPage {
             toast: toast

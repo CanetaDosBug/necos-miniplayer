@@ -60,6 +60,7 @@ TestCase {
     QtObject {
         id: windowStub
         property bool visible: true
+        property int visibility: Window.Windowed
         property QtObject editorPage: QtObject { property bool showsLyrics: false }
     }
     function test_lyricsOnlyWhileShown() {
@@ -74,6 +75,14 @@ TestCase {
         compare(Lyrics.active, false); // the gallery's cards only sing sample lines
         windowStub.editorPage.showsLyrics = true; // the editor's stage shows the Lyrics Card
         compare(Lyrics.active, true);
+        verify(Audio.active);
+        verify(Media.watchSystemVolume);
+        windowStub.visibility = Window.Minimized;
+        verify(!Audio.active);
+        verify(!Media.watchSystemVolume);
+        verify(!Lyrics.active);
+        windowStub.visibility = Window.Windowed;
+        verify(Lyrics.active);
         windowStub.visible = false;
         compare(Lyrics.active, false);
         app.mainWindow = null;

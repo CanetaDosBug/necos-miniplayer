@@ -260,9 +260,22 @@ Item {
     function paste() {
         if (!clipboard || !skin) return;
         remember("paste");
-        for (const k in clipboard.assets)
-            skin.assets[k] = clipboard.assets[k];
         const el = JSON.parse(JSON.stringify(clipboard.el));
+        // Two players can have different pictures called "front". Undo keeps the
+        // pictures, so even a currently unused one must stay intact.
+        for (const k in el.props) {
+            const ref = el.props[k];
+            if (typeof ref !== "string" || !ref.startsWith("asset:"))
+                continue;
+            const key = ref.slice(6), data = clipboard.assets[key];
+            if (typeof data !== "string")
+                continue;
+            let name = key;
+            for (let i = 2; name in skin.assets && skin.assets[name] !== data; ++i)
+                name = key.slice(0, 100) + "-" + i;
+            skin.assets[name] = data;
+            el.props[k] = "asset:" + name;
+        }
         el.x += 12; el.y += 12;
         el.locked = false;
         skin.elements.push(el);
@@ -273,7 +286,7 @@ Item {
     function hitTest(px, py) {
         for (let i = skin.elements.length - 1; i >= 0; --i) {
             const e = skin.elements[i], h = stageRenderer.hostAt(i);
-            if (e.visible === false || e.locked || !h || h.gone)
+            if (e.visible === false || e.locked || !h || h.gone || h.followScale === 0)
                 continue;
             const p = h.mapFromItem(stageRenderer, px, py);
             if (p.x >= 0 && p.y >= 0 && p.x <= e.w && p.y <= e.h)
@@ -905,7 +918,7 @@ Item {
                             color: Theme.text
                             border.color: Theme.accent
                             border.width: 2
-                            visible: !(page.selEl && page.selEl.locked)
+                            visible: !!selBox.host && selBox.k > 0 && !(page.selEl && page.selEl.locked)
                             MouseArea {
                                 anchors.centerIn: parent
                                 // As big as it can be without two handles overlapping.
@@ -924,6 +937,8 @@ Item {
                                 }
                                 onPositionChanged: (m) => {
                                     const p = mapToItem(stage, m.x, m.y);
+                                    if (!selBox.host || selBox.k <= 0)
+                                        return;
                                     // How far along the element's own sides (it may be turned).
                                     const px = (p.x - start.x) / selBox.k, py = (p.y - start.y) / selBox.k;
                                     const a = selBox.rotation * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);

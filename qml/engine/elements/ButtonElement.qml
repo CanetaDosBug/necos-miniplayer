@@ -42,7 +42,7 @@ ElementBase {
         width: root.wholeImage ? root.width : root.side * root.v("iconScale") / 0.55 * 0.9
         height: root.wholeImage ? root.height : width
         fillMode: root.wholeImage ? Image.Stretch : Image.PreserveAspectFit
-        playing: root.live
+        playing: visible && root.live
         smooth: !root.v("pixelated")
         mipmap: !root.v("pixelated")
     }

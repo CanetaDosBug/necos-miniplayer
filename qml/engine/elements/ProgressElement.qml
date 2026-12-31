@@ -49,7 +49,7 @@ ElementBase {
         const way = frac - smoothed, steps = Math.abs(way) * stepCount;
         ease.stop();
         walk.stop();
-        if (!placed || steps < 1.5 || dragging || !visible || (now && now.reduceMotion)) {
+        if (!placed || steps < 1.5 || dragging || !visible || !live || (now && now.reduceMotion)) {
             smoothed = frac;
         } else if (way > 0 && !isVolume && now.playing && way * now.length < 1000) {
             walk.left = Math.min(15, Math.round(steps));

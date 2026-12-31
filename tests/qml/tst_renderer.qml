@@ -612,6 +612,25 @@ TestCase {
         tryVerify(() => line.scrollPosition > 0, 5000, "then it scrolls");
     }
 
+    function test_waveKeepsComplexAndLongTitlesTogether() {
+        const r = createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 0, y: 0, w: 180, h: 30,
+            props: { text: "{title}", overflow: "elide", transition: "wave" } }) });
+        const t = r.hostAt(0).content;
+        for (const title of ["مرحبا", "🎶", "x".repeat(4096)]) {
+            r.now.demoSays = { title: title };
+            compare(t.transition, "slide");
+            compare(t.shownStr, title);
+        }
+        r.now.demoSays = { title: "Odeon" };
+        compare(t.transition, "wave");
+        for (const kind of ["typewriter", "scramble"]) {
+            const line = createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 0, y: 0, w: 180, h: 30,
+                props: { text: "{title}", transition: kind } }) });
+            line.now.demoSays = { title: "🎶" };
+            compare(line.hostAt(0).content.transition, "slide");
+        }
+    }
+
     // What comes with the song is shown letter by letter as it is, never read as markup (which
     // could fetch a picture from the net).
     function test_titlesAreNeverMarkup() {
@@ -718,6 +737,11 @@ TestCase {
     function progressSkin(props) {
         return { canvas: { width: 200, height: 24 }, elements: [{ type: "progress", x: 0, y: 0, w: 200, h: 24, props: Object.assign(
             { thickness: 6, knob: false, color: "#ffff0000", color2: "#ffff0000", track: "#ff0000ff" }, props) }] };
+    }
+    function test_inactiveProgressSkipsAnimation() {
+        const r = createTemporaryObject(rendererComp, tc, { skin: progressSkin({}), forceDemo: true, running: false });
+        r.now.demoPos = r.now.demoLength;
+        compare(r.hostAt(0).content.shown, 1);
     }
     function progressAt(props, fraction) {
         const r = createTemporaryObject(rendererComp, tc, { skin: progressSkin(props), forceDemo: true });
@@ -931,6 +955,12 @@ TestCase {
         compare([s.slideX, s.slideY], kept);
         r.now.demoPlaying = true;
         tryVerify(() => s.slideX !== kept[0], 1000);
+        r.visible = false;
+        const hidden = s.slideX;
+        wait(150);
+        compare(s.slideX, hidden);
+        r.visible = true;
+        tryVerify(() => s.slideX !== hidden, 1000);
         r.reduceMotion = true;
         const still = s.slideX;
         wait(150);

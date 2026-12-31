@@ -79,7 +79,7 @@ Frame analyze(const std::vector<float> &ring, size_t head, double sensitivity, i
             // otherwise neighbouring bands would share a bin and the peak would "slide".
             const float pos = centre / binHz;
             const int k0 = std::clamp(int(pos), 1, int(mag.size()) - 2);
-            const float t = pos - k0;
+            const float t = std::clamp(pos - k0, 0.f, 1.f);
             m = mag[k0] * (1.f - t) + mag[k0 + 1] * t;
         } else {
             const int kLo = std::max(1, int(std::ceil(lo / binHz))), kHi = std::max(kLo, int(hi / binHz));
@@ -214,6 +214,7 @@ std::unique_ptr<AudioCapture> makeCapture() { return captureFactory() ? captureF
 struct AudioAnalyzer::Capture {
     std::atomic<bool> stop{false};
     std::atomic<bool> done{false};
+    std::atomic<bool> framePending{false};
     std::atomic<double> sensitivity{1.0};
     std::mutex mutex;
     AudioAnalyzer *owner = nullptr;
@@ -433,10 +434,19 @@ void AudioAnalyzer::captureLoop(std::shared_ptr<Capture> run, int fps, int retry
                 sum += s * s;
             }
             silentReads = allZero ? silentReads + 1 : 0;
+            // Keep reading the device while the UI is busy, without queuing a history of frames.
+            if (run->framePending.exchange(true)) {
+                if (silentReads > reconnectAfter)
+                    break;
+                continue;
+            }
             AudioDsp::Frame f = AudioDsp::analyze(ring, head, run->sensitivity, rate);
             if (!capture->sides(&f.left, &f.right))
                 f.left = f.right = std::sqrt(sum / float(std::max<size_t>(1, chunk.size())));
-            post([f = std::move(f)](AudioAnalyzer *a) mutable { a->publish(std::move(f)); });
+            post([run, f = std::move(f)](AudioAnalyzer *a) mutable {
+                run->framePending = false;
+                a->publish(std::move(f));
+            });
             if (silentReads > reconnectAfter)
                 break;
         }

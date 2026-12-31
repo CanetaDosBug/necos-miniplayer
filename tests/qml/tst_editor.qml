@@ -121,6 +121,25 @@ TestCase {
         compare(ed.selEl.x, 17);
     }
 
+    function test_pasteKeepsBothPicturesWithTheSameName() {
+        const ed = makeEditor();
+        ed.startFrom("builtin:vu");
+        const panel = ed.skin.assets.front;
+        ed.sel = ed.skin.elements.findIndex(e => e.props.src === "asset:front");
+        verify(ed.sel >= 0);
+        ed.copySelected();
+        ed.startFrom("builtin:deck");
+        const original = ed.skin.assets.front;
+        verify(!!original && !!panel && original !== panel);
+        ed.paste();
+        const pasted = ed.selEl.props.src.slice(6);
+        compare(ed.fileCopy().assets[pasted], panel);
+        compare(ed.fileCopy().assets.front, original);
+        ed.undo();
+        compare(ed.fileCopy().assets.front, original);
+        verify(ed.fileCopy().assets[pasted] === undefined);
+    }
+
     function test_hitTestRespectsLockAndVisibility() {
         const ed = makeEditor();
         ed.startFrom("");
@@ -180,6 +199,12 @@ TestCase {
         const after = h.mapToItem(h.parent, 0, 0);
         fuzzyCompare(after.x, across.x, 1);
         fuzzyCompare(after.y, across.y, 1);
+
+        // A zero-size layer has no inverse transform and cannot be resized by dragging.
+        ed.mutate(e => e.follow = { source: "position", size: 0, from: 0, to: 0 }, "zero");
+        tryCompare(box, "k", 0);
+        verify(!handle.visible);
+        compare(ed.hitTest(10, 10), 0);
 
         // Once it has faded out, a click goes to what is behind it.
         ed.mutate(e => e.follow = { source: "position", opacity: -1, from: 0, to: 0 }, "f2");
