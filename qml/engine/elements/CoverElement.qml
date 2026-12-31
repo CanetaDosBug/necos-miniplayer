@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import QtQuick.Effects
 import "Paths.js" as Paths
+import "Schema.js" as Schema
 
 // Album art: a rectangle (one radius, or one per corner) or a circle, spinning like a record if
 // you want. A tiny shader draws the art, so it always fits the element exactly, at any size,
@@ -28,6 +29,9 @@ ElementBase {
     readonly property real borderW: v("borderWidth")
     // The software renderer (no GPU) can't run the shader below: there, a canvas paints the art.
     readonly property bool software: root.GraphicsInfo.api === GraphicsInfo.Software
+    // Printed: newspaper dots, engraving lines, big pixels…
+    readonly property bool printing: canShade && Schema.looks.indexOf(v("look")) >= 0
+    readonly property bool inked: printing && ["duotone", "halftone", "lines", "dither"].indexOf(v("look")) >= 0
 
     Item {
         id: art
@@ -36,6 +40,7 @@ ElementBase {
         visible: false
         layer.enabled: !root.software
         layer.smooth: true
+        layer.mipmap: root.printing
         layer.textureSize: root.texSize
 
         Rectangle {
@@ -122,14 +127,44 @@ ElementBase {
         onFinished: previous.source = ""
     }
 
+    // (between the picture and its shape: the pattern turns with a record and is cut like the art)
+    Loader {
+        id: printed
+        width: root.width
+        height: root.height
+        visible: false
+        active: root.printing
+        layer.enabled: root.printing
+        layer.smooth: true
+        layer.textureSize: root.texSize
+        sourceComponent: PrintFx {
+            source: art
+            look: root.v("look")
+            ink: root.v("ink")
+            paper: root.v("paper")
+            cell: root.v("cell")
+            degrees: root.v("angle")
+            contrast: root.v("contrast")
+            levels: root.v("levels")
+            texels: root.texScale
+        }
+    }
+
+    // Spins only while the music plays, like a record on a turntable.
+    Motor {
+        id: turntable
+        on: root.spin && root.moves && !!root.now && root.now.playing
+        turnSeconds: Math.max(0.2, root.v("spinSeconds"))
+    }
     Item {
         id: spinner
         anchors.fill: parent
+        rotation: root.spin ? turntable.angle : 0
 
         ShaderEffect {
             anchors.fill: parent
             visible: !root.software
-            readonly property var source: art
+            readonly property var source: root.printing ? printed : art
             readonly property vector4d radii: Qt.vector4d(root.radii[0], root.radii[1], root.radii[2], root.radii[3])
             readonly property size size: Qt.size(width, height)
             readonly property real aa: 1 / Math.max(0.25, Screen.devicePixelRatio * Math.max(0.25, root.pixelScale))
@@ -216,16 +251,6 @@ ElementBase {
             border.width: Math.min(1, width / 12)
             antialiasing: true
         }
-
-        // Spins only while the music plays; pausing keeps the angle (no jump back to 0°).
-        RotationAnimation on rotation {
-            running: root.spin
-            paused: running && !(root.moves && root.now && root.now.playing)
-            from: 0
-            to: 360
-            duration: Math.max(200, root.v("spinSeconds") * 1000)
-            loops: Animation.Infinite
-        }
     }
 
     // No album art yet: a music note that stays upright even while the disc spins.
@@ -234,7 +259,7 @@ ElementBase {
         width: Math.min(root.width, root.height) * 0.42
         height: width
         name: "note"
-        color: "#ccffffff"
+        color: root.inked ? root.v("ink") : "#ccffffff"
         visible: img.status !== Image.Ready && placeholderImg.status !== Image.Ready && root.holeSize === 0
     }
 

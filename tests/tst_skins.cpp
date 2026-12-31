@@ -207,6 +207,28 @@ private slots:
         QVERIFY(m.deleteSkin(id));
     }
 
+    void tooBigToReopen()
+    {
+        SkinManager m(nullptr);
+        auto skin = minimalSkin();
+        const QString id = m.saveSkin(json(skin));
+        QVERIFY(!id.isEmpty());
+        const QString before = m.loadSkin(id);
+        skin["id"] = id;
+        const QString image = "data:image/png;base64," + QString(14 * 1024 * 1024, 'A');
+        skin["assets"] = QJsonObject{{"a", image}, {"b", image}, {"c", image}};
+        const QString big = json(skin);
+        QSignalSpy saved(&m, &SkinManager::skinSaved);
+        QVERIFY(m.saveSkin(big).isEmpty());
+        QVERIFY(m.saveError().contains("42.00 MiB"));
+        QVERIFY(saved.isEmpty());
+        QCOMPARE(m.loadSkin(id), before);
+        const auto file = QUrl::fromLocalFile(m.skinsFolder() + "/" + id + ".neco");
+        QCOMPARE(m.exportSkin(big, file), m.saveError());
+        QCOMPARE(m.loadSkin(id), before);
+        QVERIFY(m.deleteSkin(id));
+    }
+
     void validateRejectsForeign()
     {
         QJsonObject o{{"format", "something-else"}};
@@ -246,6 +268,12 @@ private slots:
         QVERIFY(!assets.contains("evil.html"));
         QVERIFY(!assets.contains("../escape.png"));
         QCOMPARE(s["meta"].toObject()["name"].toString().size(), 80);
+        QVERIFY(!s["meta"].toObject().contains("sample"));
+        for (const auto &[given, kept] : {std::pair<QJsonValue, int>{3, 3}, {99, 7}, {-2, 0}, {"5", 0}}) {
+            s["meta"] = QJsonObject{{"name", "x"}, {"sample", given}};
+            QVERIFY(SkinManager::validate(s).isEmpty());
+            QCOMPARE(s["meta"].toObject()["sample"].toInt(-1), kept);
+        }
     }
 
     // A skin is something people send to each other: no number inside an element may make the
@@ -261,7 +289,11 @@ private slots:
                         {"react", QJsonObject{{"source", "bass"}, {"scale", 1e6}, {"rotate", QJsonArray{1, 2}}}},
                         {"anim", QJsonObject{{"type", "spin"}, {"speed", 1e9}, {"amount", -5}}}},
             QJsonObject{{"type", "cover"}, {"props", QJsonObject{{"spin", true}, {"spinSeconds", 0.0001}}}},
-            QJsonObject{{"type", "frame"}, {"props", QJsonObject{{"shape", "rect"}, {"radius", 9999}, {"sides", 1e6}}}},
+            QJsonObject{{"type", "frame"}, {"props", QJsonObject{{"shape", "rect"}, {"radius", 9999}, {"sides", 1e6}}},
+                        {"follow", QJsonObject{{"source", "position"}, {"x", 1e9}, {"turn", -1e9}, {"size", -3}, {"opacity", -8},
+                                               {"from", 0.25}, {"originY", 1.6}}}},
+            QJsonObject{{"type", "sticker"}, {"props", QJsonObject{{"look", "halftone"}, {"cell", 0.00001}, {"levels", 1e9}, {"tileHeight", -4}, {"scrollX", 1e9}}},
+                        {"follow", "position"}},
         };
         QJsonObject s = minimalSkin();
         s["version"] = 2;
@@ -290,6 +322,19 @@ private slots:
         QCOMPARE(props(3)["spinSeconds"].toDouble(), 0.2);
         QCOMPARE(props(4)["radius"].toDouble(), 9999.0); // pills: far above the editor's 400, but harmless
         QCOMPARE(props(4)["sides"].toDouble(), 64.0);
+        QCOMPARE(props(4, "follow")["source"].toString(), QStringLiteral("position"));
+        QCOMPARE(props(4, "follow")["x"].toDouble(), 4000.0);
+        QCOMPARE(props(4, "follow")["turn"].toDouble(), -36000.0);
+        QCOMPARE(props(4, "follow")["size"].toDouble(), 0.0);
+        QCOMPARE(props(4, "follow")["opacity"].toDouble(), -1.0);
+        QCOMPARE(props(4, "follow")["from"].toDouble(), 0.25);
+        QCOMPARE(props(4, "follow")["originY"].toDouble(), 1.6); // a needle may turn below its picture
+        QCOMPARE(props(5)["cell"].toDouble(), 1.0);
+        QCOMPARE(props(5)["levels"].toDouble(), 64.0);
+        QCOMPARE(props(5)["tileHeight"].toDouble(), 0.0);
+        QCOMPARE(props(5)["scrollX"].toDouble(), 4000.0);
+        QVERIFY(!out.at(5).toObject().contains("follow")); // not something to follow
+        QVERIFY(!out.at(0).toObject().contains("follow")); // and nothing is added to a player without it
     }
 
     // `--render file.neco` goes through the same checks as an import.
@@ -324,7 +369,7 @@ private slots:
             const auto before = original["elements"].toArray(), after = checked["elements"].toArray();
             QCOMPARE(after.size(), before.size());
             for (qsizetype i = 0; i < before.size(); ++i) {
-                for (const char *group : {"props", "fx", "react", "anim"}) {
+                for (const char *group : {"props", "fx", "react", "anim", "follow"}) {
                     const QJsonValue v = before.at(i).toObject().value(QLatin1String(group));
                     const QString where = fi.fileName() + ' ' + before.at(i).toObject().value("name").toString() + ' ' + group;
                     QVERIFY2(v.isUndefined() || v.isObject(), qPrintable(where + " is not an object"));

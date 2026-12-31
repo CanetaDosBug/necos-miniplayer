@@ -28,7 +28,7 @@ TestCase {
     // numbers to its own table, which has to cover the editor's ranges (and know every field).
     function test_editorRangesFitTheLoadLimits() {
         const limits = Skins.numberLimits();
-        const groups = [["fx", Schema.fxFields], ["react", Schema.reactFields], ["anim", Schema.animFields]];
+        const groups = [["fx", Schema.fxFields], ["react", Schema.reactFields], ["anim", Schema.animFields], ["follow", Schema.followFields]];
         for (const type of Schema.order)
             groups.push([type, Schema.types[type].fields]);
         for (const [group, fields] of groups) {
@@ -160,6 +160,7 @@ TestCase {
         verify(Schema.tabularDigits({ text: "{position} / {duration}" }));
         verify(Schema.tabularDigits({ text: "-{remaining}" }));
         verify(Schema.tabularDigits({ text: "{time}" }));
+        verify(Schema.tabularDigits({ text: "{hour}" }) && Schema.tabularDigits({ text: "{minute}" }));
         verify(!Schema.tabularDigits({ text: "{title}" }));
         verify(!Schema.tabularDigits({ text: "{date}" }));
         verify(!Schema.tabularDigits({ tabular: false, text: "{time}" }));
@@ -179,6 +180,11 @@ TestCase {
         vol.props.source = "volume";
         verify(Schema.usesVolume({ elements: [vol] }));
         verify(!Schema.usesVolume(quiet));
+        // Following one of them counts too.
+        const following = source => ({ elements: [Object.assign(Schema.create("text", { width: 100, height: 50 }), { follow: { source: source } })] });
+        verify(Schema.usesAudio(following("vu")) && Schema.usesAudio(following("vuRight")));
+        verify(!Schema.usesAudio(following("position")) && !Schema.usesAudio(following("volume")));
+        verify(Schema.usesVolume(following("volume")) && !Schema.usesVolume(following("vu")));
     }
 
     // Lyrics are only looked up when a player shows them; album tint recolors color fields only.

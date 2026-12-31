@@ -71,6 +71,29 @@ var groups = {
 };
 function groupOf(f) { return f.g || "look"; }
 
+// How a picture is printed or shown (album art and images; built-in stickers are drawn, not pictures).
+function isPicture(p) { return String(p.src).indexOf("builtin:") !== 0; }
+var looks = ["mono", "duotone", "halftone", "lines", "dither", "pixels", "mosaic"]; // (in the order print.frag counts them)
+var lookFields = [
+    { k: "look", l: QT_TR_NOOP("Printed as"), t: "enum", d: "none", g: "look", opts: [
+        ["none", QT_TR_NOOP("The picture as it is")], ["mono", QT_TR_NOOP("Black and white")], ["duotone", QT_TR_NOOP("Two inks")],
+        ["halftone", QT_TR_NOOP("Newspaper dots")], ["lines", QT_TR_NOOP("Engraving lines")], ["dither", QT_TR_NOOP("1-bit screen (old computers)")],
+        ["pixels", QT_TR_NOOP("Big pixels")], ["mosaic", QT_TR_NOOP("Teletext blocks")]],
+      when: function (p) { return isPicture(p); } },
+    { k: "ink", l: QT_TR_NOOP("Ink"), t: "color", d: "#ff1a1a1a", g: "look",
+      when: function (p) { return isPicture(p) && isOneOf(p.look, ["duotone", "halftone", "lines", "dither"]); } },
+    { k: "paper", l: QT_TR_NOOP("Paper (can be see-through)"), t: "color", d: "#fff4efe4", g: "look",
+      when: function (p) { return isPicture(p) && isOneOf(p.look, ["duotone", "halftone", "lines", "dither"]); } },
+    { k: "cell", l: QT_TR_NOOP("Size of the dots, lines or blocks (px)"), t: "slider", d: 4, min: 1, max: 24, step: 0.5, g: "look",
+      when: function (p) { return isPicture(p) && isOneOf(p.look, ["halftone", "lines", "dither", "pixels", "mosaic"]); } },
+    { k: "angle", l: QT_TR_NOOP("Angle"), t: "num", d: 45, min: -180, max: 180, g: "look",
+      when: function (p) { return isPicture(p) && isOneOf(p.look, ["halftone", "lines"]); } },
+    { k: "contrast", l: QT_TR_NOOP("Contrast"), t: "slider", d: 1.15, min: 0.2, max: 3, step: 0.05, g: "look",
+      when: function (p) { return isPicture(p) && p.look !== "none"; } },
+    { k: "levels", l: QT_TR_NOOP("Shades of each color"), t: "num", d: 6, min: 2, max: 16, g: "look",
+      when: function (p) { return isPicture(p) && p.look === "pixels"; } }
+];
+
 var types = {
     frame: {
         label: QT_TR_NOOP("Shape"), icon: "frame", short: QT_TR_NOOP("Backgrounds, borders, clouds, SVG"), size: [320, 120],
@@ -198,14 +221,14 @@ var types = {
             { k: "borderColor", l: QT_TR_NOOP("Border color"), t: "color", d: "#ffffffff", g: "border", when: function (p) { return p.borderWidth > 0; } },
             { k: "placeholder", l: QT_TR_NOOP("Color when there is no art"), t: "color", d: "#ff8b5cf6", g: "empty" },
             { k: "placeholderImage", l: QT_TR_NOOP("Image when there is no art"), t: "image", d: "", assetsOnly: true, g: "empty" }
-        ]
+        ].concat(lookFields)
     },
     text: {
         label: QT_TR_NOOP("Text"), icon: "text", short: QT_TR_NOOP("Title, artist, time, clock or your words"), size: [200, 24],
         description: QT_TR_NOOP("Title, artist, time, clock… or any text of yours."),
         fields: [
             { k: "text", l: QT_TR_NOOP("Text"), g: "content", t: "text", d: "{title}",
-              hint: "{title} {artist} {album} {position} {duration} {remaining} {player} {status} {time} {date} {volume} {sleep}" },
+              hint: "{title} {artist} {album} {position} {duration} {remaining} {player} {status} {time} {hour} {minute} {weekday} {date} {volume} {sleep}" },
             { k: "font", l: QT_TR_NOOP("Font"), g: "typography", t: "font", d: "" },
             { k: "size", l: QT_TR_NOOP("Size"), g: "typography", t: "num", d: 16, min: 6, max: 160 },
             { k: "color", l: QT_TR_NOOP("Color"), g: "typography", t: "color", d: "#ffffffff" },
@@ -215,7 +238,7 @@ var types = {
             // No default: on by itself when the text shows a time that counts (see tabularDigits).
             { k: "tabular", l: QT_TR_NOOP("Same width for every digit"), g: "typography", t: "bool",
               auto: function (p) { return clockText(p.text); },
-              hint: QT_TR_NOOP("Times stop shifting as they count. On by itself for {position}, {duration}, {remaining} and {time}.") },
+              hint: QT_TR_NOOP("Times stop shifting as they count. On by itself for {position}, {duration}, {remaining}, {time}, {hour} and {minute}.") },
             { k: "spacing", l: QT_TR_NOOP("Letter spacing"), g: "typography", t: "slider", d: 0, min: -2, max: 16, step: 0.5 },
             { k: "align", l: QT_TR_NOOP("Alignment"), g: "layout", t: "enum", d: "left", opts: [["left", QT_TR_NOOP("Left")], ["center", QT_TR_NOOP("Center")], ["right", QT_TR_NOOP("Right")]] },
             { k: "overflow", l: QT_TR_NOOP("When it does not fit"), g: "layout", t: "enum", d: "marquee", opts: [["marquee", QT_TR_NOOP("Scroll (marquee)")], ["elide", QT_TR_NOOP("Cut with …")], ["wrap", QT_TR_NOOP("Wrap lines")], ["shrink", QT_TR_NOOP("Shrink the font")]] },
@@ -259,6 +282,7 @@ var types = {
             { k: "icon", l: QT_TR_NOOP("Icon"), g: "content", t: "enum", d: "auto", opts: icons },
             { k: "image", l: QT_TR_NOOP("Image instead of the icon"), g: "content", t: "image", d: "", assetsOnly: true },
             { k: "imageOn", l: QT_TR_NOOP("Image while playing / on"), g: "content", t: "image", d: "", assetsOnly: true, when: function (p) { return p.image !== ""; } },
+            { k: "imageDown", l: QT_TR_NOOP("Image while pressed"), g: "content", t: "image", d: "", assetsOnly: true, when: function (p) { return p.image !== ""; } },
             { k: "pixelated", l: QT_TR_NOOP("Pixel art (no smoothing)"), g: "content", t: "bool", d: false, when: function (p) { return p.image !== ""; } },
             { k: "color", l: QT_TR_NOOP("Icon color"), t: "color", d: "#ffffffff" },
             { k: "bg", l: QT_TR_NOOP("Background color"), t: "color", d: "#33ffffff", when: function (p) { return isOneOf(p.style, ["circle", "rounded", "glossy"]); } },
@@ -334,6 +358,14 @@ var types = {
                 ["tile", QT_TR_NOOP("Repeat (tiles)")], ["nineslice", QT_TR_NOOP("9-slice frame (fixed corners)")]],
               when: function (p) { return String(p.src).indexOf("builtin:") !== 0; } },
             { k: "slice", l: QT_TR_NOOP("Corner size (9-slice)"), g: "layout", t: "num", d: 16, min: 1, max: 400, when: function (p) { return p.fit === "nineslice"; } },
+            { k: "tileHeight", l: QT_TR_NOOP("Height of a tile (px, 0 = the image's own)"), g: "layout", t: "num", d: 0, min: 0, max: 2000,
+              when: function (p) { return isPicture(p) && p.fit === "tile"; } },
+            { k: "scrollX", l: QT_TR_NOOP("Slides sideways (px per second)"), g: "motion", t: "num", d: 0, min: -400, max: 400,
+              when: function (p) { return isPicture(p) && p.fit === "tile"; } },
+            { k: "scrollY", l: QT_TR_NOOP("Slides down (px per second)"), g: "motion", t: "num", d: 0, min: -400, max: 400,
+              when: function (p) { return isPicture(p) && p.fit === "tile"; } },
+            { k: "scrollWhen", l: QT_TR_NOOP("Slides"), g: "motion", t: "enum", d: "music", opts: [["music", QT_TR_NOOP("Only while music plays")], ["always", QT_TR_NOOP("Always")]],
+              when: function (p) { return isPicture(p) && p.fit === "tile" && (p.scrollX !== 0 || p.scrollY !== 0); } },
             { k: "pixelated", l: QT_TR_NOOP("Pixel art (no smoothing)"), g: "content", t: "bool", d: false, when: function (p) { return String(p.src).indexOf("builtin:") !== 0; } },
             { k: "playback", l: QT_TR_NOOP("Animated GIF"), g: "motion", t: "enum", d: "always", opts: [["always", QT_TR_NOOP("Always animating")], ["music", QT_TR_NOOP("Only while music plays")], ["never", QT_TR_NOOP("Still")]],
               when: function (p) { return String(p.src).indexOf("builtin:") !== 0; } },
@@ -350,7 +382,7 @@ var types = {
             { k: "hueBeat", l: QT_TR_NOOP("Colors change on beats"), g: "effects", t: "bool", d: false },
             { k: "saturation", l: QT_TR_NOOP("Saturation"), g: "effects", t: "slider", d: 1, min: 0, max: 2, step: 0.05 },
             { k: "brightness", l: QT_TR_NOOP("Brightness"), g: "effects", t: "slider", d: 0, min: -1, max: 1, step: 0.05 }
-        ]
+        ].concat(lookFields)
     },
     particles: {
         label: QT_TR_NOOP("Particles"), icon: "sparkle", short: QT_TR_NOOP("Sparkles, snow, hearts on the beat"), size: [320, 120],
@@ -407,6 +439,8 @@ types.volume = {
             ["pill", QT_TR_NOOP("Button that grows into a slider")], ["bubble", QT_TR_NOOP("Button with a pop-up slider")],
             ["slider", QT_TR_NOOP("Slider always there (fills the box)")], ["knob", QT_TR_NOOP("Rotary knob")],
             ["bars", QT_TR_NOOP("Rising bars")]] },
+        { k: "image", l: QT_TR_NOOP("Image that turns instead of the knob"), t: "image", d: "", assetsOnly: true, g: "content",
+          when: function (p) { return p.style === "knob"; } },
         { k: "steps", l: QT_TR_NOOP("Number of bars"), t: "num", d: 6, min: 3, max: 16, g: "look", when: function (p) { return p.style === "bars"; } },
         { k: "barRadius", l: QT_TR_NOOP("Bar roundness"), t: "num", d: 2, min: 0, max: 20, g: "look", when: function (p) { return p.style === "bars"; } },
         { k: "target", l: QT_TR_NOOP("Controls"), t: "enum", d: "app", g: "content", opts: [
@@ -524,7 +558,30 @@ var animFields = [
         ["pulse", QT_TR_NOOP("Pulse")], ["heartbeat", QT_TR_NOOP("Heartbeat")], ["breathe", QT_TR_NOOP("Breathe (opacity)")], ["blink", QT_TR_NOOP("Blink")]] },
     { k: "speed", l: QT_TR_NOOP("Speed"), t: "slider", d: 1, min: 0.1, max: 4, step: 0.05, when: function (a) { return a.type !== "none"; } },
     { k: "amount", l: QT_TR_NOOP("Intensity"), t: "slider", d: 1, min: 0.1, max: 4, step: 0.05, when: function (a) { return a.type !== "none" && a.type !== "spin"; } },
-    { k: "beatSync", l: QT_TR_NOOP("Stronger with the sound"), t: "bool", d: false, when: function (a) { return a.type !== "none"; } }
+    { k: "beatSync", l: QT_TR_NOOP("Stronger with the sound"), t: "bool", d: false, when: function (a) { return a.type !== "none"; } },
+    { k: "when", l: QT_TR_NOOP("Moves"), t: "enum", d: "always", opts: [["always", QT_TR_NOOP("Always")], ["music", QT_TR_NOOP("Only while music plays")]],
+      when: function (a) { return a.type !== "none"; } },
+    { k: "reverse", l: QT_TR_NOOP("Turn the other way"), t: "bool", d: false, when: function (a) { return a.type === "spin"; } }
+];
+
+// An element that goes along with the song instead of dancing to it: a tape that winds from reel to
+// reel, the dial of a tuner, a knob made of a picture. x, y, turn and size say how far it has gone
+// at the end (or at full volume); at the start it is where it was put. from and to pick the part of
+// the way in which it all happens (a sunset in the last third of the song).
+var followFields = [
+    { k: "source", l: QT_TR_NOOP("Follows"), t: "enum", d: "none", opts: [
+        ["none", QT_TR_NOOP("Nothing")], ["position", QT_TR_NOOP("The song, from start to end")], ["volume", QT_TR_NOOP("Music app volume")],
+        ["vu", QT_TR_NOOP("A VU meter's needle")], ["vuLeft", QT_TR_NOOP("A VU meter's needle, left side")],
+        ["vuRight", QT_TR_NOOP("A VU meter's needle, right side")]] },
+    { k: "x", l: QT_TR_NOOP("Moves right (px)"), t: "num", d: 0, min: -2000, max: 2000, when: function (f) { return f.source !== "none"; } },
+    { k: "y", l: QT_TR_NOOP("Moves down (px)"), t: "num", d: 0, min: -2000, max: 2000, when: function (f) { return f.source !== "none"; } },
+    { k: "turn", l: QT_TR_NOOP("Turns (degrees)"), t: "num", d: 0, min: -3600, max: 3600, when: function (f) { return f.source !== "none"; } },
+    { k: "size", l: QT_TR_NOOP("Its size at the end (1 = the same)"), t: "slider", d: 1, min: 0, max: 4, step: 0.05, when: function (f) { return f.source !== "none"; } },
+    { k: "opacity", l: QT_TR_NOOP("Fades (-1 = out, 1 = in)"), t: "slider", d: 0, min: -1, max: 1, step: 0.05, when: function (f) { return f.source !== "none"; } },
+    { k: "from", l: QT_TR_NOOP("From this point on (0 to 1)"), t: "slider", d: 0, min: 0, max: 1, step: 0.01, when: function (f) { return f.source !== "none"; } },
+    { k: "to", l: QT_TR_NOOP("Until this point (0 to 1)"), t: "slider", d: 1, min: 0, max: 1, step: 0.01, when: function (f) { return f.source !== "none"; } },
+    { k: "originX", l: QT_TR_NOOP("Turns around: across (0 = left edge)"), t: "slider", d: 0.5, min: 0, max: 1, step: 0.01, when: function (f) { return f.source !== "none"; } },
+    { k: "originY", l: QT_TR_NOOP("Turns around: down (0 = top edge)"), t: "slider", d: 0.5, min: 0, max: 1, step: 0.01, when: function (f) { return f.source !== "none"; } }
 ];
 
 var fxFields = [
@@ -539,7 +596,9 @@ var fxFields = [
 var reactFields = [
     { k: "source", l: QT_TR_NOOP("React to"), t: "enum", d: "none", opts: [
         ["none", QT_TR_NOOP("Nothing")], ["bass", QT_TR_NOOP("Bass")], ["mid", QT_TR_NOOP("Mids")], ["treble", QT_TR_NOOP("Treble")],
-        ["level", QT_TR_NOOP("Overall volume")], ["beat", QT_TR_NOOP("Beats")]] },
+        ["level", QT_TR_NOOP("Overall volume")], ["beat", QT_TR_NOOP("Beats")],
+        ["vu", QT_TR_NOOP("A VU meter's needle")], ["vuLeft", QT_TR_NOOP("A VU meter's needle, left side")],
+        ["vuRight", QT_TR_NOOP("A VU meter's needle, right side")]] },
     { k: "scale", l: QT_TR_NOOP("Grow"), t: "slider", d: 0, min: 0, max: 1, step: 0.05, when: function (r) { return r.source !== "none"; } },
     { k: "bounce", l: QT_TR_NOOP("Jump (px)"), t: "num", d: 0, min: 0, max: 80, when: function (r) { return r.source !== "none"; } },
     { k: "rotate", l: QT_TR_NOOP("Turn (degrees)"), t: "num", d: 0, min: 0, max: 180, when: function (r) { return r.source !== "none"; } },
@@ -554,7 +613,7 @@ var clickOptions = [["none", QT_TR_NOOP("Nothing")]].concat(actions);
 
 // A text that shows a time that counts: its digits are all the same width unless told otherwise,
 // so "1:11" and "0:58" take the same room and nothing shifts every second.
-function clockText(text) { return /\{(position|duration|remaining|time)\}/.test(String(text || "")); }
+function clockText(text) { return /\{(position|duration|remaining|time|hour|minute)\}/.test(String(text || "")); }
 function tabularDigits(props) {
     var t = props ? props.tabular : undefined;
     return t === undefined || t === null ? clockText(props ? props.text : "") : !!t;
@@ -634,6 +693,8 @@ function usesAudio(skin) {
             return true;
         if (e.anim && e.anim.beatSync && e.anim.type && e.anim.type !== "none")
             return true;
+        if (e.follow && String(e.follow.source).indexOf("vu") === 0)
+            return true;
         if (e.type === "particles" && p.beatBurst !== false)
             return true;
         if (e.type === "sticker" && (p.src === undefined || p.src === "builtin:cat") && p.beatSync !== false)
@@ -670,6 +731,8 @@ function usesVolume(skin) {
         if (e.type === "button" && (p.action === "mute" || p.action === "volup" || p.action === "voldown"))
             return true;
         if (e.type === "volume")
+            return true;
+        if (e.follow && e.follow.source === "volume")
             return true;
     }
     return false;

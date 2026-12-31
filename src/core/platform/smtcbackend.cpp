@@ -8,10 +8,10 @@
 #include <winrt/Windows.Media.h>
 #include <winrt/Windows.Storage.Streams.h>
 
-#include "mediabackend.h"
+#include "mediacontroller.h"
+#include "smtc.h"
 
 #include <QCoreApplication>
-#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -23,6 +23,7 @@
 
 #include <chrono>
 #include <memory>
+#include <utility>
 #include <vector>
 
 namespace wf = winrt::Windows::Foundation;
@@ -139,7 +140,7 @@ private:
         wmc::GlobalSystemMediaTransportControlsSession::MediaPropertiesChanged_revoker props;
         wmc::GlobalSystemMediaTransportControlsSession::PlaybackInfoChanged_revoker playback;
         wmc::GlobalSystemMediaTransportControlsSession::TimelinePropertiesChanged_revoker timeline;
-        bool playing = false;
+        Smtc::Song song;
     };
 
     template<typename F>
@@ -199,9 +200,10 @@ private:
         e.session = session;
         emit playerAdded(id, prettyName(id));
         QPointer<SmtcBackend> self(this);
-        auto onGui = [self, id](auto fn) {
-            QMetaObject::invokeMethod(qApp, [self, id, fn] {
-                if (self && self->m_sessions.contains(id))
+        std::weak_ptr<Entry> original = entry;
+        auto onGui = [self, id, original](auto fn) {
+            QMetaObject::invokeMethod(qApp, [self, id, original, fn] {
+                if (self && !original.expired() && self->m_sessions.value(id) == original.lock())
                     fn(self.data());
             }, Qt::QueuedConnection);
         };
@@ -224,8 +226,6 @@ private:
         try {
             const auto info = session.GetPlaybackInfo();
             const QString status = statusName(info.PlaybackStatus());
-            if (auto e = m_sessions.value(id))
-                e->playing = status == QLatin1String("Playing");
             PlayerFlags flags;
             if (const auto shuffle = info.IsShuffleActive())
                 flags.shuffle = shuffle.Value();
@@ -250,19 +250,17 @@ private:
     {
         try {
             const auto t = session.GetTimelineProperties();
-            qint64 pos = toMs(t.Position() - t.StartTime());
-            // Many apps only update the timeline every few seconds: extrapolate from the last update.
-            if (auto e = m_sessions.value(id); e && e->playing) {
-                // DateTime counts 100 ns ticks since 1601-01-01 (FILETIME); convert to Unix milliseconds.
-                const qint64 ticks = t.LastUpdatedTime().time_since_epoch().count();
-                const qint64 updatedMs = (ticks - 116444736000000000LL) / 10000;
-                const qint64 ago = QDateTime::currentMSecsSinceEpoch() - updatedMs;
-                if (ago > 0 && ago < 6 * 3600 * 1000)
-                    pos += ago;
+            const qint64 pos = toMs(t.Position() - t.StartTime());
+            // DateTime counts 100 ns ticks since 1601-01-01 (FILETIME).
+            const qint64 ticks = t.LastUpdatedTime().time_since_epoch().count();
+            const qint64 updatedMs = (ticks - 116444736000000000LL) / 10000;
+            const qint64 age = Smtc::timelineAge(QDateTime::currentMSecsSinceEpoch() - updatedMs);
+            const qint64 length = qMax<qint64>(0, toMs(t.EndTime() - t.StartTime()));
+            if (auto e = m_sessions.value(id); e && e->song.track.lengthMs != length) {
+                e->song.track.lengthMs = length;
+                emit lengthChanged(id, length);
             }
-            m_lengths[id] = toMs(t.EndTime() - t.StartTime());
-            // Already brought up to now: a seek shows as a big difference and jumps.
-            emit positionReported(id, pos, 0);
+            emit positionReported(id, pos, age); // the controller knows the playback speed
         } catch (const winrt::hresult_error &) {
         }
     }
@@ -270,9 +268,12 @@ private:
     void readProperties(const QString &id, const wmc::GlobalSystemMediaTransportControlsSession &session)
     {
         QPointer<SmtcBackend> self(this);
+        // Never reuse a request number, even when the same app closes and opens again.
+        const quint64 request = ++m_nextRequest;
+        m_sessions.value(id)->song.request = request;
         try {
             session.TryGetMediaPropertiesAsync().Completed(
-                [self, id](wf::IAsyncOperation<wmc::GlobalSystemMediaTransportControlsSessionMediaProperties> const &op, wf::AsyncStatus status) {
+                [self, id, request](wf::IAsyncOperation<wmc::GlobalSystemMediaTransportControlsSessionMediaProperties> const &op, wf::AsyncStatus status) {
                     if (status != wf::AsyncStatus::Completed)
                         return;
                     const auto props = op.GetResults();
@@ -283,53 +284,52 @@ private:
                         t.artist = toQString(props.AlbumArtist());
                     t.album = toQString(props.AlbumTitle());
                     const auto thumb = props.Thumbnail();
-                    QMetaObject::invokeMethod(qApp, [self, id, t] {
-                        if (!self || !self->m_sessions.contains(id))
+                    QMetaObject::invokeMethod(qApp, [self, id, request, t] {
+                        if (!self)
                             return;
-                        TrackInfo track = t;
-                        track.lengthMs = self->m_lengths.value(id);
-                        track.artUrl = self->m_art.value(id + QLatin1Char('|') + t.title + t.artist);
-                        emit self->trackChanged(id, track);
+                        auto e = self->m_sessions.value(id);
+                        if (e && e->song.update(request, t))
+                            emit self->trackChanged(id, e->song.track);
                     }, Qt::QueuedConnection);
                     if (thumb)
-                        readThumbnail(self, id, t, thumb);
+                        readThumbnail(self, id, request, thumb);
                 });
         } catch (const winrt::hresult_error &) {
         }
     }
 
     // Album art arrives as a stream: save it in the cache and hand out a file:// URL.
-    static void readThumbnail(QPointer<SmtcBackend> self, const QString &id, const TrackInfo &t, const wss::IRandomAccessStreamReference &ref)
+    static void readThumbnail(QPointer<SmtcBackend> self, const QString &id, quint64 request, const wss::IRandomAccessStreamReference &ref)
     {
         try {
-            ref.OpenReadAsync().Completed([self, id, t](wf::IAsyncOperation<wss::IRandomAccessStreamWithContentType> const &op, wf::AsyncStatus status) {
+            ref.OpenReadAsync().Completed([self, id, request](wf::IAsyncOperation<wss::IRandomAccessStreamWithContentType> const &op, wf::AsyncStatus status) {
                 if (status != wf::AsyncStatus::Completed)
                     return;
                 const auto stream = op.GetResults();
-                const uint32_t size = uint32_t(std::min<uint64_t>(stream.Size(), 16u * 1024 * 1024));
+                const uint64_t bytesToRead = stream.Size();
+                if (!bytesToRead || bytesToRead > 16u * 1024 * 1024)
+                    return;
+                const uint32_t size = uint32_t(bytesToRead);
                 wss::DataReader reader(stream);
-                reader.LoadAsync(size).Completed([self, id, t, reader](wf::IAsyncOperation<uint32_t> const &, wf::AsyncStatus st) {
-                    if (st != wf::AsyncStatus::Completed)
+                reader.LoadAsync(size).Completed([self, id, request, reader, size](wf::IAsyncOperation<uint32_t> const &, wf::AsyncStatus st) {
+                    if (st != wf::AsyncStatus::Completed || reader.UnconsumedBufferLength() != size)
                         return;
                     std::vector<uint8_t> bytes(reader.UnconsumedBufferLength());
                     reader.ReadBytes(bytes);
                     QByteArray data(reinterpret_cast<const char *>(bytes.data()), int(bytes.size()));
-                    QMetaObject::invokeMethod(qApp, [self, id, t, data] {
-                        if (!self || !self->m_sessions.contains(id) || data.isEmpty())
+                    QMetaObject::invokeMethod(qApp, [self, id, request, data] {
+                        if (!self)
                             return;
-                        const QString name = QString::fromLatin1(QCryptographicHash::hash(data, QCryptographicHash::Sha1).toHex());
-                        const QString path = self->m_artDir + QLatin1Char('/') + name + QStringLiteral(".img");
-                        if (!QFile::exists(path)) {
-                            QFile f(path);
-                            if (f.open(QIODevice::WriteOnly))
-                                f.write(data);
-                        }
-                        const QString url = QUrl::fromLocalFile(path).toString();
-                        self->m_art.insert(id + QLatin1Char('|') + t.title + t.artist, url);
-                        TrackInfo track = t;
-                        track.lengthMs = self->m_lengths.value(id);
-                        track.artUrl = url;
-                        emit self->trackChanged(id, track);
+                        auto e = self->m_sessions.value(id);
+                        if (!e || !e->song.updateArt(request, self->m_artDir, data))
+                            return;
+                        QSet<QString> inUse;
+                        for (const auto &entry : std::as_const(self->m_sessions))
+                            inUse.insert(entry->song.track.artUrl);
+                        if (auto *media = MediaController::instance())
+                            inUse.insert(media->artUrl()); // a song held while a video plays
+                        Smtc::trimArt(self->m_artDir, inUse);
+                        emit self->trackChanged(id, e->song.track);
                     }, Qt::QueuedConnection);
                 });
             });
@@ -340,8 +340,7 @@ private:
     wmc::GlobalSystemMediaTransportControlsSessionManager m_manager{nullptr};
     wmc::GlobalSystemMediaTransportControlsSessionManager::SessionsChanged_revoker m_sessionsToken;
     QHash<QString, std::shared_ptr<Entry>> m_sessions;
-    QHash<QString, qint64> m_lengths;
-    QHash<QString, QString> m_art;
+    quint64 m_nextRequest = 0;
     QString m_artDir;
 };
 } // namespace

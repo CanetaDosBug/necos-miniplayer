@@ -38,6 +38,18 @@ ElementBase {
     property real smoothed: frac
     Behavior on smoothed { enabled: !root.dragging; NumberAnimation { duration: 260 } }
     readonly property real shown: dragging ? dragValue : smoothed
+    // Whatever follows the song or the volume goes along with the hand.
+    function hold(held) {
+        if (!now)
+            return;
+        if (isVolume)
+            now.volumeHeld = held;
+        else
+            now.scrub = held ? dragValue : -1;
+    }
+    onDraggingChanged: hold(dragging)
+    onDragValueChanged: if (dragging) hold(true)
+    Component.onDestruction: if (dragging) hold(false)
 
     property real wavePhase: 0
     NumberAnimation on wavePhase {

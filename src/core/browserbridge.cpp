@@ -1,6 +1,8 @@
 #include "browserbridge.h"
 #include "appinfo.h"
 #include "sourcefilter.h"
+#include "mediacontroller.h"
+#include "skinmanager.h"
 
 #include <QColor>
 #include <QCoreApplication>
@@ -278,6 +280,8 @@ void BrowserBridge::setThemeSites(bool on)
         return;
     m_themeSites = on;
     QSettings().setValue(QStringLiteral("bridge/themeSites"), on);
+    if (on && connected())
+        emit themeRequested();
     for (auto it = m_clients.cbegin(); it != m_clients.cend(); ++it) {
         if (it->paired)
             sendTheme(it.key());
@@ -472,7 +476,13 @@ void BrowserBridge::command(const QString &playerId, const QString &action, cons
                                             QStringLiteral("volume"), QStringLiteral("mute")};
     if (shownAtOnce.contains(action)) {
         it->resyncAt = QDateTime::currentMSecsSinceEpoch() + kSettleMs;
-        QTimer::singleShot(kSettleMs + 100, this, [this, playerId] { command(playerId, QStringLiteral("report")); });
+        auto &timer = m_reports[playerId];
+        if (!timer) {
+            timer = new QTimer(this);
+            timer->setSingleShot(true);
+            connect(timer, &QTimer::timeout, this, [this, playerId] { command(playerId, QStringLiteral("report")); });
+        }
+        timer->start(kSettleMs + 100);
     }
     QJsonObject msg{{QStringLiteral("t"), QStringLiteral("cmd")},
                     {QStringLiteral("tab"), it->tabId},
@@ -495,19 +505,48 @@ void BrowserBridge::removeTab(const QString &key)
 {
     if (!m_tabs.remove(key))
         return;
+    if (auto *timer = m_reports.take(key)) {
+        timer->stop();
+        timer->deleteLater();
+    }
     emit m_backend->playerRemoved(key);
     emit tabsChanged();
 }
 
-void BrowserBridge::setTheme(const QJsonObject &theme)
+void BrowserBridge::followTheme(SkinManager &skins, MediaController &media)
 {
-    if (theme == m_theme)
-        return;
-    m_theme = theme;
-    for (auto it = m_clients.cbegin(); it != m_clients.cend(); ++it) {
-        if (it->paired)
-            sendTheme(it.key());
-    }
+    connect(this, &BrowserBridge::themeRequested, this, [this, &skins, &media] {
+        if (m_themeSkin.isEmpty()) {
+            // Keep only what the sites use. A new album changes the colors, not the player.
+            const auto skin = QJsonDocument::fromJson(skins.loadSkin(skins.activeSkinId()).toUtf8()).object();
+            m_themeSkin = {{QStringLiteral("meta"), skin.value(QStringLiteral("meta")).toObject()},
+                           {QStringLiteral("elements"), skin.value(QStringLiteral("elements")).toArray()}};
+        }
+        const QHash<QString, QString> album = {
+            {QStringLiteral("main"), media.coverColor().name()}, {QStringLiteral("second"), media.coverColor2().name()},
+            {QStringLiteral("dark"), media.coverDark().name()}, {QStringLiteral("light"), media.coverLight().name()},
+            {QStringLiteral("text"), media.coverText().name()}};
+        m_theme = themeFromSkin(m_themeSkin, album);
+    });
+    auto repaint = [this] {
+        if (!m_themeSites || !connected())
+            return;
+        const auto before = m_theme;
+        emit themeRequested();
+        if (before == m_theme)
+            return;
+        for (auto it = m_clients.cbegin(); it != m_clients.cend(); ++it) {
+            if (it->paired)
+                sendTheme(it.key());
+        }
+    };
+    auto reload = [this, repaint] {
+        m_themeSkin = {};
+        repaint();
+    };
+    connect(&skins, &SkinManager::activeSkinIdChanged, this, reload);
+    connect(&skins, &SkinManager::skinsChanged, this, reload);
+    connect(&media, &MediaController::paletteChanged, this, repaint);
 }
 
 QJsonObject BrowserBridge::themeFromSkin(const QJsonObject &skin, const QHash<QString, QString> &autoColors)
@@ -592,9 +631,14 @@ QJsonObject BrowserBridge::themeFromSkin(const QJsonObject &skin, const QHash<QS
     if (fontName.match(font).hasMatch()) {
         theme.insert(QStringLiteral("font"), font);
         const QString file = bundledFonts().value(font);
-        QFile f(file);
-        if (!file.isEmpty() && f.open(QIODevice::ReadOnly))
-            theme.insert(QStringLiteral("fontData"), QString::fromLatin1(f.readAll().toBase64()));
+        static QHash<QString, QString> encoded;
+        if (!file.isEmpty() && !encoded.contains(file)) {
+            QFile f(file);
+            if (f.open(QIODevice::ReadOnly))
+                encoded.insert(file, QString::fromLatin1(f.readAll().toBase64()));
+        }
+        if (encoded.contains(file))
+            theme.insert(QStringLiteral("fontData"), encoded.value(file));
     }
     return theme;
 }
@@ -778,6 +822,8 @@ void BrowserBridge::letIn(QWebSocket *socket, const QString &tokenHash)
     c.paired = true;
     c.token = tokenHash;
     replaceTwins(socket, tokenHash);
+    if (m_themeSites)
+        emit themeRequested();
     sendTheme(socket);
     emit browsersChanged();
 }

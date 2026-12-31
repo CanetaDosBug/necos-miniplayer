@@ -60,9 +60,11 @@ MediaController::MediaController(QObject *parent, MediaBackend *backend)
     m_volumePoll.setInterval(2000);
     connect(&m_volumePoll, &QTimer::timeout, m_systemVolume, &SystemVolume::refresh);
     m_appVolume = new AppVolume(this);
+    connect(m_appVolume, &AppVolume::noStream, this, &MediaController::changeSystemVolume);
     connect(m_appVolume, &AppVolume::changed, this, &MediaController::appVolumeChanged);
     connect(&m_volumePoll, &QTimer::timeout, m_appVolume, &AppVolume::refresh);
     m_liked = new LikedSongs(this);
+    connect(m_liked, &LikedSongs::saveFailed, this, &MediaController::likeSaveFailed);
     connect(m_liked, &LikedSongs::changed, this, &MediaController::likedChanged);
     connect(this, &MediaController::metadataChanged, this, &MediaController::likedChanged);
 
@@ -129,6 +131,7 @@ void MediaController::connectBackend(MediaBackend *backend)
         auto it = m_players.find(id);
         if (it == m_players.end())
             return;
+        const bool wasPlaying = playing(), couldSeek = canSeek();
         const bool newTrack = it->track.trackId != track.trackId || it->track.title != track.title || it->track.artist != track.artist;
         if (passes(id, track)) {
             it->holding = false;
@@ -158,6 +161,8 @@ void MediaController::connectBackend(MediaBackend *backend)
         chooseActive(); // a browser tab switching from a song to a video may stop being allowed
         if (id == m_active && before == m_active && !m_demoMode) {
             emit metadataChanged();
+            if (playing() != wasPlaying || canSeek() != couldSeek)
+                emit statusChanged();
             emit positionChanged();
             if (newTrack)
                 emit positionJumped();
@@ -191,6 +196,16 @@ void MediaController::connectBackend(MediaBackend *backend)
         if (id == m_active && !m_demoMode) {
             emit positionChanged();
             emit positionJumped();
+        }
+    });
+    connect(backend, &MediaBackend::lengthChanged, this, [this](const QString &id, qint64 ms) {
+        auto it = m_players.find(id);
+        if (it == m_players.end() || it->track.lengthMs == ms)
+            return;
+        it->track.lengthMs = ms;
+        if (id == m_active && !it->holding && !m_demoMode) {
+            emit metadataChanged();
+            emit positionChanged();
         }
     });
     connect(backend, &MediaBackend::positionReported, this, [this](const QString &id, qint64 ms, qint64 ageMs) {
@@ -617,6 +632,19 @@ MediaController::Palette MediaController::paletteFromImage(const QImage &source)
     return p;
 }
 
+QVariantMap MediaController::colorsOf(const QUrl &picture)
+{
+    const QString path = picture.scheme() == QLatin1String("qrc") ? QLatin1Char(':') + picture.path() : picture.toLocalFile();
+    static QHash<QString, QVariantMap> known; // (every gallery card asks)
+    auto it = known.constFind(path);
+    if (it == known.constEnd()) {
+        const Palette p = path.isEmpty() ? defaultPalette() : paletteFromImage(QImage(path));
+        it = known.insert(path, {{QStringLiteral("main"), p.main}, {QStringLiteral("second"), p.second}, {QStringLiteral("dark"), p.dark},
+                                 {QStringLiteral("light"), p.light}, {QStringLiteral("text"), p.text}});
+    }
+    return *it;
+}
+
 void MediaController::setPalette(const Palette &p)
 {
     if (p.main == m_palette.main && p.second == m_palette.second && p.dark == m_palette.dark)
@@ -692,6 +720,7 @@ void MediaController::computePaletteAsync(const QString &url, const QByteArray &
 double MediaController::systemVolume() const { return m_systemVolume->volume(); }
 bool MediaController::systemMuted() const { return m_systemVolume->muted(); }
 void MediaController::setSystemVolume(double v) { m_systemVolume->setVolume(v); }
+void MediaController::changeSystemVolume(double delta) { m_systemVolume->changeVolume(delta); }
 void MediaController::toggleMute() { m_systemVolume->toggleMute(); }
 void MediaController::refreshSystemVolume() { m_systemVolume->refresh(); }
 
@@ -799,6 +828,16 @@ bool MediaController::appMuted() const
     if (cur() && cur()->flags.canVolume)
         return cur()->flags.muted;
     return m_appVolume && m_appVolume->muted();
+}
+
+void MediaController::changeAppVolume(double delta)
+{
+    if (cur() && cur()->flags.canVolume)
+        setAppVolume(appVolume() + delta);
+    else if (m_watchVolume && m_appVolume->available())
+        m_appVolume->setVolume(m_appVolume->volume() + delta);
+    else
+        m_appVolume->changeVolume(delta);
 }
 
 void MediaController::setAppVolume(double v)

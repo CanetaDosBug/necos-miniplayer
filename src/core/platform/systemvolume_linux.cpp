@@ -5,12 +5,14 @@
 #include <QProcess>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <utility>
 
 struct SystemVolume::Private {
     QString tool; // "wpctl" or "pactl"
     QPointer<QProcess> query;
     QPointer<QProcess> setter;
     double pending = -1;
+    double delta = 0;
 };
 
 SystemVolume::SystemVolume(QObject *parent)
@@ -45,27 +47,50 @@ void SystemVolume::refresh()
     d->query = p;
     connect(p, &QProcess::finished, this, [this, p] {
         p->deleteLater();
+        if (p != d->query)
+            return;
+        d->query = nullptr;
+        const double delta = std::exchange(d->delta, 0.0);
+        if (p->exitCode() != 0)
+            return;
         const QString out = QString::fromUtf8(p->readAllStandardOutput());
-        if (d->tool == QLatin1String("wpctl")) {
-            // "Volume: 0.45" or "Volume: 0.45 [MUTED]"
-            const auto m = QRegularExpression(QStringLiteral("Volume:\\s*([0-9.]+)")).match(out);
-            if (m.hasMatch() && !d->setter && d->pending < 0)
-                publish(m.captured(1).toDouble(), out.contains(QLatin1String("MUTED")));
-        } else {
-            const auto m = QRegularExpression(QStringLiteral("(\\d+)%")).match(out);
-            if (m.hasMatch() && !d->setter && d->pending < 0)
-                publish(m.captured(1).toDouble() / 100.0, m_muted);
-        }
+        const bool pipewire = d->tool == QLatin1String("wpctl");
+        const auto m = QRegularExpression(pipewire ? QStringLiteral("Volume:\\s*([0-9.]+)") : QStringLiteral("(\\d+)%")).match(out);
+        bool ok;
+        const double level = m.captured(1).toDouble(&ok) / (pipewire ? 1.0 : 100.0);
+        if (!ok)
+            return;
+        publish(level, pipewire ? out.contains(QLatin1String("MUTED")) : m_muted);
+        if (delta)
+            setVolume(m_volume + delta);
     });
-    connect(p, &QProcess::errorOccurred, p, &QObject::deleteLater);
+    connect(p, &QProcess::errorOccurred, this, [this, p] {
+        if (d->query == p) {
+            d->query = nullptr;
+            d->delta = 0;
+        }
+        p->deleteLater();
+    });
     if (d->tool == QLatin1String("wpctl"))
         p->start(d->tool, {QStringLiteral("get-volume"), QStringLiteral("@DEFAULT_AUDIO_SINK@")});
     else
         p->start(d->tool, {QStringLiteral("get-sink-volume"), QStringLiteral("@DEFAULT_SINK@")});
 }
 
+void SystemVolume::changeVolume(double delta)
+{
+    if (d->setter)
+        setVolume(m_volume + delta);
+    else if (available()) {
+        d->delta += delta; // the wheel can turn again before the first answer
+        refresh();
+    }
+}
+
 void SystemVolume::setVolume(double v)
 {
+    d->query = nullptr;
+    d->delta = 0;
     v = qBound(0.0, v, 1.0);
     publish(v, m_muted); // answer the UI immediately; the command runs in the background
     if (d->tool.isEmpty())
@@ -80,11 +105,18 @@ void SystemVolume::setVolume(double v)
         d->pending = -1;
         auto *p = new QProcess(this);
         d->setter = p;
-        connect(p, &QProcess::finished, this, [p, self] {
+        connect(p, &QProcess::finished, this, [this, p, self] {
             p->deleteLater();
+            d->setter = nullptr;
             self(self);
         });
-        connect(p, &QProcess::errorOccurred, p, &QObject::deleteLater);
+        connect(p, &QProcess::errorOccurred, this, [this, p](QProcess::ProcessError error) {
+            if (error == QProcess::FailedToStart) {
+                d->setter = nullptr;
+                d->pending = -1;
+                p->deleteLater();
+            }
+        });
         if (d->tool == QLatin1String("wpctl"))
             p->start(d->tool, {QStringLiteral("set-volume"), QStringLiteral("-l"), QStringLiteral("1.0"),
                                QStringLiteral("@DEFAULT_AUDIO_SINK@"), QString::number(target, 'f', 3)});

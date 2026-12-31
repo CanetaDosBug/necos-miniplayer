@@ -80,6 +80,7 @@ Item {
         tintKeyHue: renderer.keyHue
         demo: renderer.demo
         forceDemo: renderer.forceDemo
+        sample: { renderer.rev; return renderer.skin && renderer.skin.meta && renderer.skin.meta.sample || 0; }
         running: renderer.active
         reduceMotion: renderer.reduceMotion
         onGalleryRequested: renderer.galleryRequested()
@@ -108,6 +109,7 @@ Item {
     }
 
     function hostAt(i) { return hosts.itemAt(i); }
+    readonly property int hostCount: hosts.count
 
     // ---- song change ----
     readonly property var shaderModes: ({ glitch: 1, pixelate: 2, zoomblur: 3, flash: 4, colorwave: 5, shine: 6, wave: 7, split: 8, flicker: 9 })

@@ -72,6 +72,7 @@ set(QML_SOURCES
     qml/Main.qml
     qml/RenderHost.qml
     qml/Bubble.qml
+    qml/engine/Samples.js
     qml/engine/Schema.js
     qml/engine/Paths.js
     qml/engine/SvgPath.js
@@ -83,6 +84,8 @@ set(QML_SOURCES
     qml/engine/Icon.qml
     qml/engine/ImageFx.qml
     qml/engine/GlowFx.qml
+    qml/engine/Motor.qml
+    qml/engine/PrintFx.qml
     qml/engine/MaterialFx.qml
     qml/engine/BurstFx.qml
     qml/engine/elements/ElementBase.qml
@@ -162,13 +165,20 @@ qt_add_shaders(necos_core "necos_shaders"
     PREFIX /
     FILES shaders/imagefx.frag shaders/glow.frag shaders/gradient.frag
           shaders/roundmask.frag shaders/alphamask.frag shaders/liquid.frag shaders/ripple.frag
-          shaders/material.frag shaders/playerfx.frag
+          shaders/material.frag shaders/playerfx.frag shaders/print.frag
 )
 
 file(GLOB BUILTIN_SKINS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS skins/*.neco)
 qt_add_resources(necos_core "necos_assets"
     PREFIX /
     FILES ${BUILTIN_SKINS}
+)
+# The covers of the sample songs.
+file(GLOB SAMPLE_COVERS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS qml/engine/samples/*.webp)
+qt_add_resources(necos_core "necos_samples"
+    PREFIX /samples
+    BASE qml/engine/samples
+    FILES ${SAMPLE_COVERS}
 )
 # The app icon, drawn at each size it is shown at (window, tray, gallery header, About).
 set(NECO_ICON_SIZES 16 22 24 32 48 64 128 256 512)
@@ -345,6 +355,16 @@ if(NECO_BUILD_TESTS)
         # nothing (or garbage) for a while, and its animations stalling.
         set_tests_properties(qml PROPERTIES ENVIRONMENT
             "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=rhi;QSG_RHI_BACKEND=opengl;QSG_RENDER_LOOP=basic;QT_FORCE_STDERR_LOGGING=1;NECO_NO_WEB=1")
+    endif()
+
+    # --render, the way the pictures of the docs are made: two players in one go, in a moment of our own.
+    if(NOT WIN32)
+        set(_out ${CMAKE_CURRENT_BINARY_DIR}/render-test)
+        add_test(NAME render COMMAND ${NECO_TEST_LAUNCHER} $<TARGET_FILE:necos-miniplayer>
+            --render ${CMAKE_CURRENT_SOURCE_DIR}/skins/polaroid.neco --render ${CMAKE_CURRENT_SOURCE_DIR}/skins/lyrics-card.neco
+            --out ${_out}/ --scale 1 --song "Title|Artist|Album" --no-art --paused --hover --at 0.5 --volume 0.3)
+        set_tests_properties(render PROPERTIES PASS_REGULAR_EXPRESSION "Saved: .*polaroid.png.*Saved: .*lyrics-card.png" ENVIRONMENT
+            "QT_QPA_PLATFORM=offscreen;NECO_NO_WEB=1;XDG_CONFIG_HOME=${_out}/config;XDG_DATA_HOME=${_out}/data;XDG_CACHE_HOME=${_out}/cache")
     endif()
 
     # These write to (and empty) the same test data folder: one at a time.

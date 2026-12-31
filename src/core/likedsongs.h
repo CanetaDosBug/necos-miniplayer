@@ -24,9 +24,10 @@ public:
 
 signals:
     void changed();
+    void saveFailed(const QString &message);
 
 private:
-    void save() const;
+    bool save(const QJsonArray &items);
     static QString keyOf(const QString &title, const QString &artist);
     QString keepArt(const QString &artUrl) const;
     void dropArtIfUnused(const QString &artUrl) const;
