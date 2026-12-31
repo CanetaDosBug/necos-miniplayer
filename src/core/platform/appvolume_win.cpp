@@ -109,6 +109,15 @@ void AppVolume::refresh()
     publish(n > 0, n ? sum / n : m_volume, n > 0 && allMuted);
 }
 
+void AppVolume::changeVolume(double delta)
+{
+    refresh();
+    if (m_available)
+        setVolume(m_volume + delta);
+    else
+        emit noStream(delta);
+}
+
 void AppVolume::setVolume(double v)
 {
     v = qBound(0.0, v, 1.0);

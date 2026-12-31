@@ -70,3 +70,22 @@ Root: HKA; Subkey: "Software\Classes\NecosMiniplayer.Pack\shell\open\command"; V
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Key, Command, ProgramPath: String;
+begin
+  if CurUninstallStep = usUninstall then
+  begin
+    Key := 'Software\Microsoft\Windows\CurrentVersion\Run';
+    ProgramPath := ExpandConstant('{app}\{#AppExe}');
+    if RegQueryStringValue(HKCU, Key, 'NecosMiniplayer', Command) then
+    begin
+      Command := Trim(Command);
+      StringChangeEx(Command, '/', '\', True);
+      if (CompareText(Command, '"' + ProgramPath + '"') = 0) or (CompareText(Command, ProgramPath) = 0) then
+        RegDeleteValue(HKCU, Key, 'NecosMiniplayer');
+    end;
+  end;
+end;

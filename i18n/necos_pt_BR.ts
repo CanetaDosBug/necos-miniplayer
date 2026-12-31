@@ -2955,6 +2955,10 @@
 <context>
     <name>LikedSongs</name>
     <message>
+        <source>Could not save your liked songs.</source>
+        <translation>Não consegui salvar suas músicas curtidas.</translation>
+    </message>
+    <message>
         <source>Could not write to %1</source>
         <translation>Não consegui gravar em %1</translation>
     </message>
@@ -5834,6 +5838,10 @@
 </context>
 <context>
     <name>SkinManager</name>
+    <message>
+        <source>Player too big (%1 MiB, max. 40 MiB)</source>
+        <translation>Player grande demais (%1 MiB, máx. 40 MiB)</translation>
+    </message>
     <message>
         <source> (copy)</source>
         <translation> (cópia)</translation>

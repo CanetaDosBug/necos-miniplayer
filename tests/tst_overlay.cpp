@@ -6,6 +6,7 @@
 #include <QPainter>
 #include <QCursor>
 #include <QScreen>
+#include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -47,6 +48,35 @@ private slots:
         again.setHideWhenIdle(false);
         again.setScale(1);
         again.setPlayerOpacity(1);
+    }
+
+    void autostartBelongsToThisInstall()
+    {
+        const QString exe = "C:/My Apps/necos-miniplayer.exe";
+        QVERIFY(OverlayController::startsProgram("\"c:\\My Apps\\Necos-Miniplayer.exe\"", exe));
+        QVERIFY(OverlayController::startsProgram(exe, exe));
+        QVERIFY(!OverlayController::startsProgram("C:/Old/necos-miniplayer.exe", exe));
+        QVERIFY(!OverlayController::startsProgram(exe + ".bak", exe));
+        QVERIFY(!OverlayController::startsProgram({}, exe));
+    }
+
+    void restoredPositionFitsTheScreen()
+    {
+        QSettings s;
+        s.setValue("overlay/screen", "unplugged");
+        s.setValue("overlay/pos", QPoint(9000, 5000));
+        OverlayController o(nullptr);
+        s.remove("overlay/screen");
+        s.remove("overlay/pos");
+        QWindow w;
+        w.resize(280, 100);
+        o.attach(&w);
+        const QRect screen = QGuiApplication::primaryScreen()->geometry();
+        QCOMPARE(w.geometry().bottomRight(), screen.bottomRight());
+        w.resize(screen.size() * 2);
+        QCOMPARE(w.position(), screen.topLeft());
+        o.resetPosition();
+        QCOMPARE(w.position(), screen.topLeft());
     }
 
     void autostartFollowsTheAppImage()
@@ -240,6 +270,14 @@ private slots:
         o.endDrag(0, 0);
         QCOMPARE(o.screenName(), QStringLiteral("HDMI-A-1"));
         QCOMPARE(o.position(), QPoint(0, 931 - 150));
+
+        const auto leftScale = w.screen()->devicePixelRatio();
+        o.setScreenName("DP-1");
+        QVERIFY(w.screen()->devicePixelRatio() != leftScale);
+        w.resize(1600, 1000);
+        o.setScreenName("HDMI-A-1");
+        QCOMPARE(w.position(), QPoint(0, 149));
+        QCOMPARE(o.position(), QPoint(0, 0));
 
         // Locked: no dragging at all.
         o.setLocked(true);

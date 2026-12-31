@@ -58,6 +58,20 @@ void SystemVolume::refresh()
     }
 }
 
+void SystemVolume::changeVolume(double delta)
+{
+    // Read and change the same device, even if headphones were just plugged in.
+    if (IAudioEndpointVolume *v = endpoint()) {
+        float level = 0;
+        if (SUCCEEDED(v->GetMasterVolumeLevelScalar(&level))) {
+            const double value = qBound(0.0, level + delta, 1.0);
+            if (SUCCEEDED(v->SetMasterVolumeLevelScalar(float(value), nullptr)))
+                publish(value, m_muted);
+        }
+        v->Release();
+    }
+}
+
 void SystemVolume::setVolume(double value)
 {
     value = qBound(0.0, value, 1.0);

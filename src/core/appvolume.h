@@ -19,11 +19,13 @@ public:
     bool muted() const { return m_muted; }
 
     void refresh();
+    void changeVolume(double delta);
     void setVolume(double v); // 0..1
     void toggleMute();
 
 signals:
     void changed();
+    void noStream(double delta);
 
 private:
     void publish(bool available, double volume, bool muted);

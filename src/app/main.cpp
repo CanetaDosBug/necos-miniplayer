@@ -20,12 +20,11 @@
 #include <QFileInfo>
 #include <QFontDatabase>
 #include <QIcon>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QImage>
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QLockFile>
+#include <QMessageBox>
 #include <QPalette>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
@@ -237,6 +236,7 @@ int main(int argc, char *argv[])
                               QStringLiteral("[file.neco|file.necopack...]"));
     cli.process(app);
 
+    QLockFile instanceLock(SingleInstance::lockPath());
     MediaController media(nullptr);
     AudioAnalyzer audio(nullptr);
     SkinManager skins(nullptr);
@@ -252,7 +252,6 @@ int main(int argc, char *argv[])
     // settings but never act on them (no lookups, no now-playing files, no switching players).
     if (cli.isSet(renderOpt) || cli.isSet(snapshotOpt) || cli.isSet(diagnoseOpt)) {
         lyrics.setPassive();
-        streaming.setPassive();
         autoSwitch.setPassive();
     }
 
@@ -355,7 +354,6 @@ int main(int argc, char *argv[])
     // Only the launch holding this lock becomes the player. Two launches at the same moment (a
     // double click, autostart plus a click) both find nobody listening yet: the one that loses
     // the race waits for the winner to listen and hands its requests over.
-    QLockFile instanceLock(SingleInstance::lockPath());
     instanceLock.setStaleLockTime(0); // stale only when its process is gone (a crash)
     if (!cli.isSet(snapshotOpt)) {
         if (sendToRunningPlayer(socketName, messages))
@@ -394,22 +392,17 @@ int main(int argc, char *argv[])
     if (auto *window = root->property("overlay").value<QWindow *>())
         overlay.attach(window);
     if (!cli.isSet(snapshotOpt)) {
+        QObject::connect(&media, &MediaController::likeSaveFailed, &app, [](const QString &message) {
+            auto *box = new QMessageBox(QMessageBox::Warning, QApplication::applicationDisplayName(), message);
+            box->setAttribute(Qt::WA_DeleteOnClose);
+            box->show();
+        });
+        streaming.activate();
         overlay.initTray();
         OverlayController::repairAutostart();
         updates.start();
         // The music sites take the look of the player you use (and its album colors).
-        auto paintSites = [&bridge, &skins, &media] {
-            const QJsonObject skin = QJsonDocument::fromJson(skins.loadSkin(skins.activeSkinId()).toUtf8()).object();
-            const QHash<QString, QString> album = {
-                {QStringLiteral("main"), media.coverColor().name()}, {QStringLiteral("second"), media.coverColor2().name()},
-                {QStringLiteral("dark"), media.coverDark().name()}, {QStringLiteral("light"), media.coverLight().name()},
-                {QStringLiteral("text"), media.coverText().name()}};
-            bridge.setTheme(BrowserBridge::themeFromSkin(skin, album));
-        };
-        QObject::connect(&skins, &SkinManager::activeSkinIdChanged, &bridge, paintSites);
-        QObject::connect(&skins, &SkinManager::skinsChanged, &bridge, paintSites);
-        QObject::connect(&media, &MediaController::paletteChanged, &bridge, paintSites);
-        paintSites();
+        bridge.followTheme(skins, media);
         bridge.activate();
     }
     overlay.initGlobalShortcut();

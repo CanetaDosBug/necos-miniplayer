@@ -6,6 +6,8 @@
 #include <QSettings>
 #include <algorithm>
 #include <cmath>
+#include <mutex>
+#include <utility>
 
 #include "audiocapture.h"
 
@@ -173,6 +175,16 @@ std::unique_ptr<AudioCapture> makeCapture() { return captureFactory() ? captureF
 
 } // namespace
 
+// A stalled sound server can keep even open() waiting. Each run owns its device until
+// it returns. Only posting to the analyzer needs to finish before the analyzer can go.
+struct AudioAnalyzer::Capture {
+    std::atomic<bool> stop{false};
+    std::atomic<bool> done{false};
+    std::atomic<double> sensitivity{1.0};
+    std::mutex mutex;
+    AudioAnalyzer *owner = nullptr;
+};
+
 AudioAnalyzer *AudioAnalyzer::s_instance = nullptr;
 
 AudioAnalyzer *AudioAnalyzer::create(QQmlEngine *, QJSEngine *)
@@ -200,7 +212,11 @@ AudioAnalyzer::AudioAnalyzer(QObject *parent)
 
 AudioAnalyzer::~AudioAnalyzer()
 {
+    const auto run = m_capture;
     stopCapture();
+    // The app is closing: let the device be put away, but don't wait for one that hangs.
+    for (int i = 0; run && !run->done && i < 30; ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
     if (s_instance == this)
         s_instance = nullptr;
 }
@@ -234,7 +250,7 @@ void AudioAnalyzer::setFps(int fps)
     QSettings().setValue(QStringLiteral("audio/fps"), fps);
     m_beats.reset(fps);
     emit fpsChanged();
-    if (m_thread.joinable() || m_simTimer.isActive()) {
+    if (m_capture || m_simTimer.isActive()) {
         stopCapture();
         m_simTimer.stop();
         updateRunning();
@@ -247,6 +263,8 @@ void AudioAnalyzer::setSensitivity(double s)
     if (qFuzzyCompare(s, double(m_sensitivity)))
         return;
     m_sensitivity = s;
+    if (m_capture)
+        m_capture->sensitivity = s;
     QSettings().setValue(QStringLiteral("audio/sensitivity"), s);
     emit sensitivityChanged();
 }
@@ -264,7 +282,7 @@ void AudioAnalyzer::updateRunning()
     else if (!wantSim)
         m_simTimer.stop();
 
-    if (wantCapture && !m_thread.joinable())
+    if (wantCapture && !m_capture)
         startCapture();
     else if (!wantCapture)
         stopCapture();
@@ -307,39 +325,51 @@ void AudioAnalyzer::decayStep()
 
 void AudioAnalyzer::startCapture()
 {
-    m_stop = false;
-    m_thread = std::thread([this] { captureLoop(); });
+    m_capture = std::make_shared<Capture>();
+    m_capture->owner = this;
+    m_capture->sensitivity = m_sensitivity;
+    std::thread([run = m_capture, fps = m_fps, retryMs = m_retryMs, factory = captureFactory()] {
+        captureLoop(run, fps, retryMs, factory);
+        run->done = true;
+    }).detach();
 }
 
 void AudioAnalyzer::stopCapture()
 {
-    if (!m_thread.joinable())
-        return;
-    m_stop = true;
-    m_thread.join();
+    if (auto run = std::move(m_capture)) {
+        std::lock_guard lock(run->mutex);
+        run->stop = true;
+        run->owner = nullptr;
+    }
 }
 
-void AudioAnalyzer::captureLoop()
+void AudioAnalyzer::captureLoop(std::shared_ptr<Capture> run, int fps, int retryMs, CaptureFactory factory)
 {
-    const int fps = m_fps;
     std::vector<float> ring(AudioDsp::kFftSize, 0.f), chunk;
     size_t head = 0;
-
-    // The UI thread only learns whether the capture works: this thread runs until stopCapture()
-    // joins it, never ending on its own (so nothing has to join it from a queued call, where it
-    // could catch a newer thread instead).
-    auto report = [this](bool ok) { QMetaObject::invokeMethod(this, [this, ok] { setCaptureAvailable(ok); }, Qt::QueuedConnection); };
+    auto post = [&run](auto fn) {
+        std::lock_guard lock(run->mutex);
+        if (auto *owner = run->owner) {
+            QMetaObject::invokeMethod(owner, [owner, run, fn = std::move(fn)]() mutable {
+                if (!run->stop) // a new run may already be playing
+                    fn(owner);
+            }, Qt::QueuedConnection);
+        }
+    };
+    auto report = [&post](bool ok) { post([ok](AudioAnalyzer *a) { a->setCaptureAvailable(ok); }); };
     bool warned = false;
 
-    while (!m_stop) {
-        auto capture = makeCapture();
+    while (!run->stop) {
+        auto capture = factory ? factory() : createAudioCapture();
         QString error;
         if (!capture || !capture->open(&error)) {
+            if (run->stop)
+                return;
             if (!warned)
                 qWarning("Audio capture unavailable (will keep trying): %s", qPrintable(error));
             warned = true;
             report(false);
-            for (int waited = 0; waited < m_retryMs && !m_stop; waited += 20)
+            for (int waited = 0; waited < retryMs && !run->stop; waited += 20)
                 std::this_thread::sleep_for(std::chrono::milliseconds(20));
             continue;
         }
@@ -351,8 +381,8 @@ void AudioAnalyzer::captureLoop()
         // output changed (headphones ↔ speakers): reopen so we follow the new device.
         int silentReads = 0;
         const int reconnectAfter = fps * 4;
-        while (!m_stop) {
-            if (!capture->read(chunk, hop, m_stop))
+        while (!run->stop) {
+            if (!capture->read(chunk, hop, run->stop) || run->stop)
                 break;
             bool allZero = true;
             for (float s : chunk) {
@@ -361,13 +391,13 @@ void AudioAnalyzer::captureLoop()
                 allZero = allZero && s == 0.f;
             }
             silentReads = allZero ? silentReads + 1 : 0;
-            AudioDsp::Frame f = AudioDsp::analyze(ring, head, m_sensitivity, rate);
-            QMetaObject::invokeMethod(this, [this, f = std::move(f)]() mutable { publish(std::move(f)); }, Qt::QueuedConnection);
+            AudioDsp::Frame f = AudioDsp::analyze(ring, head, run->sensitivity, rate);
+            post([f = std::move(f)](AudioAnalyzer *a) mutable { a->publish(std::move(f)); });
             if (silentReads > reconnectAfter)
                 break;
         }
         capture.reset();
-        for (int i = 0; i < 10 && !m_stop; ++i)
+        for (int i = 0; i < 10 && !run->stop; ++i)
             std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }
 }

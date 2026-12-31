@@ -217,6 +217,46 @@ private slots:
         AudioAnalyzer::setCaptureFactory({});
     }
 
+    void stopDoesNotWaitForTheDevice()
+    {
+        struct Stalled : FakeCapture {
+            std::shared_ptr<QSemaphore> entered, resume, left;
+            bool open(QString *) override { return true; }
+            bool read(std::vector<float> &, int, const std::atomic<bool> &) override
+            {
+                entered->release();
+                resume->tryAcquire(1, 2000); // even a stop can't interrupt this read
+                left->release();
+                return true;
+            }
+        };
+        auto entered = std::make_shared<QSemaphore>();
+        auto resume = std::make_shared<QSemaphore>();
+        auto left = std::make_shared<QSemaphore>();
+        AudioAnalyzer::setCaptureFactory([=] {
+            auto device = std::make_unique<Stalled>();
+            device->entered = entered;
+            device->resume = resume;
+            device->left = left;
+            return device;
+        });
+        auto reset = qScopeGuard([] { AudioAnalyzer::setCaptureFactory({}); });
+        auto a = std::make_unique<AudioAnalyzer>(nullptr);
+        a->setActive(true);
+        QVERIFY(entered->tryAcquire(1, 1000));
+        QElapsedTimer timer;
+        timer.start();
+        a->setActive(false);
+        QVERIFY(timer.elapsed() < 200);
+        a->setActive(true);
+        QVERIFY(entered->tryAcquire(1, 1000));
+        timer.restart();
+        a.reset();
+        QVERIFY(timer.elapsed() < 200);
+        resume->release(2);
+        QVERIFY(left->tryAcquire(2, 1000));
+    }
+
     void realCaptureProbe()
     {
         const auto r = AudioAnalyzer::probe(300);
