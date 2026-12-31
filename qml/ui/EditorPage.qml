@@ -327,7 +327,7 @@ Item {
         const isNew = !skin.id;
         const id = Skins.saveSkin(JSON.stringify(fileCopy()));
         if (!id) {
-            toast.show(qsTr("Couldn't save the player. Is the players folder writable?"), true);
+            toast.show(Skins.saveError() || qsTr("Couldn't save the player. Is the players folder writable?"), true);
             return "";
         }
         if (isNew)

@@ -57,9 +57,10 @@ public:
     Q_INVOKABLE QVariantList listSkins() const;
     Q_INVOKABLE QString loadSkin(const QString &id) const;   // JSON text ("" if missing)
     Q_INVOKABLE QString saveSkin(const QString &json);      // returns the saved id ("" = error)
+    Q_INVOKABLE QString saveError() const { return m_saveError; }
     Q_INVOKABLE QString duplicateSkin(const QString &id);
     Q_INVOKABLE bool deleteSkin(const QString &id); // for good
-    // Deleting from the gallery: to the system's trash when there is one. {ok, trashed}
+    // Deleting from the gallery: only to the system's trash. {ok, trashed}
     Q_INVOKABLE QVariantMap removeSkin(const QString &id);
     Q_INVOKABLE bool isBuiltin(const QString &id) const;
     Q_INVOKABLE bool exists(const QString &id) const; // there and loadable (a broken file doesn't count)
@@ -109,6 +110,7 @@ private:
 
     QString m_dir;
     QString m_cacheDir;
+    QString m_saveError;
     QString m_active;
     QStringList m_favorites;
     int m_revision = 0;

@@ -783,6 +783,17 @@ bool writeAtomically(const QString &path, const QByteArray &data)
     QSaveFile f(path);
     return f.open(QIODevice::WriteOnly) && f.write(data) == data.size() && f.commit();
 }
+
+bool writePlayer(const QString &path, const QJsonObject &obj, QString *error)
+{
+    // The limit on opening a player includes all its pictures and the JSON around them.
+    const QByteArray data = QJsonDocument(obj).toJson(QJsonDocument::Indented);
+    if (data.size() > kMaxSkinBytes) {
+        *error = SkinManager::tr("Player too big (%1 MiB, max. 40 MiB)").arg(data.size() / (1024.0 * 1024), 0, 'f', 2);
+        return false;
+    }
+    return writeAtomically(path, data);
+}
 } // namespace
 
 SkinManager *SkinManager::s_instance = nullptr;
@@ -1006,6 +1017,7 @@ QString SkinManager::saveSkin(const QString &json)
 // import do those, the import once for the whole pack).
 QString SkinManager::writeSkin(QJsonObject obj, bool *isNew)
 {
+    m_saveError.clear();
     if (!validate(obj).isEmpty())
         return {};
     QString id = obj.value(QStringLiteral("id")).toString();
@@ -1014,9 +1026,7 @@ QString SkinManager::writeSkin(QJsonObject obj, bool *isNew)
     obj.remove(QStringLiteral("id"));
 
     *isNew = !QFile::exists(pathFor(id));
-    if (!writeAtomically(pathFor(id), QJsonDocument(obj).toJson(QJsonDocument::Indented)))
-        return {};
-    return id;
+    return writePlayer(pathFor(id), obj, &m_saveError) ? id : QString();
 }
 
 QString SkinManager::duplicateSkin(const QString &id)
@@ -1047,13 +1057,11 @@ QVariantMap SkinManager::removeSkin(const QString &id)
     const QString path = pathFor(id);
     if (isBuiltin(id) || path.isEmpty() || !QFile::exists(path))
         return {{QStringLiteral("ok"), false}};
-    // To the trash when the system has one (it can be brought back from there); tests never
-    // touch the real trash.
-    bool trashed = !QStandardPaths::isTestModeEnabled() && QFile::moveToTrash(path);
-    if (!trashed && !QFile::remove(path))
+    // The gallery only asked to move it to the trash. Tests never touch the real trash.
+    if (QStandardPaths::isTestModeEnabled() || !QFile::moveToTrash(path))
         return {{QStringLiteral("ok"), false}};
     forget(id);
-    return {{QStringLiteral("ok"), true}, {QStringLiteral("trashed"), trashed}};
+    return {{QStringLiteral("ok"), true}, {QStringLiteral("trashed"), true}};
 }
 
 void SkinManager::forget(const QString &id)
@@ -1083,8 +1091,9 @@ QString SkinManager::exportSkin(const QString &json, const QUrl &file) const
     QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
     if (!path.endsWith(kExtension))
         path += kExtension;
-    if (!writeAtomically(path, QJsonDocument(obj).toJson(QJsonDocument::Indented)))
-        return tr("Could not write to %1").arg(path);
+    QString error;
+    if (!writePlayer(path, obj, &error))
+        return error.isEmpty() ? tr("Could not write to %1").arg(path) : error;
     return {};
 }
 
@@ -1109,7 +1118,7 @@ QVariantMap SkinManager::importSkin(const QUrl &file)
     obj.remove(QStringLiteral("id")); // never trust the sender's id: avoids overwriting local players
     const QString id = saveSkin(QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact)));
     if (id.isEmpty())
-        return fail(tr("Could not save the imported player"));
+        return fail(m_saveError.isEmpty() ? tr("Could not save the imported player") : m_saveError);
     return {{QStringLiteral("ok"), true}, {QStringLiteral("id"), id},
             {QStringLiteral("name"), obj.value(QStringLiteral("meta")).toObject().value(QStringLiteral("name")).toString()}};
 }

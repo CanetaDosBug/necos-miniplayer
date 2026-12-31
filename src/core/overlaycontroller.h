@@ -129,6 +129,7 @@ public:
     static QRegion regionFromMask(const QImage &mask, const QPoint &offset, double scale);
     static QPoint snapToEdges(const QRect &window, const QRect &screen, int threshold, int margin);
     static QPoint clampInto(const QRect &window, const QRect &screen);
+    static bool startsProgram(QString command, const QString &program);
     static QString autostartPath();
     // An autostart entry naming a program that is gone (an AppImage's old mount, a renamed
     // AppImage) is pointed at this one. Linux only.

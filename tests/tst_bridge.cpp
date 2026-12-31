@@ -2,6 +2,7 @@
 // the player, the player's buttons reaching the tab, and the player's look for the sites.
 #include "browserbridge.h"
 #include "mediacontroller.h"
+#include "skinmanager.h"
 
 #include <QFile>
 #include <QJsonArray>
@@ -647,6 +648,65 @@ private slots:
         QCOMPARE(read(own + QStringLiteral("/manifest.json")), QByteArray("{\"version\":\"mine\"}"));
         QVERIFY(QFileInfo(link).isSymLink());
 #endif
+    }
+
+    void volumeDragAsksOncePerTab()
+    {
+        BrowserBridge bridge(nullptr, 0);
+        bridge.activate();
+        Client c("chrome-extension://abc");
+        pair(c, bridge);
+        TrackInfo a, b;
+        a.title = "One";
+        b.title = "Two";
+        c.send(tab(a.title, "Band", false, "None", false));
+        c.send(tab(b.title, "Band", false, "None", false, 8));
+        QTRY_VERIFY(bridge.match(a) && bridge.match(b));
+        const auto first = bridge.match(a)->key, second = bridge.match(b)->key;
+        for (int i = 1; i <= 10; ++i)
+            bridge.command(first, "volume", i / 10.0);
+        bridge.command(second, "mute", true);
+        QTest::qWait(1900);
+        QStringList reports;
+        for (const auto &msg : std::as_const(c.received)) {
+            if (msg["action"] == "report")
+                reports << msg["tab"].toString();
+        }
+        reports.sort();
+        QCOMPARE(reports, (QStringList{"7", "8"}));
+    }
+
+    void themeOnlyWhenWanted()
+    {
+        SkinManager skins(nullptr);
+        MediaController media(nullptr, new FakeBackend(nullptr));
+        BrowserBridge bridge(nullptr, 0);
+        bridge.followTheme(skins, media);
+        bridge.activate();
+        QSignalSpy requests(&bridge, &BrowserBridge::themeRequested);
+        skins.setActiveSkinId("builtin:synthwave");
+        emit media.paletteChanged();
+        QVERIFY(requests.isEmpty());
+        bridge.setThemeSites(false);
+        Client c("chrome-extension://abc");
+        pair(c, bridge);
+        QVERIFY(!c.take("theme")["on"].toBool());
+        emit media.paletteChanged();
+        QVERIFY(requests.isEmpty());
+        bridge.setThemeSites(true);
+        const auto theme = c.take("theme")["theme"].toObject();
+        QCOMPARE(theme["font"].toString(), QStringLiteral("Pacifico"));
+        const QString id = skins.duplicateSkin("builtin:synthwave");
+        QVERIFY(!id.isEmpty());
+        skins.setActiveSkinId(id);
+        const auto copy = c.take("theme")["theme"].toObject();
+        QVERIFY(!copy.isEmpty());
+        // Until the folder watcher tells us, a palette change uses the copy already read.
+        QVERIFY(QFile::remove(skins.skinsFolder() + "/" + id + ".neco"));
+        emit media.paletteChanged();
+        QCOMPARE(bridge.theme(), copy);
+        skins.setActiveSkinId("builtin:fluffy-cloud");
+        QVERIFY(c.take("theme")["theme"].toObject() != theme);
     }
 
     void themeFromPlayer()

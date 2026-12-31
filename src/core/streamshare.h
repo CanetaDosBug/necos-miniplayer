@@ -44,9 +44,8 @@ public:
     static QString textFor(const Song &song);
     static QByteArray jsonFor(const Song &song);
     static bool write(const QString &folder, const Song &song, bool withText = true);
-    // For --snapshot and --render: the setting can be shown, but the files are never touched (a
-    // player running next to it keeps them).
-    void setPassive();
+    // Only the running player owns the files. Other launches just see the setting.
+    void activate();
 
 signals:
     void enabledChanged();
@@ -58,7 +57,7 @@ private:
 
     static StreamShare *s_instance;
     bool m_enabled = false;
-    bool m_passive = false;
+    bool m_passive = true;
     QString m_folder;
     QString m_lastText; // what the .txt says (a pause doesn't rewrite it)
     int m_retries = 0;

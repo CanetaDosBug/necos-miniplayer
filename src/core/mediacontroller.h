@@ -176,11 +176,11 @@ public:
     Q_INVOKABLE void searchSong(const QString &site) const; // "spotify", "ytmusic", "youtube"
 
     Q_INVOKABLE void setSystemVolume(double v);
-    Q_INVOKABLE void changeSystemVolume(double delta) { setSystemVolume(systemVolume() + delta); }
+    Q_INVOKABLE void changeSystemVolume(double delta);
     Q_INVOKABLE void toggleMute();
     Q_INVOKABLE void refreshSystemVolume();
     Q_INVOKABLE void setAppVolume(double v);
-    Q_INVOKABLE void changeAppVolume(double delta) { setAppVolume(appVolume() + delta); }
+    Q_INVOKABLE void changeAppVolume(double delta);
     Q_INVOKABLE void toggleAppMute();
     Q_INVOKABLE void toggleLike();
     Q_INVOKABLE void removeLiked(int index);
@@ -208,6 +208,7 @@ signals:
     void sourcesChanged();
     void appVolumeChanged();
     void likedChanged();
+    void likeSaveFailed(const QString &message);
     void sleepChanged();
 
 private:

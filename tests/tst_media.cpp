@@ -1,6 +1,10 @@
 // Tests media control against FAKE MPRIS players on D-Bus: the same protocol that
 // Spotify, Firefox, Chrome/Brave (YouTube, YT Music…) and VLC speak.
 #include "mediacontroller.h"
+#include "lyrics.h"
+#include "appvolume.h"
+#include <QProcess>
+#include <QScopeGuard>
 #include "sourcefilter.h"
 
 #include <QDBusAbstractAdaptor>
@@ -150,6 +154,175 @@ private slots:
         QCoreApplication::setApplicationName(QStringLiteral("necos-test"));
         if (!QDBusConnection::sessionBus().isConnected())
             QSKIP("no D-Bus session bus");
+    }
+
+    void wheelUsesTheVolumeOfItsTarget()
+    {
+        QTemporaryDir dir;
+        QFile tool(dir.filePath("wpctl"));
+        QVERIFY(tool.open(QIODevice::WriteOnly));
+        tool.write("#!/bin/sh\nif [ \"$1\" = get-volume ]; then echo 'Volume: 0.20'; else echo \"$5\" > \"$0.out\"; fi\n");
+        tool.close();
+        QVERIFY(tool.setPermissions(QFile::ReadOwner | QFile::ExeOwner));
+        const auto path = qgetenv("PATH");
+        auto restore = qScopeGuard([&] { qputenv("PATH", path); });
+        qputenv("PATH", dir.path().toUtf8());
+        auto *backend = new ScriptedBackend(nullptr);
+        MediaController mc(nullptr, backend);
+        QVERIFY(!mc.watchSystemVolume());
+        mc.changeAppVolume(-0.05);
+        QTRY_VERIFY(mc.findChildren<QProcess *>().isEmpty());
+        QCOMPARE(mc.systemVolume(), 0.15);
+        QFile result(tool.fileName() + ".out");
+        QVERIFY(result.open(QIODevice::ReadOnly));
+        QCOMPARE(result.readAll().trimmed(), QByteArray("0.150"));
+        mc.changeAppVolume(-0.05);
+        mc.changeAppVolume(-0.05);
+        QTRY_VERIFY(mc.findChildren<QProcess *>().isEmpty());
+        QCOMPARE(mc.systemVolume(), 0.10);
+        emit backend->playerAdded("spotify", "Spotify");
+        mc.setWatchSystemVolume(true);
+        mc.changeAppVolume(-0.05);
+        QTRY_VERIFY(mc.findChildren<QProcess *>().isEmpty());
+        QCOMPARE(mc.systemVolume(), 0.15);
+        PlayerFlags flags;
+        flags.canVolume = true;
+        flags.volume = 0.7;
+        emit backend->flagsChanged("spotify", flags);
+        mc.changeAppVolume(-0.05);
+        QCOMPARE(mc.appVolume(), 0.65);
+        QCOMPARE(mc.systemVolume(), 0.15);
+    }
+
+    void oldStreamsNeverBecomeTheNewTarget()
+    {
+        QTemporaryDir dir;
+        QFile tool(dir.filePath("pactl"));
+        QVERIFY(tool.open(QIODevice::WriteOnly));
+        tool.write("#!/bin/sh\nif [ \"$1\" = -f ]; then\n"
+                   "echo '[{\"index\":1,\"properties\":{\"application.name\":\"first\"},\"volume\":{\"mono\":{\"value\":16384}}},"
+                   "{\"index\":2,\"properties\":{\"application.name\":\"second\"}}]'\n"
+                   "else echo \"$@\" >> \"$0.out\"; fi\n");
+        tool.close();
+        QVERIFY(tool.setPermissions(QFile::ReadOwner | QFile::ExeOwner));
+        const auto path = qgetenv("PATH");
+        auto restore = qScopeGuard([&] { qputenv("PATH", path); });
+        qputenv("PATH", dir.path().toUtf8());
+        AppVolume app(nullptr);
+        app.setTarget("first", {}, 0);
+        QSignalSpy fallback(&app, &AppVolume::noStream);
+        app.changeVolume(-0.05);
+        app.setTarget({}, {}, 0);
+        QTRY_VERIFY(app.findChildren<QProcess *>().isEmpty());
+        QVERIFY(!app.available());
+        QVERIFY(fallback.isEmpty());
+        app.setTarget("first", {}, 0);
+        QTRY_VERIFY(app.available());
+        QCOMPARE(app.volume(), 0.25);
+        app.setVolume(0.8);
+        app.setTarget("second", {}, 0);
+        QTRY_VERIFY(app.available());
+        QTest::qWait(100);
+        QVERIFY(!QFile::exists(tool.fileName() + ".out"));
+        app.setTarget("first", {}, 0);
+        app.changeVolume(-0.05);
+        QTRY_COMPARE(app.volume(), 0.20);
+        QTRY_VERIFY(QFile::exists(tool.fileName() + ".out"));
+    }
+
+    void lateTimeline()
+    {
+        auto *backend = new ScriptedBackend(nullptr);
+        MediaController mc(nullptr, backend);
+        const QString id = "spotify";
+        emit backend->playerAdded(id, id);
+        TrackInfo song;
+        song.title = "Song";
+        emit backend->trackChanged(id, song);
+        emit backend->statusChanged(id, "Playing");
+        PlayerFlags flags;
+        flags.rate = 2;
+        emit backend->flagsChanged(id, flags);
+        QSignalSpy metadata(&mc, &MediaController::metadataChanged);
+        emit backend->positionReported(id, 5000, 10000);
+        QVERIFY(qAbs(mc.position() - 25000) < 100);
+        emit backend->lengthChanged(id, 24000);
+        QCOMPARE(mc.length(), 24000);
+        QCOMPARE(mc.position(), 24000);
+        emit backend->lengthChanged(id, 24000);
+        QCOMPARE(metadata.size(), 1);
+        emit backend->statusChanged(id, "Paused");
+        emit backend->positionReported(id, 5000, 10000);
+        QCOMPARE(mc.position(), 5000);
+        emit backend->playerRemoved(id);
+        emit backend->playerAdded(id, id);
+        emit backend->trackChanged(id, song);
+        QCOMPARE(mc.length(), 0);
+    }
+
+    void metadataAloneCanPauseAndResume()
+    {
+        auto *backend = new ScriptedBackend(nullptr);
+        MediaController mc(nullptr, backend);
+        mc.setFilterSources(true);
+        const QString id = "brave";
+        mc.setSourceRule(id, "music");
+        emit backend->playerAdded(id, id);
+        TrackInfo song, video;
+        song.title = "One";
+        song.album = "Album";
+        video.title = "Two";
+        emit backend->trackChanged(id, song);
+        emit backend->statusChanged(id, "Playing");
+        PlayerFlags flags;
+        flags.canSeek = true;
+        emit backend->flagsChanged(id, flags);
+        QSignalSpy status(&mc, &MediaController::statusChanged);
+        emit backend->trackChanged(id, video);
+        QCOMPARE(status.size(), 1);
+        QVERIFY(!mc.playing() && !mc.canSeek());
+        emit backend->trackChanged(id, song);
+        QCOMPARE(status.size(), 2);
+        QVERIFY(mc.playing() && mc.canSeek());
+        emit backend->trackChanged(id, video);
+        status.clear();
+        mc.setFilterSources(false);
+        QVERIFY(!status.isEmpty());
+        QVERIFY(mc.playing() && mc.canSeek());
+        mc.setFilterSources(true);
+    }
+
+    void hiddenLyricsForgetThePreviousSong()
+    {
+        auto *backend = new ScriptedBackend(nullptr);
+        MediaController mc(nullptr, backend);
+        Lyrics lyrics(nullptr);
+        lyrics.setOnline(true);
+        const QString id = "spotify";
+        emit backend->playerAdded(id, id);
+        TrackInfo song;
+        song.title = "One";
+        emit backend->trackChanged(id, song);
+        const QString key = Lyrics::cacheKey(song.title, {}, {}, 0);
+        QDir().mkpath(lyrics.cacheFolder());
+        QFile f(lyrics.cacheFolder() + "/" + key + ".txt");
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("test");
+        f.close();
+        lyrics.setActive(true);
+        lyrics.lookUp(song.title, {}, {}, 0);
+        lyrics.setActive(false);
+        emit backend->trackChanged(id, song);
+        QVERIFY(lyrics.hasSong());
+        song.title = "Two";
+        emit backend->trackChanged(id, song);
+        QVERIFY(!lyrics.hasSong());
+        lyrics.adjustSongOffset(500);
+        lyrics.searchAgain();
+        QCOMPARE(lyrics.songOffset(), 0);
+        QCOMPARE(lyrics.status(), QStringLiteral("idle"));
+        QVERIFY(f.exists());
+        lyrics.setOnline(false);
     }
 
     void discoversAndReadsMetadata()

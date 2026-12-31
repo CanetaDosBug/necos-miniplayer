@@ -16,6 +16,7 @@ public:
     bool muted() const { return m_muted; }
 
     void refresh();             // async on Linux, immediate on Windows
+    void changeVolume(double delta);
     void setVolume(double v);   // 0..1
     void toggleMute();
 

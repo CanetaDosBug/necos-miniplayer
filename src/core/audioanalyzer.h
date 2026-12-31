@@ -122,7 +122,8 @@ private:
     void updateRunning();
     void startCapture();
     void stopCapture();
-    void captureLoop();
+    struct Capture;
+    static void captureLoop(std::shared_ptr<Capture> run, int fps, int retryMs, CaptureFactory factory);
     void setCaptureAvailable(bool ok);
     void publish(AudioDsp::Frame f);
     void simulateStep();
@@ -134,12 +135,11 @@ private:
     bool m_simulate = false;
     bool m_captureAvailable = true;
     bool m_canCapture = true; // the platform has a capture at all
-    std::atomic<int> m_retryMs{10000};
+    int m_retryMs = 10000;
     int m_fps = 60;
-    std::atomic<double> m_sensitivity{1.0};
+    double m_sensitivity = 1.0;
 
-    std::thread m_thread;
-    std::atomic<bool> m_stop{false};
+    std::shared_ptr<Capture> m_capture;
     QTimer m_simTimer;
     QTimer m_decayTimer;
     double m_simT = 0;

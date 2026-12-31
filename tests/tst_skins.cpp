@@ -207,6 +207,28 @@ private slots:
         QVERIFY(m.deleteSkin(id));
     }
 
+    void tooBigToReopen()
+    {
+        SkinManager m(nullptr);
+        auto skin = minimalSkin();
+        const QString id = m.saveSkin(json(skin));
+        QVERIFY(!id.isEmpty());
+        const QString before = m.loadSkin(id);
+        skin["id"] = id;
+        const QString image = "data:image/png;base64," + QString(14 * 1024 * 1024, 'A');
+        skin["assets"] = QJsonObject{{"a", image}, {"b", image}, {"c", image}};
+        const QString big = json(skin);
+        QSignalSpy saved(&m, &SkinManager::skinSaved);
+        QVERIFY(m.saveSkin(big).isEmpty());
+        QVERIFY(m.saveError().contains("42.00 MiB"));
+        QVERIFY(saved.isEmpty());
+        QCOMPARE(m.loadSkin(id), before);
+        const auto file = QUrl::fromLocalFile(m.skinsFolder() + "/" + id + ".neco");
+        QCOMPARE(m.exportSkin(big, file), m.saveError());
+        QCOMPARE(m.loadSkin(id), before);
+        QVERIFY(m.deleteSkin(id));
+    }
+
     void validateRejectsForeign()
     {
         QJsonObject o{{"format", "something-else"}};
