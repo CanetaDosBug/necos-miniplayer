@@ -76,8 +76,9 @@ public:
         const auto budget = std::chrono::microseconds(qint64(frames) * 1000000 / qMax(1, m_rate));
         float left = 0.f, right = 0.f;
         auto finish = [&] {
-            m_left = std::sqrt(left / float(qMax(1, frames)));
-            m_right = std::sqrt(right / float(qMax(1, frames)));
+            const float n = float(std::max<size_t>(1, out.size()));
+            m_left = std::sqrt(left / n);
+            m_right = std::sqrt(right / n);
         };
         while (int(out.size()) < frames && !stop) {
             UINT32 packet = 0;
@@ -104,20 +105,17 @@ public:
                     for (int c = 0; c < m_channels; ++c)
                         mono += sample(data, i * m_channels + c);
                     mono /= float(m_channels);
-                    if (int(out.size()) < frames) { // (the two front speakers come first)
-                        const float l = sample(data, i * m_channels), r = sample(data, i * m_channels + (m_channels > 1 ? 1 : 0));
-                        left += l * l;
-                        right += r * r;
-                    }
+                    // (the two front speakers come first)
+                    const float l = sample(data, i * m_channels), r = sample(data, i * m_channels + (m_channels > 1 ? 1 : 0));
+                    left += l * l;
+                    right += r * r;
                 }
                 out.push_back(mono);
             }
             m_capture->ReleaseBuffer(count);
             started = std::chrono::steady_clock::now();
         }
-        if (int(out.size()) > frames)
-            out.resize(size_t(frames)); // the analyzer keeps a ring buffer; dropping a few samples is fine
-        finish();
+        finish(); // (the last packet may bring a little more than was asked for: a gap would sound like a click to the bars)
         return true;
     }
 

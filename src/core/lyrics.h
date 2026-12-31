@@ -156,6 +156,7 @@ private:
     void setLyrics(const QString &kind, const QString &text);
     void fetch(bool search);
     void cancel();
+    void clear(const QString &status); // no song: "idle", or "loading" when the next one is about to be asked for
     void finished(QNetworkReply *reply, bool search);
     void store(const QString &ext, const QString &text);
 

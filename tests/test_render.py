@@ -1,4 +1,4 @@
-"""Run with python3 tests/test_render.py build-gpt/necos-miniplayer."""
+"""Run with python3 tests/test_render.py build/necos-miniplayer."""
 import os
 from pathlib import Path
 import struct
@@ -13,7 +13,7 @@ PLAYER = ROOT / "skins" / "sleeve.neco"
 
 
 class RenderTests(unittest.TestCase):
-    binary = ROOT / "build-gpt" / "necos-miniplayer"
+    binary = ROOT / "build" / "necos-miniplayer"
 
     def setUp(self):
         folder = tempfile.TemporaryDirectory()

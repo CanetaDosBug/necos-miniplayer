@@ -175,6 +175,8 @@ private:
     double m_sensitivity = 1.0;
 
     std::shared_ptr<Capture> m_capture;
+    std::vector<std::shared_ptr<Capture>> m_stopped; // told to stop; done or not yet
+    QTimer m_startAgain;
     QTimer m_simTimer;
     QTimer m_decayTimer;
     double m_simT = 0;

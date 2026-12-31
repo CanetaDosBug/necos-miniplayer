@@ -2,6 +2,7 @@
 // Spotify, Chrome/Edge/Firefox (YouTube, YT Music, Spotify Web…), Windows Media Player, VLC 4,
 // and every app that shows up there.
 // C++/WinRT first, before Qt's keyword macros (emit, signals…) are defined.
+#include <map>
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Media.Control.h>
@@ -172,33 +173,41 @@ private:
     {
         if (!m_manager)
             return;
-        QSet<QString> alive;
+        // One per app: the one already followed while it lives, or the first of its sessions.
+        std::map<QString, wmc::GlobalSystemMediaTransportControlsSession> alive;
         try {
             for (const auto &session : m_manager.GetSessions()) {
                 const QString id = toQString(session.SourceAppUserModelId());
-                alive.insert(id);
-                if (!m_sessions.contains(id))
-                    addSession(id, session);
+                const auto followed = m_sessions.value(id);
+                if (!alive.count(id) || (followed && followed->session == session))
+                    alive.insert_or_assign(id, session);
             }
         } catch (const winrt::hresult_error &) {
             return;
         }
+        for (const auto &[id, session] : alive) {
+            const auto followed = m_sessions.value(id);
+            if (!followed)
+                emit playerAdded(id, prettyName(id));
+            // A browser closes its session with the tab and opens another under the same name.
+            if (!followed || followed->session != session)
+                follow(id, session);
+        }
         const auto known = m_sessions.keys();
         for (const auto &id : known) {
-            if (!alive.contains(id)) {
+            if (!alive.count(id)) {
                 m_sessions.remove(id);
                 emit playerRemoved(id);
             }
         }
     }
 
-    void addSession(const QString &id, const wmc::GlobalSystemMediaTransportControlsSession &session)
+    void follow(const QString &id, const wmc::GlobalSystemMediaTransportControlsSession &session)
     {
         auto entry = std::make_shared<Entry>();
         m_sessions.insert(id, entry);
         Entry &e = *entry;
         e.session = session;
-        emit playerAdded(id, prettyName(id));
         QPointer<SmtcBackend> self(this);
         std::weak_ptr<Entry> original = entry;
         auto onGui = [self, id, original](auto fn) {

@@ -46,10 +46,14 @@ def sync_cpp(players, path):
         "    " + ", ".join("QStringLiteral(%s)" % q(i) for i in row) + "," for row in rows) + "\n};"
     strings = "\n".join('    QT_TRANSLATE_NOOP("Templates", %s),' % q(players[i]["meta"][k]) for i in ORDER for k in ("name", "description"))
     layers = "\n".join('    QT_TRANSLATE_NOOP("Layers", %s),' % q(n) for n in sorted({e["name"] for d in players.values() for e in d["elements"]}))
+    labels = "\n".join('    QT_TRANSLATE_NOOP("Labels", %s),' % q(t) for t in sorted(
+        {t for d in players.values() for e in d["elements"] for t in [e["props"].get("text", "")]
+         if e["type"] == "text" and "{" not in t and re.search(r"[^\W\d_]{2}", t)}))
     src = new = open(path, encoding="utf-8").read()
     new = re.sub(r"const QStringList kBuiltinOrder = \{.*?\n\};", lambda m: order, new, count=1, flags=re.S)
     new = re.sub(r"(const char \*const kTemplateStrings\[\] = \{\n).*?(\n\};)", lambda m: m.group(1) + strings + m.group(2), new, count=1, flags=re.S)
     new = re.sub(r"(const char \*const kLayerNames\[\] = \{\n).*?(\n\};)", lambda m: m.group(1) + layers + m.group(2), new, count=1, flags=re.S)
+    new = re.sub(r"(const char \*const kLabels\[\] = \{[^\n]*\n).*?(\n\};)", lambda m: m.group(1) + labels + m.group(2), new, count=1, flags=re.S)
     if new != src:
         with open(path, "w", encoding="utf-8") as f:
             f.write(new)

@@ -241,6 +241,8 @@ AudioAnalyzer::AudioAnalyzer(QObject *parent)
     m_captureAvailable = m_canCapture;
     m_beats.reset(m_fps);
     connect(&m_simTimer, &QTimer::timeout, this, &AudioAnalyzer::simulateStep);
+    m_startAgain.setSingleShot(true);
+    connect(&m_startAgain, &QTimer::timeout, this, &AudioAnalyzer::updateRunning);
     m_decayTimer.setInterval(16);
     connect(&m_decayTimer, &QTimer::timeout, this, &AudioAnalyzer::decayStep);
 }
@@ -366,6 +368,13 @@ void AudioAnalyzer::decayStep()
 
 void AudioAnalyzer::startCapture()
 {
+    // A run that was stopped while the sound server hangs only ends when the server answers. Until
+    // then a few of them are enough: more would each hold one more thread.
+    m_stopped.erase(std::remove_if(m_stopped.begin(), m_stopped.end(), [](const auto &run) { return run->done.load(); }), m_stopped.end());
+    if (m_stopped.size() >= 4) {
+        m_startAgain.start(m_retryMs);
+        return;
+    }
     m_capture = std::make_shared<Capture>();
     m_capture->owner = this;
     m_capture->sensitivity = m_sensitivity;
@@ -381,6 +390,7 @@ void AudioAnalyzer::stopCapture()
         std::lock_guard lock(run->mutex);
         run->stop = true;
         run->owner = nullptr;
+        m_stopped.push_back(run);
     }
 }
 

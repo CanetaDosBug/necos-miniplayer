@@ -202,6 +202,14 @@ const QHash<QString, QString> kSuccessors = {
 };
 
 // Layer names used by the built-in templates (loadSkin() shows them in the app's language).
+[[maybe_unused]] const char *const kLabels[] = { // words printed on the players: "Previous" on the teletext page
+    QT_TRANSLATE_NOOP("Labels", "Like"),
+    QT_TRANSLATE_NOOP("Labels", "Next"),
+    QT_TRANSLATE_NOOP("Labels", "Pause"),
+    QT_TRANSLATE_NOOP("Labels", "Play"),
+    QT_TRANSLATE_NOOP("Labels", "Previous"),
+    QT_TRANSLATE_NOOP("Labels", "avec"),
+};
 [[maybe_unused]] const char *const kLayerNames[] = {
     QT_TRANSLATE_NOOP("Layers", "Album"),
     QT_TRANSLATE_NOOP("Layers", "Album cover"),
@@ -774,6 +782,12 @@ QString SkinManager::loadSkin(const QString &id) const
         for (const auto &v : obj.value(QStringLiteral("elements")).toArray()) {
             QJsonObject el = v.toObject();
             el[QStringLiteral("name")] = QCoreApplication::translate("Layers", el.value(QStringLiteral("name")).toString().toUtf8().constData());
+            QJsonObject props = el.value(QStringLiteral("props")).toObject();
+            const QString words = props.value(QStringLiteral("text")).toString();
+            if (!words.isEmpty() && !words.contains(QLatin1Char('{'))) { // printed on the player: "Previous", "Next"
+                props[QStringLiteral("text")] = QCoreApplication::translate("Labels", words.toUtf8().constData());
+                el[QStringLiteral("props")] = props;
+            }
             elements.append(el);
         }
         obj[QStringLiteral("elements")] = elements;
@@ -939,29 +953,34 @@ QVariantMap SkinManager::importPack(QFile &f)
         return fail(tr("There are no players in this pack"));
     // All written first, then one change for the whole pack (not a gallery rebuild per player).
     QString firstId, firstName;
-    QStringList saved;
-    bool starred = false;
+    QStringList saved, added;
     for (const auto &obj : std::as_const(players)) {
         bool isNew = false;
         const QString id = writeSkin(obj, &isNew);
-        if (id.isEmpty())
-            continue;
+        if (id.isEmpty()) { // (a full disk…)
+            for (const auto &a : std::as_const(added))
+                QFile::remove(pathFor(a));
+            return fail(m_saveError.isEmpty() ? tr("Could not save the imported player") : m_saveError);
+        }
         if (firstId.isEmpty()) {
             firstId = id;
             firstName = obj.value(QStringLiteral("meta")).toObject().value(QStringLiteral("name")).toString();
         }
-        if (isNew && !m_favorites.contains(id)) {
-            m_favorites << id;
-            starred = true;
-        }
+        if (isNew)
+            added << id;
         saved << id;
+    }
+    bool starred = false;
+    for (const auto &id : std::as_const(added)) {
+        if (m_favorites.contains(id))
+            continue;
+        m_favorites << id;
+        starred = true;
     }
     if (starred) {
         QSettings().setValue(QStringLiteral("skin/favorites"), m_favorites);
         emit favoritesChanged();
     }
-    if (saved.isEmpty())
-        return fail(tr("Could not save the imported player"));
     notifyChanged();
     for (const auto &id : std::as_const(saved))
         emit skinSaved(id);
@@ -1144,6 +1163,11 @@ QString SkinManager::validate(QJsonObject &skin)
     }
     if (clean.size() > 300)
         return tr("Too many elements (max. 300)");
+    double area = 0; // each layer with an effect takes a picture of its size in the memory of the graphics card
+    for (const auto &v : std::as_const(clean))
+        area += v.toObject().value(QStringLiteral("w")).toDouble() * v.toObject().value(QStringLiteral("h")).toDouble();
+    if (area > 2e8) // (a hundred layers the size of a Full HD screen)
+        return tr("The elements of this player are too large");
     skin[QStringLiteral("elements")] = clean;
 
     QJsonObject assets;

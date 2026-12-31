@@ -365,6 +365,10 @@ if(NECO_BUILD_TESTS)
             --out ${_out}/ --scale 1 --song "Title|Artist|Album" --no-art --paused --hover --at 0.5 --volume 0.3)
         set_tests_properties(render PROPERTIES PASS_REGULAR_EXPRESSION "Saved: .*sleeve.png.*Saved: .*lyric-sheet.png" ENVIRONMENT
             "QT_QPA_PLATFORM=offscreen;NECO_NO_WEB=1;XDG_CONFIG_HOME=${_out}/config;XDG_DATA_HOME=${_out}/data;XDG_CACHE_HOME=${_out}/cache")
+        find_program(NECO_PYTHON python3)
+        if(NECO_PYTHON) # what it refuses, and how large a picture may get
+            add_test(NAME render-cli COMMAND ${NECO_PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_render.py $<TARGET_FILE:necos-miniplayer>)
+        endif()
     endif()
 
     # These write to (and empty) the same test data folder: one at a time.

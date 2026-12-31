@@ -127,8 +127,10 @@ void Lyrics::setActive(bool on)
     emit activeChanged();
     if (on)
         follow();
-    else
-        m_debounce.stop(); // no question for lyrics nobody will see
+    else if (m_debounce.isActive()) { // no question for lyrics nobody will see
+        m_debounce.stop();
+        setStatus(QStringLiteral("idle"));
+    }
 }
 
 void Lyrics::follow()
@@ -138,7 +140,8 @@ void Lyrics::follow()
     // The menu can still change the timing while the lyrics are hidden.
     if (auto *media = MediaController::instance(); media && !m_key.isEmpty()
         && (!media->available() || cacheKey(media->title(), media->artist(), media->album(), media->length()) != m_key))
-        lookUp({}, {}, {}, 0);
+        // With another song on, the layout of the player waits for its answer instead of flashing "no lyrics".
+        clear(m_active && media->available() && !media->title().trimmed().isEmpty() ? QStringLiteral("loading") : QStringLiteral("idle"));
     if (m_active)
         m_debounce.start();
 }
@@ -275,20 +278,25 @@ void Lyrics::updatePosition(qint64 ms)
     emit lineChanged();
 }
 
+void Lyrics::clear(const QString &status)
+{
+    cancel();
+    m_key.clear();
+    loadSongOffset();
+    m_title.clear();
+    m_artist.clear();
+    m_album.clear();
+    m_length = 0;
+    setLyrics({}, {});
+    setStatus(status);
+}
+
 void Lyrics::lookUp(const QString &title, const QString &artist, const QString &album, qint64 lengthMs)
 {
     if (!m_online || m_passive)
         return;
     if (title.trimmed().isEmpty()) {
-        cancel();
-        m_key.clear();
-        loadSongOffset();
-        m_title.clear();
-        m_artist.clear();
-        m_album.clear();
-        m_length = 0;
-        setLyrics({}, {});
-        setStatus(QStringLiteral("idle"));
+        clear(QStringLiteral("idle"));
         return;
     }
     const QString key = cacheKey(title, artist, album, lengthMs);
