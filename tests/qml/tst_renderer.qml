@@ -589,28 +589,34 @@ TestCase {
         r.now.demoPos = fraction * r.now.demoLength;
         const bar = r.hostAt(0).content;
         tryCompare(bar, "shown", fraction);
+        tryCompare(bar, "waveAmp", 0);
         return { r: r, bar: bar, part: (name) => findChild(bar, name) };
     }
-    // The first and the last row of the picture with something drawn in it.
+    // The first and the last row of the picture with something drawn in it. (It is a picture of the
+    // window, which is white: whatever was drawn before goes out of the way.)
     function drawnRows(item) {
         const img = grabImage(item);
+        item.visible = false;
         let first = -1, last = -1;
         for (let y = 0; y < img.height; ++y)
-            for (let x = 0; x < img.width; ++x)
-                if (img.pixel(x, y).a > 0.3) {
+            for (let x = 0; x < img.width; ++x) {
+                const c = img.pixel(x, y);
+                if (c.r + c.g + c.b < 2) {
                     if (first < 0) first = y;
                     last = y;
                     break;
                 }
+            }
         return [first, last, img.height - 1];
     }
     function test_progressEnds() {
         const round = progressAt({}, 0);
         compare(round.part("track").radius, 3);
-        compare(round.part("played").width, 6); // room for its two round ends, even at the start
+        tryCompare(round.part("played"), "width", 6); // room for its two round ends, even at the start
+        round.r.visible = false;
         const straight = progressAt({ ends: "square" }, 0);
         compare(straight.part("track").radius, 0);
-        compare(straight.part("played").width, 0);
+        tryCompare(straight.part("played"), "width", 0);
         straight.r.now.demoPos = straight.r.now.demoLength;
         tryCompare(straight.part("played"), "width", 200);
         const img = grabImage(straight.r);
@@ -639,6 +645,38 @@ TestCase {
         }
         verify(Math.abs(top[1] - top[0] - tall) <= 1 || data.style === "glow", "as tall as in the middle: " + top + " / " + middle);
         verify(Math.abs(bottom[1] - bottom[0] - tall) <= 1 || data.style === "glow", "as tall as in the middle: " + bottom + " / " + middle);
+    }
+    // While a song plays, a bar moves a pixel or two a second: it is drawn when there is something
+    // to see, not with every frame. A click still glides there, and a hand is followed at once.
+    SignalSpy { id: frames; signalName: "frameSwapped" }
+    function test_progressAtRestIsDrawnNowAndThen_data() {
+        return ["bar", "line", "glow", "ring", "dots", "segments"].map(style => ({ tag: style, style: style }));
+    }
+    function test_progressAtRestIsDrawnNowAndThen(data) {
+        const r = createTemporaryObject(rendererComp, tc, { skin: progressSkin({ style: data.style, thickness: 3 }), forceDemo: true });
+        const bar = r.hostAt(0).content;
+        wait(1000); // (the colors of the sample cover have come in)
+        const before = bar.shown;
+        frames.target = tc.Window.window;
+        frames.clear();
+        wait(1200);
+        verify(frames.count <= 24, frames.count + " frames in 1.2 seconds");
+        verify(bar.shown > before && bar.shown <= bar.frac, "it went on: " + before + " -> " + bar.shown);
+        r.now.demoPlaying = false;
+        r.now.seek(r.now.demoLength * 0.75);
+        verify(bar.shown < 0.5, "a jump starts from where it was");
+        tryCompare(bar, "shown", 0.75);
+        if (data.style === "ring")
+            return;
+        mousePress(r, 40, 12);
+        fuzzyCompare(bar.shown, (40 - bar.trackX) / bar.trackW, 0.01);
+        mouseMove(r, 90, 12);
+        fuzzyCompare(bar.shown, (90 - bar.trackX) / bar.trackW, 0.01);
+        fuzzyCompare(r.now.scrub, bar.shown, 0.0001);
+        mouseRelease(r, 90, 12);
+        fuzzyCompare(bar.shown, (90 - bar.trackX) / bar.trackW, 0.01);
+        compare(r.now.scrub, -1);
+        mouseMove(tc, 800, 600);
     }
     function test_progressOnAnEdgeKeepsItsKnobAndItsClicks() {
         for (const edge of ["top", "bottom"])

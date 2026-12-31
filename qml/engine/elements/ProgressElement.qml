@@ -35,9 +35,46 @@ ElementBase {
 
     property bool dragging: false
     property real dragValue: 0
-    property real smoothed: frac
-    Behavior on smoothed { enabled: !root.dragging; NumberAnimation { duration: 260 } }
+    property real smoothed: 0
     readonly property real shown: dragging ? dragValue : smoothed
+
+    // The song's time comes four times a second. In between the bar goes on, but only by steps you
+    // could tell apart (about a third of a pixel of the screen, or the next dot): at rest it is
+    // drawn a few times a second instead of sixty. Jumps (a click, a new song, the volume) are
+    // eased, like what "follows the song"; and it goes straight there while a hand moves it, with
+    // "Reduce motion", and while it can't be seen.
+    readonly property real stepCount: ring ? ringShape.r * 2 * Math.PI * texScale * 3 : linear ? trackW * texScale * 3 : dotsRow.count
+    property bool placed: false // (nothing eases in when the player opens)
+    function go() {
+        const way = frac - smoothed, steps = Math.abs(way) * stepCount;
+        ease.stop();
+        walk.stop();
+        if (!placed || steps < 1.5 || dragging || !visible || (now && now.reduceMotion)) {
+            smoothed = frac;
+        } else if (way > 0 && !isVolume && now.playing && way * now.length < 1000) {
+            walk.left = Math.min(15, Math.round(steps));
+            walk.interval = 250 / walk.left;
+            walk.step();
+            walk.start();
+        } else {
+            ease.to = frac;
+            ease.start();
+        }
+    }
+    onFracChanged: go()
+    Component.onCompleted: { smoothed = frac; placed = true; }
+    NumberAnimation { id: ease; target: root; property: "smoothed"; duration: 260; easing.type: Easing.OutCubic }
+    Timer {
+        id: walk
+        property int left: 0
+        function step() {
+            root.smoothed += (root.frac - root.smoothed) / left;
+            if (--left < 1)
+                stop();
+        }
+        repeat: true
+        onTriggered: step()
+    }
     // Whatever follows the song or the volume goes along with the hand.
     function hold(held) {
         if (!now)
@@ -123,9 +160,9 @@ ElementBase {
                         return "";
                     const cy = root.waveY, amp = root.waveSwing * root.waveAmp;
                     const wl = Math.max(8, root.th * 4.5), x0 = root.trackX, x1 = root.trackX + root.trackW * root.shown;
-                    let d = "M" + x0 + " " + cy;
-                    for (let x = x0 + 2; x <= x1; x += 2)
-                        d += " L" + x.toFixed(1) + " " + (cy + Math.sin((x - x0) / wl * Math.PI * 2 - root.wavePhase) * amp).toFixed(1);
+                    let d = "";
+                    for (let x = x0; x <= x1; x += 2)
+                        d += (d ? " L" : "M") + x.toFixed(1) + " " + (cy + Math.sin((x - x0) / wl * Math.PI * 2 - root.wavePhase) * amp).toFixed(1);
                     return d;
                 }
             }
@@ -243,7 +280,7 @@ ElementBase {
         }
         onPressed: (m) => { root.dragValue = at(m.x, m.y); root.dragging = true; if (root.isVolume) commit(root.dragValue); }
         onPositionChanged: (m) => { if (pressed) { root.dragValue = at(m.x, m.y); if (root.isVolume) commit(root.dragValue); } }
-        onReleased: (m) => { commit(at(m.x, m.y)); root.smoothed = at(m.x, m.y); root.dragging = false; root.smoothed = Qt.binding(() => root.frac); }
+        onReleased: (m) => { const to = at(m.x, m.y); commit(to); root.smoothed = to; root.dragging = false; root.go(); }
         onCanceled: { root.dragging = false; }
     }
 }
