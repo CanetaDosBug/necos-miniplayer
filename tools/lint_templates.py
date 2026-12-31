@@ -380,9 +380,10 @@ def check(els, CW, CH, sid, skin, designed):
         for b in controls[i + 1:]:
             if a["type"] == "text" and b["type"] == "text":
                 continue
-            # A hover-only control may sit where an always-visible one hides on hover.
+            # A hover-only control may sit where an always-visible one hides on hover (and what
+            # shows with lyrics where something else shows without).
             sa, sb = a.get("show", "always"), b.get("show", "always")
-            if {sa, sb} == {"hover", "nothover"}:
+            if {sa, sb} in ({"hover", "nothover"}, {"lyrics", "nolyrics"}):
                 continue
             if overlap(rect(a), rect(b)):
                 problems.append(f"'{a['name']}' overlaps '{b['name']}'")

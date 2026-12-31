@@ -53,11 +53,14 @@ Item {
     }
 
     // ---- when it shows up ----
+    // (a gallery card always has words to show: the sample ones, see LyricsElement)
+    readonly property bool hasLyrics: preview || (!!now && now.hasLyrics)
     readonly property bool shownNow: fitsView && (editMode || showMode === "always"
         || (showMode === "playing" && !!now && now.playing)
         || (showMode === "paused" && !!now && !now.playing)
         || (showMode === "hover" && hovered)
         || (showMode === "nothover" && !hovered)
+        || (showMode === "lyrics" && hasLyrics) || (showMode === "nolyrics" && !hasLyrics)
         || (showMode === "songchange" && (songMoment || hovered || preview)))
     // "When the song changes": a few seconds with every new song (and the first one), like the
     // title card a music video or a karaoke screen opens with. The mouse brings it back.

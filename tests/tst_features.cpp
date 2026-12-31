@@ -292,6 +292,7 @@ private slots:
         lyrics.lookUp("Nowhere", "Nobody", "", 100000);
         QCOMPARE(lyrics.status(), QStringLiteral("loading"));
         QTRY_COMPARE_WITH_TIMEOUT(lyrics.status(), QStringLiteral("error"), 10000);
+        QVERIFY(!lyrics.found());
         QVERIFY(QDir(lyrics.cacheFolder()).entryList(QDir::Files).isEmpty());
 
         // In the cache: synced lyrics follow the position.
@@ -303,6 +304,7 @@ private slots:
         lyrics.lookUp("Song", "Artist", "Album", 200000);
         QCOMPARE(lyrics.status(), QStringLiteral("synced"));
         QCOMPARE(lyrics.lines(), (QStringList{"one", "two", "three"}));
+        QVERIFY(lyrics.found());
         QCOMPARE(lyrics.currentIndex(), -1);
         QSignalSpy line(&lyrics, &Lyrics::lineChanged);
         lyrics.updatePosition(4100);
@@ -326,6 +328,26 @@ private slots:
         lyrics.lookUp("Quiet", "Band", "", 90000);
         QCOMPARE(lyrics.status(), QStringLiteral("notfound"));
         QVERIFY(lyrics.lines().isEmpty());
+        QVERIFY(!lyrics.found());
+
+        // Whether a song has words is only said once its search ends: until then it stays as the
+        // last song left it. An instrumental has none.
+        lyrics.lookUp("Song", "Artist", "Album", 200000);
+        QVERIFY(lyrics.found());
+        QSignalSpy found(&lyrics, &Lyrics::foundChanged);
+        lyrics.lookUp("Nowhere else", "Nobody", "", 100000);
+        QCOMPARE(lyrics.status(), QStringLiteral("loading"));
+        QVERIFY(lyrics.found());
+        QCOMPARE(found.count(), 0);
+        QTRY_COMPARE_WITH_TIMEOUT(lyrics.status(), QStringLiteral("error"), 10000);
+        QVERIFY(!lyrics.found());
+        QCOMPARE(found.count(), 1);
+        QFile quiet(lyrics.cacheFolder() + "/" + Lyrics::cacheKey("Etude", "Pianist", "", 90000) + ".instrumental");
+        QVERIFY(quiet.open(QIODevice::WriteOnly));
+        quiet.close();
+        lyrics.lookUp("Etude", "Pianist", "", 90000);
+        QCOMPARE(lyrics.status(), QStringLiteral("instrumental"));
+        QVERIFY(!lyrics.found());
 
         // Nothing playing.
         // The timing correction of a song is remembered for that song only.

@@ -30,6 +30,9 @@ class Lyrics : public QObject
     // without timing), "instrumental", "notfound" or "error" (no connection…).
     Q_PROPERTY(QString status READ status NOTIFY statusChanged)
     Q_PROPERTY(bool synced READ synced NOTIFY statusChanged)
+    // This song has lyrics: at least one line with words in it, timed or not. While the next
+    // song's are looked up it stays as it was, so what shows up with them doesn't blink.
+    Q_PROPERTY(bool found READ found NOTIFY foundChanged)
     Q_PROPERTY(QStringList lines READ lines NOTIFY linesChanged)
     // The line being sung (-1 = before the first one), its neighbours, and when it starts/ends (ms).
     Q_PROPERTY(int currentIndex READ currentIndex NOTIFY lineChanged)
@@ -93,6 +96,7 @@ public:
     void setPassive();
     QString status() const { return m_status; }
     bool synced() const { return m_status == QLatin1String("synced"); }
+    bool found() const { return m_found; }
     QStringList lines() const;
     int currentIndex() const { return m_index; }
     QString previousLine() const { return lineText(m_index - 1); }
@@ -140,6 +144,7 @@ signals:
     void onlineChanged();
     void activeChanged();
     void statusChanged();
+    void foundChanged();
     void linesChanged();
     void lineChanged();
     void offsetChanged();
@@ -159,6 +164,7 @@ private:
     bool m_active = false;
     bool m_passive = false;
     QString m_status = QStringLiteral("off");
+    bool m_found = false;
     QString m_cacheDir;
     QString m_api = QStringLiteral("https://lrclib.net");
     void loadSongOffset();

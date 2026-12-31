@@ -692,8 +692,8 @@ const QHash<QString, Ranges> &numberRanges()
             {QStringLiteral("radius"), {0, 10000}}, {QStringLiteral("transitionTime"), {0, 10000}}, {QStringLiteral("gloss"), {0, 1}},
             {QStringLiteral("spinSeconds"), {0.2, 600}}, {QStringLiteral("holeSize"), {0, 1}}, {QStringLiteral("borderWidth"), {0, 400}}}},
         {QStringLiteral("text"), {
-            {QStringLiteral("size"), {1, 400}}, {QStringLiteral("spacing"), {-50, 200}}, {QStringLiteral("lineHeight"), {0.3, 5}},
-            {QStringLiteral("transitionTime"), {0, 10000}}}},
+            {QStringLiteral("size"), {1, 400}}, {QStringLiteral("minSize"), {1, 400}}, {QStringLiteral("spacing"), {-50, 200}},
+            {QStringLiteral("lineHeight"), {0.3, 5}}, {QStringLiteral("transitionTime"), {0, 10000}}}},
         {QStringLiteral("progress"), {{QStringLiteral("thickness"), {0.5, 200}}, {QStringLiteral("knobSize"), {0, 10}}}},
         {QStringLiteral("button"), {
             {QStringLiteral("iconScale"), {0, 3}}, {QStringLiteral("radius"), {0, 0.5}}, {QStringLiteral("gloss"), {0, 1}},

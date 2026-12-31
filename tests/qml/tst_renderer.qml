@@ -473,6 +473,138 @@ TestCase {
         compare(t.shownStr, r.now.title);
     }
 
+    // "Wrap and shrink to fit": as big as the box allows, up to the size asked for. Words stay
+    // whole, and only a text too long for even the smallest size ends in "…".
+    function test_fitWrapsAndShrinks_data() {
+        return [
+            { tag: "short: as big as asked", text: "Odeon", big: true, rows: 1 },
+            { tag: "long: smaller, on several rows", text: "In the Hall of the Mountain King" },
+            { tag: "one long word: smaller, in one piece", text: "Unbelievableness", rows: 1 },
+            { tag: "japanese breaks between letters", text: "荒城の月と春の海とさくらさくら" },
+            { tag: "far too long: the smallest, cut", text: "Peer Gynt Suite No. 1 ".repeat(20), smallest: true, cut: true },
+            { tag: "an address: broken rather than cut off", text: "https://example.org/" + "a".repeat(30), smallest: true, anywhere: true }
+        ];
+    }
+    function test_fitWrapsAndShrinks(data) {
+        failOnWarning(/.*/);
+        const r = createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 10, y: 10, w: 160, h: 56,
+            props: { text: data.text, overflow: "fit", size: 30, minSize: 10 } }) });
+        const t = r.hostAt(0).content, copy = t.fitted;
+        verify(copy);
+        verify(data.big ? t.fontSize === 30 : t.fontSize < 30, "size " + t.fontSize);
+        verify(data.smallest ? t.fontSize === 10 : t.fontSize > 10, "size " + t.fontSize);
+        if (data.rows)
+            compare(copy.lineCount, data.rows);
+        else
+            verify(copy.lineCount > 1, "rows " + copy.lineCount);
+        compare(copy.truncated, !!data.cut);
+        compare(copy.wrapMode, data.anywhere ? Text.Wrap : Text.WordWrap);
+        verify(copy.contentWidth <= 160.5 && copy.contentHeight <= 56.5, "inside its box: " + copy.contentWidth + " x " + copy.contentHeight);
+    }
+
+    // ... and it goes from song to song like the others, at one size all along.
+    function test_fitKeepsItsTransitions_data() { return test_everyTextTransitionPlays_data(); }
+    function test_fitKeepsItsTransitions(data) {
+        failOnWarning(/.*/);
+        const r = createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 10, y: 10, w: 90, h: 44,
+            props: { text: "{title}", overflow: "fit", size: 34, minSize: 8, transition: data.kind, transitionTime: 300 } }) });
+        const t = r.hostAt(0).content;
+        wait(50);
+        r.now.act("next");
+        tryVerify(() => t.moving, 500, "starts");
+        const size = t.fontSize;
+        while (t.moving) {
+            compare(t.fontSize, size);
+            wait(20);
+        }
+        compare(t.shownStr, r.now.title);
+        compare(t.fontSize, size);
+    }
+
+    // Rows of ink in a picture of the player, as [first, last] (in its own pixels).
+    function inkRows(r) {
+        const img = grabImage(r), k = img.height / r.height;
+        let first = -1, last = -1;
+        for (let y = 0; y < img.height; ++y)
+            for (let x = 0; x < img.width; x += 2)
+                if (img.pixel(x, y).a * (1 - img.pixel(x, y).r) > 0.5) {
+                    if (first < 0)
+                        first = y / k;
+                    last = y / k;
+                    break;
+                }
+        return [first, last];
+    }
+    function test_verticalAlignment() {
+        const rows = {};
+        for (const valign of ["top", "middle", "bottom"]) {
+            const r = createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 10, y: 10, w: 180, h: 60,
+                props: { text: "HHHH", size: 16, color: "#000000", valign: valign } }) });
+            waitForRendering(r);
+            rows[valign] = inkRows(r);
+        }
+        verify(rows.top[0] > 9 && rows.top[1] < 30, "top " + rows.top);
+        verify(Math.abs((rows.middle[0] + rows.middle[1]) / 2 - 40) < 4, "middle " + rows.middle);
+        verify(rows.bottom[0] > 50 && rows.bottom[1] < 70, "bottom " + rows.bottom);
+    }
+
+    // A text that wraps stays in its box: the rows that don't fit give way to "…". One row is
+    // always there, in a box a little lower than its letters too.
+    function test_wrappedTextStaysInItsBox() {
+        const make = (h, text) => createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 10, y: 10, w: 150, h: h,
+            props: { text: text, size: 14, color: "#000000", overflow: "wrap", valign: "top" } }) });
+        const long = make(36, "HOLD THE LINE ".repeat(12));
+        waitForRendering(long);
+        const rows = inkRows(long);
+        verify(rows[1] > 28 && rows[1] < 48, "two rows " + rows);
+        const low = make(13, "HOLD");
+        waitForRendering(low);
+        verify(inkRows(low)[0] >= 0, "one row is always shown");
+    }
+
+    // A long title that comes up under the mouse starts from its beginning, and doesn't move
+    // while nobody sees it.
+    function test_hiddenMarqueeWaits() {
+        const el = { type: "text", x: 10, y: 10, w: 60, h: 28, show: "hover", props: { text: "A title too long for its box, by far" } };
+        const r = createTemporaryObject(rendererComp, tc, { skin: skinWith(el) });
+        const line = r.hostAt(0).content;
+        verify(line.scrolling && !line.visible);
+        line.scrollPosition = 0.4;
+        wait(2600);
+        compare(line.scrollPosition, 0.4);
+        r.hovered = true;
+        tryVerify(() => line.visible);
+        compare(line.scrollPosition, 0);
+        tryVerify(() => line.scrollPosition > 0, 5000, "then it scrolls");
+    }
+
+    // What comes with the song is shown letter by letter as it is, never read as markup (which
+    // could fetch a picture from the net).
+    function test_titlesAreNeverMarkup() {
+        failOnWarning(/.*/);
+        const evil = "<img src='http://127.0.0.1:9/x.png'><b>x</b>";
+        for (const overflow of ["marquee", "elide", "wrap", "shrink", "fit"]) {
+            const r = createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 10, y: 10, w: 180, h: 60,
+                props: { text: evil, size: 12, minSize: 12, overflow: overflow, transition: "typewriter" } }) });
+            const t = r.hostAt(0).content;
+            compare(t.shownStr, evil);
+            verify(t.textWidth > 120, overflow + ": as wide as its letters (" + t.textWidth + ")");
+        }
+    }
+
+    // Shown only with (or only without) lyrics: the sample song has them, a player with nothing
+    // playing doesn't; in the editor both are there, to be placed.
+    function test_showsWithOrWithoutLyrics() {
+        const skin = skinWith({ type: "text", x: 0, y: 0, w: 90, h: 30, show: "lyrics", props: { text: "words" } });
+        skin.elements.push({ type: "text", x: 0, y: 40, w: 90, h: 30, show: "nolyrics", props: { text: "no words" } });
+        const shown = (r) => [r.hostAt(0).shownNow, r.hostAt(1).shownNow];
+        const made = (props) => createTemporaryObject(rendererComp, tc, Object.assign({ skin: JSON.parse(JSON.stringify(skin)) }, props));
+        compare(shown(made({ forceDemo: true })), [true, false]);
+        compare(shown(made({ demo: false })), [false, true]);
+        compare(shown(made({ demo: false, preview: true })), [true, false]);
+        compare(shown(made({ demo: false, editMode: true })), [true, true]);
+    }
+
     // A text with a clock in it just switches (it changes every second).
     function test_clockTextsDontAnimate() {
         const skin = skinWith({ type: "text", x: 10, y: 10, w: 180, h: 30, props: { text: "{position} {title}", transition: "slide" } });

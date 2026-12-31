@@ -215,6 +215,12 @@ void Lyrics::searchAgain()
 
 void Lyrics::setStatus(const QString &s)
 {
+    // Every search, in the cache or on the net, ends here with its answer.
+    const bool words = std::any_of(m_lines.cbegin(), m_lines.cend(), [](const Line &l) { return !l.text.trimmed().isEmpty(); });
+    if (s != QLatin1String("loading") && words != m_found) {
+        m_found = words;
+        emit foundChanged();
+    }
     if (s == m_status)
         return;
     m_status = s;

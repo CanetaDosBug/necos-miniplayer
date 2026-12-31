@@ -218,8 +218,10 @@ var types = {
               hint: QT_TR_NOOP("Times stop shifting as they count. On by itself for {position}, {duration}, {remaining} and {time}.") },
             { k: "spacing", l: QT_TR_NOOP("Letter spacing"), g: "typography", t: "slider", d: 0, min: -2, max: 16, step: 0.5 },
             { k: "align", l: QT_TR_NOOP("Alignment"), g: "layout", t: "enum", d: "left", opts: [["left", QT_TR_NOOP("Left")], ["center", QT_TR_NOOP("Center")], ["right", QT_TR_NOOP("Right")]] },
-            { k: "overflow", l: QT_TR_NOOP("When it does not fit"), g: "layout", t: "enum", d: "marquee", opts: [["marquee", QT_TR_NOOP("Scroll (marquee)")], ["elide", QT_TR_NOOP("Cut with …")], ["wrap", QT_TR_NOOP("Wrap lines")], ["shrink", QT_TR_NOOP("Shrink the font")]] },
-            { k: "lineHeight", l: QT_TR_NOOP("Line height"), g: "layout", t: "slider", d: 1, min: 0.7, max: 2.5, step: 0.05, when: function (p) { return p.overflow === "wrap"; } },
+            { k: "overflow", l: QT_TR_NOOP("When it does not fit"), g: "layout", t: "enum", d: "marquee", opts: [["marquee", QT_TR_NOOP("Scroll (marquee)")], ["elide", QT_TR_NOOP("Cut with …")], ["wrap", QT_TR_NOOP("Wrap lines")], ["shrink", QT_TR_NOOP("Shrink the font")], ["fit", QT_TR_NOOP("Wrap and shrink to fit")]] },
+            { k: "minSize", l: QT_TR_NOOP("Smallest size"), g: "layout", t: "num", d: 12, min: 6, max: 160, when: function (p) { return p.overflow === "fit"; } },
+            { k: "valign", l: QT_TR_NOOP("Vertical alignment"), g: "layout", t: "enum", d: "middle", opts: [["top", QT_TR_NOOP("Top")], ["middle", QT_TR_NOOP("Middle")], ["bottom", QT_TR_NOOP("Bottom")]] },
+            { k: "lineHeight", l: QT_TR_NOOP("Line height"), g: "layout", t: "slider", d: 1, min: 0.7, max: 2.5, step: 0.05, when: function (p) { return p.overflow === "wrap" || p.overflow === "fit"; } },
             { k: "transition", l: QT_TR_NOOP("When the song changes"), g: "behavior", t: "enum", d: "slide", opts: textTransitions },
             { k: "transitionTime", l: QT_TR_NOOP("Transition length (ms)"), g: "behavior", t: "num", d: 450, min: 80, max: 4000,
               when: function (p) { return p.transition !== "none"; } },
@@ -544,7 +546,8 @@ var reactFields = [
 
 var showOptions = [["always", QT_TR_NOOP("Always")], ["playing", QT_TR_NOOP("Only while playing")], ["paused", QT_TR_NOOP("Only while paused")],
                    ["hover", QT_TR_NOOP("Only on mouse hover")], ["nothover", QT_TR_NOOP("Hides on mouse hover")],
-                   ["songchange", QT_TR_NOOP("For a moment when the song changes (and on hover)")]];
+                   ["songchange", QT_TR_NOOP("For a moment when the song changes (and on hover)")],
+                   ["lyrics", QT_TR_NOOP("Only when the song has lyrics")], ["nolyrics", QT_TR_NOOP("Only when it has none")]];
 var clickOptions = [["none", QT_TR_NOOP("Nothing")]].concat(actions);
 
 // A text that shows a time that counts: its digits are all the same width unless told otherwise,
@@ -643,12 +646,12 @@ function usesAudio(skin) {
     return false;
 }
 
-// Turns the lyrics lookup on only when a player shows them.
+// Turns the lyrics lookup on only when a player shows them, or something with or without them.
 function usesLyrics(skin) {
     if (!skin || !skin.elements)
         return false;
     for (var i = 0; i < skin.elements.length; ++i)
-        if (skin.elements[i].type === "lyrics" && skin.elements[i].visible !== false)
+        if ((skin.elements[i].type === "lyrics" || isOneOf(skin.elements[i].show, ["lyrics", "nolyrics"])) && skin.elements[i].visible !== false)
             return true;
     return false;
 }
