@@ -18,8 +18,8 @@ def arm(name, src, dx=0, dy=0, pad=0):
                    follow={"source": "position", "turn": LABEL_EDGE - FIRST_GROOVE, "originX": round(ox / w, 4), "originY": round(oy / h, 4)})
 
 
-def switch(name, action, x, w=32, **p):
-    return button(name, x - w / 2, 199.5 - 19, w, 38, action, style="plain", iconScale=1, press="none", hover="none", ripple=False, **p)
+def switch(name, action, x, **p):
+    return button(name, x - 17, 179, 34, 34, action, style="plain", image="asset:switch-off", iconScale=1, press="none", hover="none", ripple=False, **p)
 
 
 PLAYER = player(
@@ -28,14 +28,14 @@ PLAYER = player(
         cover("Album cover", CX - LABEL, CY - LABEL, 2 * LABEL, 2 * LABEL, shape="circle", placeholder="#ffe7dec9", placeholderImage="asset:label", click="playpause",
               anim={"type": "spin", "speed": round(RPM / 60 * 2, 3), "when": "music"}),
         picture("Pin", CX - 3, CY - 3, 6, 6, "pin", fit="stretch"),
-        picture("Lamp", 19, 163.5, 5, 5, "lamp", fit="stretch", show="playing"),
-        switch("Play / pause", "playpause", 21.5, 34, image="asset:play-off", imageOn="asset:play-on"),
-        switch("Previous", "previous", 257, image="asset:skip", imageDown="asset:skip-down"),
-        switch("Next", "next", 291, image="asset:skip", imageDown="asset:skip-down"),
+        picture("Lamp", 250, 160, 5, 5, "lamp", fit="stretch", show="playing"),
+        switch("Previous", "previous", 218.5, imageDown="asset:switch-on"),
+        switch("Play / pause", "playpause", 252.5, imageOn="asset:switch-on"),
+        switch("Next", "next", 286.5, imageDown="asset:switch-on"),
         arm("Arm's shadow", "arm-shadow", 2.5, 4, pad=4),
         arm("Arm", "arm"),
         text("Title", 14, 224, 286, 21, "{title}", font=FRANKLIN, size=16, weight="600", color=INK),
         text("Artist", 14, 242.5, 200, 17, "{artist}", font=FRANKLIN, size=12.5, weight="500", color=DIM, overflow="elide"),
         text("Times", 214, 242.5, 86, 17, "{position} / {duration}", font=FRANKLIN, size=12.5, weight="500", color=DIM, align="right", tabular=True),
-        progress("Seek line", 14, 214.5, 286, 12, style="line", color="#fff1efe9", color2="#fff1efe9", track="#59f1efe9", thickness=4.5, knobColor="#fff1efe9", knobSize=0.8, show="hover"),
+        progress("Seek line", 14, 217, 286, 7, style="line", color="#fff1efe9", color2="#fff1efe9", track="#59f1efe9", thickness=4.5, knobColor="#fff1efe9", knobSize=0.7, show="hover"),
     ], window=WHOLE, sample=1)
