@@ -119,9 +119,9 @@ void migrateLyrics(QJsonObject &el)
 const QStringList kBuiltinOrder = {
     QStringLiteral("card"), QStringLiteral("bar"), QStringLiteral("cover"), QStringLiteral("controls"),
     QStringLiteral("cassette"), QStringLiteral("tuner"), QStringLiteral("vu"), QStringLiteral("deck"),
-    QStringLiteral("turntable"), QStringLiteral("sleeve"), QStringLiteral("chat-noir"), QStringLiteral("museum"),
-    QStringLiteral("review"), QStringLiteral("dusk"), QStringLiteral("ocean"), QStringLiteral("teletext"),
-    QStringLiteral("window"),
+    QStringLiteral("turntable"), QStringLiteral("sleeve"), QStringLiteral("chat-noir"), QStringLiteral("window-cat"),
+    QStringLiteral("museum"), QStringLiteral("review"), QStringLiteral("dusk"), QStringLiteral("ocean"),
+    QStringLiteral("teletext"), QStringLiteral("window"),
 };
 
 // The built-in players of 1.4 and before, and what comes closest today: whoever used or starred
@@ -169,6 +169,8 @@ const QHash<QString, QString> kSuccessors = {
     QT_TRANSLATE_NOOP("Templates", "The album stands in a wooden stand, with the record half out of its sleeve and turning while music plays."),
     QT_TRANSLATE_NOOP("Templates", "Chat Noir"),
     QT_TRANSLATE_NOOP("Templates", "The line under the cat gets longer as the song plays."),
+    QT_TRANSLATE_NOOP("Templates", "Cat at the window"),
+    QT_TRANSLATE_NOOP("Templates", "A woodblock print by Hiroshige; the geese cross its sky as the song plays."),
     QT_TRANSLATE_NOOP("Templates", "Museum"),
     QT_TRANSLATE_NOOP("Templates", "The album cover in a carved frame, with the song on the wall label."),
     QT_TRANSLATE_NOOP("Templates", "The Review"),
@@ -219,6 +221,7 @@ const QHash<QString, QString> kSuccessors = {
     QT_TRANSLATE_NOOP("Layers", "Forward ten seconds"),
     QT_TRANSLATE_NOOP("Layers", "Frame"),
     QT_TRANSLATE_NOOP("Layers", "Front"),
+    QT_TRANSLATE_NOOP("Layers", "Geese"),
     QT_TRANSLATE_NOOP("Layers", "Headline"),
     QT_TRANSLATE_NOOP("Layers", "Headline over the article"),
     QT_TRANSLATE_NOOP("Layers", "Horizon"),
@@ -282,6 +285,7 @@ const QHash<QString, QString> kSuccessors = {
     QT_TRANSLATE_NOOP("Layers", "Poster"),
     QT_TRANSLATE_NOOP("Layers", "Previous"),
     QT_TRANSLATE_NOOP("Layers", "Previous key"),
+    QT_TRANSLATE_NOOP("Layers", "Print"),
     QT_TRANSLATE_NOOP("Layers", "Progress"),
     QT_TRANSLATE_NOOP("Layers", "Repeat"),
     QT_TRANSLATE_NOOP("Layers", "Ridge"),
@@ -326,6 +330,7 @@ const QHash<QString, QString> kSuccessors = {
     QT_TRANSLATE_NOOP("Layers", "Times, mouse over"),
     QT_TRANSLATE_NOOP("Layers", "Title"),
     QT_TRANSLATE_NOOP("Layers", "Title initials"),
+    QT_TRANSLATE_NOOP("Layers", "Title on one line"),
     QT_TRANSLATE_NOOP("Layers", "Title, mouse over"),
     QT_TRANSLATE_NOOP("Layers", "Trackbar"),
     QT_TRANSLATE_NOOP("Layers", "Tuned lamp"),
@@ -337,6 +342,7 @@ const QHash<QString, QString> kSuccessors = {
     QT_TRANSLATE_NOOP("Layers", "Volume, color"),
     QT_TRANSLATE_NOOP("Layers", "Wear"),
     QT_TRANSLATE_NOOP("Layers", "Window"),
+    QT_TRANSLATE_NOOP("Layers", "Window bars"),
     QT_TRANSLATE_NOOP("Layers", "With"),
     QT_TRANSLATE_NOOP("Layers", "Worn ink"),
 };
