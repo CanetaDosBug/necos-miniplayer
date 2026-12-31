@@ -158,6 +158,40 @@ bool BeatDetector::feed(float e, double *strength)
     return true;
 }
 
+double VuNeedle::step(double target, double seconds)
+{
+    // A damped spring, in steps small enough to be exact.
+    constexpr double kPull = 13.5, kDamping = 0.81;
+    seconds = std::min(seconds, 0.25);
+    const int steps = std::max(1, int(std::ceil(seconds / 0.002)));
+    const double dt = seconds / steps;
+    for (int i = 0; i < steps; ++i) {
+        m_speed += (kPull * kPull * (target - m_place) - 2 * kDamping * kPull * m_speed) * dt;
+        m_place += m_speed * dt;
+        if (m_place < 0 || m_place > 1) { // the pins at both ends
+            m_place = std::clamp(m_place, 0.0, 1.0);
+            m_speed = 0;
+        }
+    }
+    return m_place;
+}
+
+void VuScale::follow(double loudest, double seconds)
+{
+    constexpr double kSilence = 0.0005; // (-66 dB: between songs the scale stays where it was)
+    if (loudest < kSilence)
+        return;
+    if (m_zero <= 0)
+        m_zero = loudest * 1.4; // the first sound: near its place right away
+    m_zero += (loudest - m_zero) * (1 - std::exp(-seconds / (loudest > m_zero ? 0.4 : 20.0)));
+}
+
+double VuScale::place(double loudness) const
+{
+    constexpr double kFaintest = 0.004; // (-48 dB: quieter than that is noise, not music)
+    return std::min(1.0, 0.7071 * loudness / std::max(m_zero, kFaintest));
+}
+
 // ---------------------------------------------------------------------------------------------
 // Captura
 
@@ -316,6 +350,11 @@ void AudioAnalyzer::decayStep()
     decay(m_treble);
     decay(m_level);
     decay(m_beat);
+    for (VuNeedle *n : {&m_needle, &m_needleLeft, &m_needleRight}) {
+        if (n->step(0, m_decayTimer.interval() / 1000.0) < 0.002)
+            *n = VuNeedle();
+        resting = resting && n->place() == 0;
+    }
     if (resting) {
         std::fill(m_wave.begin(), m_wave.end(), 0.f);
         m_decayTimer.stop();
@@ -385,13 +424,17 @@ void AudioAnalyzer::captureLoop(std::shared_ptr<Capture> run, int fps, int retry
             if (!capture->read(chunk, hop, run->stop) || run->stop)
                 break;
             bool allZero = true;
+            float sum = 0.f;
             for (float s : chunk) {
                 ring[head] = s;
                 head = (head + 1) % ring.size();
                 allZero = allZero && s == 0.f;
+                sum += s * s;
             }
             silentReads = allZero ? silentReads + 1 : 0;
             AudioDsp::Frame f = AudioDsp::analyze(ring, head, run->sensitivity, rate);
+            if (!capture->sides(&f.left, &f.right))
+                f.left = f.right = std::sqrt(sum / float(std::max<size_t>(1, chunk.size())));
             post([f = std::move(f)](AudioAnalyzer *a) mutable { a->publish(std::move(f)); });
             if (silentReads > reconnectAfter)
                 break;
@@ -458,6 +501,12 @@ void AudioAnalyzer::publish(AudioDsp::Frame f)
     ease(m_treble, f.treble);
     ease(m_level, f.level);
 
+    const double dt = 1.0 / m_fps;
+    m_vuScale.follow(std::max(f.left, f.right), dt);
+    m_needleLeft.step(m_vuScale.place(f.left), dt);
+    m_needleRight.step(m_vuScale.place(f.right), dt);
+    m_needle.step(m_vuScale.place(std::sqrt((f.left * f.left + f.right * f.right) / 2)), dt);
+
     m_beat *= std::pow(0.86, 60.0 / m_fps);
     double strength = 0;
     if (m_beats.feed(f.bassEnergy, &strength)) {
@@ -495,6 +544,9 @@ void AudioAnalyzer::simulateStep()
     r.treble = float(0.25 + 0.4 * hat);
     r.level = float(0.55 + 0.3 * kick);
     r.bassEnergy = float(0.002 + 0.05 * kick * kick);
+    // The two sides of a record are never quite the same.
+    r.left = float(0.1 * (0.55 + 0.45 * kick) * (1 + 0.16 * std::sin(m_simT * 1.7)));
+    r.right = float(0.1 * (0.5 + 0.4 * kick + 0.15 * hat) * (1 + 0.16 * std::sin(m_simT * 1.3 + 1.1)));
     publish(std::move(r));
 }
 

@@ -24,7 +24,7 @@ PLAYER = player(
         hub("Left hub", LEFT_HUB, 20),
         hub("Right hub", RIGHT_HUB, -35),
         picture("Shell", 0, 0, W, H, "shell", fit="stretch"),
-        text("Title", 60, 53, 266, 24, "{title}", size=19, weight="700", italic=True, color=INK, align="center", overflow="shrink"),
+        text("Title", 66, 50, 254, 23, "{title}", font="Libre Franklin", size=16, weight="800", italic=True, color=INK, align="center"),
         text("Artist", 100, 157, 186, 18, "{artist}", size=13, weight="500", color=INK, align="center", overflow="elide"),
         text("Position", 18, 14, 46, 18, "{position}", size=13, weight="600", color=INK, tabular=True),
         text("Length", 322, 14, 46, 18, "{duration}", size=13, weight="600", color=INK, align="right", tabular=True),

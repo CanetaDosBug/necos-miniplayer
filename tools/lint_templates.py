@@ -94,7 +94,9 @@ def picture_size(uri):
 
 
 def never_together(a, b):
-    """Two layers that are not on screen at the same time."""
+    """Two layers that are not on screen at the same time, or one seek bar drawn as two (line and handle)."""
+    if a["type"] == b["type"] == "progress" and a["x"] == b["x"] and a["w"] == b["w"]:
+        return True
     pair = {a.get("show", "always"), b.get("show", "always")}
     return pair in ({"hover", "nothover"}, {"playing", "paused"})
 
@@ -126,9 +128,10 @@ def lint(path):
             out.append(f"picture '{name}' is missing")
             continue
         size = picture_size(assets[name])
-        shown = max((max(e["w"], e["h"]) for e in by if e["type"] in ("sticker", "cover", "button")), default=0)
+        boxes = [e for e in by if e["type"] in ("sticker", "cover", "button")]
+        shown = max((max(e["w"], e["h"]) for e in boxes), default=0)
         tiles = any((e.get("props") or {}).get("fit") == "tile" for e in by)
-        if size and shown and not tiles and max(size) > shown * 3.2 and max(size) > 300:
+        if size and shown and not tiles and max(size) > shown * 3.2 and size[0] * size[1] > 90000:
             out.append(f"picture '{name}' is {size[0]}×{size[1]} but shown at {shown:g} (2× is enough)")
     if "http://" in json.dumps(els) or "https://" in json.dumps(els):
         out.append("loads something from the internet")

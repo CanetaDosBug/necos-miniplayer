@@ -669,7 +669,7 @@ QString extensionForMime(const QString &mime)
     return ext.isEmpty() ? QStringLiteral("bin") : ext;
 }
 
-// Safe range of every number inside an element's props (per type), fx, react and anim. They
+// Safe range of every number inside an element's props (per type), fx, react, anim and follow. They
 // cover the editor's limits in qml/engine/Schema.js (tst_qml checks that each editor field has
 // one here that is at least as wide) and are looser where it costs nothing or a template needs it
 // (pill frames use radius 9999, the midnight stars drift at speed 4). Where a number decides how
@@ -690,7 +690,9 @@ const QHash<QString, Ranges> &numberRanges()
             {QStringLiteral("bevelSize"), {0, 400}}, {QStringLiteral("innerGlow"), {0, 1}}}},
         {QStringLiteral("cover"), {
             {QStringLiteral("radius"), {0, 10000}}, {QStringLiteral("transitionTime"), {0, 10000}}, {QStringLiteral("gloss"), {0, 1}},
-            {QStringLiteral("spinSeconds"), {0.2, 600}}, {QStringLiteral("holeSize"), {0, 1}}, {QStringLiteral("borderWidth"), {0, 400}}}},
+            {QStringLiteral("spinSeconds"), {0.2, 600}}, {QStringLiteral("holeSize"), {0, 1}}, {QStringLiteral("borderWidth"), {0, 400}},
+            {QStringLiteral("cell"), {1, 400}}, {QStringLiteral("angle"), {-3600, 3600}}, {QStringLiteral("contrast"), {0, 10}},
+            {QStringLiteral("levels"), {2, 64}}}},
         {QStringLiteral("text"), {
             {QStringLiteral("size"), {1, 400}}, {QStringLiteral("spacing"), {-50, 200}}, {QStringLiteral("lineHeight"), {0.3, 5}},
             {QStringLiteral("transitionTime"), {0, 10000}}}},
@@ -707,7 +709,10 @@ const QHash<QString, Ranges> &numberRanges()
         {QStringLiteral("sticker"), {
             {QStringLiteral("slice"), {0, 4000}}, {QStringLiteral("gifSpeed"), {0.01, 20}}, {QStringLiteral("speed"), {0.05, 20}},
             {QStringLiteral("chromaTolerance"), {0, 1}}, {QStringLiteral("hue"), {-360, 360}}, {QStringLiteral("saturation"), {0, 4}},
-            {QStringLiteral("brightness"), {-1, 1}}}},
+            {QStringLiteral("brightness"), {-1, 1}},
+            {QStringLiteral("tileHeight"), {0, 4000}}, {QStringLiteral("scrollX"), {-4000, 4000}}, {QStringLiteral("scrollY"), {-4000, 4000}},
+            {QStringLiteral("cell"), {1, 400}}, {QStringLiteral("angle"), {-3600, 3600}}, {QStringLiteral("contrast"), {0, 10}},
+            {QStringLiteral("levels"), {2, 64}}}},
         {QStringLiteral("particles"), {
             {QStringLiteral("rate"), {0, 120}}, {QStringLiteral("size"), {1, 200}}, {QStringLiteral("speed"), {1, 1000}},
             {QStringLiteral("burstCount"), {0, 60}}}},
@@ -733,6 +738,11 @@ const QHash<QString, Ranges> &numberRanges()
             {QStringLiteral("scale"), {0, 2}}, {QStringLiteral("bounce"), {-400, 400}}, {QStringLiteral("rotate"), {-720, 720}},
             {QStringLiteral("opacity"), {0, 1}}, {QStringLiteral("glow"), {0, 1}}}},
         {QStringLiteral("anim"), {{QStringLiteral("speed"), {0.05, 10}}, {QStringLiteral("amount"), {0, 10}}}},
+        // (a needle may turn around a point outside its own picture)
+        {QStringLiteral("follow"), {
+            {QStringLiteral("x"), {-4000, 4000}}, {QStringLiteral("y"), {-4000, 4000}}, {QStringLiteral("turn"), {-36000, 36000}},
+            {QStringLiteral("size"), {0, 20}}, {QStringLiteral("opacity"), {-1, 1}}, {QStringLiteral("from"), {0, 1}},
+            {QStringLiteral("to"), {0, 1}}, {QStringLiteral("originX"), {-20, 20}}, {QStringLiteral("originY"), {-20, 20}}}},
     };
     return ranges;
 }
@@ -740,7 +750,7 @@ const QHash<QString, Ranges> &numberRanges()
 // Numbers the table doesn't know (a newer app's fields) still can't be absurd.
 constexpr double kAnyNumberLimit = 10000;
 
-// Clamps the numbers of one props/fx/react/anim object. A known numeric field that holds anything
+// Clamps the numbers of one props/fx/react/anim/follow object. A known numeric field that holds anything
 // but a number is dropped (the element uses its default): QML would happily do math with "1e7".
 QJsonObject clampNumbers(QJsonObject obj, const QString &group)
 {
@@ -1303,6 +1313,11 @@ QString SkinManager::validate(QJsonObject &skin)
         el[QStringLiteral("props")] = clampNumbers(el.value(QStringLiteral("props")).toObject(), el.value(QStringLiteral("type")).toString());
         for (const auto &k : {QStringLiteral("fx"), QStringLiteral("react"), QStringLiteral("anim")})
             el[k] = clampNumbers(el.value(k).toObject(), k);
+        // (only in the players that use it: the others stay as they were written)
+        if (el.value(QStringLiteral("follow")).isObject())
+            el[QStringLiteral("follow")] = clampNumbers(el.value(QStringLiteral("follow")).toObject(), QStringLiteral("follow"));
+        else
+            el.remove(QStringLiteral("follow"));
         // Per-corner radii: exactly four finite numbers, or nothing.
         QJsonObject props = el.value(QStringLiteral("props")).toObject();
         if (props.contains(QStringLiteral("corners"))) {

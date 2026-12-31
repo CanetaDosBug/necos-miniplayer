@@ -7,6 +7,7 @@
 #include <mmreg.h>
 
 #include <chrono>
+#include <cmath>
 #include <thread>
 
 namespace {
@@ -73,6 +74,11 @@ public:
         // Loopback delivers nothing while the system is silent: pad with zeros in real time.
         auto started = std::chrono::steady_clock::now();
         const auto budget = std::chrono::microseconds(qint64(frames) * 1000000 / qMax(1, m_rate));
+        float left = 0.f, right = 0.f;
+        auto finish = [&] {
+            m_left = std::sqrt(left / float(qMax(1, frames)));
+            m_right = std::sqrt(right / float(qMax(1, frames)));
+        };
         while (int(out.size()) < frames && !stop) {
             UINT32 packet = 0;
             if (FAILED(m_capture->GetNextPacketSize(&packet)))
@@ -80,6 +86,7 @@ public:
             if (packet == 0) {
                 if (std::chrono::steady_clock::now() - started >= budget) {
                     out.resize(size_t(frames), 0.f);
+                    finish();
                     return true;
                 }
                 std::this_thread::sleep_for(std::chrono::milliseconds(3));
@@ -97,6 +104,11 @@ public:
                     for (int c = 0; c < m_channels; ++c)
                         mono += sample(data, i * m_channels + c);
                     mono /= float(m_channels);
+                    if (int(out.size()) < frames) { // (the two front speakers come first)
+                        const float l = sample(data, i * m_channels), r = sample(data, i * m_channels + (m_channels > 1 ? 1 : 0));
+                        left += l * l;
+                        right += r * r;
+                    }
                 }
                 out.push_back(mono);
             }
@@ -105,6 +117,14 @@ public:
         }
         if (int(out.size()) > frames)
             out.resize(size_t(frames)); // the analyzer keeps a ring buffer; dropping a few samples is fine
+        finish();
+        return true;
+    }
+
+    bool sides(float *left, float *right) const override
+    {
+        *left = m_left;
+        *right = m_right;
         return true;
     }
 
@@ -153,6 +173,7 @@ private:
     int m_bits = 32;
     int m_channels = 2;
     int m_rate = 48000;
+    float m_left = 0.f, m_right = 0.f;
 };
 } // namespace
 

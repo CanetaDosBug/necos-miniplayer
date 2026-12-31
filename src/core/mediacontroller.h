@@ -191,6 +191,9 @@ public:
     };
     static Palette defaultPalette();
     static Palette paletteFromImage(const QImage &image);
+    // The colors a cover gives a player (main, second, dark, light, text), for the sample songs:
+    // a file or a picture of the app's. No picture = the colors of a song without a cover.
+    Q_INVOKABLE static QVariantMap colorsOf(const QUrl &picture);
 
 signals:
     void playersChanged();

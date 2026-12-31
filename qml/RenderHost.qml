@@ -11,6 +11,23 @@ Window {
     // `--size WxH`: shows the player resized to that size (0 = its designed size)
     property real viewWidth: 0
     property real viewHeight: 0
+    // The moment to photograph: what the sample song says instead (title, artist, album, art),
+    // how far along it is (0..1), the volume (-1 = as it is), paused, the mouse over the player.
+    property var song: ({})
+    property real at: -1
+    property real volume: -1
+    property bool paused: false
+    property bool hover: false
+    Component.onCompleted: {
+        const now = renderer.now;
+        now.demoSays = song;
+        now.demoVolume = volume;
+        now.demoPlaying = !paused;
+        if (at >= 0) {
+            now.demoHeld = true;
+            now.demoPos = at * now.length;
+        }
+    }
     color: background
     width: Math.ceil(renderer.width * usedScale)
     height: Math.ceil(renderer.height * usedScale)
@@ -26,6 +43,8 @@ Window {
             skin: host.skinJson ? JSON.parse(host.skinJson) : null
             demo: true
             forceDemo: true
+            running: !host.paused
+            hovered: host.hover
             pixelScale: host.usedScale
             viewWidth: host.viewWidth > 0 ? Math.min(4000, host.viewWidth) : designWidth
             viewHeight: host.viewHeight > 0 ? Math.min(4000, host.viewHeight) : designHeight

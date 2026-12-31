@@ -18,7 +18,7 @@ import sys
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-ORDER = ["cassette"]
+ORDER = ["cassette", "tuner", "vu", "dusk", "ocean", "teletext", "window"]
 
 
 def load(name):
