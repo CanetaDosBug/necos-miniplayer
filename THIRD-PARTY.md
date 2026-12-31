@@ -44,9 +44,10 @@ CC0 or in the public domain; they were cropped, recoloured or taken apart for th
 | [Still Life with Flowers](https://www.artic.edu/artworks/110982) | Odilon Redon, 1905 | CC0 1.0 | cover of the sample song Maple Leaf Rag |
 | [Flowers of a Hundred Worlds (Momoyogusa): Dancing (Odori)](https://clevelandart.org/art/1989.85.4) | Kamisaka Sekka, 1909 | CC0 1.0 | cover of the sample song Odeon |
 | [Flowers of a Hundred Worlds (Momoyogusa): Flower-draped Carts](https://clevelandart.org/art/1989.85.2) | Kamisaka Sekka, 1909 | CC0 1.0 | cover of the sample song Corta-Jaca |
+| [Grand Piano](https://www.metmuseum.org/art/collection/search/503056) | John Broadwood & Sons, 1827 | CC0 | The Review |
 | [Tournée du Chat noir avec Rodolphe Salis](https://commons.wikimedia.org/wiki/File:Tourn%C3%A9e_du_Chat_noir_avec_Rodolphe_Salis,_RP-P-1969-78.jpg) | Théophile-Alexandre Steinlen, 1896 | CC0 | Chat Noir |
 | [Fujiwara no Yasumasa Playing His Flute in the Moonlight](https://www.artic.edu/artworks/102619) | Tsukioka Yoshitoshi, about 1883 | CC0 1.0 | cover of the sample song Clair de lune |
-| [Paper002](https://ambientcg.com/view?id=Paper002) | ambientCG | CC0 | Museum |
+| [Paper002](https://ambientcg.com/view?id=Paper002) | ambientCG | CC0 | Museum; The Review |
 | [Paper002 (grey board)](https://ambientcg.com/view?id=Paper002) | ambientCG | CC0 1.0 | Record sleeve |
 | [Paper006 (brown kraft)](https://ambientcg.com/view?id=Paper006) | ambientCG | CC0 1.0 | Record sleeve |
 | [AGFA HR-S-90 Compact Cassette (1989)](https://commons.wikimedia.org/wiki/File:AGFA_HR-S-90_Compact_Cassette_(1989).svg) | Retired electrician, 2023 | CC0 1.0 | Cassette |

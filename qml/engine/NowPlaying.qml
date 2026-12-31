@@ -44,7 +44,7 @@ QtObject {
     readonly property bool canShuffle: useDemo || Media.canShuffle
     readonly property bool canLoop: useDemo || Media.canLoop
     readonly property bool needsExtension: !useDemo && Media.needsExtension
-    readonly property string playerName: useDemo ? qsTr("Sample") : Media.playerName
+    readonly property string playerName: useDemo ? qsTr("Music") : Media.playerName
     readonly property real volume: useDemo && demoVolume >= 0 ? demoVolume : Media.systemVolume
     readonly property bool muted: useDemo && demoVolume >= 0 ? false : Media.systemMuted
     // Just the music app (falls back to the system volume when its stream can't be found).
