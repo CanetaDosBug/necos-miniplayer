@@ -134,6 +134,26 @@ const QStringList kBuiltinOrder = {
     QStringLiteral("square-widget"), QStringLiteral("frosted-glass"), QStringLiteral("tiny-pill"), QStringLiteral("bare-text"),
 };
 
+// The built-in players of 1.4 and before, and what comes closest today: whoever used or starred
+// one finds the new one in its place.
+const QHash<QString, QString> kSuccessors = {
+    {"aero-bubble", "tuner"}, {"album-card", "sleeve"}, {"aurora", "dusk"}, {"bare-text", "bar"},
+    {"bass-orb", "vu"}, {"blueprint", "turntable"}, {"bubblegum", "cover"}, {"bus-sign", "teletext"},
+    {"calculator", "lcd"}, {"chrome-y2k", "tuner"}, {"classic-98", "window"}, {"clean-card", "review"},
+    {"cyber-glitch", "teletext"}, {"daylight", "bar"}, {"departures", "clock"}, {"edge-ticker", "spine"},
+    {"fluffy-cloud", "window-cat"}, {"folio", "review"}, {"frosted-glass", "bar"}, {"glossy-blue", "tuner"},
+    {"glossy-green", "card"}, {"herbarium", "museum"}, {"jelly", "card"}, {"karaoke-tv", "subtitle"},
+    {"kitty-window", "window-cat"}, {"lava-lamp", "ocean"}, {"living-cover", "card"}, {"lofi-cafe", "dusk"},
+    {"luna", "window"}, {"lyric-notebook", "lyric-sheet"}, {"lyrics-card", "lyric-sheet"}, {"matcha", "museum"},
+    {"matinee", "chat-noir"}, {"midnight", "dusk"}, {"neco-says", "chat-noir"}, {"neon-alley", "dusk"},
+    {"neon-hud", "vu"}, {"night-drive", "dusk"}, {"night-shift", "bar"}, {"pixel-retro", "dusk"},
+    {"pocket-mp3", "lcd"}, {"polaroid", "cover"}, {"prism", "card"}, {"pulse", "vu"},
+    {"retro-radio", "tuner"}, {"rgb-gamer", "controls"}, {"sakura", "window-cat"}, {"school-binder", "lyric-sheet"},
+    {"sky-gadget", "ocean"}, {"square-widget", "cover"}, {"strawberry-milk", "cover"}, {"subtitle-strip", "subtitle"},
+    {"swiss", "poster"}, {"synthwave", "ocean"}, {"terminal", "lcd"}, {"tiny-pill", "bar"},
+    {"vinyl-deck", "turntable"}, {"webcore", "window"},
+};
+
 // Names and descriptions of the built-in templates, marked for translation (lupdate reads these;
 // listSkins() translates them at run time through the "Templates" context).
 [[maybe_unused]] const char *const kTemplateStrings[] = {
@@ -824,9 +844,12 @@ SkinManager::SkinManager(QObject *parent)
     m_cacheDir = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/necos-miniplayer/assets");
     QDir().mkpath(m_dir);
     QDir().mkpath(m_cacheDir);
-    m_active = QSettings().value(QStringLiteral("skin/active"), kDefaultSkin).toString();
+    m_active = current(QSettings().value(QStringLiteral("skin/active"), kDefaultSkin).toString());
     // Only what you star (or make): nothing is starred for you.
-    m_favorites = QSettings().value(QStringLiteral("skin/favorites")).toStringList();
+    for (const auto &id : QSettings().value(QStringLiteral("skin/favorites")).toStringList()) {
+        if (const QString now = current(id); !m_favorites.contains(now))
+            m_favorites << now;
+    }
     if (!exists(m_active))
         m_active = kDefaultSkin;
 
@@ -879,6 +902,14 @@ void SkinManager::setActiveSkinId(const QString &id)
 
 bool SkinManager::isBuiltin(const QString &id) const { return id.startsWith(kBuiltinPrefix); }
 
+QString SkinManager::current(const QString &id)
+{
+    if (!id.startsWith(kBuiltinPrefix) || QFile::exists(QStringLiteral(":/skins/%1.neco").arg(id.mid(kBuiltinPrefix.size()))))
+        return id;
+    const QString now = kSuccessors.value(id.mid(kBuiltinPrefix.size()));
+    return now.isEmpty() ? id : kBuiltinPrefix + now;
+}
+
 bool SkinManager::exists(const QString &id) const
 {
     const QString p = pathFor(id);
@@ -893,8 +924,8 @@ bool SkinManager::exists(const QString &id) const
 
 QStringList SkinManager::suggestedPlayers()
 {
-    return {QStringLiteral("builtin:fluffy-cloud"), QStringLiteral("builtin:neon-hud"), QStringLiteral("builtin:living-cover"),
-            QStringLiteral("builtin:frosted-glass"), QStringLiteral("builtin:synthwave"), QStringLiteral("builtin:lofi-cafe")};
+    return {QStringLiteral("builtin:card"), QStringLiteral("builtin:bar"), QStringLiteral("builtin:cassette"),
+            QStringLiteral("builtin:vu"), QStringLiteral("builtin:window-cat"), QStringLiteral("builtin:dusk")};
 }
 
 bool SkinManager::hasFile(const QString &id) const

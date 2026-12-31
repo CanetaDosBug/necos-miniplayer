@@ -13,7 +13,7 @@ def key(name, x, action, src=None, y=163, **p):
 
 
 PLAYER = player(
-    "window", "Window", "A desktop window with push buttons and a trackbar for seeking.", ["pixel"], W, H, [
+    "window", "Window", "A desktop window with push buttons and a trackbar for seeking.", ["screens"], W, H, [
         picture("Window", 0, 0, W, H, "window", fit="stretch", pixelated=True),
         text("Caption", 8, 3, 280, 18, "{title}", font=MONO, size=11, weight="700", color="#ffffffff", overflow="elide", transition="none"),
         key("Minimise", 288, "collapse", y=0),

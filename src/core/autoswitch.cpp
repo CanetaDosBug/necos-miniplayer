@@ -37,7 +37,15 @@ AutoSwitch::AutoSwitch(QObject *parent)
     if (!m_night.contains(QStringLiteral("from")))
         m_night = {{QStringLiteral("on"), false}, {QStringLiteral("from"), QStringLiteral("22:00")},
                    {QStringLiteral("to"), QStringLiteral("07:00")}, {QStringLiteral("skin"), QString()}};
-    m_manual = s.value(QStringLiteral("autoswitch/manual")).toString();
+    m_manual = SkinManager::current(s.value(QStringLiteral("autoswitch/manual")).toString());
+    // Rules made for a built-in player that is gone go on with the one in its place.
+    const QString skinKey = QStringLiteral("skin");
+    for (auto &rule : m_rules) {
+        auto r = rule.toMap();
+        r[skinKey] = SkinManager::current(r.value(skinKey).toString());
+        rule = r;
+    }
+    m_night[skinKey] = SkinManager::current(m_night.value(skinKey).toString());
 
     auto now = [this] {
         if (auto *media = MediaController::instance())

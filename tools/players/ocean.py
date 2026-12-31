@@ -23,7 +23,7 @@ def strip(name, y, h, speed):
 
 
 PLAYER = player(
-    "ocean", "Ocean", "Drag along the horizon to move from daylight through sunset to night.", ["pixel"], W, H, [
+    "ocean", "Ocean", "Drag along the horizon to move from daylight through sunset to night.", ["screens"], W, H, [
         strip("sky", 0, 164, -0.5),
         strip("clouds", 72, 92, -2),
         strip("water", 164, 52, 3),

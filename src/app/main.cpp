@@ -83,6 +83,12 @@ void loadBundledFonts()
     QDirIterator it(QStringLiteral(":/fonts"), {QStringLiteral("*.ttf"), QStringLiteral("*.otf")}, QDir::Files);
     while (it.hasNext())
         QFontDatabase::addApplicationFont(it.next());
+    // Typefaces of 1.4 and before that left: players made with them get the closest one.
+    const std::pair<const char *, const char *> gone[] = {
+        {"Fantasque Sans Mono", "Adwaita Mono"}, {"Noto Serif", "Libre Caslon Text"}, {"Fredoka", "Manrope"}, {"Quicksand", "Manrope"},
+        {"Pacifico", "Comic Neue"}, {"Orbitron", "Libre Franklin"}, {"Press Start 2P", "Departure Mono"}};
+    for (const auto &[old, now] : gone)
+        QFont::insertSubstitution(QString::fromLatin1(old), QString::fromLatin1(now));
 }
 
 // A Wayland window can only stay above the others through the layer-shell protocol. Where it is

@@ -17,7 +17,7 @@ def key(name, x, src, action):
 
 
 PLAYER = player(
-    "dusk", "Dusk", "Drag the moon across the mountains to move through the song.", ["pixel"], W, H, [
+    "dusk", "Dusk", "Drag the moon across the mountains to move through the song.", ["screens"], W, H, [
         drift("Sky", "sky", 0, H, 0.25),
         picture("Moon", 8, 14, 90, 90, "moon", fit="stretch", pixelated=True, follow={"source": "position", "x": W - 106}),
         drift("Clouds", "clouds", 0, 60, 1.5),

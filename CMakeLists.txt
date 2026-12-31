@@ -197,7 +197,7 @@ qt_add_resources(necos_core "necos_docs"
     FILES LICENSE THIRD-PARTY.md
 )
 # Bundled OFL fonts, so every template looks the same on every computer.
-file(GLOB BUNDLED_FONTS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS fonts/*.ttf)
+file(GLOB BUNDLED_FONTS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS fonts/*.ttf fonts/*.otf)
 qt_add_resources(necos_core "necos_fonts"
     PREFIX /
     FILES ${BUNDLED_FONTS}
