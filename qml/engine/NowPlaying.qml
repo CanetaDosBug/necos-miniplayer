@@ -54,6 +54,8 @@ QtObject {
     // While someone drags a progress bar: how far along the song their hand is (0..1; -1 = nobody
     // does). And whether they are moving the volume. What follows them goes with the hand.
     property real scrub: -1
+    // The time to print: under your hand while you drag the bar, the song's own otherwise.
+    readonly property real shownPosition: scrub >= 0 ? scrub * length : position
     property bool volumeHeld: false
     property bool demoLiked: false
     readonly property bool liked: useDemo ? demoLiked : Media.liked
@@ -202,9 +204,9 @@ QtObject {
             case "title": return now.title;
             case "artist": return now.artist;
             case "album": return now.album;
-            case "position": return now.time(now.position);
+            case "position": return now.time(now.shownPosition);
             case "duration": return now.time(now.length);
-            case "remaining": return "-" + now.time(now.length - now.position);
+            case "remaining": return "-" + now.time(now.length - now.shownPosition);
             case "player": return now.playerName;
             case "status": return now.playing ? qsTr("Playing") : qsTr("Paused");
             case "time": return now.clock.toLocaleTimeString(now.locale, Locale.ShortFormat);
