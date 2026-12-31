@@ -49,8 +49,8 @@ CC0 or in the public domain; they were cropped, recoloured or taken apart for th
 | [Tournée du Chat noir avec Rodolphe Salis](https://commons.wikimedia.org/wiki/File:Tourn%C3%A9e_du_Chat_noir_avec_Rodolphe_Salis,_RP-P-1969-78.jpg) | Théophile-Alexandre Steinlen, 1896 | CC0 | Chat Noir |
 | [Fujiwara no Yasumasa Playing His Flute in the Moonlight](https://www.artic.edu/artworks/102619) | Tsukioka Yoshitoshi, about 1883 | CC0 1.0 | cover of the sample song Clair de lune |
 | [Paper002](https://ambientcg.com/view?id=Paper002) | ambientCG | CC0 | Cat at the window; Museum; The Review |
-| [Paper002 (grey board)](https://ambientcg.com/view?id=Paper002) | ambientCG | CC0 1.0 | Record sleeve |
-| [Paper006 (brown kraft)](https://ambientcg.com/view?id=Paper006) | ambientCG | CC0 1.0 | Record sleeve |
+| [Paper002 (grey board)](https://ambientcg.com/view?id=Paper002) | ambientCG, 2018 | CC0 1.0 | Spine; Record sleeve |
+| [Paper006 (brown kraft)](https://ambientcg.com/view?id=Paper006) | ambientCG, 2023 | CC0 1.0 | Spine; Record sleeve |
 | [AGFA HR-S-90 Compact Cassette (1989)](https://commons.wikimedia.org/wiki/File:AGFA_HR-S-90_Compact_Cassette_(1989).svg) | Retired electrician, 2023 | CC0 1.0 | Cassette |
 | [Epos 001 drawing](https://commons.wikimedia.org/wiki/File:Epos_001_drawing.svg) | Retired electrician, 2023 | CC0 1.0 | Turntable |
 | [Nakamichi 630 (matte black) drawing](https://commons.wikimedia.org/wiki/File:Nakamichi_630_(matte_black)_drawing.svg) | Retired electrician, 2023 | CC0 1.0 | FM tuner; VU meters |

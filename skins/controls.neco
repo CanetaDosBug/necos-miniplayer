@@ -81,8 +81,8 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "color": "auto:main/55",
-    "color2": "auto:main/55",
+    "color": "auto:main/50",
+    "color2": "auto:main/50",
     "interactive": false,
     "source": "position",
     "thickness": 30,
@@ -140,8 +140,8 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "color": "auto:main/55",
-    "color2": "auto:main/55",
+    "color": "auto:main/50",
+    "color2": "auto:main/50",
     "interactive": false,
     "source": "appVolume",
     "thickness": 44,

@@ -213,7 +213,7 @@
     "font": "Libre Franklin",
     "size": 13,
     "weight": 400,
-    "color": "auto:light/92",
+    "color": "auto:light/96",
     "overflow": "elide",
     "text": "{artist}"
    },
@@ -268,7 +268,7 @@
     "font": "Libre Franklin",
     "size": 13,
     "weight": 400,
-    "color": "auto:light/92",
+    "color": "auto:light/96",
     "tabular": true,
     "text": "{position} / {duration}"
    },

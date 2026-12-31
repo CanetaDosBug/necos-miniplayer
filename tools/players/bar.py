@@ -3,7 +3,7 @@ played is a shade of the album's color, behind the title."""
 from .kit import LEFT, RIGHT, button, cover, frame, free, player, progress, text
 
 W, H = 336, 52
-INK, QUIET = "auto:light", "auto:light/92"
+INK, QUIET = "auto:light", "auto:light/96"
 WHOLE_BOX = {"h": "stretch", "v": "stretch"}
 FLAT = dict(shape="rect", fillType="solid", strokeType="none")
 TEXT = H + 14          # where the words start: past the cover

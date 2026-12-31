@@ -26,7 +26,7 @@ def key(name, column, action, icon=.46, **p):
 def amount(name, x, y, w, h, source, shows):
     """Two layers: the album's color, and a little ink so that it also shows with a white cover."""
     p = dict(source=source, thickness=h, ends="square", knob=False, track="#00000000", pin=TOP_STRETCH)
-    return [progress(name + ", color", x, y, w, h, color="auto:main/55", color2="auto:main/55", interactive=False, **p),
+    return [progress(name + ", color", x, y, w, h, color="auto:main/50", color2="auto:main/50", interactive=False, **p),
             progress(name, x, y, w, h, color="#171d1c1a", color2="#171d1c1a", **p)]
 
 
