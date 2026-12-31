@@ -25,7 +25,7 @@ def key(name, y, size, action, src):
 
 PLAYER = player(
     "lyric-sheet", "Lyric sheet", "A typed page of lyrics; a highlighter follows the words as they are sung.",
-    ["lyrics", "paper"], W, H, [
+    ["lyrics"], W, H, [
         picture("Page", 0, 0, W, H, "page"),
         text("Artist", X, 19, WIDE, 18, "{artist}", weight=400, color=INK, overflow="elide", transition="fade", **TYPE),
         text("Title", X, 38, WIDE, 40, "{title}", weight=400, color=INK, outline="raised", outlineColor=INK, overflow="fit",

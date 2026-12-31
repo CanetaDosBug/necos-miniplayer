@@ -20,7 +20,7 @@ def key(name, x, size, action, scale):
 
 
 PLAYER = player(
-    "museum", "Museum", "The album cover in a carved frame, with the song on the wall label.", ["art", "object"], W, H, [
+    "museum", "Museum", "The album cover in a carved frame, with the song on the wall label.", ["paper"], W, H, [
         cover("Painting", FX + 40, FY + 40, FRAME - 80, FRAME - 80, radius=0, placeholderImage="asset:canvas", transition="fade"),
         picture("Frame", FX - ROOM, FY - ROOM, FRAME + 2 * ROOM, FRAME + 2 * ROOM, "frame"),
         picture("Label", LX - ROOM, LY - ROOM, LW + 2 * ROOM, LH + 2 * ROOM, "label"),

@@ -6,8 +6,7 @@
   "author": "Neco's Miniplayer",
   "description": "A typed page of lyrics; a highlighter follows the words as they are sung.",
   "tags": [
-   "lyrics",
-   "paper"
+   "lyrics"
   ],
   "sample": 1
  },

@@ -17,7 +17,7 @@ def key(name, x, size, action, scale):
 
 PLAYER = player(
     "window-cat", "Cat at the window", "A woodblock print by Hiroshige; the geese cross its sky as the song plays.",
-    ["art", "quiet"], W, H, [
+    ["paper"], W, H, [
         picture("Print", 0, 0, W, H, "print"),
         picture("Geese", 91 - FLY / 2, 59 + RISE / 2, 47, 37, "geese", follow={"source": "position", "x": FLY, "y": -RISE}),
         picture("Window bars", 46, 53, 129, 52, "bars"),
