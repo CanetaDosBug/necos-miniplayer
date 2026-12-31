@@ -79,7 +79,7 @@ bool LikedSongs::contains(const QString &title, const QString &artist) const
 QString LikedSongs::keepArt(const QString &artUrl) const
 {
     const QUrl url(artUrl);
-    if (!url.isLocalFile())
+    if (m_readOnly || !url.isLocalFile())
         return artUrl; // https art (Spotify, YouTube…) stays reachable
     QFile f(url.toLocalFile());
     if (!f.open(QIODevice::ReadOnly) || f.size() > 8 * 1024 * 1024)
@@ -121,14 +121,12 @@ bool LikedSongs::toggle(const TrackInfo &t, const QString &appName)
     for (int i = 0; i < m_items.size(); ++i) {
         const QJsonObject o = m_items.at(i).toObject();
         if (keyOf(o.value(QStringLiteral("title")).toString(), o.value(QStringLiteral("artist")).toString()) == key) {
-            m_items.removeAt(i);
-            save();
-            dropArtIfUnused(o.value(QStringLiteral("art")).toString());
-            emit changed();
-            return false;
+            remove(i);
+            return contains(t.title, t.artist);
         }
     }
-    m_items.append(QJsonObject{
+    QJsonArray items = m_items;
+    items.append(QJsonObject{
         {QStringLiteral("title"), t.title},
         {QStringLiteral("artist"), t.artist},
         {QStringLiteral("album"), t.album},
@@ -136,9 +134,7 @@ bool LikedSongs::toggle(const TrackInfo &t, const QString &appName)
         {QStringLiteral("art"), keepArt(t.artUrl)},
         {QStringLiteral("date"), QDateTime::currentDateTime().toString(Qt::ISODate)},
     });
-    save();
-    emit changed();
-    return true;
+    return save(items);
 }
 
 void LikedSongs::remove(int index)
@@ -146,22 +142,24 @@ void LikedSongs::remove(int index)
     if (index < 0 || index >= m_items.size())
         return;
     const QString art = m_items.at(index).toObject().value(QStringLiteral("art")).toString();
-    m_items.removeAt(index);
-    save();
-    dropArtIfUnused(art);
-    emit changed();
+    QJsonArray items = m_items;
+    items.removeAt(index);
+    if (save(items))
+        dropArtIfUnused(art);
 }
 
-void LikedSongs::save() const
+bool LikedSongs::save(const QJsonArray &items)
 {
-    if (m_readOnly)
-        return;
     QDir().mkpath(QFileInfo(m_path).path());
     QSaveFile f(m_path);
-    if (f.open(QIODevice::WriteOnly)) {
-        f.write(QJsonDocument(m_items).toJson(QJsonDocument::Indented));
-        f.commit();
+    const QByteArray data = QJsonDocument(items).toJson(QJsonDocument::Indented);
+    if (m_readOnly || !f.open(QIODevice::WriteOnly) || f.write(data) != data.size() || !f.commit()) {
+        emit saveFailed(tr("Could not save your liked songs."));
+        return false;
     }
+    m_items = items;
+    emit changed();
+    return true;
 }
 
 QString LikedSongs::exportCsv(const QUrl &file) const

@@ -25,6 +25,7 @@ constexpr int kWave = 128;
 struct Frame {
     std::vector<float> bands, wave;
     float bass = 0, mid = 0, treble = 0, level = 0, bassEnergy = 0;
+    float left = 0, right = 0; // loudness of each side since the last frame (RMS)
 };
 
 void fft(std::vector<std::complex<float>> &a);
@@ -48,6 +49,33 @@ private:
     int m_sinceBeat = 1000;
 };
 
+// The needle of a VU meter. It is slow on purpose: a steady tone takes it to 99 % of its place in
+// 0.3 s, it goes a little too far (1 to 1.5 %) and comes back, and it falls just as it rose.
+class VuNeedle
+{
+public:
+    double step(double target, double seconds); // moves it, and says where it is (0..1)
+    double place() const { return m_place; }
+
+private:
+    double m_place = 0;
+    double m_speed = 0;
+};
+
+// What 0 VU is. Music comes in at any loudness, so the scale follows it: the loud parts of the
+// last half minute or so reach 0 VU, and only what is louder than them gets into the red.
+class VuScale
+{
+public:
+    // Loudness (RMS) → a place on the needle's scale, which is even in amplitude like a real one:
+    // 0.07 = -20 VU, 0.22 = -10, 0.707 = 0 VU, 1 = +3.
+    void follow(double loudest, double seconds);
+    double place(double loudness) const;
+
+private:
+    double m_zero = 0;
+};
+
 // Captures what is coming out of the speakers, runs an FFT and publishes frequency bands,
 // bass/mid/treble, level and beats. Only runs while `active` is true (the player turns it off
 // when hidden or paused). When it stops, the bars glide down to rest instead of freezing.
@@ -66,6 +94,10 @@ class AudioAnalyzer : public QObject
     Q_PROPERTY(double treble READ treble NOTIFY frame)
     Q_PROPERTY(double level READ level NOTIFY frame)
     Q_PROPERTY(double beat READ beat NOTIFY frame)
+    // VU meters: where the needle is, from rest (0) to +3 VU (1). 0 VU is at 0.707.
+    Q_PROPERTY(double vu READ vu NOTIFY frame)
+    Q_PROPERTY(double vuLeft READ vuLeft NOTIFY frame)
+    Q_PROPERTY(double vuRight READ vuRight NOTIFY frame)
     // The spectrum folded into 8 bands, deep bass first (for shapes that morph with the music).
     Q_PROPERTY(QList<qreal> energy READ energy NOTIFY frame)
 
@@ -95,6 +127,9 @@ public:
     double treble() const { return m_treble; }
     double level() const { return m_level; }
     double beat() const { return m_beat; }
+    double vu() const { return m_needle.place(); }
+    double vuLeft() const { return m_needleLeft.place(); }
+    double vuRight() const { return m_needleRight.place(); }
 
     const std::vector<float> &bands() const { return m_bands; }
     QList<qreal> energy() const;
@@ -122,7 +157,8 @@ private:
     void updateRunning();
     void startCapture();
     void stopCapture();
-    void captureLoop();
+    struct Capture;
+    static void captureLoop(std::shared_ptr<Capture> run, int fps, int retryMs, CaptureFactory factory);
     void setCaptureAvailable(bool ok);
     void publish(AudioDsp::Frame f);
     void simulateStep();
@@ -134,12 +170,11 @@ private:
     bool m_simulate = false;
     bool m_captureAvailable = true;
     bool m_canCapture = true; // the platform has a capture at all
-    std::atomic<int> m_retryMs{10000};
+    int m_retryMs = 10000;
     int m_fps = 60;
-    std::atomic<double> m_sensitivity{1.0};
+    double m_sensitivity = 1.0;
 
-    std::thread m_thread;
-    std::atomic<bool> m_stop{false};
+    std::shared_ptr<Capture> m_capture;
     QTimer m_simTimer;
     QTimer m_decayTimer;
     double m_simT = 0;
@@ -148,4 +183,6 @@ private:
     std::vector<float> m_wave = std::vector<float>(kWave, 0.f);
     double m_bass = 0, m_mid = 0, m_treble = 0, m_level = 0, m_beat = 0;
     BeatDetector m_beats;
+    VuScale m_vuScale;
+    VuNeedle m_needle, m_needleLeft, m_needleRight;
 };

@@ -1,0 +1,36 @@
+"""Keep the three palettes of each moving strip in register even during a dissolve."""
+from .kit import *
+
+W, H = 384, 216
+WHITE, CLEAR = "#ffffffff", "#00000000"
+LIGHT = [
+    ("Night", {}),
+    ("Sunset", {"source": "position", "opacity": -1, "from": 0.58, "to": 0.84}),
+    ("Day", {"source": "position", "opacity": -1, "from": 0.26, "to": 0.48}),
+]
+
+
+def key(name, x, src, action):
+    return button(name, x, 34, 36, 36, action, style="plain", image="asset:" + src,
+                  imageOn="asset:pause" if action == "playpause" else "", show="hover",
+                  pixelated=True, hover="none", iconScale=1, ripple=False)
+
+
+def strip(name, y, h, speed):
+    return [picture(time + " " + name, 0, y, W, h, time.lower() + "-" + name,
+                    fit="tile", pixelated=True, tileHeight=h, scrollX=speed, scrollWhen="music", follow=fade)
+            for time, fade in LIGHT]
+
+
+PLAYER = player(
+    "ocean", "Ocean", "Drag along the horizon to move from daylight through sunset to night.", ["pixel"], W, H, [
+        strip("sky", 0, 164, -0.5),
+        strip("clouds", 72, 92, -2),
+        strip("water", 164, 52, 3),
+        text("Title", 18, 10, W - 36, 32, "{title}", font="Departure Mono", size=22, color=WHITE, align="center", click="playpause"),
+        text("Artist", 18, 38, W - 36, 24, "{artist}", font="Departure Mono", size=11, color=WHITE, align="center", show="nothover"),
+        key("Previous", 134, "previous", "previous"),
+        key("Play / pause", 174, "play", "playpause"),
+        key("Next", 214, "next", "next"),
+        progress("Horizon", 0, 146, W, 36, color=CLEAR, color2=CLEAR, track=CLEAR, knob=False),
+    ], window=WHOLE, sample=2)

@@ -2,7 +2,8 @@ import QtQuick
 import "Layout.js" as Sizing
 
 // Wraps every element: position/size, glow/shadow, continuous animation, "react to sound",
-// when it shows up (always, only while playing, only on hover…) and what a click does.
+// "follows the song", when it shows up (always, only while playing, only on hover…) and what a
+// click does.
 // All of this works the same for EVERY element type.
 Item {
     id: host
@@ -48,13 +49,102 @@ Item {
         case "treble": return Audio.treble;
         case "level": return Audio.level;
         case "beat": return Audio.beat;
-        default: return 0;
+        default: return needle(rc.source);
         }
+    }
+    function needle(source) {
+        const at = source === "vu" ? Audio.vu : source === "vuLeft" ? Audio.vuLeft : source === "vuRight" ? Audio.vuRight : 0;
+        return preview && at < 0.01 ? restNeedle(source) : at;
+    }
+    // In a gallery card, with no sound to measure: about where music holds it.
+    function restNeedle(source) { return source === "vu" ? 0.52 : source === "vuLeft" ? 0.55 : source === "vuRight" ? 0.48 : 0; }
+
+    // ---- follows the song: its place, angle, size and opacity go with the song's time or the volume ----
+    readonly property var fo: el && el.follow ? el.follow : ({})
+    readonly property bool follows: !!fo.source && fo.source !== "none"
+    // How far along the way it is, from 0 to 1. Dragging the progress bar takes it along.
+    readonly property real followAt: {
+        if (!follows || !now)
+            return 0;
+        let at = 0;
+        if (fo.source === "position")
+            at = now.scrub >= 0 ? now.scrub : now.length > 0 ? now.position / now.length : 0;
+        else if (fo.source === "volume")
+            at = now.appMuted ? 0 : now.appVolume;
+        else
+            at = live ? needle(fo.source) : preview ? restNeedle(fo.source) : 0;
+        const from = fo.from || 0, to = fo.to === undefined ? 1 : fo.to;
+        return from === to ? (at >= to ? 1 : 0) : Math.max(0, Math.min(1, (at - from) / (to - from)));
+    }
+    property real followT: 0
+    // About how many pixels of the screen it covers on the way from 0 to 1 (a full fade counts as 32).
+    readonly property real followReach: !follows ? 0 : Math.abs(fo.opacity || 0) * 32 + (Math.abs(fo.x || 0) + Math.abs(fo.y || 0)
+        + (Math.abs(fo.turn || 0) * Math.PI / 180 + Math.abs((fo.size === undefined ? 1 : fo.size) - 1)) * (width + height))
+        * pixelScale * Screen.devicePixelRatio
+    NumberAnimation {
+        id: followEase
+        target: host
+        property: "followT"
+        duration: 260
+    }
+    // The song's time comes four times a second: the steps between are smoothed, unless they are
+    // too small to see (then nothing has to be drawn in between), and jumps are eased. It goes
+    // straight there while a hand moves it, with "Reduce motion", and while the player is hidden.
+    function follow() {
+        const to = followAt, step = Math.abs(to - followT);
+        const byTime = fo.source === "position";
+        // (a VU needle has its own way of moving; it only eases down when the music pauses)
+        const held = !!now && (byTime ? now.scrub >= 0 : fo.source === "volume" ? now.volumeHeld : live);
+        followEase.stop();
+        if (!placed || still || held || step * followReach < 0.25 || (!live && now && now.playing)) {
+            followT = to;
+        } else {
+            const ms = step * Math.abs((fo.to === undefined ? 1 : fo.to) - (fo.from || 0)) * now.length;
+            followEase.to = to;
+            followEase.easing.type = byTime && ms < 1000 ? Easing.Linear : Easing.OutCubic;
+            followEase.start();
+        }
+    }
+    property bool placed: false // (nothing eases in when the player opens)
+    onFollowAtChanged: follow()
+    Component.onCompleted: { followT = followAt; placed = true; }
+    readonly property real followX: (fo.x || 0) * followT * (el && el.w > 0 ? width / el.w : 1)
+    readonly property real followY: (fo.y || 0) * followT * (el && el.h > 0 ? height / el.h : 1)
+    readonly property real followTurn: (fo.turn || 0) * followT
+    // The area changes evenly, not the width: that is how tape winds on a reel.
+    readonly property real followScale: follows && fo.size !== undefined ? Math.sqrt(Math.max(0, 1 + followT * (fo.size * fo.size - 1))) : 1
+    readonly property real restOpacity: Math.max(0, Math.min(1, (el && el.opacity !== undefined ? el.opacity : 1)
+                                                                + (follows ? (fo.opacity || 0) * followT : 0)))
+    // Faded out completely: not drawn at all, and no clicks.
+    readonly property bool gone: follows && !!fo.opacity && restOpacity < 0.002
+
+    // The point it turns and grows around, for everything that turns or grows it (its own
+    // rotation, following, reacting, animations): the middle, or the end a sway or a pendulum is
+    // fixed by, or the one chosen in "Follows the song".
+    readonly property real usualY: animType === "sway" ? 1 : animType === "swing" ? 0 : 0.5
+    readonly property real originX: follows && fo.originX !== undefined ? fo.originX : 0.5
+    readonly property real originY: follows && fo.originY !== undefined ? fo.originY : usualY
+    // Qt only turns things around a corner, a side or the middle. So it turns around the usual
+    // point and is then moved so that the chosen one is what stayed in place.
+    readonly property point pivot: {
+        const dx = (originX - 0.5) * width, dy = (originY - usualY) * height;
+        if (dx === 0 && dy === 0)
+            return Qt.point(0, 0);
+        const a = rotation * Math.PI / 180, c = Math.cos(a) * scale, s = Math.sin(a) * scale;
+        return Qt.point(dx - dx * c + dy * s, dy - dx * s - dy * c);
+    }
+    // For the editor's selection: where a point of the element (fx, fy: from 0 to 1 across it) is
+    // drawn, measured from its x and y, were it w × h. Dancing doesn't count, only where it rests.
+    readonly property real restRotation: (el ? el.rotation || 0 : 0) + followTurn
+    function restPoint(fx, fy, w, h) {
+        const a = restRotation * Math.PI / 180, c = Math.cos(a) * followScale, s = Math.sin(a) * followScale;
+        const dx = (fx - originX) * w, dy = (fy - originY) * h;
+        return Qt.point(followX + originX * w + dx * c - dy * s, followY + originY * h + dx * s + dy * c);
     }
 
     // ---- when it shows up ----
     // (a gallery card always has words to show: the sample ones, see LyricsElement)
-    readonly property bool hasLyrics: preview || (!!now && now.hasLyrics)
+    readonly property bool hasLyrics: preview || !!(now && now.hasLyrics)
     readonly property bool shownNow: fitsView && (editMode || showMode === "always"
         || (showMode === "playing" && !!now && now.playing)
         || (showMode === "paused" && !!now && !now.playing)
@@ -91,16 +181,27 @@ Item {
 
     // ---- continuous animation ----
     // Pausing (instead of stopping) keeps the pose: nothing jumps when the player starts moving again.
+    readonly property bool animRuns: live && (an.when !== "music" || (!!now && now.playing))
     readonly property string animType: still && an.type !== "breathe" ? "none" : an.type || "none"
     readonly property real animAmount: (an.amount === undefined ? 1 : an.amount) * (an.beatSync && host.live ? 0.3 + Audio.bass * 1.4 : 1)
     property real phase: 0
     NumberAnimation on phase {
-        running: host.animType !== "none" && host.visible
-        paused: running && !host.live
+        running: host.animType !== "none" && host.visible && !host.motorized
+        paused: running && !host.animRuns
         from: 0
         to: 1
         duration: 2000 / Math.max(0.05, Math.min(10, host.an.speed || 1))
         loops: Animation.Infinite
+    }
+    // What spins only while the music plays starts and stops like a motor.
+    readonly property bool motorized: animType === "spin" && an.when === "music"
+    Loader {
+        id: motor
+        active: host.motorized
+        sourceComponent: Motor {
+            on: host.animRuns && host.visible
+            turnSeconds: 2 / Math.max(0.05, Math.min(10, host.an.speed || 1))
+        }
     }
     readonly property real wave1: Math.sin(phase * Math.PI * 2)
     readonly property real animX: animType === "shake" ? Math.sin(phase * Math.PI * 18) * 2.5 * animAmount : 0
@@ -109,7 +210,7 @@ Item {
     readonly property real animRot: animType === "sway" ? wave1 * 7 * animAmount
         : animType === "swing" ? wave1 * 14 * animAmount
         : animType === "wiggle" ? Math.sin(phase * Math.PI * 8) * 3.5 * animAmount
-        : animType === "spin" ? phase * 360 : 0
+        : animType === "spin" ? (motorized ? (motor.item ? motor.item.angle : 0) : phase * 360) * (an.reverse ? -1 : 1) : 0
     readonly property real animScale: animType === "pulse" ? 1 + wave1 * 0.05 * animAmount
         : animType === "heartbeat" ? 1 + heartbeat(phase) * 0.1 * animAmount : 1
     readonly property real animOpacity: animType === "breathe" ? 1 - (0.5 + 0.5 * wave1) * 0.45 * Math.min(1, animAmount)
@@ -123,17 +224,21 @@ Item {
     readonly property bool steady: Math.abs(pixelScale - 1) < 0.001 && !(el && el.rotation)
         && ["none", "breathe", "blink"].indexOf(animType) >= 0
         && !(rc.scale) && !(rc.rotate) && !(rc.bounce)
+        && !(follows && (fo.x || fo.y || fo.turn || (fo.size !== undefined && fo.size !== 1)))
 
     x: box.x
     y: box.y
     width: box.w
     height: box.h
-    visible: !!el && el.visible !== false && showFactor > 0.001
-    opacity: (el && el.opacity !== undefined ? el.opacity : 1) * (1 - (rc.opacity || 0) * (1 - rv)) * animOpacity * showFactor
-    rotation: (el ? el.rotation || 0 : 0) + (rc.rotate || 0) * rv + animRot
-    scale: (1 + Math.max(0, Math.min(2, rc.scale || 0)) * rv) * animScale
+    visible: !!el && el.visible !== false && showFactor > 0.001 && !gone
+    opacity: restOpacity * (1 - (rc.opacity || 0) * (1 - rv)) * animOpacity * showFactor
+    rotation: restRotation + (rc.rotate || 0) * rv + animRot
+    scale: (1 + Math.max(0, Math.min(2, rc.scale || 0)) * rv) * animScale * followScale
     transformOrigin: animType === "sway" ? Item.Bottom : animType === "swing" ? Item.Top : Item.Center
-    transform: Translate { x: host.animX; y: -(host.rc.bounce || 0) * host.rv + host.animY }
+    transform: Translate {
+        x: host.animX + host.followX + host.pivot.x
+        y: -(host.rc.bounce || 0) * host.rv + host.animY + host.followY + host.pivot.y
+    }
 
     // ---- glow / shadow: drawn behind the element, which itself stays crisp ----
     readonly property real glowAmount: Math.min(1, (fx.glow || 0) + (rc.glow || 0) * rv)

@@ -1317,6 +1317,14 @@
         <translation>Faz qualquer elemento dançar com a música: crescer no grave, piscar nos agudos, pular nas batidas…</translation>
     </message>
     <message>
+        <source>Follows the song</source>
+        <translation>Acompanha a música</translation>
+    </message>
+    <message>
+        <source>Moves, turns, grows or fades the element little by little as the song goes on: a tape that winds, the hand of a dial. The values say where it ends up.</source>
+        <translation>Move, gira, aumenta ou some com o elemento aos poucos, conforme a música anda: uma fita que enrola, o ponteiro de um mostrador. Os valores dizem onde ele termina.</translation>
+    </message>
+    <message>
         <source>Visibility and clicks</source>
         <translation>Quando aparece e cliques</translation>
     </message>
@@ -2955,6 +2963,10 @@
 <context>
     <name>LikedSongs</name>
     <message>
+        <source>Could not save your liked songs.</source>
+        <translation>Não consegui salvar suas músicas curtidas.</translation>
+    </message>
+    <message>
         <source>Could not write to %1</source>
         <translation>Não consegui gravar em %1</translation>
     </message>
@@ -3047,120 +3059,12 @@
 <context>
     <name>NowPlaying</name>
     <message>
-        <source>Late-night lofi to code to</source>
-        <translation>Lofi pra codar de madrugada</translation>
-    </message>
-    <message>
         <source>Nothing playing</source>
         <translation>Nada tocando</translation>
     </message>
     <message>
-        <source>Kitten Records</source>
-        <translation>Gatinho Records</translation>
-    </message>
-    <message>
-        <source>Night Sessions</source>
-        <translation>Sessões Noturnas</translation>
-    </message>
-    <message>
-        <source>Strawberry Skies</source>
-        <translation>Céus de Morango</translation>
-    </message>
-    <message>
-        <source>Mochi Pop</source>
-        <translation>Mochi Pop</translation>
-    </message>
-    <message>
-        <source>Sweet Tooth</source>
-        <translation>Formiguinha</translation>
-    </message>
-    <message>
-        <source>Neon Rain</source>
-        <translation>Chuva Neon</translation>
-    </message>
-    <message>
-        <source>Midnight Arcade</source>
-        <translation>Fliperama da Meia-noite</translation>
-    </message>
-    <message>
-        <source>City Lights</source>
-        <translation>Luzes da Cidade</translation>
-    </message>
-    <message>
         <source>Sample</source>
         <translation>Exemplo</translation>
-    </message>
-    <message>
-        <source>Coffee&apos;s gone cold but the screen is still warm</source>
-        <translation>O café esfriou, mas a tela ainda tá quentinha</translation>
-    </message>
-    <message>
-        <source>A little cursor blinking like a heartbeat</source>
-        <translation>Um cursorzinho piscando feito coração</translation>
-    </message>
-    <message>
-        <source>One more bug and then I&apos;ll call it a night</source>
-        <translation>Só mais um bug e aí eu vou dormir</translation>
-    </message>
-    <message>
-        <source>Rain on the window keeps time with the keys</source>
-        <translation>A chuva na janela marca o tempo das teclas</translation>
-    </message>
-    <message>
-        <source>Save the file, save the feeling</source>
-        <translation>Salva o arquivo, salva o sentimento</translation>
-    </message>
-    <message>
-        <source>The cat&apos;s asleep on the warm laptop</source>
-        <translation>O gato dorme no notebook quentinho</translation>
-    </message>
-    <message>
-        <source>Pink clouds melting over the city</source>
-        <translation>Nuvens cor-de-rosa derretendo na cidade</translation>
-    </message>
-    <message>
-        <source>Sugar on my fingers, sunshine on my face</source>
-        <translation>Açúcar nos dedos, sol no rosto</translation>
-    </message>
-    <message>
-        <source>We could float all afternoon</source>
-        <translation>A gente podia flutuar a tarde inteira</translation>
-    </message>
-    <message>
-        <source>Strawberry skies, don&apos;t come down</source>
-        <translation>Céu de morango, não desce não</translation>
-    </message>
-    <message>
-        <source>Count the sprinkles, lose the time</source>
-        <translation>Conta os confeitos, perde a hora</translation>
-    </message>
-    <message>
-        <source>Sweet tooth, sweet tune</source>
-        <translation>Formiguinha, musiquinha doce</translation>
-    </message>
-    <message>
-        <source>Neon rain on an empty street</source>
-        <translation>Chuva de neon numa rua vazia</translation>
-    </message>
-    <message>
-        <source>The arcade hums a song for two</source>
-        <translation>O fliperama cantarola uma música pra dois</translation>
-    </message>
-    <message>
-        <source>Insert a coin, hold the light</source>
-        <translation>Põe uma ficha, segura a luz</translation>
-    </message>
-    <message>
-        <source>Midnight blue and electric pink</source>
-        <translation>Azul meia-noite e rosa elétrico</translation>
-    </message>
-    <message>
-        <source>High score, low lights</source>
-        <translation>Recorde alto, luz baixa</translation>
-    </message>
-    <message>
-        <source>Drive until the city sleeps</source>
-        <translation>Dirigir até a cidade dormir</translation>
     </message>
     <message>
         <source>Playing</source>
@@ -4227,10 +4131,6 @@
         <translation>Mesma largura pra todo dígito</translation>
     </message>
     <message>
-        <source>Times stop shifting as they count. On by itself for {position}, {duration}, {remaining} and {time}.</source>
-        <translation>Os tempos param de pular enquanto contam. Liga sozinho com {position}, {duration}, {remaining} e {time}.</translation>
-    </message>
-    <message>
         <source>Raised</source>
         <translation>Relevo</translation>
     </message>
@@ -4579,6 +4479,90 @@
         <translation>Só quando a música toca</translation>
     </message>
     <message>
+        <source>Printed as</source>
+        <translation>Impressa como</translation>
+    </message>
+    <message>
+        <source>The picture as it is</source>
+        <translation>A imagem como ela é</translation>
+    </message>
+    <message>
+        <source>Black and white</source>
+        <translation>Preto e branco</translation>
+    </message>
+    <message>
+        <source>Two inks</source>
+        <translation>Duas tintas</translation>
+    </message>
+    <message>
+        <source>Newspaper dots</source>
+        <translation>Pontinhos de jornal</translation>
+    </message>
+    <message>
+        <source>Engraving lines</source>
+        <translation>Linhas de gravura</translation>
+    </message>
+    <message>
+        <source>1-bit screen (old computers)</source>
+        <translation>Tela de 1 bit (computadores antigos)</translation>
+    </message>
+    <message>
+        <source>Big pixels</source>
+        <translation>Pixels grandes</translation>
+    </message>
+    <message>
+        <source>Teletext blocks</source>
+        <translation>Blocos de teletexto</translation>
+    </message>
+    <message>
+        <source>Ink</source>
+        <translation>Tinta</translation>
+    </message>
+    <message>
+        <source>Paper (can be see-through)</source>
+        <translation>Papel (pode ser transparente)</translation>
+    </message>
+    <message>
+        <source>Size of the dots, lines or blocks (px)</source>
+        <translation>Tamanho dos pontos, linhas ou blocos (px)</translation>
+    </message>
+    <message>
+        <source>Angle</source>
+        <translation>Ângulo</translation>
+    </message>
+    <message>
+        <source>Contrast</source>
+        <translation>Contraste</translation>
+    </message>
+    <message>
+        <source>Shades of each color</source>
+        <translation>Tons de cada cor</translation>
+    </message>
+    <message>
+        <source>Times stop shifting as they count. On by itself for {position}, {duration}, {remaining}, {time}, {hour} and {minute}.</source>
+        <translation>Os tempos param de pular enquanto contam. Liga sozinho com {position}, {duration}, {remaining}, {time}, {hour} e {minute}.</translation>
+    </message>
+    <message>
+        <source>Image while pressed</source>
+        <translation>Imagem ao apertar</translation>
+    </message>
+    <message>
+        <source>Height of a tile (px, 0 = the image&apos;s own)</source>
+        <translation>Altura de cada ladrilho (px, 0 = a da imagem)</translation>
+    </message>
+    <message>
+        <source>Slides sideways (px per second)</source>
+        <translation>Desliza para o lado (px por segundo)</translation>
+    </message>
+    <message>
+        <source>Slides down (px per second)</source>
+        <translation>Desliza para baixo (px por segundo)</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Desliza</translation>
+    </message>
+    <message>
         <source>Still</source>
         <translation>Parado</translation>
     </message>
@@ -4795,6 +4779,10 @@
         <translation>Barras crescentes</translation>
     </message>
     <message>
+        <source>Image that turns instead of the knob</source>
+        <translation>Imagem que gira no lugar do botão</translation>
+    </message>
+    <message>
         <source>Bar roundness</source>
         <translation>Arredondamento das barras</translation>
     </message>
@@ -4893,6 +4881,70 @@
     <message>
         <source>Float</source>
         <translation>Flutuar</translation>
+    </message>
+    <message>
+        <source>Moves</source>
+        <translation>Se mexe</translation>
+    </message>
+    <message>
+        <source>Turn the other way</source>
+        <translation>Girar para o outro lado</translation>
+    </message>
+    <message>
+        <source>Follows</source>
+        <translation>Acompanha</translation>
+    </message>
+    <message>
+        <source>The song, from start to end</source>
+        <translation>A música, do começo ao fim</translation>
+    </message>
+    <message>
+        <source>A VU meter&apos;s needle</source>
+        <translation>O ponteiro de um VU</translation>
+    </message>
+    <message>
+        <source>A VU meter&apos;s needle, left side</source>
+        <translation>O ponteiro de um VU, lado esquerdo</translation>
+    </message>
+    <message>
+        <source>A VU meter&apos;s needle, right side</source>
+        <translation>O ponteiro de um VU, lado direito</translation>
+    </message>
+    <message>
+        <source>Moves right (px)</source>
+        <translation>Vai para a direita (px)</translation>
+    </message>
+    <message>
+        <source>Moves down (px)</source>
+        <translation>Vai para baixo (px)</translation>
+    </message>
+    <message>
+        <source>Turns (degrees)</source>
+        <translation>Gira (graus)</translation>
+    </message>
+    <message>
+        <source>Its size at the end (1 = the same)</source>
+        <translation>Tamanho no final (1 = igual)</translation>
+    </message>
+    <message>
+        <source>Fades (-1 = out, 1 = in)</source>
+        <translation>Transparência (-1 = some, 1 = aparece)</translation>
+    </message>
+    <message>
+        <source>From this point on (0 to 1)</source>
+        <translation>A partir deste ponto (0 a 1)</translation>
+    </message>
+    <message>
+        <source>Until this point (0 to 1)</source>
+        <translation>Até este ponto (0 a 1)</translation>
+    </message>
+    <message>
+        <source>Turns around: across (0 = left edge)</source>
+        <translation>Eixo do giro, na horizontal (0 = borda esquerda)</translation>
+    </message>
+    <message>
+        <source>Turns around: down (0 = top edge)</source>
+        <translation>Eixo do giro, na vertical (0 = borda de cima)</translation>
     </message>
     <message>
         <source>For a moment when the song changes (and on hover)</source>
@@ -5834,6 +5886,10 @@
 </context>
 <context>
     <name>SkinManager</name>
+    <message>
+        <source>Player too big (%1 MiB, max. 40 MiB)</source>
+        <translation>Player grande demais (%1 MiB, máx. 40 MiB)</translation>
+    </message>
     <message>
         <source> (copy)</source>
         <translation> (cópia)</translation>

@@ -8,11 +8,13 @@
 #include <QProcess>
 #include <QStandardPaths>
 #include <QTimer>
+#include <utility>
 
 struct AppVolume::Private {
     QString pactl;
     QList<int> streams; // indexes of the matching sink inputs
-    bool listing = false;
+    QPointer<QProcess> listing;
+    double delta = 0;
     double pending = -1;
     QTimer apply; // coalesces slider drags into a few pactl calls
 };
@@ -43,6 +45,10 @@ void AppVolume::setTarget(const QString &appKey, const QString &name, qint64 pid
     m_key = appKey;
     m_name = name;
     m_pid = pid;
+    d->listing = nullptr; // its answer belongs to the old target, even if it comes back
+    d->apply.stop();
+    d->pending = -1;
+    d->delta = 0;
     d->streams.clear();
     publish(false, m_volume, m_muted);
     refresh();
@@ -52,14 +58,14 @@ void AppVolume::refresh()
 {
     if (d->pactl.isEmpty() || m_key.isEmpty() || d->listing)
         return;
-    d->listing = true;
     auto *proc = new QProcess(this);
+    d->listing = proc;
     QPointer<AppVolume> self(this);
     connect(proc, &QProcess::finished, this, [self, proc] {
         proc->deleteLater();
-        if (!self)
+        if (!self || self->d->listing != proc || self->m_key.isEmpty())
             return;
-        self->d->listing = false;
+        const double delta = std::exchange(self->d->delta, 0.0);
         const QJsonArray list = QJsonDocument::fromJson(proc->readAllStandardOutput()).array();
         QList<int> found;
         double sum = 0;
@@ -88,12 +94,40 @@ void AppVolume::refresh()
             allMuted = allMuted && si.value(QStringLiteral("mute")).toBool();
         }
         self->d->streams = found;
-        if (found.isEmpty())
+        if (found.isEmpty()) {
             self->publish(false, self->m_volume, false);
-        else
+            if (delta && self && self->d->listing == proc && proc->exitCode() == 0)
+                emit self->noStream(delta);
+        } else if (self->d->pending < 0) {
             self->publish(true, channels ? sum / channels : 1.0, allMuted);
+            if (delta && channels && self && self->d->listing == proc)
+                self->setVolume(self->m_volume + delta);
+        }
+        if (self && self->d->listing == proc)
+            self->d->listing = nullptr;
+    });
+    connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            if (d->listing == proc) {
+                d->listing = nullptr;
+                d->delta = 0;
+            }
+            proc->deleteLater();
+        }
     });
     proc->start(d->pactl, {QStringLiteral("-f"), QStringLiteral("json"), QStringLiteral("list"), QStringLiteral("sink-inputs")});
+}
+
+void AppVolume::changeVolume(double delta)
+{
+    if (m_key.isEmpty() || d->pactl.isEmpty()) {
+        emit noStream(delta);
+    } else if (d->pending >= 0) {
+        setVolume(d->pending + delta);
+    } else {
+        d->delta += delta;
+        refresh();
+    }
 }
 
 void AppVolume::setVolume(double v)
@@ -101,6 +135,8 @@ void AppVolume::setVolume(double v)
     v = qBound(0.0, v, 1.0);
     if (!m_available)
         return;
+    d->delta = 0;
+    d->listing = nullptr;
     d->pending = v;
     if (!d->apply.isActive())
         d->apply.start();

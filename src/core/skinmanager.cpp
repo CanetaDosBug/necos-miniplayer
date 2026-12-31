@@ -669,7 +669,7 @@ QString extensionForMime(const QString &mime)
     return ext.isEmpty() ? QStringLiteral("bin") : ext;
 }
 
-// Safe range of every number inside an element's props (per type), fx, react and anim. They
+// Safe range of every number inside an element's props (per type), fx, react, anim and follow. They
 // cover the editor's limits in qml/engine/Schema.js (tst_qml checks that each editor field has
 // one here that is at least as wide) and are looser where it costs nothing or a template needs it
 // (pill frames use radius 9999, the midnight stars drift at speed 4). Where a number decides how
@@ -690,7 +690,9 @@ const QHash<QString, Ranges> &numberRanges()
             {QStringLiteral("bevelSize"), {0, 400}}, {QStringLiteral("innerGlow"), {0, 1}}}},
         {QStringLiteral("cover"), {
             {QStringLiteral("radius"), {0, 10000}}, {QStringLiteral("transitionTime"), {0, 10000}}, {QStringLiteral("gloss"), {0, 1}},
-            {QStringLiteral("spinSeconds"), {0.2, 600}}, {QStringLiteral("holeSize"), {0, 1}}, {QStringLiteral("borderWidth"), {0, 400}}}},
+            {QStringLiteral("spinSeconds"), {0.2, 600}}, {QStringLiteral("holeSize"), {0, 1}}, {QStringLiteral("borderWidth"), {0, 400}},
+            {QStringLiteral("cell"), {1, 400}}, {QStringLiteral("angle"), {-3600, 3600}}, {QStringLiteral("contrast"), {0, 10}},
+            {QStringLiteral("levels"), {2, 64}}}},
         {QStringLiteral("text"), {
             {QStringLiteral("size"), {1, 400}}, {QStringLiteral("minSize"), {1, 400}}, {QStringLiteral("spacing"), {-50, 200}},
             {QStringLiteral("lineHeight"), {0.3, 5}}, {QStringLiteral("transitionTime"), {0, 10000}}}},
@@ -707,7 +709,10 @@ const QHash<QString, Ranges> &numberRanges()
         {QStringLiteral("sticker"), {
             {QStringLiteral("slice"), {0, 4000}}, {QStringLiteral("gifSpeed"), {0.01, 20}}, {QStringLiteral("speed"), {0.05, 20}},
             {QStringLiteral("chromaTolerance"), {0, 1}}, {QStringLiteral("hue"), {-360, 360}}, {QStringLiteral("saturation"), {0, 4}},
-            {QStringLiteral("brightness"), {-1, 1}}}},
+            {QStringLiteral("brightness"), {-1, 1}},
+            {QStringLiteral("tileHeight"), {0, 4000}}, {QStringLiteral("scrollX"), {-4000, 4000}}, {QStringLiteral("scrollY"), {-4000, 4000}},
+            {QStringLiteral("cell"), {1, 400}}, {QStringLiteral("angle"), {-3600, 3600}}, {QStringLiteral("contrast"), {0, 10}},
+            {QStringLiteral("levels"), {2, 64}}}},
         {QStringLiteral("particles"), {
             {QStringLiteral("rate"), {0, 120}}, {QStringLiteral("size"), {1, 200}}, {QStringLiteral("speed"), {1, 1000}},
             {QStringLiteral("burstCount"), {0, 60}}}},
@@ -733,6 +738,11 @@ const QHash<QString, Ranges> &numberRanges()
             {QStringLiteral("scale"), {0, 2}}, {QStringLiteral("bounce"), {-400, 400}}, {QStringLiteral("rotate"), {-720, 720}},
             {QStringLiteral("opacity"), {0, 1}}, {QStringLiteral("glow"), {0, 1}}}},
         {QStringLiteral("anim"), {{QStringLiteral("speed"), {0.05, 10}}, {QStringLiteral("amount"), {0, 10}}}},
+        // (a needle may turn around a point outside its own picture)
+        {QStringLiteral("follow"), {
+            {QStringLiteral("x"), {-4000, 4000}}, {QStringLiteral("y"), {-4000, 4000}}, {QStringLiteral("turn"), {-36000, 36000}},
+            {QStringLiteral("size"), {0, 20}}, {QStringLiteral("opacity"), {-1, 1}}, {QStringLiteral("from"), {0, 1}},
+            {QStringLiteral("to"), {0, 1}}, {QStringLiteral("originX"), {-20, 20}}, {QStringLiteral("originY"), {-20, 20}}}},
     };
     return ranges;
 }
@@ -740,7 +750,7 @@ const QHash<QString, Ranges> &numberRanges()
 // Numbers the table doesn't know (a newer app's fields) still can't be absurd.
 constexpr double kAnyNumberLimit = 10000;
 
-// Clamps the numbers of one props/fx/react/anim object. A known numeric field that holds anything
+// Clamps the numbers of one props/fx/react/anim/follow object. A known numeric field that holds anything
 // but a number is dropped (the element uses its default): QML would happily do math with "1e7".
 QJsonObject clampNumbers(QJsonObject obj, const QString &group)
 {
@@ -782,6 +792,17 @@ bool writeAtomically(const QString &path, const QByteArray &data)
 {
     QSaveFile f(path);
     return f.open(QIODevice::WriteOnly) && f.write(data) == data.size() && f.commit();
+}
+
+bool writePlayer(const QString &path, const QJsonObject &obj, QString *error)
+{
+    // The limit on opening a player includes all its pictures and the JSON around them.
+    const QByteArray data = QJsonDocument(obj).toJson(QJsonDocument::Indented);
+    if (data.size() > kMaxSkinBytes) {
+        *error = SkinManager::tr("Player too big (%1 MiB, max. 40 MiB)").arg(data.size() / (1024.0 * 1024), 0, 'f', 2);
+        return false;
+    }
+    return writeAtomically(path, data);
 }
 } // namespace
 
@@ -1006,6 +1027,7 @@ QString SkinManager::saveSkin(const QString &json)
 // import do those, the import once for the whole pack).
 QString SkinManager::writeSkin(QJsonObject obj, bool *isNew)
 {
+    m_saveError.clear();
     if (!validate(obj).isEmpty())
         return {};
     QString id = obj.value(QStringLiteral("id")).toString();
@@ -1014,9 +1036,7 @@ QString SkinManager::writeSkin(QJsonObject obj, bool *isNew)
     obj.remove(QStringLiteral("id"));
 
     *isNew = !QFile::exists(pathFor(id));
-    if (!writeAtomically(pathFor(id), QJsonDocument(obj).toJson(QJsonDocument::Indented)))
-        return {};
-    return id;
+    return writePlayer(pathFor(id), obj, &m_saveError) ? id : QString();
 }
 
 QString SkinManager::duplicateSkin(const QString &id)
@@ -1047,13 +1067,11 @@ QVariantMap SkinManager::removeSkin(const QString &id)
     const QString path = pathFor(id);
     if (isBuiltin(id) || path.isEmpty() || !QFile::exists(path))
         return {{QStringLiteral("ok"), false}};
-    // To the trash when the system has one (it can be brought back from there); tests never
-    // touch the real trash.
-    bool trashed = !QStandardPaths::isTestModeEnabled() && QFile::moveToTrash(path);
-    if (!trashed && !QFile::remove(path))
+    // The gallery only asked to move it to the trash. Tests never touch the real trash.
+    if (QStandardPaths::isTestModeEnabled() || !QFile::moveToTrash(path))
         return {{QStringLiteral("ok"), false}};
     forget(id);
-    return {{QStringLiteral("ok"), true}, {QStringLiteral("trashed"), trashed}};
+    return {{QStringLiteral("ok"), true}, {QStringLiteral("trashed"), true}};
 }
 
 void SkinManager::forget(const QString &id)
@@ -1083,8 +1101,9 @@ QString SkinManager::exportSkin(const QString &json, const QUrl &file) const
     QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
     if (!path.endsWith(kExtension))
         path += kExtension;
-    if (!writeAtomically(path, QJsonDocument(obj).toJson(QJsonDocument::Indented)))
-        return tr("Could not write to %1").arg(path);
+    QString error;
+    if (!writePlayer(path, obj, &error))
+        return error.isEmpty() ? tr("Could not write to %1").arg(path) : error;
     return {};
 }
 
@@ -1109,7 +1128,7 @@ QVariantMap SkinManager::importSkin(const QUrl &file)
     obj.remove(QStringLiteral("id")); // never trust the sender's id: avoids overwriting local players
     const QString id = saveSkin(QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact)));
     if (id.isEmpty())
-        return fail(tr("Could not save the imported player"));
+        return fail(m_saveError.isEmpty() ? tr("Could not save the imported player") : m_saveError);
     return {{QStringLiteral("ok"), true}, {QStringLiteral("id"), id},
             {QStringLiteral("name"), obj.value(QStringLiteral("meta")).toObject().value(QStringLiteral("name")).toString()}};
 }
@@ -1197,6 +1216,8 @@ QString SkinManager::validate(QJsonObject &skin)
     meta[QStringLiteral("name")] = name.isEmpty() ? tr("Untitled player") : name;
     meta[QStringLiteral("author")] = meta.value(QStringLiteral("author")).toString().simplified().left(80);
     meta[QStringLiteral("description")] = meta.value(QStringLiteral("description")).toString().left(500);
+    if (meta.contains(QStringLiteral("sample"))) // the sample song it is shown with (Samples.js has 8)
+        meta[QStringLiteral("sample")] = qBound(0, meta.value(QStringLiteral("sample")).toInt(), 7);
     skin[QStringLiteral("meta")] = meta;
 
     auto canvas = skin.value(QStringLiteral("canvas")).toObject();
@@ -1294,6 +1315,11 @@ QString SkinManager::validate(QJsonObject &skin)
         el[QStringLiteral("props")] = clampNumbers(el.value(QStringLiteral("props")).toObject(), el.value(QStringLiteral("type")).toString());
         for (const auto &k : {QStringLiteral("fx"), QStringLiteral("react"), QStringLiteral("anim")})
             el[k] = clampNumbers(el.value(k).toObject(), k);
+        // (only in the players that use it: the others stay as they were written)
+        if (el.value(QStringLiteral("follow")).isObject())
+            el[QStringLiteral("follow")] = clampNumbers(el.value(QStringLiteral("follow")).toObject(), QStringLiteral("follow"));
+        else
+            el.remove(QStringLiteral("follow"));
         // Per-corner radii: exactly four finite numbers, or nothing.
         QJsonObject props = el.value(QStringLiteral("props")).toObject();
         if (props.contains(QStringLiteral("corners"))) {

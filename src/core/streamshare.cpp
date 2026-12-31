@@ -55,8 +55,6 @@ StreamShare::StreamShare(QObject *parent)
         connect(media, &MediaController::statusChanged, this, later);
         connect(media, &MediaController::activePlayerChanged, this, later);
     }
-    if (m_enabled)
-        m_debounce.start();
     // Once the app is gone, a stream overlay shows nothing instead of the last song forever.
     if (auto *app = QCoreApplication::instance())
         connect(app, &QCoreApplication::aboutToQuit, this, [this] {
@@ -128,10 +126,11 @@ void StreamShare::openFolder() const
     QDesktopServices::openUrl(QUrl::fromLocalFile(m_folder));
 }
 
-void StreamShare::setPassive()
+void StreamShare::activate()
 {
-    m_passive = true;
-    m_debounce.stop();
+    m_passive = false;
+    if (m_enabled)
+        m_debounce.start();
 }
 
 void StreamShare::update()

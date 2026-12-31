@@ -136,6 +136,57 @@ TestCase {
         compare(ed.hitTest(-50, -50), -1);
     }
 
+    // What the song has moved, or is turned, is clicked, framed and resized where it is drawn.
+    function test_followedElementIsWhereItIsDrawn() {
+        const win = createTemporaryObject(windowComp, tc, { initialPage: "editor" });
+        win.show();
+        win.requestActivate();
+        tryVerify(() => win.active, 3000);
+        const ed = win.editorPage;
+        tryVerify(() => !!ed.skin, 2000);
+        ed.startFrom("");
+        ed.addElement("button");
+        // Standing on its side, 100 px to the right of where it was put.
+        ed.mutate(e => { e.x = 40; e.y = 40; e.w = 40; e.h = 20; e.rotation = 90; e.follow = { source: "position", x: 100, from: 0, to: 0 }; }, "f");
+        const box = findChild(ed, "selBox"), h = box.host;
+        tryCompare(h, "followT", 1, 1000);
+        compare(ed.hitTest(160, 33), 1);
+        compare(ed.hitTest(160, 67), 1);
+        compare(ed.hitTest(145, 50), 0); // beside it
+        compare(ed.hitTest(60, 50), 0);  // where it was put
+        compare(box.rotation, 90);
+        const mid = box.mapToItem(box.parent, box.width / 2, box.height / 2);
+        fuzzyCompare(mid.x, 160 * ed.zoom, 0.01);
+        fuzzyCompare(mid.y, 50 * ed.zoom, 0.01);
+        fuzzyCompare(box.width, 40 * ed.zoom + 2, 0.01);
+
+        // Pulling a corner stretches it along its own side, and the corner across stays.
+        const handle = descendants(box, i => i.hx === 1 && i.hy === 1, [])[0];
+        // (the window lays itself out and fits the player to it first)
+        let last = null;
+        tryVerify(() => {
+            const p = handle.mapToItem(ed, 5, 5), same = !!last && p.x === last.x && p.y === last.y && p.y > 100;
+            last = p;
+            return same;
+        }, 3000);
+        const across = h.mapToItem(h.parent, 0, 0);
+        const from = handle.mapToItem(ed, 5, 5);
+        mousePress(ed, from.x, from.y);
+        mouseMove(ed, from.x, from.y + 10 * ed.zoom, -1, Qt.LeftButton);
+        mouseMove(ed, from.x, from.y + 20 * ed.zoom, -1, Qt.LeftButton);
+        mouseRelease(ed, from.x, from.y + 20 * ed.zoom);
+        fuzzyCompare(ed.selEl.w, 60, 1);
+        fuzzyCompare(ed.selEl.h, 20, 1);
+        const after = h.mapToItem(h.parent, 0, 0);
+        fuzzyCompare(after.x, across.x, 1);
+        fuzzyCompare(after.y, across.y, 1);
+
+        // Once it has faded out, a click goes to what is behind it.
+        ed.mutate(e => e.follow = { source: "position", opacity: -1, from: 0, to: 0 }, "f2");
+        tryVerify(() => h.gone, 1000);
+        compare(ed.hitTest(60, 50), 0);
+    }
+
     function test_canvasClamp() {
         const ed = makeEditor();
         ed.setCanvas(5, 99999);

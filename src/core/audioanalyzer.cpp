@@ -6,6 +6,8 @@
 #include <QSettings>
 #include <algorithm>
 #include <cmath>
+#include <mutex>
+#include <utility>
 
 #include "audiocapture.h"
 
@@ -156,6 +158,40 @@ bool BeatDetector::feed(float e, double *strength)
     return true;
 }
 
+double VuNeedle::step(double target, double seconds)
+{
+    // A damped spring, in steps small enough to be exact.
+    constexpr double kPull = 13.5, kDamping = 0.81;
+    seconds = std::min(seconds, 0.25);
+    const int steps = std::max(1, int(std::ceil(seconds / 0.002)));
+    const double dt = seconds / steps;
+    for (int i = 0; i < steps; ++i) {
+        m_speed += (kPull * kPull * (target - m_place) - 2 * kDamping * kPull * m_speed) * dt;
+        m_place += m_speed * dt;
+        if (m_place < 0 || m_place > 1) { // the pins at both ends
+            m_place = std::clamp(m_place, 0.0, 1.0);
+            m_speed = 0;
+        }
+    }
+    return m_place;
+}
+
+void VuScale::follow(double loudest, double seconds)
+{
+    constexpr double kSilence = 0.0005; // (-66 dB: between songs the scale stays where it was)
+    if (loudest < kSilence)
+        return;
+    if (m_zero <= 0)
+        m_zero = loudest * 1.4; // the first sound: near its place right away
+    m_zero += (loudest - m_zero) * (1 - std::exp(-seconds / (loudest > m_zero ? 0.4 : 20.0)));
+}
+
+double VuScale::place(double loudness) const
+{
+    constexpr double kFaintest = 0.004; // (-48 dB: quieter than that is noise, not music)
+    return std::min(1.0, 0.7071 * loudness / std::max(m_zero, kFaintest));
+}
+
 // ---------------------------------------------------------------------------------------------
 // Captura
 
@@ -172,6 +208,16 @@ AudioAnalyzer::CaptureFactory &captureFactory()
 std::unique_ptr<AudioCapture> makeCapture() { return captureFactory() ? captureFactory()() : createAudioCapture(); }
 
 } // namespace
+
+// A stalled sound server can keep even open() waiting. Each run owns its device until
+// it returns. Only posting to the analyzer needs to finish before the analyzer can go.
+struct AudioAnalyzer::Capture {
+    std::atomic<bool> stop{false};
+    std::atomic<bool> done{false};
+    std::atomic<double> sensitivity{1.0};
+    std::mutex mutex;
+    AudioAnalyzer *owner = nullptr;
+};
 
 AudioAnalyzer *AudioAnalyzer::s_instance = nullptr;
 
@@ -200,7 +246,11 @@ AudioAnalyzer::AudioAnalyzer(QObject *parent)
 
 AudioAnalyzer::~AudioAnalyzer()
 {
+    const auto run = m_capture;
     stopCapture();
+    // The app is closing: let the device be put away, but don't wait for one that hangs.
+    for (int i = 0; run && !run->done && i < 30; ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
     if (s_instance == this)
         s_instance = nullptr;
 }
@@ -221,6 +271,7 @@ void AudioAnalyzer::setSimulate(bool on)
     if (m_simulate == on)
         return;
     m_simulate = on;
+    m_vuScale = VuScale(); // (another sound, as loud as it likes)
     emit simulateChanged();
     updateRunning();
 }
@@ -234,7 +285,7 @@ void AudioAnalyzer::setFps(int fps)
     QSettings().setValue(QStringLiteral("audio/fps"), fps);
     m_beats.reset(fps);
     emit fpsChanged();
-    if (m_thread.joinable() || m_simTimer.isActive()) {
+    if (m_capture || m_simTimer.isActive()) {
         stopCapture();
         m_simTimer.stop();
         updateRunning();
@@ -247,6 +298,8 @@ void AudioAnalyzer::setSensitivity(double s)
     if (qFuzzyCompare(s, double(m_sensitivity)))
         return;
     m_sensitivity = s;
+    if (m_capture)
+        m_capture->sensitivity = s;
     QSettings().setValue(QStringLiteral("audio/sensitivity"), s);
     emit sensitivityChanged();
 }
@@ -264,7 +317,7 @@ void AudioAnalyzer::updateRunning()
     else if (!wantSim)
         m_simTimer.stop();
 
-    if (wantCapture && !m_thread.joinable())
+    if (wantCapture && !m_capture)
         startCapture();
     else if (!wantCapture)
         stopCapture();
@@ -298,6 +351,11 @@ void AudioAnalyzer::decayStep()
     decay(m_treble);
     decay(m_level);
     decay(m_beat);
+    for (VuNeedle *n : {&m_needle, &m_needleLeft, &m_needleRight}) {
+        if (n->step(0, m_decayTimer.interval() / 1000.0) < 0.002)
+            *n = VuNeedle();
+        resting = resting && n->place() == 0;
+    }
     if (resting) {
         std::fill(m_wave.begin(), m_wave.end(), 0.f);
         m_decayTimer.stop();
@@ -307,39 +365,51 @@ void AudioAnalyzer::decayStep()
 
 void AudioAnalyzer::startCapture()
 {
-    m_stop = false;
-    m_thread = std::thread([this] { captureLoop(); });
+    m_capture = std::make_shared<Capture>();
+    m_capture->owner = this;
+    m_capture->sensitivity = m_sensitivity;
+    std::thread([run = m_capture, fps = m_fps, retryMs = m_retryMs, factory = captureFactory()] {
+        captureLoop(run, fps, retryMs, factory);
+        run->done = true;
+    }).detach();
 }
 
 void AudioAnalyzer::stopCapture()
 {
-    if (!m_thread.joinable())
-        return;
-    m_stop = true;
-    m_thread.join();
+    if (auto run = std::move(m_capture)) {
+        std::lock_guard lock(run->mutex);
+        run->stop = true;
+        run->owner = nullptr;
+    }
 }
 
-void AudioAnalyzer::captureLoop()
+void AudioAnalyzer::captureLoop(std::shared_ptr<Capture> run, int fps, int retryMs, CaptureFactory factory)
 {
-    const int fps = m_fps;
     std::vector<float> ring(AudioDsp::kFftSize, 0.f), chunk;
     size_t head = 0;
-
-    // The UI thread only learns whether the capture works: this thread runs until stopCapture()
-    // joins it, never ending on its own (so nothing has to join it from a queued call, where it
-    // could catch a newer thread instead).
-    auto report = [this](bool ok) { QMetaObject::invokeMethod(this, [this, ok] { setCaptureAvailable(ok); }, Qt::QueuedConnection); };
+    auto post = [&run](auto fn) {
+        std::lock_guard lock(run->mutex);
+        if (auto *owner = run->owner) {
+            QMetaObject::invokeMethod(owner, [owner, run, fn = std::move(fn)]() mutable {
+                if (!run->stop) // a new run may already be playing
+                    fn(owner);
+            }, Qt::QueuedConnection);
+        }
+    };
+    auto report = [&post](bool ok) { post([ok](AudioAnalyzer *a) { a->setCaptureAvailable(ok); }); };
     bool warned = false;
 
-    while (!m_stop) {
-        auto capture = makeCapture();
+    while (!run->stop) {
+        auto capture = factory ? factory() : createAudioCapture();
         QString error;
         if (!capture || !capture->open(&error)) {
+            if (run->stop)
+                return;
             if (!warned)
                 qWarning("Audio capture unavailable (will keep trying): %s", qPrintable(error));
             warned = true;
             report(false);
-            for (int waited = 0; waited < m_retryMs && !m_stop; waited += 20)
+            for (int waited = 0; waited < retryMs && !run->stop; waited += 20)
                 std::this_thread::sleep_for(std::chrono::milliseconds(20));
             continue;
         }
@@ -351,23 +421,27 @@ void AudioAnalyzer::captureLoop()
         // output changed (headphones ↔ speakers): reopen so we follow the new device.
         int silentReads = 0;
         const int reconnectAfter = fps * 4;
-        while (!m_stop) {
-            if (!capture->read(chunk, hop, m_stop))
+        while (!run->stop) {
+            if (!capture->read(chunk, hop, run->stop) || run->stop)
                 break;
             bool allZero = true;
+            float sum = 0.f;
             for (float s : chunk) {
                 ring[head] = s;
                 head = (head + 1) % ring.size();
                 allZero = allZero && s == 0.f;
+                sum += s * s;
             }
             silentReads = allZero ? silentReads + 1 : 0;
-            AudioDsp::Frame f = AudioDsp::analyze(ring, head, m_sensitivity, rate);
-            QMetaObject::invokeMethod(this, [this, f = std::move(f)]() mutable { publish(std::move(f)); }, Qt::QueuedConnection);
+            AudioDsp::Frame f = AudioDsp::analyze(ring, head, run->sensitivity, rate);
+            if (!capture->sides(&f.left, &f.right))
+                f.left = f.right = std::sqrt(sum / float(std::max<size_t>(1, chunk.size())));
+            post([f = std::move(f)](AudioAnalyzer *a) mutable { a->publish(std::move(f)); });
             if (silentReads > reconnectAfter)
                 break;
         }
         capture.reset();
-        for (int i = 0; i < 10 && !m_stop; ++i)
+        for (int i = 0; i < 10 && !run->stop; ++i)
             std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }
 }
@@ -377,6 +451,7 @@ void AudioAnalyzer::setCaptureAvailable(bool ok)
     if (ok == m_captureAvailable)
         return;
     m_captureAvailable = ok;
+    m_vuScale = VuScale();
     emit captureAvailableChanged();
     updateRunning();
 }
@@ -428,6 +503,12 @@ void AudioAnalyzer::publish(AudioDsp::Frame f)
     ease(m_treble, f.treble);
     ease(m_level, f.level);
 
+    const double dt = 1.0 / m_fps;
+    m_vuScale.follow(std::max(f.left, f.right), dt);
+    m_needleLeft.step(m_vuScale.place(f.left), dt);
+    m_needleRight.step(m_vuScale.place(f.right), dt);
+    m_needle.step(m_vuScale.place(std::sqrt((f.left * f.left + f.right * f.right) / 2)), dt);
+
     m_beat *= std::pow(0.86, 60.0 / m_fps);
     double strength = 0;
     if (m_beats.feed(f.bassEnergy, &strength)) {
@@ -465,6 +546,9 @@ void AudioAnalyzer::simulateStep()
     r.treble = float(0.25 + 0.4 * hat);
     r.level = float(0.55 + 0.3 * kick);
     r.bassEnergy = float(0.002 + 0.05 * kick * kick);
+    // The two sides of a record are never quite the same.
+    r.left = float(0.1 * (0.55 + 0.45 * kick) * (1 + 0.16 * std::sin(m_simT * 1.7)));
+    r.right = float(0.1 * (0.5 + 0.4 * kick + 0.15 * hat) * (1 + 0.16 * std::sin(m_simT * 1.3 + 1.1)));
     publish(std::move(r));
 }
 

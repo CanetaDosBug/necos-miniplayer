@@ -12,6 +12,8 @@
 #include <QtQml/qqmlregistration.h>
 #include <optional>
 
+class MediaController;
+class SkinManager;
 class QJSEngine;
 class QQmlEngine;
 class QWebSocket;
@@ -118,7 +120,7 @@ public:
     // Returns `to`, or "" when there is no extension there.
     static QString syncExtension(const QString &from, const QString &to);
     // The player's look for the sites ({} = nothing to paint).
-    void setTheme(const QJsonObject &theme);
+    void followTheme(SkinManager &skins, MediaController &media);
     QJsonObject theme() const { return m_theme; }
     // Colors, corners and font of a player (.neco JSON), for the sites. `autoColors` resolves
     // "auto:main" and friends (the album colors): {main, second, dark, light, text}.
@@ -133,6 +135,7 @@ signals:
     void themeSitesChanged();
     // A tab's song or flags changed, or a tab went away.
     void tabsChanged();
+    void themeRequested();
 
 private:
     struct Client {
@@ -182,5 +185,7 @@ private:
     QElapsedTimer m_lockClock;
     qint64 m_lockMs = 0;
     quint64 m_connections = 0;
+    QHash<QString, QTimer *> m_reports;
+    QJsonObject m_themeSkin;
     QJsonObject m_theme;
 };

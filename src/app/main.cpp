@@ -20,12 +20,11 @@
 #include <QFileInfo>
 #include <QFontDatabase>
 #include <QIcon>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QImage>
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QLockFile>
+#include <QMessageBox>
 #include <QPalette>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
@@ -223,20 +222,28 @@ int main(int argc, char *argv[])
     QCommandLineOption toggleOpt(QStringLiteral("toggle"), QStringLiteral("Show or hide the player."));
     QCommandLineOption diagnoseOpt(QStringLiteral("diagnose"), QStringLiteral("Print diagnostics and exit."));
     QCommandLineOption demoDataOpt(QStringLiteral("demo-data"), QStringLiteral("Show sample data instead of the music that is playing (for screenshots)."));
-    QCommandLineOption renderOpt(QStringLiteral("render"), QStringLiteral("Render player <file> to a PNG and exit."), QStringLiteral("file"));
-    QCommandLineOption outOpt(QStringLiteral("out"), QStringLiteral("Output PNG for --render."), QStringLiteral("png"), QStringLiteral("player.png"));
+    QCommandLineOption renderOpt(QStringLiteral("render"), QStringLiteral("Render player <file> to a PNG and exit (several: repeat it)."), QStringLiteral("file"));
+    QCommandLineOption outOpt(QStringLiteral("out"), QStringLiteral("Output PNG for --render, or a folder: one PNG per player, named after it."), QStringLiteral("png"), QStringLiteral("player.png"));
     QCommandLineOption bgOpt(QStringLiteral("background"), QStringLiteral("Background color for --render."), QStringLiteral("color"), QStringLiteral("transparent"));
     QCommandLineOption scaleOpt(QStringLiteral("scale"), QStringLiteral("Scale for --render."), QStringLiteral("factor"), QStringLiteral("2"));
     QCommandLineOption sizeOpt(QStringLiteral("size"), QStringLiteral("For --render: show the player resized to WIDTHxHEIGHT."), QStringLiteral("WxH"));
     QCommandLineOption framesOpt(QStringLiteral("frames"), QStringLiteral("How many frames --render saves (animation)."), QStringLiteral("n"), QStringLiteral("1"));
     QCommandLineOption fpsOpt(QStringLiteral("fps"), QStringLiteral("Frames per second for an animated --render."), QStringLiteral("fps"), QStringLiteral("20"));
+    QCommandLineOption songOpt(QStringLiteral("song"), QStringLiteral("For --render: what the sample song is called."), QStringLiteral("Title|Artist|Album"));
+    QCommandLineOption artOpt(QStringLiteral("art"), QStringLiteral("For --render: the picture on the sample song's cover."), QStringLiteral("file"));
+    QCommandLineOption noArtOpt(QStringLiteral("no-art"), QStringLiteral("For --render: a song without a cover."));
+    QCommandLineOption pausedOpt(QStringLiteral("paused"), QStringLiteral("For --render: the song is paused."));
+    QCommandLineOption hoverOpt(QStringLiteral("hover"), QStringLiteral("For --render: the mouse is over the player."));
+    QCommandLineOption atOpt(QStringLiteral("at"), QStringLiteral("For --render: how far along the song is (0 to 1)."), QStringLiteral("part"));
+    QCommandLineOption volumeOpt(QStringLiteral("volume"), QStringLiteral("For --render: the volume shown (0 to 1)."), QStringLiteral("level"));
     QCommandLineOption snapshotOpt(QStringLiteral("snapshot"), QStringLiteral("Save pictures of the app windows into <folder> and exit."), QStringLiteral("folder"));
     cli.addOptions({editorOpt, galleryOpt, useOpt, screenOpt, toggleOpt, diagnoseOpt, demoDataOpt, renderOpt, outOpt, bgOpt,
-                    scaleOpt, sizeOpt, framesOpt, fpsOpt, snapshotOpt});
+                    scaleOpt, sizeOpt, framesOpt, fpsOpt, songOpt, artOpt, noArtOpt, pausedOpt, hoverOpt, atOpt, volumeOpt, snapshotOpt});
     cli.addPositionalArgument(QStringLiteral("players"), QStringLiteral(".neco players or .necopack template packs to import."),
                               QStringLiteral("[file.neco|file.necopack...]"));
     cli.process(app);
 
+    QLockFile instanceLock(SingleInstance::lockPath());
     MediaController media(nullptr);
     AudioAnalyzer audio(nullptr);
     SkinManager skins(nullptr);
@@ -252,7 +259,6 @@ int main(int argc, char *argv[])
     // settings but never act on them (no lookups, no now-playing files, no switching players).
     if (cli.isSet(renderOpt) || cli.isSet(snapshotOpt) || cli.isSet(diagnoseOpt)) {
         lyrics.setPassive();
-        streaming.setPassive();
         autoSwitch.setPassive();
     }
 
@@ -265,70 +271,106 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     lang.setEngine(&engine);
 
-    // ---- Thumbnail mode: render a player with sample data and save it ----
+    // ---- Thumbnail mode: render players with sample data and save them ----
     if (cli.isSet(renderOpt)) {
-        QFile f(cli.value(renderOpt));
-        if (!f.open(QIODevice::ReadOnly)) {
-            qCritical("Could not open %s", qPrintable(cli.value(renderOpt)));
-            return 1;
-        }
-        // Checked and cleaned exactly like a player you import.
-        QString error;
-        const QString skinText = SkinManager::validateJson(f.read(40 * 1024 * 1024 + 1), &error);
-        if (skinText.isEmpty()) {
-            qCritical("%s: %s", qPrintable(cli.value(renderOpt)), qPrintable(error));
-            return 1;
-        }
+        const QStringList files = cli.values(renderOpt);
+        const QString out = cli.value(outOpt);
+        const bool toFolder = files.size() > 1 || out.endsWith(QLatin1Char('/')) || QFileInfo(out).isDir();
+        if (toFolder)
+            QDir().mkpath(out);
         // The picture stays a sane size whatever the command line says.
         bool scaleOk = false;
         const double scale = qBound(0.25, cli.value(scaleOpt).toDouble(&scaleOk), 8.0);
         const QString size = cli.value(sizeOpt);
         const double viewW = qBound(0.0, size.section(QLatin1Char('x'), 0, 0).toDouble(), 4000.0);
         const double viewH = qBound(0.0, size.section(QLatin1Char('x'), 1, 1).toDouble(), 4000.0);
-        const bool hasHtml = skinText.contains(QLatin1String("\"type\": \"html\"")) || skinText.contains(QLatin1String("\"type\":\"html\""));
         int frames = qMax(1, cli.value(framesOpt).toInt());
-        if (hasHtml && frames > 1) {
-            // Grabbing a window with Chromium inside many times in a row crashes Chromium.
-            std::fprintf(stderr, "Players with HTML/CSS can only be saved as a still image: saving 1 frame.\n");
-            frames = 1;
+
+        QVariantMap song;
+        if (cli.isSet(songOpt)) {
+            const QStringList parts = cli.value(songOpt).split(QLatin1Char('|'));
+            song = {{QStringLiteral("title"), parts.value(0)}, {QStringLiteral("artist"), parts.value(1)}, {QStringLiteral("album"), parts.value(2)}};
         }
-        const bool needsWindow = frames > 1 || hasHtml;
-        engine.setInitialProperties({
-            {QStringLiteral("skinJson"), skinText},
-            {QStringLiteral("background"), QColor::fromString(cli.value(bgOpt))},
-            {QStringLiteral("renderScale"), scaleOk ? scale : 2.0},
-            {QStringLiteral("viewWidth"), viewW},
-            {QStringLiteral("viewHeight"), viewH},
-        });
-        audio.setSimulate(true);
-        audio.setActive(true);
-        engine.loadFromModule("Necos", "RenderHost");
-        if (engine.rootObjects().isEmpty())
-            return 1;
-        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        if (cli.isSet(noArtOpt))
+            song.insert(QStringLiteral("art"), QString());
+        else if (cli.isSet(artOpt))
+            song.insert(QStringLiteral("art"), QUrl::fromLocalFile(QFileInfo(cli.value(artOpt)).absoluteFilePath()).toString());
+        auto part = [&cli](const QCommandLineOption &o) { return cli.isSet(o) ? qBound(0.0, cli.value(o).toDouble(), 1.0) : -1.0; };
+        const bool paused = cli.isSet(pausedOpt);
+        if (!paused) {
+            audio.setSimulate(true);
+            audio.setActive(true);
+        }
+
+        struct Shot {
+            QQuickWindow *window;
+            QString out;
+        };
+        QList<Shot> shots;
+        for (const QString &file : files) {
+            QFile f(file);
+            if (!f.open(QIODevice::ReadOnly)) {
+                qCritical("Could not open %s", qPrintable(file));
+                return 1;
+            }
+            // Checked and cleaned exactly like a player you import.
+            QString error;
+            const QString skinText = SkinManager::validateJson(f.read(40 * 1024 * 1024 + 1), &error);
+            if (skinText.isEmpty()) {
+                qCritical("%s: %s", qPrintable(file), qPrintable(error));
+                return 1;
+            }
+            const bool hasHtml = skinText.contains(QLatin1String("\"type\": \"html\"")) || skinText.contains(QLatin1String("\"type\":\"html\""));
+            if (hasHtml && frames > 1) {
+                // Grabbing a window with Chromium inside many times in a row crashes Chromium.
+                std::fprintf(stderr, "Players with HTML/CSS can only be saved as a still image: saving 1 frame.\n");
+                frames = 1;
+            }
+            engine.setInitialProperties({
+                {QStringLiteral("skinJson"), skinText},
+                {QStringLiteral("background"), QColor::fromString(cli.value(bgOpt))},
+                {QStringLiteral("renderScale"), scaleOk ? scale : 2.0},
+                {QStringLiteral("viewWidth"), viewW},
+                {QStringLiteral("viewHeight"), viewH},
+                {QStringLiteral("song"), song},
+                {QStringLiteral("at"), part(atOpt)},
+                {QStringLiteral("volume"), part(volumeOpt)},
+                {QStringLiteral("paused"), paused},
+                {QStringLiteral("hover"), cli.isSet(hoverOpt)},
+            });
+            const auto before = engine.rootObjects().size();
+            engine.loadFromModule("Necos", "RenderHost");
+            if (engine.rootObjects().size() == before)
+                return 1;
+            auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().last());
+            if (frames > 1 || hasHtml)
+                overlay.showBehindEverything(window);
+            shots << Shot{window, toFolder ? QDir(out).filePath(QFileInfo(file).completeBaseName() + QStringLiteral(".png")) : out};
+        }
         // Without a GPU (e.g. the offscreen platform) Qt draws in software, which has no shaders.
-        if (window->rendererInterface()->graphicsApi() == QSGRendererInterface::Software)
+        if (shots.first().window->rendererInterface()->graphicsApi() == QSGRendererInterface::Software)
             qWarning("Software rendering: picture fills and effects are left out of this image (QT_QUICK_BACKEND=rhi draws them)");
-        if (needsWindow)
-            overlay.showBehindEverything(window);
-        const QString out = cli.value(outOpt);
         const int interval = 1000 / qBound(1, cli.value(fpsOpt).toInt(), 60);
         auto *grabber = new QTimer(&app);
         int done = 0;
-        QObject::connect(grabber, &QTimer::timeout, &app, [&, window, out, frames, grabber] {
-            QString name = out;
-            if (frames > 1) {
-                const QFileInfo fi(out);
-                name = QStringLiteral("%1/%2-%3.%4").arg(fi.path(), fi.completeBaseName()).arg(done, 3, 10, QLatin1Char('0')).arg(fi.suffix());
-            }
-            if (!window->grabWindow().save(name)) {
-                qCritical("Could not save %s", qPrintable(name));
-                QCoreApplication::exit(1);
-                return;
+        QObject::connect(grabber, &QTimer::timeout, &app, [&, shots, frames, grabber] {
+            for (const Shot &shot : shots) {
+                QString name = shot.out;
+                if (frames > 1) {
+                    const QFileInfo fi(shot.out);
+                    name = QStringLiteral("%1/%2-%3.%4").arg(fi.path(), fi.completeBaseName()).arg(done, 3, 10, QLatin1Char('0')).arg(fi.suffix());
+                }
+                if (!shot.window->grabWindow().save(name)) {
+                    qCritical("Could not save %s", qPrintable(name));
+                    grabber->stop();
+                    QCoreApplication::exit(1);
+                    return;
+                }
             }
             if (++done >= frames) {
                 grabber->stop();
-                std::printf("Saved: %s%s\n", qPrintable(out), frames > 1 ? " (sequence)" : "");
+                for (const Shot &shot : shots)
+                    std::printf("Saved: %s%s\n", qPrintable(shot.out), frames > 1 ? " (sequence)" : "");
                 QCoreApplication::exit(0);
             }
         });
@@ -355,7 +397,6 @@ int main(int argc, char *argv[])
     // Only the launch holding this lock becomes the player. Two launches at the same moment (a
     // double click, autostart plus a click) both find nobody listening yet: the one that loses
     // the race waits for the winner to listen and hands its requests over.
-    QLockFile instanceLock(SingleInstance::lockPath());
     instanceLock.setStaleLockTime(0); // stale only when its process is gone (a crash)
     if (!cli.isSet(snapshotOpt)) {
         if (sendToRunningPlayer(socketName, messages))
@@ -394,22 +435,17 @@ int main(int argc, char *argv[])
     if (auto *window = root->property("overlay").value<QWindow *>())
         overlay.attach(window);
     if (!cli.isSet(snapshotOpt)) {
+        QObject::connect(&media, &MediaController::likeSaveFailed, &app, [](const QString &message) {
+            auto *box = new QMessageBox(QMessageBox::Warning, QApplication::applicationDisplayName(), message);
+            box->setAttribute(Qt::WA_DeleteOnClose);
+            box->show();
+        });
+        streaming.activate();
         overlay.initTray();
         OverlayController::repairAutostart();
         updates.start();
         // The music sites take the look of the player you use (and its album colors).
-        auto paintSites = [&bridge, &skins, &media] {
-            const QJsonObject skin = QJsonDocument::fromJson(skins.loadSkin(skins.activeSkinId()).toUtf8()).object();
-            const QHash<QString, QString> album = {
-                {QStringLiteral("main"), media.coverColor().name()}, {QStringLiteral("second"), media.coverColor2().name()},
-                {QStringLiteral("dark"), media.coverDark().name()}, {QStringLiteral("light"), media.coverLight().name()},
-                {QStringLiteral("text"), media.coverText().name()}};
-            bridge.setTheme(BrowserBridge::themeFromSkin(skin, album));
-        };
-        QObject::connect(&skins, &SkinManager::activeSkinIdChanged, &bridge, paintSites);
-        QObject::connect(&skins, &SkinManager::skinsChanged, &bridge, paintSites);
-        QObject::connect(&media, &MediaController::paletteChanged, &bridge, paintSites);
-        paintSites();
+        bridge.followTheme(skins, media);
         bridge.activate();
     }
     overlay.initGlobalShortcut();

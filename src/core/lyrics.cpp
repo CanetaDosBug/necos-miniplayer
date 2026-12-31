@@ -109,6 +109,7 @@ void Lyrics::setOnline(bool on)
     emit onlineChanged();
     m_key.clear();
     if (!on) {
+        m_debounce.stop();
         cancel();
         setLyrics({}, {});
         setStatus(QStringLiteral("off"));
@@ -132,9 +133,14 @@ void Lyrics::setActive(bool on)
 
 void Lyrics::follow()
 {
-    if (!m_online || !m_active || m_passive)
+    if (!m_online || m_passive)
         return;
-    m_debounce.start();
+    // The menu can still change the timing while the lyrics are hidden.
+    if (auto *media = MediaController::instance(); media && !m_key.isEmpty()
+        && (!media->available() || cacheKey(media->title(), media->artist(), media->album(), media->length()) != m_key))
+        lookUp({}, {}, {}, 0);
+    if (m_active)
+        m_debounce.start();
 }
 
 void Lyrics::setPassive()
@@ -278,6 +284,9 @@ void Lyrics::lookUp(const QString &title, const QString &artist, const QString &
         m_key.clear();
         loadSongOffset();
         m_title.clear();
+        m_artist.clear();
+        m_album.clear();
+        m_length = 0;
         setLyrics({}, {});
         setStatus(QStringLiteral("idle"));
         return;

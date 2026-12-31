@@ -1,0 +1,11 @@
+[
+  {
+    "title": "Warped ocean view",
+    "author": "Luis Zuno (ansimuz)",
+    "year": 2021,
+    "source_url": "https://opengameart.org/content/warped-ocean-view",
+    "licence": "CC0-1.0",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "Cropped sky, clouds and sea into parallel strips, cleared space above the clouds and aligned the three palettes at 2\u00d7."
+  }
+]

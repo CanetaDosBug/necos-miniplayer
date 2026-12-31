@@ -99,6 +99,36 @@ private slots:
         QCOMPARE(liked.list().first().toMap().value("art").toString(), QStringLiteral("https://example.com/a.jpg"));
     }
 
+    void failedSaveKeepsTheListAndArt()
+    {
+        QTemporaryDir tmp;
+        QImage img(8, 8, QImage::Format_RGB32);
+        img.fill(Qt::cyan);
+        QVERIFY(img.save(tmp.filePath("art.png")));
+        LikedSongs liked(nullptr);
+        const auto one = track("One", "Band", QUrl::fromLocalFile(tmp.filePath("art.png")).toString());
+        QVERIFY(liked.toggle(one, "App"));
+        const QString copy = QUrl(liked.list().first().toMap().value("art").toString()).toLocalFile();
+        QVERIFY(QFile::rename(listFile(), listFile() + ".saved"));
+        QVERIFY(QDir().mkdir(listFile())); // can't replace a folder
+        QSignalSpy errors(&liked, &LikedSongs::saveFailed);
+        QSignalSpy changes(&liked, &LikedSongs::changed);
+        liked.remove(0);
+        QVERIFY(liked.toggle(one, "App")); // still liked
+        QVERIFY(!liked.toggle(track("Two", "Band"), "App"));
+        QCOMPARE(errors.size(), 3);
+        QVERIFY(changes.isEmpty());
+        QVERIFY(liked.contains("One", "Band"));
+        QVERIFY(!liked.contains("Two", "Band"));
+        QVERIFY(QFile::exists(copy));
+
+        LikedSongs unreadable(nullptr);
+        QVERIFY(QDir().rmdir(listFile()));
+        QVERIFY(QFile::rename(listFile() + ".saved", listFile()));
+        QVERIFY(!unreadable.toggle(track("Two", "Band"), "App"));
+        QVERIFY(LikedSongs(nullptr).contains("One", "Band"));
+    }
+
     void csvCellsNeverBecomeFormulas()
     {
         LikedSongs liked(nullptr);

@@ -46,6 +46,17 @@ TestCase {
                             { type: "text", x: 70, y: 10, w: 80, h: 30, show: "paused", anim: { type: "float" }, props: { text: "zzz" } }] };
     }
 
+    // A cassette, a dial and a landscape: what follows the song, spins like a motor or slides by.
+    function machine() {
+        const box = { shape: "rect", fillType: "solid", fill: "#ff3366cc", strokeType: "none" };
+        return { canvas: { width: 300, height: 100 }, assets: { t: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAAFklEQVR42mO8w4AAKgwIHhMDDkC6BACsUAHkIrV/aQAAAABJRU5ErkJggg==" },
+                 elements: [{ type: "frame", x: 0, y: 0, w: 20, h: 20, props: box, follow: { source: "position", x: 40, turn: 20, originY: 1 } },
+                            { type: "frame", x: 100, y: 0, w: 6, h: 40, props: box, follow: { source: "vu", turn: 90, originY: 1 } },
+                            { type: "frame", x: 150, y: 0, w: 40, h: 40, props: box, anim: { type: "spin", when: "music" } },
+                            { type: "cover", x: 200, y: 0, w: 40, h: 40, props: { spin: true, look: "halftone" } },
+                            { type: "sticker", x: 0, y: 60, w: 300, h: 32, props: { src: "asset:t", fit: "tile", tileHeight: 32, scrollX: -40 } }] };
+    }
+
     function test_pausedPlayerStopsDrawing_data() {
         return [
             { tag: "particles and kitty", id: "builtin:fluffy-cloud", startPaused: false },
@@ -53,11 +64,12 @@ TestCase {
             { tag: "scrolling title", id: "", startPaused: false },
             { tag: "scrolling title, never played", id: "", startPaused: true },
             { tag: "shown while paused", id: "paused", startPaused: false },
+            { tag: "follows, spins and slides", id: "machine", startPaused: false },
         ];
     }
 
     function test_pausedPlayerStopsDrawing(data) {
-        const skin = data.id === "paused" ? pausedOnly() : data.id ? JSON.parse(Skins.loadSkin(data.id)) : marquee();
+        const skin = data.id === "paused" ? pausedOnly() : data.id === "machine" ? machine() : data.id ? JSON.parse(Skins.loadSkin(data.id)) : marquee();
         const w = createTemporaryObject(playerWindow, tc, { skin: skin, playing: !data.startPaused });
         verify(w);
         w.now.demoPlaying = !data.startPaused;
@@ -70,5 +82,17 @@ TestCase {
         w.frames = 0;
         wait(1000);
         compare(w.frames, 0);
+    }
+
+    // What moves a hair at a time is drawn when the song's time comes (4 times a second), not 60.
+    function test_slowThingsAreDrawnSeldom() {
+        const skin = machine();
+        skin.elements = [skin.elements[0]];
+        skin.window = { songChange: "none" };
+        const w = createTemporaryObject(playerWindow, tc, { skin: skin });
+        wait(600);
+        w.frames = 0;
+        wait(2000);
+        verify(w.frames >= 4 && w.frames <= 12, w.frames + " frames in 2 s");
     }
 }

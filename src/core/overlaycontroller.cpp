@@ -78,12 +78,32 @@ OverlayController::OverlayController(QObject *parent)
         s.setValue(QStringLiteral("overlay/screen"), m_screenName);
     });
     if (auto *app = qGuiApp) {
-        connect(app, &QGuiApplication::screenAdded, this, &OverlayController::screensChanged);
+        auto watch = [this](QScreen *screen) {
+            auto resize = [this, screen] {
+                if (screen == targetScreen())
+                    clampToScreen();
+            };
+            connect(screen, &QScreen::geometryChanged, this, resize);
+            connect(screen, &QScreen::logicalDotsPerInchChanged, this, resize);
+        };
+        for (auto *screen : app->screens())
+            watch(screen);
+        connect(app, &QGuiApplication::screenAdded, this, [this, watch](QScreen *screen) {
+            watch(screen);
+            emit screensChanged();
+            if (screen == targetScreen())
+                applyScreen();
+        });
         connect(app, &QGuiApplication::screenRemoved, this, [this] {
             emit screensChanged();
             QTimer::singleShot(0, this, [this] {
-                if (m_window && m_window->screen() != targetScreen())
-                    applyScreen(); // our monitor went away: move to a remaining one
+                if (!m_window || !targetScreen())
+                    return;
+                // Qt may already have reassigned the window, with the old margins.
+                if (m_window->screen() != targetScreen() || m_screenName != targetScreen()->name())
+                    applyScreen();
+                else
+                    clampToScreen();
             });
         });
     }
@@ -208,6 +228,8 @@ void OverlayController::attach(QWindow *window)
         auto onMove = [this] {
             if (!m_window || !m_window->isVisible() || m_dragging)
                 return;
+            if (targetScreen() && m_window->position() == targetScreen()->geometry().topLeft() + m_pos)
+                return; // our own move, even if the player spans two monitors
             QScreen *s = screenFor(m_window->geometry());
             m_screenName = s->name();
             m_pos = m_window->position() - s->geometry().topLeft();
@@ -216,6 +238,7 @@ void OverlayController::attach(QWindow *window)
         connect(window, &QWindow::xChanged, this, onMove);
         connect(window, &QWindow::yChanged, this, onMove);
     }
+    connect(window, &QWindow::screenChanged, this, &OverlayController::clampToScreen, Qt::QueuedConnection);
     connect(window, &QWindow::widthChanged, this, &OverlayController::clampToScreen);
     connect(window, &QWindow::heightChanged, this, &OverlayController::clampToScreen);
     connect(window, &QWindow::visibleChanged, this, [this](bool v) {
@@ -226,7 +249,7 @@ void OverlayController::attach(QWindow *window)
     if (m_pos.x() < 0)
         resetPosition();
     else
-        applyPosition();
+        clampToScreen();
     emit attachedChanged();
 }
 
@@ -278,15 +301,16 @@ QPoint OverlayController::snapToEdges(const QRect &w, const QRect &screen, int t
 
 void OverlayController::clampToScreen()
 {
-    if (!m_window || m_dragging)
+    if (!m_window || m_dragging || !targetScreen())
         return;
-    const QRect g = targetScreen()->geometry();
-    const QPoint clamped = clampInto(QRect(g.topLeft() + m_pos, m_window->size()), g) - g.topLeft();
+    // Both sizes are in Qt's logical pixels, even when the monitors use different scales.
+    const QRect bounds(QPoint(), targetScreen()->geometry().size());
+    const QPoint clamped = clampInto(QRect(m_pos, m_window->size()), bounds);
     if (clamped != m_pos) {
         m_pos = clamped;
-        applyPosition();
         m_saveTimer.start();
     }
+    applyPosition(); // the screen's origin may have moved too
 }
 
 void OverlayController::resetPosition()
@@ -296,7 +320,7 @@ void OverlayController::resetPosition()
     const QRect avail = screen->availableGeometry().intersected(screen->geometry());
     m_pos = QPoint(avail.right() + 1 - w - 24, avail.top() + 24) - screen->geometry().topLeft();
     m_screenName = screen->name();
-    applyPosition();
+    clampToScreen();
     m_saveTimer.start();
 }
 
@@ -314,14 +338,14 @@ void OverlayController::applyScreen()
             m_window->hide();
         LayerShellQt::Window::get(m_window)->setScreen(screen);
         m_window->setScreen(screen);
-        applyPosition();
+        clampToScreen();
         if (wasVisible)
             m_window->show();
         return;
     }
 #endif
     m_window->setScreen(screen);
-    applyPosition();
+    clampToScreen();
 }
 
 void OverlayController::setScreenName(const QString &name)
@@ -330,7 +354,6 @@ void OverlayController::setScreenName(const QString &name)
         return;
     m_screenName = name;
     emit screenNameChanged();
-    clampToScreen();
     applyScreen();
     m_saveTimer.start();
 }
@@ -409,13 +432,13 @@ void OverlayController::finishDrag()
     const bool screenChanged = screen != targetScreen();
     m_screenName = screen->name();
     m_pos = clampInto(rect, g) - g.topLeft();
+    m_dragging = false;
     if (screenChanged) {
         emit screenNameChanged();
         applyScreen();
     } else {
         applyPosition();
     }
-    m_dragging = false;
     emit draggingChanged();
     m_saveTimer.start();
     if (m_ghosts.isEmpty())
@@ -737,11 +760,19 @@ void OverlayController::repairAutostart()
 #endif
 }
 
+bool OverlayController::startsProgram(QString command, const QString &program)
+{
+    command = command.trimmed();
+    if (command.size() >= 2 && command.front() == QLatin1Char('"') && command.back() == QLatin1Char('"'))
+        command = command.mid(1, command.size() - 2);
+    return command.replace(QLatin1Char('\\'), QLatin1Char('/')).compare(program, Qt::CaseInsensitive) == 0;
+}
+
 bool OverlayController::autostart() const
 {
 #ifdef Q_OS_WIN
-    return QSettings(QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"), QSettings::NativeFormat)
-        .contains(QStringLiteral("NecosMiniplayer"));
+    QSettings run(QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"), QSettings::NativeFormat);
+    return startsProgram(run.value(QStringLiteral("NecosMiniplayer")).toString(), QCoreApplication::applicationFilePath());
 #else
     return QFile::exists(autostartPath());
 #endif

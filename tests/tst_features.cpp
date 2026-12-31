@@ -6,6 +6,7 @@
 #include "lyrics.h"
 #include "necopack.h"
 #include "singleinstance.h"
+#include "platform/smtc.h"
 #include "skinmanager.h"
 #include "streamshare.h"
 #include "updatechecker.h"
@@ -105,6 +106,57 @@ private slots:
         QSettings().clear();
         QDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/necos-miniplayer").removeRecursively();
         QDir(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/necos-miniplayer").removeRecursively();
+    }
+
+    void windowsSongRepliesCanArriveOutOfOrder()
+    {
+        Smtc::Song song;
+        TrackInfo a, b;
+        a.title = "First";
+        b.title = "Second";
+        song.request = 1;
+        QVERIFY(song.update(1, a));
+        song.request = 2;
+        song.track.lengthMs = 100000;
+        QVERIFY(song.update(2, b));
+        QVERIFY(!song.update(1, a));
+        QCOMPARE(song.track.title, b.title);
+        QCOMPARE(song.track.lengthMs, 100000);
+        song.track.artUrl = "cover";
+        song.request = 3;
+        QVERIFY(song.update(3, b));
+        QCOMPARE(song.track.artUrl, QStringLiteral("cover"));
+        song = {};
+        song.request = 4;
+        QVERIFY(!song.update(3, b));
+        QCOMPARE(song.track.lengthMs, 0);
+        QCOMPARE(Smtc::timelineAge(-1), 0);
+        QCOMPARE(Smtc::timelineAge(10000), 10000);
+        QCOMPARE(Smtc::timelineAge(6 * 3600 * 1000), 0);
+    }
+
+    void windowsArtworkCache()
+    {
+        QTemporaryDir dir;
+        const QByteArray data("thumbnail");
+        Smtc::Song song;
+        song.request = 2;
+        QVERIFY(song.updateArt(2, dir.path(), data));
+        const QString url = song.track.artUrl;
+        QVERIFY(!song.updateArt(1, dir.path(), "previous"));
+        QCOMPARE(song.track.artUrl, url);
+        QFile file(QUrl(url).toLocalFile());
+        QVERIFY(file.resize(1));
+        song.track.artUrl.clear();
+        QVERIFY(song.updateArt(2, dir.path(), data));
+        QCOMPARE(file.size(), data.size());
+        QVERIFY(!song.updateArt(2, file.fileName(), data));
+        QCOMPARE(song.track.artUrl, url);
+        QVERIFY(song.updateArt(2, dir.path(), "unused"));
+        const auto other = song.track.artUrl;
+        Smtc::trimArt(dir.path(), {url}, 0);
+        QVERIFY(file.exists());
+        QVERIFY(!QFile::exists(QUrl(other).toLocalFile()));
     }
 
     // ---------------------------------------------------------------- language
@@ -424,6 +476,7 @@ private slots:
 
         // The setting: off by default, the folder in the app's data folder.
         StreamShare share(nullptr);
+        share.activate();
         QVERIFY(!share.enabled());
         QCOMPARE(share.folder(), StreamShare::defaultFolder());
         share.setFolder(folder);
@@ -460,15 +513,17 @@ private slots:
         QVERIFY(cleared());
         {
             StreamShare other(nullptr); // (on, from the setting)
+            other.activate();
             QVERIFY(other.enabled());
             QVERIFY(StreamShare::write(folder, song));
         }
         QVERIFY(cleared());
-        // Pictures (--snapshot, --render) leave the files of the real player alone.
+        // A second launch exits before activate(), with streaming on in the settings.
         {
             StreamShare other(nullptr);
-            other.setPassive();
+            QVERIFY(other.enabled());
             QVERIFY(StreamShare::write(folder, song));
+            QTest::qWait(500);
         }
         QVERIFY(!cleared());
         share.setEnabled(false);
@@ -684,9 +739,10 @@ private slots:
         const QString id = m.saveSkin(QString::fromUtf8(QJsonDocument(player("Bye")).toJson()));
         QVERIFY(!id.isEmpty());
         const auto r = m.removeSkin(id);
-        QVERIFY(r.value("ok").toBool());
-        QVERIFY(!r.value("trashed").toBool());
-        QVERIFY(!m.exists(id));
+        QVERIFY(!r.value("ok").toBool());
+        QVERIFY(m.exists(id));
+        QVERIFY(m.isFavorite(id));
+        QVERIFY(m.deleteSkin(id));
         QVERIFY(!m.removeSkin("builtin:fluffy-cloud").value("ok").toBool());
     }
 
