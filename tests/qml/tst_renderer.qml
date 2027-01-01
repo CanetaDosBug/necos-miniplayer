@@ -426,7 +426,9 @@ TestCase {
     }
 
     // A display shows whole letters: a long title goes by letter after letter, without a soft edge.
-    FontLoader { id: pixelFont; source: "qrc:/fonts/DepartureMono-Regular.otf" }
+    FontLoader { id: pixelFont; source: "qrc:/fonts/DepartureMono-Regular.ttf" }
+    FontLoader { id: teletextFont; source: "qrc:/fonts/Bedstead.ttf" }
+    FontLoader { id: cjkFont; source: "qrc:/fonts/NecoPixel.ttf" }
     function test_displaysScrollByTheLetter() {
         failOnWarning(/.*/);
         tryCompare(pixelFont, "status", FontLoader.Ready);
@@ -453,6 +455,43 @@ TestCase {
         verify(other.scrolling && !other.steps);
         compare(other.laneWidth, 103);
         compare(other.fadeRight, other.fadeSize);
+    }
+
+    // The dots of a pixel font cover whole pixels, all along a title: none of them half lit.
+    function test_dotsOfPixelFontsAreWhole_data() {
+        return [
+            { tag: "small", font: "Departure Mono", size: 11, text: "The Blue Danube, J. Strauss" },
+            { tag: "large", font: "Departure Mono", size: 22, text: "Blue Danube II" },
+            { tag: "Japanese", font: "Neco Pixel", size: 11, text: "夜に駆けるヨルシカ盗作" },
+            { tag: "teletext", font: "Bedstead", size: 20, text: "EFHILTEFHILTEFHI" } // (no slanted lines)
+        ];
+    }
+    function test_dotsOfPixelFontsAreWhole(data) {
+        if (Screen.devicePixelRatio !== 1 || Qt.platform.os !== "linux")
+            skip("a dot is a whole number of pixels at 100 %");
+        tryVerify(() => [pixelFont, teletextFont, cjkFont].every(f => f.status === FontLoader.Ready));
+        const text = { type: "text", x: 0, y: 0, w: 200, h: 40, props: { text: data.text, font: data.font, size: data.size, color: "#ffffffff", transition: "none" } };
+        const page = createTemporaryObject(blackPage, tc, { skin: skinWith(text) });
+        tryVerify(() => { const i = grabImage(page); return countIn(i, (c) => c.r > 0.97) > 60; }, 5000, "the text is there");
+        compare(countIn(grabImage(page), (c) => c.r > 0.05 && c.r < 0.9), 0);
+    }
+    function countIn(img, which) {
+        let n = 0;
+        for (let y = 0; y < img.height; ++y)
+            for (let x = 0; x < img.width; ++x)
+                if (which(img.pixel(x, y)))
+                    ++n;
+        return n;
+    }
+    Component {
+        id: blackPage
+        Rectangle {
+            property alias skin: shown.skin
+            color: "black"
+            width: 200
+            height: 80
+            SkinRenderer { id: shown; width: 200; height: 80 }
+        }
     }
 
     // Sharp text: hinted native glyphs when nothing transforms it, curves when zoomed or moving.

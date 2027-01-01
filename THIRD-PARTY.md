@@ -12,9 +12,9 @@
 | [Noto Serif Display](https://notofonts.github.io) (Google, Monotype Design Team) | SIL OFL 1.1 | `fonts/`, only the condensed bold of the variable font. License: `fonts/LICENSE-NotoSerifDisplay.txt`. |
 | [Chomsky](https://github.com/ctrlcctrlv/chomsky) (Fredrick R. Brennan and contributors) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-Chomsky.txt`. |
 | [Courier Prime](https://github.com/quoteunquoteapps/CourierPrime) (Courier Prime Project Authors, Alan Dague-Greene and Quote-Unquote Apps) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-CourierPrime.txt`. |
-| [Departure Mono](https://github.com/rektdeckard/departure-mono) (Helena Zhang) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-DepartureMono.txt`. |
-| [Bedstead](https://bjh21.me.uk/bedstead/) (Ben Harris) | CC0 | `fonts/`. License: `fonts/LICENSE-Bedstead.txt`. |
-| [Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font) (TakWolf, from Ark Pixel, Cubic 11, the M+ bitmap fonts, JF Dot and Galmuri by Lee Minseo) | SIL OFL 1.1 | `fonts/NecoPixel.otf`: its usual Japanese, Korean and Chinese letters with larger dots, made by `tools/cjk_font.py`. License: `fonts/LICENSE-NecoPixel.txt`. |
+| [Departure Mono](https://github.com/rektdeckard/departure-mono) (Helena Zhang) | SIL OFL 1.1 | `fonts/`, its dots measured anew by `tools/dot_font.py` (they are sharp at every size that is a multiple of 11). License: `fonts/LICENSE-DepartureMono.txt`. |
+| [Bedstead](https://bjh21.me.uk/bedstead/) (Ben Harris) | CC0 | `fonts/`, its dots measured anew by `tools/dot_font.py`. License: `fonts/LICENSE-Bedstead.txt`. |
+| [Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font) (TakWolf, from Ark Pixel, Cubic 11, the M+ bitmap fonts, JF Dot and Galmuri by Lee Minseo) | SIL OFL 1.1 | `fonts/NecoPixel.ttf`: its usual Japanese, Korean and Chinese letters with larger dots, made by `tools/cjk_font.py`. License: `fonts/LICENSE-NecoPixel.txt`. |
 | [Selawik](https://github.com/microsoft/Selawik) (Microsoft, Aaron Bell) | SIL OFL 1.1 | `fonts/`, release 1.01. Reserved Font Name "Selawik". License: `fonts/LICENSE-Selawik.txt`. |
 | [DSEG7 Classic](https://github.com/keshikan/DSEG) (keshikan) | SIL OFL 1.1 | `fonts/`, version 0.46. Reserved Font Name "DSEG". License: `fonts/LICENSE-DSEG.txt`. |
 | [VT323](https://fonts.google.com/specimen/VT323) (VT323 Project Authors, Peter Hull) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-VT323.txt`. |

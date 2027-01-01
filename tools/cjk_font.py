@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""fonts/NecoPixel.otf: the Japanese, Korean and Chinese letters of the pixel players.
+"""fonts/NecoPixel.ttf: the Japanese, Korean and Chinese letters of the pixel players.
 
 Their own fonts only have Latin letters, and the system's smooth ones look out of place next to
 them. These come from Fusion Pixel (12 dots to a letter, SIL OFL 1.1), which has far more than is
@@ -8,17 +8,18 @@ Departure Mono's (an eleventh of the font's size) and sets them a dot lower, so 
 the middle of a line made for its capitals.
 
     python3 tools/cjk_font.py fusion-pixel-12px-proportional-ja.otf
+
+(dot_font.py tells why a dot is 64 units.)
 """
 import sys
-from pathlib import Path
 
-from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.subset import Options, Subsetter
 from fontTools.ttLib import TTFont
 
+from dot_font import DOT, FONTS, truetype
+
 NAME = "Neco Pixel"
-DOT = 100  # of one dot, in the units of the original
 
 
 def standard(codec, first, second=range(0x40, 0xFF)):
@@ -47,19 +48,12 @@ def main(source):
     subset.populate(unicodes=wanted)
     subset.subset(font)
 
-    top = font["CFF "].cff.topDictIndex[0]
-    glyphs, shapes = font.getGlyphSet(), top.CharStrings
-    for name in font.getGlyphOrder():
-        pen = T2CharStringPen(font["hmtx"][name][0] - top.Private.nominalWidthX, None)
-        glyphs[name].draw(TransformPen(pen, (1, 0, 0, 1, 0, -DOT)))
-        shapes[name] = pen.getCharString(top.Private, font["CFF "].cff.GlobalSubrs)
-
-    size = 11 * DOT
-    font["head"].unitsPerEm = size
-    top.FontMatrix = [1 / size, 0, 0, 1 / size, 0, 0]
-    font["CFF "].cff.fontNames = [NAME.replace(" ", "")]
-    for key in ("FullName", "FamilyName"):
-        setattr(top, key, NAME)
+    was = font["head"].unitsPerEm // 12  # of a dot
+    letters, by = font.getGlyphSet(), DOT / was
+    for name, (width, side) in font["hmtx"].metrics.items():
+        font["hmtx"][name] = (round(width * by), side)
+    truetype(font, lambda name, pen: letters[name].draw(TransformPen(pen, (by, 0, 0, by, 0, -DOT))))
+    font["head"].unitsPerEm = 11 * DOT
     line, os2 = font["hhea"], font["OS/2"]
     line.ascent = os2.sTypoAscender = os2.usWinAscent = 9 * DOT
     line.descent = os2.sTypoDescender = -2 * DOT
@@ -70,7 +64,7 @@ def main(source):
                          (3, NAME + " 1"), (4, NAME), (5, "Version 1.0"), (6, NAME.replace(" ", "") + "-Regular"),
                          (13, "SIL Open Font License, Version 1.1"), (14, "https://openfontlicense.org")):
         names.setName(text, number, 3, 1, 0x409)
-    target = Path(__file__).resolve().parent.parent / "fonts" / "NecoPixel.otf"
+    target = FONTS / "NecoPixel.ttf"
     font.flavor = None
     font.save(target)
     print(f"{target.name}: {len(font.getGlyphOrder())} letters, {target.stat().st_size // 1024} KB")
