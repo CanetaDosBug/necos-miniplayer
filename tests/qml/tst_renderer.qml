@@ -420,7 +420,7 @@ TestCase {
     function test_displaysScrollByTheLetter() {
         failOnWarning(/.*/);
         tryCompare(pixelFont, "status", FontLoader.Ready);
-        const line = (props) => createTemporaryObject(rendererComp, tc, { running: false, skin: skinWith({ type: "text", x: 10, y: 10, w: 103, h: 24,
+        const line = (props, w = 103) => createTemporaryObject(rendererComp, tc, { running: false, skin: skinWith({ type: "text", x: 10, y: 10, w: w, h: 24,
             props: Object.assign({ text: "A title far too long for it", font: pixelFont.font.family, size: 11 }, props) }) }).hostAt(0).content;
         const t = line({});
         verify(t.steps);
@@ -433,6 +433,9 @@ TestCase {
         }
         t.scrollPosition = 1;
         fuzzyCompare(t.naturalWidth + t.offset, t.laneWidth, 0.01); // it ends with its last letter
+        // What fits but for a hair stays still, and loses no letter.
+        verify(!line({ text: "P100" }, 27.7).scrolling);
+        compare(line({}, 34.7).laneWidth, 35);
         // Letters of another width (here two that make one) move as in any other face.
         const mixed = line({ text: "Un cafe\u0301 far too long for it" });
         verify(mixed.scrolling && !mixed.steps);

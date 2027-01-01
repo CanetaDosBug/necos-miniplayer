@@ -19,7 +19,8 @@ ElementBase {
     // on hover, so testing its own truncation would keep switching the layout back.
     readonly property bool reveal: hovered && moves && !!fitted && fitted.truncated
     readonly property real naturalWidth: label.implicitWidth
-    readonly property bool scrolling: reveal || (overflowMode === "marquee" && naturalWidth > width)
+    // (half a pixel over is not too long: at 150 %, what fits exactly comes out a hair wider)
+    readonly property bool scrolling: reveal || (overflowMode === "marquee" && naturalWidth > width + 0.5)
     // "Wrap and shrink to fit": the size is worked out on a hidden copy of the whole text (see
     // `fitter`), so a title doesn't change size while it types itself in.
     readonly property bool fitting: overflowMode === "fit"
@@ -49,7 +50,7 @@ ElementBase {
     readonly property real cell: display && letters.font ? letters.advanceWidth("0") : 0
     readonly property bool steps: scrolling && cell > 1 && width > cell * 2
                                   && Math.abs(naturalWidth - cell * label.text.length) < cell / 2
-    readonly property real laneWidth: steps ? Math.floor(width / cell + 0.01) * cell : width
+    readonly property real laneWidth: steps ? Math.floor(width / cell + 0.1) * cell : width
     FontMetrics { id: letters; font: label.font }
     // Monospaced, pixel and segment faces keep one letter per cell: no "fi" ligature in "lofi".
     readonly property bool fixedPitch: /mono|vt323|press start|dseg|pixel|bedstead/i.test(String(label.font.family))
