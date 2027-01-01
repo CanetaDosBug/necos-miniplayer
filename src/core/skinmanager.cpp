@@ -720,6 +720,39 @@ QString SkinManager::uniqueId(const QString &name) const
     return id;
 }
 
+// The part of a player's canvas its layers can ever get to: the rest stays empty at any moment.
+static QRectF reachOf(const QJsonObject &skin)
+{
+    auto group = [](const QJsonObject &e, const char *name, const char *what) { // {} = it does nothing
+        const QJsonObject o = e.value(QLatin1String(name)).toObject();
+        const QString kind = o.value(QLatin1String(what)).toString();
+        return kind.isEmpty() || kind == QLatin1String("none") ? QJsonObject() : o;
+    };
+    auto number = [](const QJsonObject &o, const char *name, double other = 0) { return o.value(QLatin1String(name)).toDouble(other); };
+    QRectF all;
+    for (const auto &v : skin.value(QStringLiteral("elements")).toArray()) {
+        const QJsonObject e = v.toObject(), anim = group(e, "anim", "type"), follow = group(e, "follow", "source");
+        if (!e.value(QStringLiteral("visible")).toBool(true))
+            continue;
+        QRectF box(number(e, "x"), number(e, "y"), number(e, "w"), number(e, "h"));
+        const double size = std::max(1.0, number(follow, "size", 1));
+        if (number(e, "rotation") != 0 || number(follow, "turn") != 0 || size > 1 || !anim.isEmpty()) {
+            // It may point any way: a circle around the point it turns on (see ElementHost).
+            const QString type = anim.value(QStringLiteral("type")).toString();
+            const double usual = type == QLatin1String("sway") ? 1 : type == QLatin1String("swing") ? 0 : 0.5;
+            const double px = number(follow, "originX", 0.5), py = number(follow, "originY", usual);
+            const double far = size * std::hypot(box.width() * std::max(std::abs(px), std::abs(1 - px)), box.height() * std::max(std::abs(py), std::abs(1 - py)));
+            const QPointF pivot(box.x() + box.width() * px, box.y() + box.height() * py);
+            box = QRectF(pivot.x() - far, pivot.y() - far, 2 * far, 2 * far);
+        }
+        all |= box | box.translated(number(follow, "x"), number(follow, "y"));
+    }
+    const QJsonObject canvas = skin.value(QStringLiteral("canvas")).toObject();
+    const QRectF whole(0, 0, number(canvas, "width"), number(canvas, "height"));
+    all &= whole;
+    return all.isEmpty() ? whole : all;
+}
+
 QVariantList SkinManager::listSkins() const
 {
     QVariantList builtins, user;
@@ -729,7 +762,7 @@ QVariantList SkinManager::listSkins() const
         seen.insert(path);
         Listed &cached = m_listed[path];
         if (cached.size != fi.size() || cached.modified != fi.lastModified()) {
-            cached = Listed{fi.lastModified(), fi.size(), {}, 0, 0};
+            cached = Listed{fi.lastModified(), fi.size(), {}, 0, 0, {}};
             QFile f(path);
             if (!f.open(QIODevice::ReadOnly) || f.size() > kMaxSkinBytes)
                 return;
@@ -739,6 +772,7 @@ QVariantList SkinManager::listSkins() const
             cached.meta = obj.value(QStringLiteral("meta")).toObject();
             cached.width = obj.value(QStringLiteral("canvas")).toObject().value(QStringLiteral("width")).toDouble();
             cached.height = obj.value(QStringLiteral("canvas")).toObject().value(QStringLiteral("height")).toDouble();
+            cached.reach = reachOf(obj);
         }
         if (cached.meta.isEmpty())
             return;
@@ -756,6 +790,7 @@ QVariantList SkinManager::listSkins() const
             {QStringLiteral("tags"), meta.value(QStringLiteral("tags")).toVariant().toStringList()},
             {QStringLiteral("width"), cached.width},
             {QStringLiteral("height"), cached.height},
+            {QStringLiteral("reach"), cached.reach},
             {QStringLiteral("builtin"), builtin},
             {QStringLiteral("favorite"), m_favorites.contains(id)},
             {QStringLiteral("active"), id == m_active},
@@ -1463,13 +1498,13 @@ QVariantMap SkinManager::still(const QString &id, const QString &look, const QSi
     const QString path = stillPath(id, look, size, ratio);
     QImageReader reader(path);
     const QStringList edges = reader.text(QStringLiteral("edges")).split(QLatin1Char(' '));
-    if (edges.size() != 3)
+    if (edges.size() != 4)
         return {};
     // Still in use: the cache cleanup (a month without use) leaves it alone.
     if (QFile f(path); QFileInfo(path).lastModified() < QDateTime::currentDateTime().addDays(-7) && f.open(QIODevice::Append))
         f.setFileTime(QDateTime::currentDateTime(), QFileDevice::FileModificationTime);
-    return {{QStringLiteral("url"), QUrl::fromLocalFile(path)}, {QStringLiteral("left"), edges[0].toDouble()},
-            {QStringLiteral("right"), edges[1].toDouble()}, {QStringLiteral("foot"), edges[2].toDouble()}};
+    return {{QStringLiteral("url"), QUrl::fromLocalFile(path)}, {QStringLiteral("left"), edges[0].toDouble()}, {QStringLiteral("top"), edges[1].toDouble()},
+            {QStringLiteral("right"), edges[2].toDouble()}, {QStringLiteral("foot"), edges[3].toDouble()}};
 }
 
 QVariantMap SkinManager::keepStill(const QString &id, const QString &look, const QSizeF &size, qreal ratio, QObject *grab)
@@ -1478,7 +1513,7 @@ QVariantMap SkinManager::keepStill(const QString &id, const QString &look, const
     QImage img = shot ? shot->image().convertToFormat(QImage::Format_ARGB32_Premultiplied) : QImage();
     if (img.isNull() || ratio <= 0)
         return {};
-    int left = img.width(), right = img.width(), foot = img.height();
+    int left = img.width(), top = img.height(), right = img.width(), foot = img.height();
     for (int y = 0; y < img.height(); ++y) {
         const auto *line = reinterpret_cast<const QRgb *>(img.constScanLine(y));
         int a = 0, b = img.width() - 1;
@@ -1489,14 +1524,18 @@ QVariantMap SkinManager::keepStill(const QString &id, const QString &look, const
         while (qAlpha(line[b]) < 100)
             --b;
         left = std::min(left, a);
+        top = std::min(top, y);
         right = std::min(right, img.width() - 1 - b);
         foot = img.height() - 1 - y;
     }
-    // More than a shadow's width is part of the design (a line of text in the middle of nothing).
-    auto edge = [ratio](int px) { return std::min(20.0, std::round(px / ratio)); };
-    const QVariantMap found{{QStringLiteral("url"), shot->url()}, {QStringLiteral("left"), edge(left)}, {QStringLiteral("right"), edge(right)},
-                            {QStringLiteral("foot"), edge(foot)}};
-    img.setText(QStringLiteral("edges"), QStringLiteral("%1 %2 %3").arg(edge(left)).arg(edge(right)).arg(edge(foot)));
+    if (left == img.width()) // nothing to be seen at the moment
+        left = top = right = foot = 0;
+    QStringList edges;
+    for (const int px : {left, top, right, foot})
+        edges << QString::number(std::round(px / ratio));
+    const QVariantMap found{{QStringLiteral("url"), shot->url()}, {QStringLiteral("left"), edges[0].toDouble()}, {QStringLiteral("top"), edges[1].toDouble()},
+                            {QStringLiteral("right"), edges[2].toDouble()}, {QStringLiteral("foot"), edges[3].toDouble()}};
+    img.setText(QStringLiteral("edges"), edges.join(QLatin1Char(' ')));
     // Writing it can wait: this time the picture is shown from memory.
     QThreadPool::globalInstance()->start([img, path = stillPath(id, look, size, ratio)] {
         QDir().mkpath(QFileInfo(path).path());

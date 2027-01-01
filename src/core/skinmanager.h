@@ -5,6 +5,7 @@
 #include <QHash>
 #include <QJsonObject>
 #include <QObject>
+#include <QRectF>
 #include <QSizeF>
 #include <QTimer>
 #include <QUrl>
@@ -83,8 +84,8 @@ public:
     Q_INVOKABLE void openSkinsFolder() const;
 
     // The gallery shows a still picture of every player: taken once, then read from the cache
-    // folder. {url, left, right, foot}: the file, and how much of the picture is empty (or faint
-    // shadow) at its edges, so that players line up by what one sees of them. {} = not taken yet.
+    // folder. {url, left, top, right, foot}: the file, and how much of the picture is empty (or
+    // faint shadow) at its edges, so that players line up by what one sees. {} = not taken yet.
     // `look` is whatever else changes it (the language, the renderer).
     Q_INVOKABLE QVariantMap still(const QString &id, const QString &look, const QSizeF &size, qreal ratio) const;
     Q_INVOKABLE QVariantMap keepStill(const QString &id, const QString &look, const QSizeF &size, qreal ratio, QObject *grab);
@@ -133,6 +134,7 @@ private:
         qint64 size = -1;
         QJsonObject meta; // {} = not a valid player
         double width = 0, height = 0;
+        QRectF reach; // the part of it its layers can get to
     };
     mutable QHash<QString, Listed> m_listed;
     QFileSystemWatcher m_watcher;
