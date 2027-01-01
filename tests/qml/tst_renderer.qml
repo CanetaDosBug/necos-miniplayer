@@ -717,7 +717,7 @@ TestCase {
             { tag: "one long word: smaller, in one piece", text: "Unbelievableness", rows: 1 },
             { tag: "japanese breaks between letters", text: "荒城の月と春の海とさくらさくら" },
             { tag: "far too long: the smallest, cut", text: "Peer Gynt Suite No. 1 ".repeat(20), smallest: true, cut: true },
-            { tag: "an address: broken rather than cut off", text: "https://example.org/" + "a".repeat(30), anywhere: true }
+            { tag: "an address: broken rather than cut off", text: "https://example.org/" + "a".repeat(40), anywhere: true }
         ];
     }
     function test_fitWrapsAndShrinks(data) {

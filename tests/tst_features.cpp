@@ -798,8 +798,11 @@ private slots:
         QJsonArray padding;
         for (int i = 0; i < 85000; ++i)
             padding.append(0);
-        for (int i = 0; i < 125; ++i)
-            padding = QJsonArray{padding};
+        for (int i = 0; i < 125; ++i) {
+            QJsonArray around; // (QJsonArray{padding} is a copy of it for some compilers)
+            around.append(padding);
+            padding = around;
+        }
         large["padding"] = padding;
         QVERIFY(SkinManager::validate(large).isEmpty());
         const auto files = QDir(m.skinsFolder()).entryList(QDir::Files);

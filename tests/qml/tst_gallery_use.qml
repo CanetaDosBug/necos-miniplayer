@@ -54,16 +54,21 @@ TestCase {
         win.close();
     }
 
-    // A wider window builds the shelf again: the player with the keyboard keeps it.
+    // A wider window builds the shelf again: the player with the keyboard keeps it, as long as it is
+    // still in sight (the first one is).
     function test_keyboardInAWiderWindow() {
-        const [win, gallery] = openGallery();
-        gallery.goToId("builtin:deck");
-        tryVerify(() => gallery.focusedId === "builtin:deck" && gallery.focused.activeFocus, 10000);
+        const [win, gallery] = openGallery(), opened = gallery.rows;
+        win.minimumWidth = 600; // (on a small screen it can't get any wider than it opens)
+        win.width = 700;
+        tryVerify(() => gallery.rows !== opened, 10000);
+        const id = gallery.rows.find(r => !!r.items).items[0].id;
+        gallery.goToId(id);
+        tryVerify(() => gallery.focusedId === id && gallery.focused.activeFocus, 10000);
         const before = gallery.focused, rows = gallery.rows;
-        win.width += 260;
+        win.width = 960;
         tryVerify(() => gallery.rows !== rows, 10000);
         tryVerify(() => gallery.focused && gallery.focused !== before && gallery.focused.activeFocus, 10000);
-        compare(gallery.focused.skinId, "builtin:deck");
+        compare(gallery.focused.skinId, id);
         verify(gallery.focused.byKeyboard);
         tryCompare(gallery.focused, "chosen", true, 10000);
         win.close();

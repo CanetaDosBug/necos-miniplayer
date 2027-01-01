@@ -333,10 +333,11 @@ TestCase {
         const item = createTemporaryObject(paintedComp, tc), size = Qt.size(100, 50), ratio = 1.3;
         const take = times => { // a Qt that makes them `times` bigger
             const asked = Skins.grabSize(size, ratio);
-            let shot = null;
-            verify(item.grabToImage(r => shot = r, Qt.size(Math.round(asked.width * times), Math.round(asked.height * times))));
-            tryVerify(() => !!shot, 10000);
-            return Skins.keepStill("builtin:card", "test", size, ratio, shot);
+            let still = null; // (at once: Qt 6.8 throws the picture away after telling)
+            verify(item.grabToImage(shot => still = Skins.keepStill("builtin:card", "test", size, ratio, shot),
+                                    Qt.size(Math.round(asked.width * times), Math.round(asked.height * times))));
+            tryVerify(() => !!still, 10000);
+            return still;
         };
         compare(Skins.grabSize(size, ratio), Qt.size(130, 65));
         verify(take(ratio).again);
