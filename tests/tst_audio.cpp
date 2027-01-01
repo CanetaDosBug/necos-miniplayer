@@ -22,7 +22,10 @@ struct FakeCapture : AudioCapture
     int sampleRate() const override { return AudioDsp::kSampleRate; }
     bool read(std::vector<float> &out, int frames, const std::atomic<bool> &stop) override
     {
-        for (int waited = 0; waited < 1000 * frames / sampleRate() && !stop; waited += 2)
+        // As fast as real sound comes, also where a short sleep is a long one (15 ms on Windows).
+        const auto now = std::chrono::steady_clock::now();
+        m_due = std::max(m_due, now - std::chrono::milliseconds(200)) + std::chrono::microseconds(1000000LL * frames / sampleRate());
+        while (std::chrono::steady_clock::now() < m_due && !stop)
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
         out.resize(size_t(frames));
         for (int i = 0; i < frames; ++i)
@@ -37,6 +40,7 @@ struct FakeCapture : AudioCapture
         return stereo;
     }
     long m_t = 0;
+    std::chrono::steady_clock::time_point m_due = std::chrono::steady_clock::now();
 };
 
 class TstAudio : public QObject
