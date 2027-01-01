@@ -197,7 +197,7 @@ TestCase {
         win.show();
         win.requestActivate();
         tryVerify(() => win.active, 3000);
-        const ed = win.editorPage;
+        const ed = win.editor;
         tryVerify(() => !!ed.skin, 2000);
         ed.startFrom("");
         ed.addElement("button");
@@ -384,7 +384,7 @@ TestCase {
     function test_minimizedWindowRests() {
         const win = createTemporaryObject(windowComp, tc, { initialPage: "editor" });
         win.show();
-        const ed = win.editorPage;
+        const ed = win.editor;
         tryVerify(() => !!ed.skin && win.onScreen, 3000);
         ed.startFrom("");
         const simulated = Audio.simulate;
@@ -451,7 +451,7 @@ TestCase {
         win.show();
         win.requestActivate();
         tryVerify(() => win.active, 3000);
-        const ed = win.editorPage;
+        const ed = win.editor;
         ed.openSkin("builtin:cassette"); // (has a stored picture: the longest line)
         const panel = descendants(ed, i => i.hasOwnProperty("labelWidth") && i.hasOwnProperty("fieldGroups"), [])[0];
         verify(panel);
@@ -485,7 +485,7 @@ TestCase {
         win.show();
         win.requestActivate();
         tryVerify(() => win.active, 3000);
-        const ed = win.editorPage;
+        const ed = win.editor;
         tryVerify(() => !!ed.skin, 2000);
         const n = ed.skin.elements.length;
 

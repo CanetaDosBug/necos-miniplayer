@@ -8,16 +8,18 @@ ApplicationWindow {
     property var host
     property string initialPage: "gallery"
     property string page: "gallery"
-    readonly property alias editorPage: editor
+    // The editor and the liked songs are made the first time they are opened: the gallery is on
+    // screen sooner without them, and lighter.
+    readonly property EditorPage editor: editorLoader.item as EditorPage
     readonly property bool shortcutsOpen: shortcutsHelp.opened
     WindowWatch { id: watch; window: win }
     // (the pictures of the docs are taken of a hidden window)
     readonly property bool onScreen: (visible && visibility !== Window.Minimized && watch.exposed) || !!(host && host.snapshotMode)
     // What is shown needs the sound, the volume or the lyrics: the editor's stage, or the player
     // under the mouse in the gallery.
-    readonly property bool showsAudio: editor.showsAudio || gallery.showsAudio || settings.showsAudio
-    readonly property bool showsVolume: editor.showsVolume || gallery.showsVolume
-    readonly property bool showsLyrics: editor.showsLyrics
+    readonly property bool showsAudio: !!editor?.showsAudio || gallery.showsAudio || settings.showsAudio
+    readonly property bool showsVolume: !!editor?.showsVolume || gallery.showsVolume
+    readonly property bool showsLyrics: !!editor?.showsLyrics
     signal closed()
 
     width: 1380
@@ -49,7 +51,7 @@ ApplicationWindow {
     palette.mid: "#2f3033"
     palette.dark: "#141516"
     palette.shadow: "black"
-    title: { editor.rev; return page === "editor" && editor.skin
+    title: { editor?.rev; return page === "editor" && editor?.skin
         ? editor.skin.meta.name + (editor.dirty ? " •" : "") + " — Neco's Miniplayer"
         : "Neco's Miniplayer"; }
 
@@ -58,28 +60,37 @@ ApplicationWindow {
             settings.open();
             return;
         }
-        if (p === "editor" && !editor.skin)
-            editor.openSkin(Skins.activeSkinId);
+        if (p === "editor") {
+            editorLoader.active = true;
+            if (!editor.skin)
+                editor.openSkin(Skins.activeSkinId);
+        } else if (p === "liked") {
+            likedLoader.active = true;
+        }
         page = p;
         if (p === "editor")
             editor.takeFocus();
     }
+    function inTheEditor(then) { // (what was being edited is asked about first)
+        editorLoader.active = true;
+        editor.guard(then);
+    }
     function editSkin(id) {
-        editor.guard(() => {
+        inTheEditor(() => {
             editor.openSkin(id);
             showPage("editor");
         });
     }
     // From Liked songs: the player in use opens in the editor with a like button added.
     function addLikeButton() {
-        editor.guard(() => {
+        inTheEditor(() => {
             editor.openSkin(Skins.activeSkinId);
             showPage("editor");
             editor.addLikeButton();
         });
     }
     function newFrom(templateId) {
-        editor.guard(() => {
+        inTheEditor(() => {
             editor.startFrom(templateId);
             showPage("editor");
         });
@@ -88,13 +99,14 @@ ApplicationWindow {
     function prepareSnapshot(step) {
         settings.close();
         shortcutsHelp.close();
-        editor.closeAddPopup();
+        editor?.closeAddPopup();
         gallery.forceWelcome = false;
         gallery.showActionsOf = "";
         if (step === "gallery") {
             showPage("gallery");
             gallery.showActionsOf = Skins.activeSkinId;
         } else if (step === "editor") {
+            editorLoader.active = true;
             editor.openSkin(Skins.activeSkinId);
             page = "editor";
             editor.sel = Math.max(0, editor.skin.elements.findIndex(e => e.type === "frame"));
@@ -133,7 +145,7 @@ ApplicationWindow {
             settings.open();
     }
     onClosing: (close) => {
-        if (editor.dirty) {
+        if (editor?.dirty) {
             close.accepted = false;
             confirm.ask(qsTr("Save the changes to “%1” before closing?").arg(editor.skin.meta.name),
                         { yes: qsTr("Save"), no: qsTr("Discard") },
@@ -141,7 +153,8 @@ ApplicationWindow {
                         () => { editor.dirty = false; win.close(); });
             return;
         }
-        editor.livePreview = false;
+        if (editor)
+            editor.livePreview = false;
         Audio.simulate = false;
         closed();
     }
@@ -260,8 +273,8 @@ ApplicationWindow {
             RowLayout {
                 visible: win.page === "editor"
                 spacing: 0
-                IconButton { iconName: "undo"; tip: qsTr("Undo (Ctrl+Z)"); enabled: editor.canUndo; onClicked: editor.undo() }
-                IconButton { iconName: "redo"; tip: qsTr("Redo (Ctrl+Shift+Z)"); enabled: editor.canRedo; onClicked: editor.redo() }
+                IconButton { iconName: "undo"; tip: qsTr("Undo (Ctrl+Z)"); enabled: !!editor?.canUndo; onClicked: editor.undo() }
+                IconButton { iconName: "redo"; tip: qsTr("Redo (Ctrl+Shift+Z)"); enabled: !!editor?.canRedo; onClicked: editor.redo() }
                 Item { Layout.preferredWidth: 8 }
                 ThemeButton {
                     text: win.width >= 1180 ? qsTr("Preview on screen") : ""
@@ -269,7 +282,7 @@ ApplicationWindow {
                     iconName: "monitor"
                     quiet: true
                     checkable: true
-                    checked: editor.livePreview
+                    checked: !!editor?.livePreview
                     onToggled: editor.livePreview = checked
                     ToolTip.visible: hovered
                     ToolTip.delay: 500
@@ -332,16 +345,22 @@ ApplicationWindow {
             onNewRequested: (id) => win.newFrom(id)
             onSettingsRequested: (section) => settings.open(section)
         }
-        EditorPage {
-            id: editor
-            host: win.host
-            toast: toast
-            confirm: confirm
-            active: win.page === "editor" && win.onScreen
+        Loader {
+            id: editorLoader
+            active: false
+            onLoaded: { item.toast = toast; item.confirm = confirm; }
+            sourceComponent: EditorPage {
+                host: win.host
+                active: win.page === "editor" && win.onScreen
+            }
         }
-        LikedPage {
-            toast: toast
-            onAddLikeButtonRequested: win.addLikeButton()
+        Loader {
+            id: likedLoader
+            active: false
+            onLoaded: item.toast = toast
+            sourceComponent: LikedPage {
+                onAddLikeButtonRequested: win.addLikeButton()
+            }
         }
     }
 
@@ -350,7 +369,7 @@ ApplicationWindow {
     //  editor: only in the editor          bare: also not while typing in a text field
     //  canvas: only after clicking the stage or the layer list (Tab and arrows belong to the
     //          focused control otherwise)
-    readonly property bool anyPopupOpen: settings.opened || shortcutsHelp.opened || confirm.opened || editor.popupOpen
+    readonly property bool anyPopupOpen: settings.opened || shortcutsHelp.opened || confirm.opened || !!editor?.popupOpen
     readonly property bool inEditor: page === "editor" && !anyPopupOpen
     readonly property bool typing: !!activeFocusItem && activeFocusItem.cursorPosition !== undefined
     function allowed(s) {

@@ -686,50 +686,6 @@
 <context>
     <name>Gallery</name>
     <message>
-        <source>All</source>
-        <translation>Todos</translation>
-    </message>
-    <message>
-        <source>Favorites</source>
-        <translation>Favoritos</translation>
-    </message>
-    <message>
-        <source>Mine</source>
-        <translation>Meus</translation>
-    </message>
-    <message>
-        <source>Cute</source>
-        <translation>Fofos</translation>
-    </message>
-    <message>
-        <source>Futuristic</source>
-        <translation>Futuristas</translation>
-    </message>
-    <message>
-        <source>Minimal</source>
-        <translation>Minimalistas</translation>
-    </message>
-    <message>
-        <source>Retro</source>
-        <translation>Retrô</translation>
-    </message>
-    <message>
-        <source>Aero &amp; glossy</source>
-        <translation>Aero e brilhantes</translation>
-    </message>
-    <message>
-        <source>Chill</source>
-        <translation>Tranquilos</translation>
-    </message>
-    <message>
-        <source>Lyrics</source>
-        <translation>Letras</translation>
-    </message>
-    <message>
-        <source>Square &amp; tall</source>
-        <translation>Quadrados e em pé</translation>
-    </message>
-    <message>
         <source>Using “%1” now. Its lyrics need “Fetch lyrics online”.</source>
         <translation>Usando “%1” agora. As letras dele precisam de “Buscar letras na internet”.</translation>
     </message>
@@ -772,24 +728,8 @@
         </translation>
     </message>
     <message>
-        <source>Play the sample song</source>
-        <translation>Tocar a música de exemplo</translation>
-    </message>
-    <message>
-        <source>Nothing here yet</source>
-        <translation>Nada por aqui ainda</translation>
-    </message>
-    <message>
         <source>No player matches “%1”.</source>
         <translation>Nenhum player combina com “%1”.</translation>
-    </message>
-    <message>
-        <source>Try another filter, or make a player of your own.</source>
-        <translation>Tente outro filtro ou faça um player seu.</translation>
-    </message>
-    <message>
-        <source>Players you drop here, or put in the players folder, show up on their own.</source>
-        <translation>Players que você solta aqui ou põe na pasta dos players aparecem sozinhos.</translation>
     </message>
     <message>
         <source>Duplicated “%1”</source>
@@ -824,10 +764,6 @@
         <translation>Me mostra onde</translation>
     </message>
     <message>
-        <source>Pick a look below and press Use.</source>
-        <translation>Escolha um visual aqui embaixo e clique em Usar.</translation>
-    </message>
-    <message>
         <source>Paused</source>
         <translation>Pausado</translation>
     </message>
@@ -858,22 +794,6 @@
     <message>
         <source>Got it, hide this</source>
         <translation>Entendi, esconder isto</translation>
-    </message>
-    <message>
-        <source>Your floating player</source>
-        <translation>Seu player flutuante</translation>
-    </message>
-    <message>
-        <source>The player stays above your windows.</source>
-        <translation>O player fica por cima das janelas.</translation>
-    </message>
-    <message>
-        <source>Right-click it to switch players, move to another monitor or set a sleep timer.</source>
-        <translation>Clique nele com o botão direito pra trocar de player, mudar de monitor ou programar uma pausa.</translation>
-    </message>
-    <message>
-        <source>Try a player with the sample song, even when nothing is playing.</source>
-        <translation>Dá pra testar um player com a música de exemplo, mesmo sem nada tocando.</translation>
     </message>
     <message>
         <source>Neco&apos;s Miniplayer %1 is out (you have %2).</source>
@@ -920,10 +840,6 @@
         <translation>Seus</translation>
     </message>
     <message>
-        <source>Templates</source>
-        <translation>Modelos</translation>
-    </message>
-    <message>
         <source>Move to trash</source>
         <translation>Mover pra lixeira</translation>
     </message>
@@ -934,6 +850,22 @@
     <message>
         <source>Deleted</source>
         <translation>Excluído</translation>
+    </message>
+    <message>
+        <source>Show all players</source>
+        <translation>Mostrar todos os players</translation>
+    </message>
+    <message>
+        <source>Click a player to use it: it stays above your other windows, and a right click on it opens its menu.</source>
+        <translation>Clique num player pra usar: ele fica por cima das outras janelas, e o botão direito nele abre o menu.</translation>
+    </message>
+    <message>
+        <source>Drop .neco files here to add them, or put them in the players folder.</source>
+        <translation>Solte arquivos .neco aqui pra adicionar, ou coloque na pasta dos players.</translation>
+    </message>
+    <message>
+        <source>Light background</source>
+        <translation>Fundo claro</translation>
     </message>
 </context>
 <context>
@@ -2362,6 +2294,13 @@
     <message>
         <source>Menu</source>
         <translation>Menu</translation>
+    </message>
+</context>
+<context>
+    <name>main</name>
+    <message>
+        <source>Two players would write to %1.</source>
+        <translation>Dois players iam gravar em %1.</translation>
     </message>
 </context>
 <context>
@@ -5178,6 +5117,33 @@
     </message>
 </context>
 <context>
+    <name>Shelf</name>
+    <message>
+        <source>Everyday</source>
+        <translation>Dia a dia</translation>
+    </message>
+    <message>
+        <source>Hi-fi</source>
+        <translation>Hi-fi</translation>
+    </message>
+    <message>
+        <source>Paper and pictures</source>
+        <translation>Papel e imagens</translation>
+    </message>
+    <message>
+        <source>Screens</source>
+        <translation>Telas</translation>
+    </message>
+    <message>
+        <source>Lyrics</source>
+        <translation>Letras</translation>
+    </message>
+    <message>
+        <source>Streaming</source>
+        <translation>Lives</translation>
+    </message>
+</context>
+<context>
     <name>ShortcutsDialog</name>
     <message>
         <source>Drag</source>
@@ -5296,6 +5262,86 @@
     <message>
         <source>Player too big (%1 MiB, max. 40 MiB)</source>
         <translation>Player grande demais (%1 MiB, máx. 40 MiB)</translation>
+    </message>
+    <message>
+        <source> (copy)</source>
+        <translation> (cópia)</translation>
+    </message>
+    <message>
+        <source>Could not write to %1</source>
+        <translation>Não consegui gravar em %1</translation>
+    </message>
+    <message>
+        <source>Could not open the file</source>
+        <translation>Não consegui abrir o arquivo</translation>
+    </message>
+    <message>
+        <source>File too large (max. 40 MB)</source>
+        <translation>Arquivo grande demais (máx. 40 MB)</translation>
+    </message>
+    <message>
+        <source>This file is not a valid .neco player</source>
+        <translation>Esse arquivo não é um player .neco válido</translation>
+    </message>
+    <message>
+        <source>Could not save the imported player</source>
+        <translation>Não consegui salvar o player importado</translation>
+    </message>
+    <message>
+        <source>File too large (max. %1 MB)</source>
+        <translation>Arquivo grande demais (máx. %1 MB)</translation>
+    </message>
+    <message>
+        <source>This pack has too many players (max. %1)</source>
+        <translation>Esse pacote tem players demais (máx. %1)</translation>
+    </message>
+    <message>
+        <source>There are no players in this pack</source>
+        <translation>Não tem nenhum player nesse pacote</translation>
+    </message>
+    <message>
+        <source>This is not a Neco&apos;s Miniplayer player file</source>
+        <translation>Isso não é um arquivo de player do Neco&apos;s Miniplayer</translation>
+    </message>
+    <message>
+        <source>This player was made with a newer version of the app</source>
+        <translation>Esse player foi feito numa versão mais nova do app</translation>
+    </message>
+    <message>
+        <source>Untitled player</source>
+        <translation>Player sem nome</translation>
+    </message>
+    <message>
+        <source>Too many elements (max. 300)</source>
+        <translation>Elementos demais (máx. 300)</translation>
+    </message>
+    <message>
+        <source>The elements of this player are too large</source>
+        <translation>Os elementos desse player são grandes demais</translation>
+    </message>
+    <message>
+        <source>File too large (max. 12 MB)</source>
+        <translation>Arquivo grande demais (máx. 12 MB)</translation>
+    </message>
+    <message>
+        <source>This doesn&apos;t look like an image, GIF or font</source>
+        <translation>Isso não parece uma imagem, GIF ou fonte</translation>
+    </message>
+    <message>
+        <source>Could not open the SVG</source>
+        <translation>Não consegui abrir o SVG</translation>
+    </message>
+    <message>
+        <source>Some SVG transforms were ignored — the shape may look slightly different.</source>
+        <translation>Algumas transformações do SVG foram ignoradas — a forma pode ficar um pouco diferente.</translation>
+    </message>
+    <message>
+        <source>Invalid SVG: %1</source>
+        <translation>SVG inválido: %1</translation>
+    </message>
+    <message>
+        <source>No shape found in this SVG</source>
+        <translation>Nenhuma forma encontrada nesse SVG</translation>
     </message>
 </context>
 <context>
