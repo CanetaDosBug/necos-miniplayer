@@ -87,7 +87,10 @@ void Localization::apply()
     }
     if (m_appTranslator.load(QStringLiteral(":/i18n/necos_%1.qm").arg(m_language)))
         QCoreApplication::installTranslator(&m_appTranslator);
-    // Qt's own strings (standard dialog buttons and so on).
-    if (m_qtTranslator.load(QStringLiteral("qtbase_%1").arg(m_language), QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+    // Qt's own strings (standard dialog buttons and so on). The Windows package has them all in
+    // one file, qt_<language>.
+    const QString folder = QLibraryInfo::path(QLibraryInfo::TranslationsPath);
+    if (m_qtTranslator.load(QStringLiteral("qtbase_%1").arg(m_language), folder)
+        || m_qtTranslator.load(QStringLiteral("qt_%1").arg(m_language), folder))
         QCoreApplication::installTranslator(&m_qtTranslator);
 }

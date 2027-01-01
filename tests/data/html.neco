@@ -1,0 +1,33 @@
+{
+ "format": "necos-miniplayer-skin",
+ "version": 3,
+ "meta": {
+  "name": "HTML",
+  "author": "Neco's Miniplayer"
+ },
+ "canvas": {
+  "width": 304,
+  "height": 144
+ },
+ "assets": {},
+ "elements": [
+  {
+   "type": "html",
+   "name": "Ticket",
+   "x": 0,
+   "y": 0,
+   "w": 304,
+   "h": 144,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "html": "<div class=\"ticket\"><b>{title}</b>{artist}</div>",
+    "css": "body { font-family: serif; }\n.ticket { width: 272px; height: 112px; display: flex; flex-direction: column; justify-content: center; align-items: center;\n  color: #fff; border-radius: 14px; background: conic-gradient(from 40deg, #b5482c, #d9a441, #2f6f67, #b5482c); }\n.ticket::after { content: \"HTML + CSS\"; font-size: 12px; margin-top: 6px; }",
+    "template": true,
+    "center": true,
+    "zoom": 1
+   }
+  }
+ ]
+}

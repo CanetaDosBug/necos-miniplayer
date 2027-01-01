@@ -104,7 +104,8 @@ jobs:
         shell: pwsh
         run: |
           cmake --install build --prefix dist
-          windeployqt --release --compiler-runtime --qmldir qml dist/necos-miniplayer.exe
+          windeployqt --release --qmldir qml dist/necos-miniplayer.exe
+          packaging/windows/finish.ps1 dist
 
       # What is packaged has to start and draw the players on its own, without the Qt used to build it.
       # The pictures are kept (windows-pictures, below): letters are drawn another way on Windows.
@@ -126,10 +127,24 @@ jobs:
 
       - name: Pictures of its windows
         shell: pwsh
-        continue-on-error: true
         run: |
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          Remove-Item Env:QT_PLUGIN_PATH, Env:QML2_IMPORT_PATH, Env:QT_ROOT_DIR -ErrorAction SilentlyContinue
           $app = Start-Process dist\necos-miniplayer.exe -PassThru -ArgumentList '--demo-data', '--snapshot', 'pictures/app'
           if (-not $app.WaitForExit(120000)) { $app.Kill(); throw 'it did not finish' }
+          foreach ($name in 'gallery', 'editor', 'settings') {
+            if (-not (Test-Path "pictures\app\$name.png")) { throw "no picture of the $name" }
+          }
+
+      # Chromium may have nothing to draw with on a build machine: look at the picture.
+      - name: Picture of an HTML layer
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          Remove-Item Env:QT_PLUGIN_PATH, Env:QML2_IMPORT_PATH, Env:QT_ROOT_DIR -ErrorAction SilentlyContinue
+          $app = Start-Process dist\necos-miniplayer.exe -PassThru -ArgumentList '--render', 'tests/data/html.neco', '--out', 'pictures/html.png'
+          if (-not $app.WaitForExit(60000)) { $app.Kill(); throw 'it did not finish' }
 
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }} # most wanted when the step above failed

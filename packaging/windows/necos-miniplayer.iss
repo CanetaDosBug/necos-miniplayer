@@ -49,6 +49,33 @@ Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortugue
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
+[InstallDelete]
+; What 1.4.0 and earlier installed and this version doesn't carry (see finish.ps1).
+Type: files; Name: "{app}\vc_redist.x64.exe"
+Type: files; Name: "{app}\opengl32sw.dll"
+Type: files; Name: "{app}\dxcompiler.dll"
+Type: files; Name: "{app}\dxil.dll"
+Type: files; Name: "{app}\qmltooling\qmldbg_*.dll"
+Type: dirifempty; Name: "{app}\qmltooling"
+Type: files; Name: "{app}\generic\qtuiotouchplugin.dll"
+Type: dirifempty; Name: "{app}\generic"
+Type: files; Name: "{app}\position\qtposition_*.dll"
+Type: dirifempty; Name: "{app}\position"
+Type: files; Name: "{app}\resources\qtwebengine_devtools_resources.pak"
+Type: files; Name: "{app}\translations\qt_*.qm"
+Type: files; Name: "{app}\translations\qtwebengine_locales\*.pak"
+Type: filesandordirs; Name: "{app}\qml\QtQuick\NativeStyle"
+Type: filesandordirs; Name: "{app}\qml\QtQuick\Controls\FluentWinUI3"
+Type: files; Name: "{app}\Qt6QuickControls2FluentWinUI3*.dll"
+Type: filesandordirs; Name: "{app}\qml\QtQuick\Controls\Imagine"
+Type: files; Name: "{app}\Qt6QuickControls2Imagine*.dll"
+Type: filesandordirs; Name: "{app}\qml\QtQuick\Controls\Material"
+Type: files; Name: "{app}\Qt6QuickControls2Material*.dll"
+Type: filesandordirs; Name: "{app}\qml\QtQuick\Controls\Universal"
+Type: files; Name: "{app}\Qt6QuickControls2Universal*.dll"
+Type: filesandordirs; Name: "{app}\qml\QtQuick\Controls\Windows"
+Type: files; Name: "{app}\Qt6QuickControls2Windows*.dll"
+
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
