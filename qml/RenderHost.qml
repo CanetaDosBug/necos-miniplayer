@@ -20,6 +20,7 @@ Window {
     property bool paused: false
     property bool hover: false
     property alias player: renderer
+    onSceneGraphError: (error, message) => Floating.graphicsFailed(message)
     Component.onCompleted: {
         const now = renderer.now;
         now.demoSays = song;

@@ -19,6 +19,7 @@ ApplicationWindow {
     readonly property bool showsVolume: editor.showsVolume || gallery.showsVolume
     readonly property bool showsLyrics: editor.showsLyrics
     signal closed()
+    onSceneGraphError: (error, message) => Floating.graphicsFailed(message)
 
     width: 1380
     height: 880

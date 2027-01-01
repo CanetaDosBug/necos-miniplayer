@@ -125,6 +125,8 @@ public:
     Q_INVOKABLE void setPlayerSize(const QString &skinId, qreal width, qreal height);
     // Real glass: `masks` = [{image, x, y, w}] in skin coordinates (unscaled).
     Q_INVOKABLE void setBlurMasks(const QVariantList &masks);
+    // A window couldn't start the graphics: say so and leave, instead of vanishing without a word.
+    Q_INVOKABLE void graphicsFailed(const QString &details);
 
     static QRegion regionFromMask(const QImage &mask, const QPoint &offset, double scale);
     static QPoint snapToEdges(const QRect &window, const QRect &screen, int threshold, int margin);
@@ -216,5 +218,6 @@ private:
     QPoint m_dragOffset;
     QPoint m_dragCurrent;
     QList<DragGhost *> m_ghosts;
+    bool m_graphicsFailed = false;
     QImage m_dragImage; // snapshot the ghosts draw
 };

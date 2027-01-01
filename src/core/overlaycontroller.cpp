@@ -19,6 +19,7 @@
 #include <QLocale>
 #include <QClipboard>
 #include <QMenu>
+#include <QMessageBox>
 #include <QQuickWindow>
 #include <QScreen>
 #include <QSaveFile>
@@ -30,6 +31,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <utility>
 
 #ifdef HAVE_LAYERSHELL
 #include <LayerShellQt/Window>
@@ -534,6 +536,24 @@ void OverlayController::flash()
 {
     setShown(true);
     emit attentionRequested();
+}
+
+void OverlayController::graphicsFailed(const QString &details)
+{
+    if (std::exchange(m_graphicsFailed, true))
+        return; // every window has the same trouble
+    qCritical("%s", qPrintable(details));
+    if (QGuiApplication::platformName() == QLatin1String("offscreen")) {
+        QCoreApplication::exit(1); // nobody to tell
+        return;
+    }
+    auto *box = new QMessageBox(QMessageBox::Critical, QApplication::applicationDisplayName(),
+                                tr("The graphics of this computer could not be started, so the player can't be drawn."));
+    box->setInformativeText(tr("Updating the graphics driver usually solves it."));
+    box->setDetailedText(details);
+    box->setAttribute(Qt::WA_DeleteOnClose);
+    connect(box, &QMessageBox::finished, qApp, [] { QCoreApplication::exit(1); });
+    box->show();
 }
 
 void OverlayController::setLocked(bool on)

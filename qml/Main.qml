@@ -292,6 +292,7 @@ QtObject {
         objectName: "overlay"
         title: "Neco's Miniplayer"
         color: "transparent"
+        onSceneGraphError: (error, message) => Floating.graphicsFailed(message)
         readonly property int fullWidth: Math.ceil(app.layoutWidth * app.totalScale)
         readonly property int fullHeight: Math.ceil(app.layoutHeight * app.totalScale)
         width: Floating.collapsed ? app.bubbleSize : fullWidth
