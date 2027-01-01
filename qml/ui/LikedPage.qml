@@ -33,6 +33,14 @@ Item {
         Qt.openUrlExternally(urls[site]);
     }
 
+    ThemeMenu { // (one for the whole list)
+        id: findMenu
+        property var song
+        transformOrigin: Item.TopRight
+        ThemeMenuItem { text: "Spotify"; onTriggered: page.openOn("spotify", findMenu.song) }
+        ThemeMenuItem { text: "YouTube Music"; onTriggered: page.openOn("ytmusic", findMenu.song) }
+        ThemeMenuItem { text: "YouTube"; onTriggered: page.openOn("youtube", findMenu.song) }
+    }
     FileDialog {
         id: exportDialog
         title: qsTr("Export liked songs")
@@ -189,9 +197,15 @@ Item {
                     }
                     RowLayout {
                         spacing: 0
-                        IconButton { iconName: "open"; tip: qsTr("Find it on Spotify"); onClicked: page.openOn("spotify", row.modelData) }
-                        IconButton { iconName: "notes"; tip: qsTr("Find it on YouTube Music"); onClicked: page.openOn("ytmusic", row.modelData) }
-                        IconButton { iconName: "play"; tip: qsTr("Find it on YouTube"); onClicked: page.openOn("youtube", row.modelData) }
+                        IconButton {
+                            id: findButton
+                            iconName: "open"
+                            tip: qsTr("Find it on…")
+                            onClicked: {
+                                findMenu.song = row.modelData;
+                                findMenu.popup(findButton, findButton.width - findMenu.width, findButton.height - 4);
+                            }
+                        }
                         IconButton {
                             iconName: "heart"
                             tint: Theme.accent

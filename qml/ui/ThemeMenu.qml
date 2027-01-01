@@ -6,6 +6,7 @@ import QtQuick.Controls
 Menu {
     id: menu
     padding: 4
+    margins: 8 // off the edges of the window
     implicitWidth: Math.max(200, contentItem.implicitWidth + leftPadding + rightPadding)
     transformOrigin: Item.TopLeft
     enter: Transition {

@@ -2215,16 +2215,8 @@
         <translation>Exportar .csv…</translation>
     </message>
     <message>
-        <source>Find it on Spotify</source>
-        <translation>Procurar no Spotify</translation>
-    </message>
-    <message>
-        <source>Find it on YouTube Music</source>
-        <translation>Procurar no YouTube Music</translation>
-    </message>
-    <message>
-        <source>Find it on YouTube</source>
-        <translation>Procurar no YouTube</translation>
+        <source>Find it on…</source>
+        <translation>Procurar no…</translation>
     </message>
     <message>
         <source>Remove from liked songs</source>
