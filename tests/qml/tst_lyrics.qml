@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import Necos
+import "../../qml/engine/elements/LyricRows.js" as Rows
 
 // The lyrics view: the light reaches the end of every line on time and follows the letters
 // (wrapped lines too), lines scroll as themselves (never a second copy, never a flash), seeks
@@ -363,7 +364,9 @@ TestCase {
         const ink = (text) => {
             const r = make({ highlight: "none", linesBefore: 0, linesAfter: 1, color: "#ffffffff" }, [entry(1000, 5000, text), entry(5000, 9000, "")]);
             seek(1500);
-            return steadyPixels(r, settle(r, 0)).any;
+            let seen = 0;
+            eventually(() => { seen = steadyPixels(r, settle(r, 0)).any; return seen ? "" : "nothing drawn"; });
+            return seen;
         };
         verify(ink("<b>x</b>") > 3 * ink("x"));
     }
@@ -510,6 +513,52 @@ TestCase {
                 return (fromRight ? near(b, 1) && near(a, 1 - share) : near(a, 0) && near(b, share)) ? "" : "lit from " + a.toFixed(2) + " to " + b.toFixed(2) + " at " + at;
             });
         }
+    }
+
+    // Lines with words of both directions: wherever they wrap, the light knows which way each row is
+    // read and covers all of its letters.
+    Component {
+        id: mixedLine
+        Rectangle {
+            property alias edit: e
+            color: "white"
+            width: 380
+            height: 220
+            TextEdit { id: e; x: 30; font.family: "Adwaita Sans"; font.pixelSize: 24; readOnly: true; textFormat: TextEdit.PlainText }
+        }
+    }
+    function test_rowsOfMixedLines_data() {
+        return [
+            { tag: "Arabic in an English line", text: "I have been calling you حبيبي all night long حبيبي and you" },
+            { tag: "English in an Arabic line", text: "أكتب رسالة إلى baby في الصباح tonight إلى اليوم" },
+            { tag: "Hebrew", text: "אני אוהב אותך baby כל הלילה my love ועד הבוקר" },
+            { tag: "the last word turns", text: "I love you حبيبي", whole: true },
+            { tag: "the last word turns, Arabic", text: "أحبك يا baby", whole: true }
+        ];
+    }
+    function test_rowsOfMixedLines(data) {
+        const page = createTemporaryObject(mixedLine, tc), e = page.edit, arabic = /[\u0590-\u08ff]/;
+        e.text = data.text;
+        for (const w of data.whole ? [320] : [132, 156, 204, 264, 312]) {
+            e.width = w;
+            e.wrapMode = TextEdit.Wrap;
+            waitForRendering(page, 200);
+            const rows = Rows.measure(e, 12).rows, img = grabImage(page);
+            rows.forEach((r, k) => {
+                const words = data.text.slice(r.c0, r.c1), where = data.tag + ", " + w + " px, row " + k + " [" + words + "]";
+                let left = img.width, right = 0;
+                for (let x = 0; x < img.width; ++x)
+                    if (count(img, x, r.y + 1, x + 1, Math.min(img.height, r.y + r.h - 1), (c) => c.r < 0.5)) { left = Math.min(left, x - e.x); right = x - e.x; }
+                compare(r.rtl, arabic.test(words) && (arabic.test(data.text[0]) || !/[a-z]/i.test(words)), where);
+                verify(r.x0 <= left + 4 && r.x1 >= right - 4, where + ": letters from " + left + " to " + right + ", light from " + r.x0 + " to " + r.x1);
+            });
+        }
+    }
+    function test_whatALineIsReadFrom() {
+        for (const t of ["أكتب", "♪ أكتب ♪", "“أكتب”", "…אני", "— אני", "❤ أكتب", "🎵 أكتب", "\u200fHey", "12 أكتب"])
+            verify(Rows.fromRight(t), t);
+        for (const t of ["Hey", "♪ Hey أكتب", "“Élan”", "夜に駆ける", "♪ 사랑", "日本 أكتب", "12", "♪", ""])
+            verify(!Rows.fromRight(t), t);
     }
 
     // Only the line being sung, in a box that has room for more rows: a long line goes on over the

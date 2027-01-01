@@ -20,7 +20,14 @@ function measure(edit, letterWidth) {
     }
     rows.forEach((row, k) => {
         const final = k === rows.length - 1, end = Math.max(row.c0, row.c1 - 1);
-        const ltr = xs[final ? n : end] >= xs[row.c0], step = (from, to) => Math.max(1, ltr ? to - from : from - to);
+        // Which way the row is read. Its letters inside say: the first one of a row that starts with a
+        // word of the other direction is given as if it stood at the far edge of the text.
+        const first = k && row.c0 + 1 < end ? row.c0 + 1 : row.c0;
+        const ltr = xs[final ? n : end - 1 > first ? end - 1 : end] >= xs[first];
+        if (ltr ? xs[row.c0] > xs[first] : xs[row.c0] < xs[first])
+            xs[row.c0] = xs[first];
+        row.x0 = row.x1 = xs[row.c0];
+        const step = (from, to) => Math.max(1, ltr ? to - from : from - to);
         // A row ends after its last letter (a space there marks where the words end).
         const tail = final ? xs[n] : /\s/.test(edit.text[end]) ? xs[end]
                    : xs[end] + (ltr ? 1 : -1) * (end > row.c0 ? step(xs[end - 1], xs[end]) : letterWidth);
@@ -28,6 +35,13 @@ function measure(edit, letterWidth) {
             row.x0 = Math.min(row.x0, tail, xs[i]);
             row.x1 = Math.max(row.x1, tail, xs[i]);
         }
+        // A word of the other direction at an end of the row: nothing says where its outermost letter
+        // ends, so the row is a (wide) letter longer there.
+        const turnsBack = (i) => ltr ? xs[i + 1] < xs[i] : xs[i + 1] > xs[i], wide = letterWidth * 1.7, last = final ? n : end;
+        if (k && turnsBack(first))
+            ltr ? row.x0 -= wide : row.x1 += wide;
+        if (last > first && turnsBack(last - 1))
+            ltr ? row.x1 += wide : row.x0 -= wide;
         row.rtl = !ltr;
         for (let i = row.c0; i < row.c1; ++i) {
             const x = ltr ? xs[i] : row.x0 + row.x1 - xs[i];
@@ -50,12 +64,13 @@ function edge(xs, row, letters) {
     return Math.min(row.x1, a + Math.max(0, b - a) * (at - i));
 }
 
-// Whether a line is read from the right: its first letter says.
+// Whether a line is read from the right: its first letter says (or the invisible sign for it). Notes,
+// quotation marks, hearts and the like say nothing.
 function fromRight(text) {
     for (const c of text) {
-        if (/[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/.test(c))
+        if (/[\u0590-\u08ff\u200f\u202b\u2067\ufb1d-\ufdff\ufe70-\ufeff]/.test(c))
             return true;
-        if (c.toLowerCase() !== c.toUpperCase() || c >= "\u0900")
+        if (c.toLowerCase() !== c.toUpperCase() || c >= "\u0900" && !/[\u2000-\u2bff\u3000-\u303f\ufe00-\ufe0f\ud83c-\ud83e]/.test(c))
             return false;
     }
     return false;
