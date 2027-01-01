@@ -10,8 +10,10 @@ ElementBase {
     readonly property bool fontIsAsset: String(fontRef).startsWith("asset:")
     // ("" = the app font, bundled Adwaita Sans.) The line and the hidden copy that works out its size
     // both take their face from here: from one another, the size would come round while it is measured.
-    readonly property string fontFamily: fontIsAsset ? (fontLoader.status === FontLoader.Ready ? fontLoader.font.family : appFont.font.family)
+    readonly property string fontFamily: fontIsAsset ? (String(fontFile) && fontLoader.status === FontLoader.Ready ? fontLoader.font.family : appFont.font.family)
                                                      : (fontRef || appFont.font.family)
+    readonly property url fontFile: fontIsAsset ? assetUrl(fontRef) : ""
+    onFontFileChanged: if (String(fontFile)) fontLoader.source = fontFile // (emptied, it would look for a font with no name)
     readonly property var fontFeatures: fixedPitch ? (tabularDigits ? { "tnum": 1, "liga": 0, "calt": 0 } : { "liga": 0, "calt": 0 })
                                                    : tabularDigits ? { "tnum": 1 } : ({})
     readonly property string str: {
@@ -218,10 +220,7 @@ ElementBase {
         }
     }
 
-    FontLoader {
-        id: fontLoader
-        source: root.fontIsAsset ? root.assetUrl(root.fontRef) : ""
-    }
+    FontLoader { id: fontLoader }
 
     // Scrolling titles are clipped at the sides only: tall glyphs never get cut at the top/bottom.
     Item {

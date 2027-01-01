@@ -53,12 +53,15 @@ ElementBase {
                                       : raw("outline") === "sunken" ? Text.Sunken : Text.Normal
     readonly property color outlineColor: v("outlineColor")
     readonly property string fontRef: String(raw("font"))
-    readonly property string fontFamily: fontRef.startsWith("asset:") ? (fontLoader.status === FontLoader.Ready ? fontLoader.font.family : appFont.font.family)
-                                                                      : (fontRef || appFont.font.family)
+    readonly property bool fontIsAsset: fontRef.startsWith("asset:")
+    readonly property string fontFamily: fontIsAsset ? (String(fontFile) && fontLoader.status === FontLoader.Ready ? fontLoader.font.family : appFont.font.family)
+                                                     : (fontRef || appFont.font.family)
+    readonly property url fontFile: fontIsAsset ? assetUrl(fontRef) : ""
+    onFontFileChanged: if (String(fontFile)) fontLoader.source = fontFile // (emptied, it would look for a font with no name)
     // Monospaced, pixel and segment faces keep one letter per cell (no "fi" ligature).
     readonly property var fontFeatures: /mono|vt323|press start|dseg|pixel/i.test(fontFamily) ? { "liga": 0, "calt": 0 } : ({})
     TextMetrics { id: appFont }
-    FontLoader { id: fontLoader; source: root.fontRef.startsWith("asset:") ? root.assetUrl(root.fontRef) : "" }
+    FontLoader { id: fontLoader }
 
     // ---- what there is to show ----
     readonly property bool realLyrics: !!now && now.lyricsAvailable
