@@ -299,7 +299,9 @@ GridLayout {
             ThemeComboBox {
                 Layout.fillWidth: true
                 readonly property var custom: row.assetNames("image")
-                model: (row.field.assetsOnly ? [{ value: "", text: qsTr("(none)") }] : Schema.builtinImages.map(o => ({ value: o[0], text: qsTranslate("Schema", o[1]) })))
+                // (a shape that isn't offered any more is there for whoever has it)
+                model: [{ value: "", text: qsTr("(none)") }]
+                    .concat(row.field.assetsOnly ? [] : Schema.builtinImages.concat(Schema.retiredImages.filter(o => o[0] === row.value)).map(o => ({ value: o[0], text: qsTranslate("Schema", o[1]) })))
                     .concat(custom.map(n => ({ value: "asset:" + n, text: qsTr("%1 (in this player)").arg(n) })))
                 textRole: "text"
                 valueRole: "value"

@@ -16,7 +16,7 @@ function plain(text) { return String(text || "").toLowerCase().normalize("NFD").
 function whole(length) { return Math.ceil(length / 4 - 0.001) * 4; }
 
 // Fills rows `column` wide: each takes the widest player that still fits, then the next, so rows
-// end full. items: [{ w, … }], in the order that is kept inside a row.
+// end full and what is left over comes last. items: [{ w, … }], in the order kept inside a row.
 function fill(items, column, gap) {
     var left = items.map(function (item, i) { return { item: item, i: i }; });
     left.sort(function (a, b) { return b.item.w - a.item.w || a.i - b.i; });
@@ -37,10 +37,9 @@ function fill(items, column, gap) {
     var last = rows[rows.length - 1], before = rows[rows.length - 2];
     if (before && last.length === 1 && before.length > 2)
         last.push(before.pop());
-    rows.forEach(function (row) { row.sort(function (a, b) { return a.i - b.i; }); });
-    // (a row with a single player, in a narrow window, comes last)
-    rows.sort(function (a, b) { return (a.length === 1) - (b.length === 1) || a[0].i - b[0].i; });
-    return rows.map(function (row) { return row.map(function (entry) { return entry.item; }); });
+    return rows.map(function (row) {
+        return row.sort(function (a, b) { return a.i - b.i; }).map(function (entry) { return entry.item; });
+    });
 }
 
 // The same in the order given: what a search finds keeps its place while one types.
@@ -57,13 +56,18 @@ function flow(items, column, gap) {
     return rows;
 }
 
-// Where the players of a row stand: the same gap between what one sees of two neighbours. stills:
-// what is empty at the edges of each (see Skins.still). [{x, w, h}], w and h without what is empty.
+// Where the players of a row stand: the same gap between what one sees of two neighbours, all on
+// one line. stills: what is empty at the edges of each picture (see Skins.still). [{x, w, h, left,
+// top}]: where it starts in the row, how big what one sees is, and where that starts in the picture.
 function places(items, stills, gap, ratio) {
+    // Room no layer gets to (empty at any moment) doesn't count, however much. Inside the rest, more
+    // than a shadow's width of nothing belongs to the player: a subtitle's line is longer later on.
+    var edge = function (empty, room) { return empty === undefined ? room : Math.min(room + 20, empty); };
     var x = 0;
     return items.map(function (item, i) {
-        var still = stills[i] || {}, left = still.left || 0;
-        var place = { x: Math.round((x - left) * ratio) / ratio + left, w: item.w - left - (still.right || 0), h: item.h - (still.foot || 0) };
+        var still = stills[i] || {}, left = edge(still.left, item.left), top = edge(still.top, item.top);
+        var place = { x: Math.round((x - left) * ratio) / ratio + left, left: left, top: top,
+                      w: item.areaW - left - edge(still.right, item.right), h: item.areaH - top - edge(still.foot, item.foot) };
         x += place.w + gap;
         return place;
     });

@@ -20,6 +20,11 @@ Item {
     property string search: ""
     property bool forceWelcome: false // `--snapshot` shows the first-run welcome
     property string showActionsOf: ""  // `--snapshot`: this one shows its actions, as under the mouse
+    onShowActionsOfChanged: {
+        const at = placeOf(showActionsOf), card = at ? cardAt(at[0], at[1]) : null;
+        if (card)
+            choose(card);
+    }
     signal editRequested(string id)
     signal newRequested(string templateId)
     signal settingsRequested(string section)
@@ -42,7 +47,7 @@ Item {
     readonly property int gap: 40 // between what one sees of two neighbours
     readonly property real column: Math.max(200, list.width - 2 * Theme.margin)
     readonly property string look: Lang.language + (gallery.GraphicsInfo.api === GraphicsInfo.Software ? "/software" : "")
-    property var rows: [] // [{title} or {items: [{id, name, …, k, w, h}]}], top to bottom
+    property var rows: [] // [{title} or {items: [{id, name, …}]}], top to bottom
     property string arranged: ""
     readonly property int found: rows.reduce((n, r) => n + (r.items ? r.items.length : 0), 0)
     onColumnChanged: arrange()
@@ -52,9 +57,12 @@ Item {
     onSkinsChanged: arrange()
 
     function item(s) {
-        const k = Math.min(1, column / (s.width || 200));
+        const k = Math.min(1, column / s.reach.width), areaW = Shelf.whole(s.width * k), areaH = Shelf.whole(s.height * k);
         return { id: s.id, name: s.displayName, author: s.author, description: s.displayDescription, builtin: s.builtin, stamp: s.stamp,
-                 k: k, w: Shelf.whole((s.width || 200) * k), h: Shelf.whole((s.height || 100) * k) };
+                 k: k, areaW: areaW, areaH: areaH, // the picture, and the room at its edges that always stays empty
+                 left: Math.floor(s.reach.left * k), top: Math.floor(s.reach.top * k),
+                 right: Math.floor(areaW - s.reach.right * k), foot: Math.floor(areaH - s.reach.bottom * k),
+                 w: Math.ceil(s.reach.width * k) + 2 };
     }
     // Only what really changed builds the shelf again.
     function arrange() {
@@ -137,21 +145,18 @@ Item {
         if (card)
             card.take(Qt.TabFocusReason);
     }
-    function goToId(id) {
-        let first = -1;
+    function placeOf(id) { // [row, n]
         for (let r = 0; r < rows.length; ++r) {
-            if (!rows[r].items)
-                continue;
-            if (first < 0)
-                first = r;
-            const n = rows[r].items.findIndex(it => it.id === id);
-            if (n >= 0) {
-                goTo(r, n);
-                return;
-            }
+            const n = (rows[r].items || []).findIndex(it => it.id === id);
+            if (n >= 0)
+                return [r, n];
         }
-        if (first >= 0)
-            goTo(first, 0);
+        return null;
+    }
+    function goToId(id) { // (or to the first one)
+        const at = placeOf(id) || [rows.findIndex(r => !!r.items), 0];
+        if (at[0] >= 0)
+            goTo(at[0], at[1]);
     }
     function move(row, n, key) {
         const step = dir => { let r = row + dir; while (rows[r] && !rows[r].items) r += dir; return rows[r] ? r : -1; };
@@ -207,7 +212,7 @@ Item {
     function openImport() { importDialog.open(); }
     // One message for whatever came in: a player, several, a template pack.
     function importFiles(urls) {
-        let players = 0, last = "";
+        let players = 0, last = "", newest = "";
         for (const f of urls) {
             const r = Skins.importSkin(f);
             if (!r.ok) {
@@ -216,6 +221,7 @@ Item {
             }
             players += r.count || 1;
             last = r.count > 1 ? r.pack : r.name;
+            newest = r.id || newest;
             if (r.count > 1)
                 gallery.toast.show(qsTr("Imported %n player(s) from “%1”", "", r.count).arg(r.pack));
         }
@@ -223,7 +229,15 @@ Item {
             gallery.toast.show(qsTr("Imported “%1”").arg(last));
         else if (players > 1 && urls.length > 1)
             gallery.toast.show(qsTr("Imported %n player(s)", "", players));
+        if (newest)
+            reveal(newest);
     }
+    // Somebody new on the shelf: there it is.
+    function reveal(id) {
+        clearSearch();
+        Qt.callLater(goToId, id);
+    }
+    function clearSearch() { search = ""; searchField.text = ""; }
 
     FileDialog {
         id: importDialog
@@ -394,7 +408,7 @@ Item {
                 Accessible.name: qsTr("Search players")
                 text: gallery.search
                 onTextEdited: gallery.search = text
-                Keys.onEscapePressed: { text = ""; gallery.search = ""; focus = false; }
+                Keys.onEscapePressed: { gallery.clearSearch(); focus = false; }
                 Keys.onDownPressed: gallery.goToId("")
                 Keys.onReturnPressed: gallery.goToId("")
                 Keys.onEnterPressed: gallery.goToId("")
@@ -462,7 +476,7 @@ Item {
                     readonly property var items: modelData.items || []
                     // A row shows up whole, once it has the pictures of all its players: only they
                     // tell how much of each is empty at its edges.
-                    property var stills: items.map(it => Skins.still(it.id, gallery.look, Qt.size(it.w, it.h), gallery.ratio))
+                    property var stills: items.map(it => Skins.still(it.id, gallery.look, Qt.size(it.areaW, it.areaH), gallery.ratio))
                     readonly property bool complete: stills.every(s => s.foot !== undefined)
                     readonly property var places: Shelf.places(items, stills, gallery.gap, gallery.ratio)
                     readonly property real line: Shelf.whole(Math.max(0, ...places.map(p => p.h)))
@@ -490,20 +504,20 @@ Item {
                             required property var modelData
                             required property int index
                             readonly property Item shelfRow: row
-                            readonly property var place: row.places[index]
+                            place: row.places[index]
                             x: Theme.margin + place.x
                             z: chosen ? 1 : 0
                             width: place.w
                             height: row.height
                             opacity: row.complete ? 1 : 0
                             line: row.line
-                            still: row.stills[index]
+                            picture: row.stills[index].url || ""
                             ratio: gallery.ratio
                             nameWidth: index + 1 < row.items.length ? place.w + gallery.gap / 2 : gallery.column - place.x
                             rightEdge: gallery.column - place.x
                             k: modelData.k
-                            areaWidth: modelData.w
-                            areaHeight: modelData.h
+                            areaWidth: modelData.areaW
+                            areaHeight: modelData.areaH
                             skinId: modelData.id
                             name: modelData.name
                             author: modelData.author
@@ -516,7 +530,7 @@ Item {
                             KeyNavigation.backtab: newButton
                             onPictured: (still) => row.stills = row.stills.map((s, i) => i === index ? still : s)
                             Component.onCompleted: {
-                                if (still.foot === undefined)
+                                if (row.stills[index].foot === undefined)
                                     stillMaker.want(card);
                                 if (modelData.id === gallery.showActionsOf)
                                     gallery.choose(card);
@@ -540,6 +554,8 @@ Item {
                             onDuplicate: {
                                 const id = Skins.duplicateSkin(skinId);
                                 gallery.toast.show(id ? qsTr("Duplicated “%1”").arg(name) : qsTr("Couldn't duplicate it"), !id);
+                                if (id)
+                                    gallery.reveal(id);
                             }
                             onExportSkin: {
                                 exportDialog.skinId = skinId;
@@ -596,7 +612,7 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     onLight: gallery.light
                     text: qsTr("Show all players")
-                    onClicked: { gallery.search = ""; searchField.text = ""; }
+                    onClicked: gallery.clearSearch()
                 }
             }
 

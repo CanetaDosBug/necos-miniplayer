@@ -54,7 +54,7 @@ Item {
         const c = card;
         card = null;
         if (c) // (nothing came out of it: its place stays empty)
-            c.pictureTaken(still && still.url ? still : { left: 0, right: 0, foot: 0 }, shot || null);
+            c.pictureTaken(still && still.url ? still : { foot: 0 }, shot || null);
         if (waiting.length)
             next.start();
         else

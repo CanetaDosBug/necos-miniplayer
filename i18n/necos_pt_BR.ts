@@ -631,6 +631,10 @@
         <source>Back to the designed size</source>
         <translation>Voltar ao tamanho original</translation>
     </message>
+    <message>
+        <source>Choose an image…</source>
+        <translation>Escolher uma imagem…</translation>
+    </message>
 </context>
 <context>
     <name>FieldRow</name>
@@ -1285,8 +1289,8 @@
         <translation>Ao clicar</translation>
     </message>
     <message>
-        <source>E.g. clicking the kitty pauses the music</source>
-        <translation>Ex.: clicar no gatinho pausa a música</translation>
+        <source>E.g. clicking the cover pauses the music</source>
+        <translation>Ex.: clicar na capa pausa a música</translation>
     </message>
     <message>
         <source>Glow and shadow</source>
@@ -3730,8 +3734,8 @@
         <translation>Tamanho da capa</translation>
     </message>
     <message>
-        <source>Your GIFs and PNGs (with removable background) or built-in stickers like the kitty.</source>
-        <translation>Seus GIFs e PNGs (com fundo removível) ou adesivos prontos como o gatinho.</translation>
+        <source>A PNG, GIF or SVG of yours (its background can be removed), or a simple shape like a heart or a star.</source>
+        <translation>Um PNG, GIF ou SVG seu (dá pra tirar o fundo), ou uma forma simples, como um coração ou uma estrela.</translation>
     </message>
     <message>
         <source>Detail color</source>
@@ -4050,8 +4054,8 @@
         <translation>Partículas por batida</translation>
     </message>
     <message>
-        <source>Paste HTML + CSS from sites like uiverse.io: borders, cards, loaders… Endless possibilities.</source>
-        <translation>Cole HTML + CSS de sites como o uiverse.io: bordas, cards, loaders… Possibilidades infinitas.</translation>
+        <source>HTML and CSS of yours, or pasted from sites like uiverse.io: borders, cards, loaders.</source>
+        <translation>HTML e CSS seus, ou colados de sites como o uiverse.io: bordas, cartões, animações de carregando.</translation>
     </message>
     <message>
         <source>Content zoom</source>
@@ -4354,8 +4358,8 @@
         <translation>Imagem ou GIF</translation>
     </message>
     <message>
-        <source>Your GIFs and PNGs, or a built-in sticker</source>
-        <translation>Seus GIFs e PNGs, ou um adesivo incluído</translation>
+        <source>A PNG, GIF or SVG of yours, or a simple shape</source>
+        <translation>Um PNG, GIF ou SVG seu, ou uma forma simples</translation>
     </message>
     <message>
         <source>Sparkles, snow, hearts on the beat</source>

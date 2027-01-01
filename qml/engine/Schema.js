@@ -36,12 +36,16 @@ var icons = [
     ["more", QT_TR_NOOP("Menu")], ["heartOutline", QT_TR_NOOP("Heart (outline)")], ["plus", QT_TR_NOOP("Plus")], ["minus", QT_TR_NOOP("Minus")]
 ];
 
+// Simple shapes that can stand in for an image.
 var builtinImages = [
-    ["builtin:cat", QT_TR_NOOP("Kitty (wags its tail)")], ["builtin:heart", QT_TR_NOOP("Heart")], ["builtin:star", QT_TR_NOOP("Star")],
-    ["builtin:sparkle", QT_TR_NOOP("Sparkle")], ["builtin:note", QT_TR_NOOP("Music note")], ["builtin:notes", QT_TR_NOOP("Music notes")],
-    ["builtin:moon", QT_TR_NOOP("Moon")], ["builtin:flower", QT_TR_NOOP("Flower")], ["builtin:bolt", QT_TR_NOOP("Bolt")],
-    ["builtin:cloud", QT_TR_NOOP("Cloud")], ["builtin:crown", QT_TR_NOOP("Crown")], ["builtin:paw", QT_TR_NOOP("Paw")],
-    ["builtin:bow", QT_TR_NOOP("Bow")], ["builtin:ghost", QT_TR_NOOP("Ghost")], ["builtin:headphones", QT_TR_NOOP("Headphones")]
+    ["builtin:heart", QT_TR_NOOP("Heart")], ["builtin:star", QT_TR_NOOP("Star")], ["builtin:note", QT_TR_NOOP("Music note")],
+    ["builtin:notes", QT_TR_NOOP("Music notes")], ["builtin:bolt", QT_TR_NOOP("Bolt")], ["builtin:cloud", QT_TR_NOOP("Cloud")],
+    ["builtin:crown", QT_TR_NOOP("Crown")], ["builtin:paw", QT_TR_NOOP("Paw")], ["builtin:headphones", QT_TR_NOOP("Headphones")]
+];
+// Not offered any more; the players that have one keep it.
+var retiredImages = [
+    ["builtin:cat", QT_TR_NOOP("Kitty (wags its tail)")], ["builtin:sparkle", QT_TR_NOOP("Sparkle")], ["builtin:moon", QT_TR_NOOP("Moon")],
+    ["builtin:flower", QT_TR_NOOP("Flower")], ["builtin:bow", QT_TR_NOOP("Bow")], ["builtin:ghost", QT_TR_NOOP("Ghost")]
 ];
 
 // Fonts bundled with the app (they look the same on every computer).
@@ -349,8 +353,8 @@ var types = {
         ]
     },
     sticker: {
-        label: QT_TR_NOOP("Image or GIF"), icon: "star", short: QT_TR_NOOP("Your GIFs and PNGs, or a built-in sticker"), size: [72, 72],
-        description: QT_TR_NOOP("Your GIFs and PNGs (with removable background) or built-in stickers like the kitty."),
+        label: QT_TR_NOOP("Image or GIF"), icon: "image", short: QT_TR_NOOP("A PNG, GIF or SVG of yours, or a simple shape"), size: [72, 72],
+        description: QT_TR_NOOP("A PNG, GIF or SVG of yours (its background can be removed), or a simple shape like a heart or a star."),
         fields: [
             { k: "src", l: QT_TR_NOOP("Image"), g: "content", t: "image", d: "builtin:cat" },
             { k: "color", l: QT_TR_NOOP("Color"), g: "content", t: "color", d: "#ffffd6a5", when: function (p) { return String(p.src).indexOf("builtin:") === 0; } },
@@ -405,7 +409,7 @@ var types = {
     },
     html: {
         label: QT_TR_NOOP("HTML and CSS"), icon: "code", short: QT_TR_NOOP("Paste a design from uiverse.io and friends"), size: [240, 120],
-        description: QT_TR_NOOP("Paste HTML + CSS from sites like uiverse.io: borders, cards, loaders… Endless possibilities."),
+        description: QT_TR_NOOP("HTML and CSS of yours, or pasted from sites like uiverse.io: borders, cards, loaders."),
         heavy: true,
         fields: [
             { k: "html", l: "HTML", g: "content", t: "code", d: "<div class=\"box\"></div>" },
@@ -665,6 +669,24 @@ function withDefaults(fields, values) {
     return out;
 }
 
+// What a new element starts with where that isn't the default: colors of the album, or plain light
+// and dark. (The defaults themselves can't change: players saved without a property look by them.)
+var fresh = {
+    frame: { fillType: "solid", fill: "auto:dark", fill2: "auto:main", stroke2: "auto:light" },
+    cover: { placeholder: "auto:dark" },
+    lyrics: { color: "#a6ffffff", otherColor: "#59ffffff", karaokeColor: "#ffffffff" },
+    progress: { color: "auto:light", color2: "auto:light" },
+    button: { activeColor: "auto:main" },
+    volume: { fillColor: "#ffffffff" },
+    visualizer: { color: "auto:main", color2: "auto:light" },
+    orb: { color: "auto:light", color2: "auto:main" },
+    liquid: { color: "auto:main", color2: "auto:second" },
+    sticker: { src: "", color: "#ffffffff", color2: "#ffffffff" },
+    particles: { kind: "snow", direction: "down" },
+    html: { html: "<div class=\"box\">{title}</div>",
+            css: ".box {\n  padding: 14px 18px;\n  border-radius: 8px;\n  background: #23272b;\n  color: #f2f4f5;\n  font: 600 16px sans-serif;\n}" }
+};
+
 // `name` is the (already translated) layer name shown in the layer list.
 function create(type, canvas, name) {
     var t = types[type];
@@ -674,8 +696,8 @@ function create(type, canvas, name) {
         name: name || t.label,
         x: Math.round((canvas.width - w) / 2), y: Math.round((canvas.height - h) / 2), w: w, h: h,
         rotation: 0, opacity: 1, visible: true,
-        props: JSON.parse(JSON.stringify(defaults(type))),
-        fx: {}, react: {}, anim: {}, show: "always", click: "none"
+        props: Object.assign(JSON.parse(JSON.stringify(defaults(type))), fresh[type] || {}),
+        fx: { glowColor: "auto:main/70" }, react: {}, anim: {}, show: "always", click: "none"
     };
 }
 

@@ -17,8 +17,9 @@ Item {
     property real k: 1              // 1 = its real size (less only for what is wider than the window)
     property real areaWidth: 0      // the picture, on whole pixels of the screen
     property real areaHeight: 0
-    property var still: ({})        // {url, left, right, foot}: see Skins.still
+    property url picture
     property var shot: null         // the picture itself, while it isn't read from the disk
+    property var place: ({})        // {x, w, h, left, top}: see Shelf.places
     property real ratio: 1          // pixels of the screen per pixel
     property real line: 0           // where the row stands: everything in it touches this y
     property real nameWidth: width  // how far the name may reach (past a thin player)
@@ -37,7 +38,7 @@ Item {
     signal pictured(var still)
 
     readonly property bool active: skinId === Skins.activeSkinId
-    readonly property bool pointed: zoneHover.hovered || placeHover.hovered || actionsHover.hovered
+    readonly property bool pointed: zoneHover.hovered || bodyHover.hovered || actionsHover.hovered
     readonly property bool focusInside: activeFocus || !!actions.item && actions.item.focusInside
     readonly property bool menuOpen: !!actions.item && actions.item.menuOpen
     property bool byKeyboard: false // the focus came from a key: it shows
@@ -82,19 +83,44 @@ Item {
 
     // ---- the player ----
     Item {
-        id: place
-        x: -(card.still.left || 0)
-        y: Math.round((card.line - height + (card.still.foot || 0)) * card.ratio) / card.ratio
+        id: body // (what one sees of it: its canvas may be larger)
+        y: Math.round((card.line - height - scene.inY) * card.ratio) / card.ratio + scene.inY
+        width: card.place.w
+        height: card.place.h
+        HoverHandler {
+            id: bodyHover
+            cursorShape: card.active ? Qt.ArrowCursor : Qt.PointingHandCursor
+            onPointChanged: { // (moving the mouse wakes it up again)
+                live.awake = true;
+                if (live.active)
+                    tired.restart();
+            }
+        }
+        TapHandler {
+            onTapped: {
+                card.take(Qt.MouseFocusReason);
+                if (tapCount === 2)
+                    card.edit();
+                else if (!card.active)
+                    card.use();
+            }
+        }
+    }
+    Item {
+        id: scene
+        readonly property real inY: card.place.top
+        x: -card.place.left
+        y: body.y - inY
         width: card.areaWidth
         height: card.areaHeight
         // The software renderer draws shapes past any clip: there, the live one goes through a
         // texture, so it never paints over the toolbar when the gallery scrolls.
-        layer.enabled: live.active && place.GraphicsInfo.api === GraphicsInfo.Software
+        layer.enabled: live.active && scene.GraphicsInfo.api === GraphicsInfo.Software
 
         Image {
             anchors.fill: parent
             visible: !live.shown
-            source: card.still.url || ""
+            source: card.picture
         }
         // Passing over it on the way to another one doesn't count.
         Timer { id: rest; interval: 120; running: card.chosen && card.settled && !live.wanted; onTriggered: live.wanted = true }
@@ -134,31 +160,13 @@ Item {
                 onTriggered: if (!Shelf.loading(live.item) && (ready += frameTime) > patience) live.shown = true
             }
         }
-        HoverHandler {
-            id: placeHover
-            cursorShape: card.active ? Qt.ArrowCursor : Qt.PointingHandCursor
-            onPointChanged: { // (moving the mouse wakes it up again)
-                live.awake = true;
-                if (live.active)
-                    tired.restart();
-            }
-        }
-        TapHandler {
-            onTapped: (point, button) => {
-                card.take(Qt.MouseFocusReason);
-                if (tapCount === 2)
-                    card.edit();
-                else if (!card.active)
-                    card.use();
-            }
-        }
     }
     Rectangle { // the keyboard is here
         visible: card.activeFocus && card.byKeyboard
-        x: place.x - 8
-        y: place.y - 8
-        width: place.width + 16
-        height: place.height + 16
+        x: -8
+        y: body.y - 8
+        width: body.width + 16
+        height: body.height + 16
         radius: Theme.radiusDialog
         color: "transparent"
         border.width: 2
@@ -169,7 +177,7 @@ Item {
     Item {
         id: zone // (between the player and the buttons, the mouse is still on it)
         y: card.line
-        width: Math.max(place.width, actions.width)
+        width: Math.max(body.width, actions.width)
         height: 64
         HoverHandler { id: zoneHover }
     }
@@ -223,11 +231,7 @@ Item {
             id: bar
             readonly property bool focusInside: useButton.activeFocus || editButton.activeFocus || starButton.activeFocus || moreButton.activeFocus
             readonly property bool menuOpen: menu.visible
-            function pictureTaken(still, shot) {
-        card.shot = shot;
-        pictured(still);
-    }
-    function openMenu() { menu.popup(moreButton, 0, moreButton.height - 4); }
+            function openMenu() { menu.popup(moreButton, 0, moreButton.height - 4); }
             implicitWidth: buttons.implicitWidth
             implicitHeight: buttons.implicitHeight
             Row {
@@ -283,17 +287,17 @@ Item {
             ToolTip {
                 id: about
                 padding: 10
+                width: Math.min(340, implicitWidth)
                 background: Surface {}
                 readonly property string what: [title.truncated ? card.name : "", card.description || (card.author ? qsTr("by %1").arg(card.author) : "")].filter(Boolean).join("\n")
                 // Below the buttons; above the player when the window ends there.
                 property bool above: false
                 onAboutToShow: above = bar.mapToItem(null, 0, bar.height).y + 2 + height > bar.Window.height - 8
                 x: 0
-                y: above ? -actions.y + place.y - height - 12 : bar.height + 2
-                visible: what !== "" && (placeHover.hovered || card.activeFocus && card.byKeyboard) && !menu.visible
+                y: above ? -actions.y + body.y - height - 12 : bar.height + 2
+                visible: what !== "" && (bodyHover.hovered || card.activeFocus && card.byKeyboard) && !menu.visible
                 delay: 700
                 contentItem: Text {
-                    width: Math.min(implicitWidth, 320)
                     text: about.what
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap

@@ -525,7 +525,7 @@ Rectangle {
                         Layout.fillWidth: true
                         visible: insp.el && insp.el.type !== "button"
                         field: ({ k: "click", l: QT_TR_NOOP("On click"), t: "enum", opts: Schema.clickOptions, ctx: "Inspector",
-                                  hint: QT_TR_NOOP("E.g. clicking the kitty pauses the music") })
+                                  hint: QT_TR_NOOP("E.g. clicking the cover pauses the music") })
                         value: insp.el ? insp.el.click || "none" : "none"
                         onEdited: (v) => insp.editor.mutate(e => e.click = v, "click")
                     }

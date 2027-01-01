@@ -347,7 +347,7 @@ Item {
         }
     }
 
-    // Clicking any element can become a control (e.g. clicking the kitty pauses the music).
+    // Clicking any element can become a control (e.g. clicking the cover pauses the music).
     MouseArea {
         anchors.fill: parent
         enabled: !host.editMode && host.clickAction !== "none" && host.type !== "button" && !!host.now
