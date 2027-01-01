@@ -42,6 +42,7 @@ qt_add_library(necos_core STATIC
     src/core/appvolume.h
     src/core/appinfo.h src/core/appinfo.cpp
     src/core/windowwatch.h src/core/windowwatch.cpp
+    src/core/screencolor.h src/core/screencolor.cpp
     src/core/lyrics.h src/core/lyrics.cpp
     src/core/streamshare.h src/core/streamshare.cpp
     src/core/autoswitch.h src/core/autoswitch.cpp
@@ -119,6 +120,10 @@ set(QML_SOURCES
     qml/ui/InspectorSection.qml
     qml/ui/FieldRow.qml
     qml/ui/ColorField.qml
+    qml/ui/ColorCode.qml
+    qml/ui/ColorPicker.qml
+    qml/ui/Checker.qml
+    qml/ui/Swatch.qml
     qml/ui/ThemeButton.qml
     qml/ui/IconButton.qml
     qml/ui/SettingsDialog.qml
@@ -232,7 +237,7 @@ elseif(UNIX AND NOT APPLE)
         src/core/platform/mprisbackend.cpp
         src/core/platform/systemvolume_linux.cpp
         src/core/platform/appvolume_linux.cpp)
-    target_compile_definitions(necos_core PUBLIC HAVE_MPRIS)
+    target_compile_definitions(necos_core PUBLIC HAVE_MPRIS HAVE_DBUS)
 
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(PULSE IMPORTED_TARGET libpulse-simple)
@@ -334,7 +339,7 @@ if(NECO_BUILD_TESTS)
     if(DBUS_RUN_SESSION)
         set(NECO_TEST_LAUNCHER ${DBUS_RUN_SESSION} --)
     endif()
-    set(NECO_TESTS skins audio overlay liked features fuzz)
+    set(NECO_TESTS skins audio overlay liked features fuzz screencolor)
     if(Qt6WebSockets_FOUND)
         list(APPEND NECO_TESTS bridge) # the browser extension's WebSocket
     endif()

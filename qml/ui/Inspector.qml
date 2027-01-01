@@ -260,6 +260,7 @@ Rectangle {
                         visible: (onScreen.win.songChange || "ripple") !== "none"
                         field: ({ k: "songChangeColor", l: QT_TR_NOOP("Effect color (empty = from the album art)"), t: "color", optional: true, ctx: "Inspector" })
                         value: onScreen.win.songChangeColor || ""
+                        editor: insp.editor
                         onEdited: (v) => insp.editor.setWindow("songChangeColor", v)
                     }
                     FieldRow {
@@ -283,6 +284,7 @@ Rectangle {
                         visible: (onScreen.win.clickEffect || "ripple") !== "none" && onScreen.win.clickRipple !== false
                         field: ({ k: "clickColor", l: QT_TR_NOOP("Effect color (empty = the button's)"), t: "color", optional: true, ctx: "Inspector" })
                         value: onScreen.win.clickColor || ""
+                        editor: insp.editor
                         onEdited: (v) => insp.editor.setWindow("clickColor", v)
                     }
                 }
@@ -442,6 +444,7 @@ Rectangle {
                                 visible: !modelData.when || !!modelData.when(insp.propsFull)
                                 field: modelData
                                 assets: insp.assets
+                                editor: insp.editor
                                 props: insp.propsFull
                                 value: insp.propsFull[modelData.k]
                                 onEdited: (v) => { const k = modelData.k; insp.editor.mutate(e => e.props[k] = v, "p." + k); }
@@ -463,6 +466,7 @@ Rectangle {
                             Layout.fillWidth: true
                             visible: !modelData.when || !!modelData.when(insp.animFull)
                             field: modelData
+                            editor: insp.editor
                             value: insp.animFull[modelData.k]
                             onEdited: (v) => { const k = modelData.k; insp.editor.mutate(e => { e.anim = e.anim || {}; e.anim[k] = v; }, "anim." + k); }
                         }

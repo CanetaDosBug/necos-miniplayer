@@ -122,6 +122,10 @@
         <translation>Mostrar os atalhos de teclado</translation>
     </message>
     <message>
+        <source>Search the players or the liked songs</source>
+        <translation>Procurar nos players ou nas músicas curtidas</translation>
+    </message>
+    <message>
         <source>Settings</source>
         <translation>Configurações</translation>
     </message>
@@ -321,11 +325,7 @@
     </message>
 </context>
 <context>
-    <name>ColorField</name>
-    <message>
-        <source>Pick a color</source>
-        <translation>Escolher uma cor</translation>
-    </message>
+    <name>ColorCode</name>
     <message>
         <source>none</source>
         <translation>nenhuma</translation>
@@ -333,6 +333,13 @@
     <message>
         <source>Color code</source>
         <translation>Código da cor</translation>
+    </message>
+</context>
+<context>
+    <name>ColorField</name>
+    <message>
+        <source>Pick a color</source>
+        <translation>Escolher uma cor</translation>
     </message>
     <message>
         <source>Automatic colors taken from the album art</source>
@@ -369,6 +376,29 @@
     <message>
         <source>No color</source>
         <translation>Sem cor</translation>
+    </message>
+</context>
+<context>
+    <name>ColorPicker</name>
+    <message>
+        <source>Saturation and brightness</source>
+        <translation>Saturação e brilho</translation>
+    </message>
+    <message>
+        <source>Hue</source>
+        <translation>Matiz</translation>
+    </message>
+    <message>
+        <source>Opacity</source>
+        <translation>Opacidade</translation>
+    </message>
+    <message>
+        <source>Pick from the screen</source>
+        <translation>Pegar uma cor da tela</translation>
+    </message>
+    <message>
+        <source>In this player</source>
+        <translation>Neste player</translation>
     </message>
 </context>
 <context>

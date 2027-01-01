@@ -12,6 +12,7 @@ GridLayout {
     property var value
     property var assets: ({})
     property var props: ({}) // all of the element's values (for fields that edit two keys)
+    property var editor: null // (for colors: what the player has, and whose album is on the stage)
     property int labelWidth: 112
     signal edited(var value)
     signal editedProp(string key, var value)
@@ -123,6 +124,7 @@ GridLayout {
         ColorField {
             value: row.value === undefined || row.value === null ? "" : String(row.value)
             optional: !!row.field.optional
+            editor: row.editor
             onEdited: (v) => row.edited(v)
         }
     }

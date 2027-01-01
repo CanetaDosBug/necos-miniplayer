@@ -174,6 +174,97 @@ TestCase {
         win.close();
     }
 
+    // The picker of a color: the player shows what is chosen while it is being chosen, one drag is one
+    // step to undo, and the keys belong to the picker (Del doesn't take the layer away).
+    function test_pickingAColor() {
+        const win = openEditor(), ed = win.editor;
+        ed.startFrom("builtin:card");
+        ed.sel = ed.skin.elements.findIndex(e => e.props.shape === "rect" && e.props.fill === "auto:dark");
+        verify(ed.sel >= 0);
+        const layers = ed.skin.elements.length, steps = ed.undoStack.length;
+        const field = all(win.contentItem, i => i.visible && i.pick !== undefined && i.isAuto)[0];
+        verify(field);
+        tryVerify(() => Qt.colorEqual(field.resolved, ed.now.dark), 10000); // (as on the stage: the sample's album)
+        field.pick();
+        const pop = all(field, i => i.item && i.item.choose !== undefined)[0].item;
+        tryVerify(() => pop.opened && pop.contentItem.visible, 10000);
+        verify(Qt.colorEqual(pop.from, field.resolved));
+        const shades = pop.contentItem.children[0];
+        tryVerify(() => shades.activeFocus, 10000);
+
+        mousePress(shades, 10, 10);
+        for (const x of [60, 120, 200]) {
+            mouseMove(shades, x, 20, -1, Qt.LeftButton);
+            compare(ed.selEl.props.fill, pop.code);
+        }
+        mouseRelease(shades, 200, 20);
+        verify(pop.saturation > 0.8 && pop.brightness > 0.8 && pop.opened);
+        compare(ed.undoStack.length, steps + 1);
+        const before = pop.saturation;
+        keyClick(Qt.Key_Left);
+        verify(pop.saturation < before);
+        keyClick(Qt.Key_Delete);
+        compare(ed.skin.elements.length, layers);
+
+        // Down to white and back: the hue is still the one it was.
+        const hue = pop.hue;
+        mouseClick(shades, 1, 1);
+        mouseClick(shades, 200, 20);
+        verify(Math.abs(pop.hue - hue) < 0.01);
+
+        // A code typed there, Enter: taken, and the picker is done.
+        const box = all(pop.contentItem, i => i.stored !== undefined)[0];
+        typeOver(box, "#20406080");
+        keyClick(Qt.Key_Return);
+        compare(ed.selEl.props.fill, "#80204060");
+        tryVerify(() => all(field, i => i.item && i.item.choose !== undefined).length === 0, 10000);
+        ed.undo();
+        verify(ed.selEl.props.fill !== "#80204060");
+        ed.dirty = false;
+        win.close();
+    }
+
+    // It offers the colors the player has, starts see-through "none" off as a color that can be seen,
+    // and stays inside the window wherever the field is.
+    function test_pickerBesideItsField() {
+        const win = openEditor(), ed = win.editor;
+        ed.startFrom("");
+        ed.addElement("frame");
+        ed.mutate(e => { e.props.fillType = "solid"; e.props.fill = "#ff123456"; }, "p.fill");
+        ed.addElement("text");
+        ed.mutate(e => e.props.color = "#80abcdef", "p.color");
+        ed.sel = -1;
+        waitForRendering(win.contentItem);
+        const fields = all(win.contentItem, i => i.visible && i.pick !== undefined && i.isAuto !== undefined);
+        compare(fields.length, 2); // (the two effects of the whole player)
+        for (const field of fields) {
+            let view = field;
+            while (view.contentY === undefined)
+                view = view.parent;
+            for (const end of [0, view.contentHeight - view.height]) {
+                view.contentY = Math.max(0, Math.min(end, view.contentHeight - view.height));
+                if (field.mapToItem(view, 0, 0).y < 0 || field.mapToItem(view, 0, 0).y > view.height - 32)
+                    continue;
+                field.pick();
+                const holder = all(field, i => i.item && i.item.choose !== undefined)[0], pop = holder.item;
+                tryVerify(() => pop.opened, 10000);
+                verify(pop.others.indexOf("#ff123456") >= 0 && pop.others.indexOf("#80abcdef") >= 0);
+                const at = pop.contentItem.mapToItem(win.contentItem, 0, 0);
+                verify(at.x >= 8 && at.y >= 8, at);
+                verify(at.x + pop.contentItem.width <= win.width - 8 && at.y + pop.contentItem.height <= win.height - 8, at);
+                const shades = pop.contentItem.children[0];
+                mouseClick(shades, shades.width - 1, 1);
+                verify(field.value.length === 9 || field.value.length === 7, field.value);
+                compare(Qt.color(field.value).a, 1);
+                keyClick(Qt.Key_Escape);
+                tryVerify(() => !holder.item, 10000);
+                field.edited("");
+            }
+        }
+        ed.dirty = false;
+        win.close();
+    }
+
     // A picture brought into the player is on the panel's list at once, and chosen there.
     function test_importedPictureOnTheList() {
         const win = openEditor(), ed = win.editor;

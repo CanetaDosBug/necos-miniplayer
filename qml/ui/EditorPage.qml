@@ -25,6 +25,7 @@ Item {
     // …and something that dances to the sound, or shows the volume.
     readonly property bool showsAudio: { rev; return active && stageMoves && Schema.usesAudio(skin); }
     readonly property bool showsVolume: { rev; return active && Schema.usesVolume(skin); }
+    readonly property var now: stageRenderer.now // the song on the stage
     property real zoom: 2
     property bool autoZoom: true // keeps fitting the window until the zoom is changed by hand
     // Where the canvas sits: centered, plus however far it was moved by hand (pixels on screen).
@@ -452,6 +453,26 @@ Item {
     }
     Timer { id: fitRetry; interval: 60; onTriggered: page.fitZoom() }
     onActiveChanged: if (active) Qt.callLater(fitZoom)
+
+    // The colors chosen for this player, the most used first: offered while picking one.
+    function usedColors() {
+        const times = {};
+        const see = (fields, given) => {
+            const values = given || {}, all = Schema.withDefaults(fields, values);
+            for (const f of fields) {
+                const m = f.t === "color" && (!f.when || f.when(all)) ? /^#([0-9a-f]{2})?([0-9a-f]{6})$/i.exec(values[f.k]) : null;
+                if (!m || m[1] === "00")
+                    continue;
+                const c = ("#" + (m[1] || "ff") + m[2]).toLowerCase();
+                times[c] = (times[c] || 0) + 1;
+            }
+        };
+        for (const e of skin.elements.filter(e => !!Schema.types[e.type])) {
+            see(Schema.types[e.type].fields, e.props);
+            see(Schema.animFields, e.anim);
+        }
+        return Object.keys(times).sort((a, b) => times[b] - times[a]).slice(0, 18);
+    }
 
     // Keeps a picture or font in the player and says under which name. Nothing that is there is
     // ever replaced: other data under the same name gets a name of its own ("2-logo.png"). Long
