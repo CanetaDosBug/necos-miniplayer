@@ -236,6 +236,15 @@ TestCase {
         verify(/\d:\d\d/.test(n.format("{time}")));
         verify(n.format("{date}").length >= 4);
         compare(n.format("{nothing}"), "{nothing}");
+        // Words that go with a token leave with it.
+        compare(n.format("{artist?by }{artist}!"), "by " + n.artist + "!");
+        n.demoSays = { artist: "" };
+        compare(n.format("{artist?by }{artist}!"), "!");
+        n.demoSays = { title: "{artist?by }" }; // (a title is never read as one)
+        compare(n.format("{title}"), "{artist?by }");
+        n.demoSays = ({});
+        // With no music app around there is still a name for it.
+        compare(createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 0, y: 0, w: 50, h: 20, props: {} }), demo: false }).now.format("{player}"), "Music");
         const c = n.color("auto:main/50");
         verify(Math.abs(c.a - 0.5) < 0.02);
         compare(n.color("#ff0000"), "#ff0000");

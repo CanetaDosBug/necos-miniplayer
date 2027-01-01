@@ -1346,10 +1346,6 @@
         <translation>Pausa</translation>
     </message>
     <message>
-        <source>avec</source>
-        <translation>avec</translation>
-    </message>
-    <message>
         <source>Next</source>
         <translation>Próx.</translation>
     </message>
@@ -1792,30 +1788,6 @@
         <translation>Linha</translation>
     </message>
     <message>
-        <source>Line 1</source>
-        <translation>Linha 1</translation>
-    </message>
-    <message>
-        <source>Line 2</source>
-        <translation>Linha 2</translation>
-    </message>
-    <message>
-        <source>Line 3</source>
-        <translation>Linha 3</translation>
-    </message>
-    <message>
-        <source>Line 4</source>
-        <translation>Linha 4</translation>
-    </message>
-    <message>
-        <source>Line 5</source>
-        <translation>Linha 5</translation>
-    </message>
-    <message>
-        <source>Line 6</source>
-        <translation>Linha 6</translation>
-    </message>
-    <message>
         <source>Line above the time</source>
         <translation>Linha acima do tempo</translation>
     </message>
@@ -1830,6 +1802,10 @@
     <message>
         <source>Line beside the cover</source>
         <translation>Linha ao lado da capa</translation>
+    </message>
+    <message>
+        <source>Line beside the volume</source>
+        <translation>Linha ao lado do volume</translation>
     </message>
     <message>
         <source>Line so far</source>

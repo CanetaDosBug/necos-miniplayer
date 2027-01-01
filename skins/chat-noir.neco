@@ -159,7 +159,7 @@
     "font": "asset:letters",
     "size": 24,
     "color": "#fffaeccf",
-    "text": "avec"
+    "text": "{artist?avec}"
    },
    "fx": {},
    "react": {},

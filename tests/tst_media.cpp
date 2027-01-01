@@ -767,9 +767,16 @@ private slots:
         QCOMPARE(SourceFilter::appKey("org.mpris.MediaPlayer2.brave.instance2"), QStringLiteral("brave"));
         QCOMPARE(SourceFilter::appKey("org.mpris.MediaPlayer2.firefox.instance_1_29"), QStringLiteral("firefox"));
         QCOMPARE(SourceFilter::appKey("org.mpris.MediaPlayer2.spotify"), QStringLiteral("spotify"));
+        // Names written the way newer apps do say who they are at the end.
+        QCOMPARE(SourceFilter::appKey("org.mpris.MediaPlayer2.io.bassi.Amberol"), QStringLiteral("amberol"));
+        QCOMPARE(SourceFilter::appKey("org.mpris.MediaPlayer2.com.github.neithern.g4music.instance42"), QStringLiteral("g4music"));
+        QCOMPARE(SourceFilter::appKey("org.mpris.MediaPlayer2.kdeconnect.mpris_000001"), QStringLiteral("kdeconnect"));
+        QCOMPARE(SourceFilter::appKey("org.mpris.MediaPlayer2.vlc.instance1234"), QStringLiteral("vlc"));
         QCOMPARE(SourceFilter::appKey("Spotify.exe"), QStringLiteral("spotify"));               // Windows
         QCOMPARE(SourceFilter::appKey("308046B0AF4A39CB"), QStringLiteral("firefox"));          // Windows Firefox
         QCOMPARE(SourceFilter::appKey("Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic"), QStringLiteral("mediaplayer"));
+        QCOMPARE(SourceFilter::appKey("AppleInc.AppleMusicWin_nzyj5cx40ttqa!App"), QStringLiteral("applemusic"));
+        QCOMPARE(SourceFilter::appKey("Company.Radio_abc123!App"), QStringLiteral("company.radio"));
         QCOMPARE(SourceFilter::defaultRule("spotify"), SourceFilter::Always);
         QCOMPARE(SourceFilter::defaultRule("brave"), SourceFilter::MusicOnly);
         QCOMPARE(SourceFilter::defaultRule("some-new-app"), SourceFilter::MusicOnly);

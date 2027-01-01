@@ -19,7 +19,11 @@ const QStringList kMusicApps = {
     QStringLiteral("kasts"), QStringLiteral("shortwave"), QStringLiteral("goodvibes"), QStringLiteral("sayonara"),
     QStringLiteral("exaile"), QStringLiteral("musikcube"), QStringLiteral("foobar2000"), QStringLiteral("musicbee"),
     QStringLiteral("aimp"), QStringLiteral("winamp"), QStringLiteral("itunes"), QStringLiteral("applemusic"),
-    QStringLiteral("mediaplayer"), QStringLiteral("tidal"), QStringLiteral("amazonmusic"),
+    QStringLiteral("mediaplayer"), QStringLiteral("tidal"), QStringLiteral("amazonmusic"), QStringLiteral("qobuz"),
+    QStringLiteral("cmus"), QStringLiteral("qmmp"), QStringLiteral("pragha"), QStringLiteral("guayadeque"),
+    QStringLiteral("gmusicbrowser"), QStringLiteral("gnomemusic"), QStringLiteral("decibels"), QStringLiteral("euphonica"),
+    QStringLiteral("supersonic"), QStringLiteral("high-tide"), QStringLiteral("monophony"), QStringLiteral("music"), // (elementary's)
+    QStringLiteral("mediamonkey"), QStringLiteral("dopamine"), QStringLiteral("tuner"), QStringLiteral("radiotray-ng"),
 };
 const QStringList kMusicHosts = {
     QStringLiteral("music.youtube.com"), QStringLiteral("open.spotify.com"), QStringLiteral("soundcloud.com"),
@@ -74,11 +78,17 @@ QString SourceFilter::appKey(const QString &playerId)
     if (k.startsWith(tab))
         return k.mid(tab.size()).section(QLatin1Char('/'), 0, 0);
     if (k.startsWith(mpris)) {
-        k = k.mid(mpris.size()).section(QLatin1Char('.'), 0, 0); // drop ".instance123"
+        static const QRegularExpression instance(QStringLiteral("\\.instance.*$"));
+        k = k.mid(mpris.size()).remove(instance);
+        // "io.bassi.Amberol": the app is at the end. ("kdeconnect.mpris_01": it is at the start.)
+        const QStringList parts = k.split(QLatin1Char('.'));
+        k = parts.size() > 2 && parts.first().size() <= 4 ? parts.last() : parts.first();
     } else {
-        // Windows AppUserModelIDs: "Spotify.exe", "Company.App_hash!App", "C:\\...\\vlc.exe"
-        if (k.contains(QLatin1Char('!')))
-            k = k.section(QLatin1Char('!'), -1);
+        // Windows AppUserModelIDs: "Spotify.exe", "Company.Player_hash!Player", "C:\\...\\vlc.exe"
+        if (k.contains(QLatin1Char('!'))) {
+            const QString program = k.section(QLatin1Char('!'), -1); // (often just "App": then the package says which)
+            k = program.compare(QLatin1String("app"), Qt::CaseInsensitive) == 0 ? k.section(QLatin1Char('_'), 0, 0) : program;
+        }
         k = k.section(QLatin1Char('\\'), -1);
         if (k.endsWith(QLatin1String(".exe"), Qt::CaseInsensitive))
             k.chop(4);
@@ -87,6 +97,7 @@ QString SourceFilter::appKey(const QString &playerId)
     static const QHash<QString, QString> aliases = {
         {QStringLiteral("308046b0af4a39cb"), QStringLiteral("firefox")},
         {QStringLiteral("microsoft.zunemusic"), QStringLiteral("mediaplayer")},
+        {QStringLiteral("appleinc.applemusicwin"), QStringLiteral("applemusic")},
         {QStringLiteral("google-chrome"), QStringLiteral("chrome")},
         {QStringLiteral("microsoft-edge"), QStringLiteral("msedge")},
         {QStringLiteral("spotifyab.spotifymusic_zpdnekdrzrea0"), QStringLiteral("spotify")},

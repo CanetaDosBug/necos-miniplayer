@@ -212,7 +212,9 @@ QtObject {
     }
 
     function format(tpl) {
-        return String(tpl).replace(/\{(\w+)\}/g, (m, k) => {
+        // "{artist?by }" is "by " when there is an artist, and nothing when there is none.
+        const text = String(tpl).replace(/\{(\w+)\?([^{}]*)\}/g, (m, k, words) => now.format("{" + k + "}") !== "" ? words : "");
+        return text.replace(/\{(\w+)\}/g, (m, k) => {
             switch (k) {
             case "title": return now.title;
             case "artist": return now.artist;
@@ -220,7 +222,7 @@ QtObject {
             case "position": return now.time(now.shownPosition);
             case "duration": return now.time(now.length);
             case "remaining": return "-" + now.time(now.length - now.shownPosition);
-            case "player": return now.playerName;
+            case "player": return now.playerName || qsTr("Music"); // (a masthead is never blank)
             case "status": return now.playing ? qsTr("Playing") : qsTr("Paused");
             case "time": return now.clock.toLocaleTimeString(now.locale, Locale.ShortFormat);
             // The clock in pieces. The hour is written like in {time}, without its AM or PM.

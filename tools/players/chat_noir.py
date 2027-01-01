@@ -30,7 +30,7 @@ PLAYER = player(
         *lettered("Title", 66, 115, "{title}", RED, BLACK, size=60, minSize=19, valign="bottom"),
         line("Line", 104, 186, "nothover", knob=False),
         line("Line and handle", 99, 196, "hover", knob=True, knobColor=BLACK),   # (it leaves room for half a handle)
-        text("With", LEFT, 193, WIDTH, 28, "avec", font="asset:letters", size=24, color=CREAM, show="nothover"),
+        text("With", LEFT, 193, WIDTH, 28, "{artist?avec}", font="asset:letters", size=24, color=CREAM, show="nothover"),
         *lettered("Artist", 217, 40, "{artist}", CREAM, CREAM, size=34, minSize=20, lineHeight=0.8, valign="top", show="nothover"),
         key("Previous", 114, 34, "previous", "previous"),
         key("Play / pause", 160, 44, "play", "playpause"),

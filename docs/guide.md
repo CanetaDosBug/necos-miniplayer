@@ -217,7 +217,8 @@ lets you test layers that appear or disappear on hover. On freely resizable play
 **Text** accepts `{title}` `{artist}` `{album}` `{position}` `{duration}` `{remaining}` `{player}`
 `{status}` `{volume}` (system) and `{sleep}` (minutes left, blank when off). For the clock use
 `{time}` `{date}` `{hour}` `{minute}` `{weekday}` `{day}` (the weekday, short) and `{ampm}` (blank
-on a 24-hour clock).
+on a 24-hour clock). Words that belong to one of them go like this: `{artist?by }{artist}` leaves out
+“by” when the song has no artist.
 
 **Wrap and shrink to fit** stops at **Smallest size**. If the text still ends in “…”, hover over
 the player to read it on one scrolling line. It goes back when you leave. Scrolling needs
