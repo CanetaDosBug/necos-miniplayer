@@ -6,6 +6,7 @@
 #include <mmdeviceapi.h>
 #include <mmreg.h>
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <thread>
