@@ -114,7 +114,9 @@ jobs:
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
           Remove-Item Env:QT_PLUGIN_PATH, Env:QML2_IMPORT_PATH, Env:QT_ROOT_DIR -ErrorAction SilentlyContinue
           $app = Start-Process dist\necos-miniplayer.exe -PassThru -ArgumentList '--render', 'skins\sleeve.neco', '--out', 'player.png'
+          $null = $app.Handle # (asked for while it runs, or the exit code below would be empty)
           if (-not $app.WaitForExit(90000)) { $app.Kill(); throw 'it did not finish' }
+          if ($app.ExitCode -ne 0) { throw "it ended with $($app.ExitCode)" }
           if (-not (Test-Path player.png)) { throw 'it drew nothing' }
           # Made of photographs: without the WebP plugin only the letters would be there.
           if ((Get-Item player.png).Length -lt 150000) { throw 'its pictures are missing' }

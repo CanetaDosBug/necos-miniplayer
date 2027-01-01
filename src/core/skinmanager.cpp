@@ -428,6 +428,9 @@ QString slug(const QString &s)
         out.remove(0, 1);
     while (out.endsWith(QLatin1Char('-')))
         out.chop(1);
+    static const QRegularExpression device(QStringLiteral("^(con|prn|aux|nul|com[1-9]|lpt[1-9])$"));
+    if (device.match(out).hasMatch())
+        out.prepend(QStringLiteral("player-"));
     return out.isEmpty() ? QStringLiteral("player") : out;
 }
 
@@ -652,9 +655,10 @@ void SkinManager::notifyChanged()
 
 void SkinManager::setActiveSkinId(const QString &id)
 {
-    if (id == m_active || !exists(id))
+    const QString now = current(id);
+    if (now == m_active || !exists(now))
         return;
-    m_active = id;
+    m_active = now;
     QSettings().setValue(QStringLiteral("skin/active"), id);
     emit activeSkinIdChanged();
 }
@@ -811,7 +815,7 @@ QString SkinManager::saveSkin(const QString &json)
         return {};
     if (isNew && !m_favorites.contains(id)) { // players you make or import are starred right away
         m_favorites << id;
-        QSettings().setValue(QStringLiteral("skin/favorites"), m_favorites);
+        saveFavorites();
         emit favoritesChanged();
     }
     notifyChanged();
@@ -875,7 +879,7 @@ void SkinManager::forget(const QString &id)
     if (id == m_active)
         setActiveSkinId(kDefaultSkin);
     if (m_favorites.removeAll(id)) {
-        QSettings().setValue(QStringLiteral("skin/favorites"), m_favorites);
+        saveFavorites();
         emit favoritesChanged();
     }
     notifyChanged();
@@ -986,7 +990,7 @@ QVariantMap SkinManager::importPack(QFile &f)
         starred = true;
     }
     if (starred) {
-        QSettings().setValue(QStringLiteral("skin/favorites"), m_favorites);
+        saveFavorites();
         emit favoritesChanged();
     }
     notifyChanged();
@@ -1437,6 +1441,28 @@ QUrl SkinManager::assetUrl(const QString &dataUri)
 
 void SkinManager::openSkinsFolder() const { QDesktopServices::openUrl(QUrl::fromLocalFile(m_dir)); }
 
+// A player that is gone keeps its name here (the gallery shows the one in its place): whoever goes
+// back to an older version finds their stars again.
+void SkinManager::saveFavorites() const
+{
+    QSettings s;
+    const QString key = QStringLiteral("skin/favorites");
+    QStringList stored;
+    QSet<QString> seen;
+    for (const auto &id : s.value(key).toStringList()) {
+        const QString now = current(id);
+        if (m_favorites.contains(now)) {
+            stored << id;
+            seen.insert(now);
+        }
+    }
+    for (const auto &id : m_favorites) {
+        if (!seen.contains(id))
+            stored << id;
+    }
+    s.setValue(key, stored);
+}
+
 void SkinManager::setFavorite(const QString &id, bool on)
 {
     if (on == m_favorites.contains(id) || (on && !exists(id)))
@@ -1445,7 +1471,7 @@ void SkinManager::setFavorite(const QString &id, bool on)
         m_favorites << id;
     else
         m_favorites.removeAll(id);
-    QSettings().setValue(QStringLiteral("skin/favorites"), m_favorites);
+    saveFavorites();
     emit favoritesChanged();
     emit skinsChanged();
 }

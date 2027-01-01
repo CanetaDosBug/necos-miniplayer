@@ -24,7 +24,7 @@ QString processName(DWORD pid)
 }
 
 // Calls fn for every audio session of the default output that belongs to the app.
-int forEachSession(const QString &key, DWORD wantedPid, const std::function<void(ISimpleAudioVolume *)> &fn)
+int forEachSession(const QString &key, DWORD wantedPid, const std::function<bool(ISimpleAudioVolume *)> &fn)
 {
     int count = 0;
     IMMDeviceEnumerator *enumerator = nullptr;
@@ -51,9 +51,9 @@ int forEachSession(const QString &key, DWORD wantedPid, const std::function<void
                 if (pid && (pid == wantedPid || (!name.isEmpty() && (name.contains(key) || key.contains(name))))) {
                     ISimpleAudioVolume *volume = nullptr;
                     if (SUCCEEDED(control2->QueryInterface(__uuidof(ISimpleAudioVolume), reinterpret_cast<void **>(&volume)))) {
-                        fn(volume);
+                        if (fn(volume))
+                            ++count;
                         volume->Release();
-                        ++count;
                     }
                 }
                 control2->Release();
@@ -101,10 +101,11 @@ void AppVolume::refresh()
     const int n = forEachSession(m_key, DWORD(m_pid), [&](ISimpleAudioVolume *v) {
         float level = 1;
         BOOL mute = FALSE;
-        v->GetMasterVolume(&level);
-        v->GetMute(&mute);
+        if (FAILED(v->GetMasterVolume(&level)) || FAILED(v->GetMute(&mute)))
+            return false;
         sum += level;
         allMuted = allMuted && mute;
+        return true;
     });
     publish(n > 0, n ? sum / n : m_volume, n > 0 && allMuted);
 }
@@ -121,15 +122,15 @@ void AppVolume::changeVolume(double delta)
 void AppVolume::setVolume(double v)
 {
     v = qBound(0.0, v, 1.0);
-    const int n = forEachSession(m_key, DWORD(m_pid), [v](ISimpleAudioVolume *s) { s->SetMasterVolume(float(v), nullptr); });
-    publish(n > 0, v, m_muted);
+    const int n = forEachSession(m_key, DWORD(m_pid), [v](ISimpleAudioVolume *s) { return SUCCEEDED(s->SetMasterVolume(float(v), nullptr)); });
+    publish(n > 0, n ? v : m_volume, m_muted);
 }
 
 void AppVolume::toggleMute()
 {
     const bool mute = !m_muted;
-    const int n = forEachSession(m_key, DWORD(m_pid), [mute](ISimpleAudioVolume *s) { s->SetMute(mute, nullptr); });
-    publish(n > 0, m_volume, mute);
+    const int n = forEachSession(m_key, DWORD(m_pid), [mute](ISimpleAudioVolume *s) { return SUCCEEDED(s->SetMute(mute, nullptr)); });
+    publish(n > 0, m_volume, n ? mute : m_muted);
 }
 
 void AppVolume::publish(bool available, double volume, bool muted)

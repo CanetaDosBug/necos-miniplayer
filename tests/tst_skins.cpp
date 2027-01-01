@@ -114,6 +114,10 @@ private slots:
         {
             SkinManager m(nullptr);
             QCOMPARE(m.activeSkinId(), QStringLiteral("builtin:turntable"));
+            const auto old = s.value("skin/favorites").toStringList();
+            m.setFavorite("builtin:cassette", true);
+            m.setFavorite("builtin:cassette", false);
+            QCOMPARE(s.value("skin/favorites").toStringList(), old);
             QCOMPARE(m.favorites(), (QStringList{"builtin:window-cat", "builtin:vu", "mine"})); // (one star for two that became one)
         }
         active.isValid() ? s.setValue("skin/active", active) : s.remove("skin/active");
@@ -466,6 +470,18 @@ private slots:
                         QVERIFY2(after.at(i).toObject().value(QLatin1String(group)).toObject() == v.toObject(), qPrintable(where));
                 }
             }
+        }
+    }
+
+    void portablePlayerNames()
+    {
+        SkinManager m(nullptr);
+        for (const QString &name : QStringList{"CON", "Aux", "NUL", "prn", "LPT9", "Com1"}) {
+            const auto file = m.suggestedFileName(json(minimalSkin(name)));
+            QVERIFY(file != name.toLower() + ".neco");
+            const auto id = m.saveSkin(json(minimalSkin(name)));
+            QCOMPARE(id + ".neco", file);
+            QVERIFY(m.deleteSkin(id));
         }
     }
 

@@ -108,6 +108,23 @@ private slots:
         QDir(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/necos-miniplayer").removeRecursively();
     }
 
+    void windowsCallbacksStopBeforeRevocation()
+    {
+        QObject receiver;
+        Smtc::Gui<QObject> gui(&receiver);
+        const auto callback = gui;
+        int calls = 0;
+        auto deliver = [&](QObject *) { ++calls; };
+        callback.post(deliver);
+        QCoreApplication::sendPostedEvents(&receiver);
+        QCOMPARE(calls, 1);
+        callback.post(deliver);
+        gui.close();
+        callback.post(deliver);
+        QCoreApplication::sendPostedEvents(&receiver);
+        QCOMPARE(calls, 1);
+    }
+
     void windowsSongRepliesCanArriveOutOfOrder()
     {
         Smtc::Song song;
@@ -133,6 +150,15 @@ private slots:
         QCOMPARE(Smtc::timelineAge(-1), 0);
         QCOMPARE(Smtc::timelineAge(10000), 10000);
         QCOMPARE(Smtc::timelineAge(6 * 3600 * 1000), 0);
+    }
+
+    void windowsTimelineSurvivesClockChange()
+    {
+        Smtc::Timeline timeline;
+        QCOMPARE(timeline.age(10000, 2000, 12000), 2000);
+        QVERIFY(timeline.age(10000, 2000, 3612000) < 3000);
+        QVERIFY(timeline.age(10000, 2000, 9000) >= 2000);
+        QCOMPARE(timeline.age(8000, 3000, 9000), 1000);
     }
 
     void windowsArtworkCache()
@@ -550,6 +576,26 @@ private slots:
         QCOMPARE(AutoSwitch::pick(rules, night, "firefox", QTime(12, 0)), QString());
         night["on"] = false;
         QCOMPARE(AutoSwitch::pick(rules, night, "firefox", QTime(23, 0)), QString());
+    }
+
+    void oldRulesSurviveToggling()
+    {
+        QSettings s;
+        const QByteArray rules = R"([{"app":"spotify","skin":"builtin:neon-hud"}])";
+        const QByteArray night = R"({"from":"22:00","on":true,"skin":"builtin:midnight","to":"07:00"})";
+        s.setValue("autoswitch/rules", rules);
+        s.setValue("autoswitch/night", night);
+        AutoSwitch sw(nullptr);
+        QCOMPARE(sw.rules().first().toMap().value("skin").toString(), QStringLiteral("builtin:vu"));
+        QCOMPARE(sw.night().value("skin").toString(), QStringLiteral("builtin:dusk"));
+        sw.setEnabled(true);
+        sw.setEnabled(false);
+        const auto savedRules = s.value("autoswitch/rules").toByteArray();
+        const auto savedNight = s.value("autoswitch/night").toByteArray();
+        s.remove("autoswitch/rules");
+        s.remove("autoswitch/night");
+        QCOMPARE(savedRules, rules);
+        QCOMPARE(savedNight, night);
     }
 
     void autoSwitchLeavesManualChoicesAlone()

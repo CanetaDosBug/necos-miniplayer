@@ -34,8 +34,8 @@ public:
 
     bool enabled() const { return m_enabled; }
     void setEnabled(bool on);
-    QVariantList rules() const { return m_rules; }
-    QVariantMap night() const { return m_night; }
+    QVariantList rules() const;
+    QVariantMap night() const;
     Q_INVOKABLE void setRule(const QString &app, const QString &skin); // skin "" removes it
     Q_INVOKABLE void setNight(bool on, const QString &from, const QString &to, const QString &skin);
 

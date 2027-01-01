@@ -101,6 +101,7 @@ signals:
 private:
     QString pathFor(const QString &id) const;
     QString uniqueId(const QString &name) const;
+    void saveFavorites() const;
     void notifyChanged();
     void normalizeFolder();
     void cleanAssetCache() const;

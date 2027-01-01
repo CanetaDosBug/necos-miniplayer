@@ -12,12 +12,10 @@
 #include "mediacontroller.h"
 #include "smtc.h"
 
-#include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QHash>
-#include <QPointer>
 #include <QSet>
 #include <QStandardPaths>
 #include <QUrl>
@@ -86,17 +84,15 @@ public:
     {
         m_artDir = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/necos-miniplayer/art");
         QDir().mkpath(m_artDir);
-        QPointer<SmtcBackend> self(this);
+        const auto gui = m_gui;
         try {
             wmc::GlobalSystemMediaTransportControlsSessionManager::RequestAsync().Completed(
-                [self](wf::IAsyncOperation<wmc::GlobalSystemMediaTransportControlsSessionManager> const &op, wf::AsyncStatus status) {
+                [gui](wf::IAsyncOperation<wmc::GlobalSystemMediaTransportControlsSessionManager> const &op, wf::AsyncStatus status) {
                     if (status != wf::AsyncStatus::Completed)
                         return;
                     auto manager = op.GetResults();
-                    QMetaObject::invokeMethod(qApp, [self, manager] {
-                        if (self)
-                            self->setManager(manager);
-                    }, Qt::QueuedConnection);
+                    if (manager)
+                        gui.post([manager](SmtcBackend *self) { self->setManager(manager); });
                 });
         } catch (const winrt::hresult_error &) {
             // SMTC unavailable (very old Windows 10): the app still works, just without media info.
@@ -105,6 +101,7 @@ public:
 
     ~SmtcBackend() override
     {
+        m_gui.close();
         m_sessionsToken.revoke();
         m_sessions.clear();
     }
@@ -142,6 +139,7 @@ private:
         wmc::GlobalSystemMediaTransportControlsSession::PlaybackInfoChanged_revoker playback;
         wmc::GlobalSystemMediaTransportControlsSession::TimelinePropertiesChanged_revoker timeline;
         Smtc::Song song;
+        Smtc::Timeline timing;
     };
 
     template<typename F>
@@ -159,13 +157,13 @@ private:
     void setManager(wmc::GlobalSystemMediaTransportControlsSessionManager manager)
     {
         m_manager = manager;
-        QPointer<SmtcBackend> self(this);
-        m_sessionsToken = m_manager.SessionsChanged(winrt::auto_revoke, [self](auto &&, auto &&) {
-            QMetaObject::invokeMethod(qApp, [self] {
-                if (self)
-                    self->syncSessions();
-            }, Qt::QueuedConnection);
-        });
+        const auto gui = m_gui;
+        try {
+            m_sessionsToken = m_manager.SessionsChanged(winrt::auto_revoke, [gui](auto &&, auto &&) {
+                gui.post([](SmtcBackend *self) { self->syncSessions(); });
+            });
+        } catch (const winrt::hresult_error &) {
+        }
         syncSessions();
     }
 
@@ -187,11 +185,13 @@ private:
         }
         for (const auto &[id, session] : alive) {
             const auto followed = m_sessions.value(id);
-            if (!followed)
-                emit playerAdded(id, prettyName(id));
             // A browser closes its session with the tab and opens another under the same name.
-            if (!followed || followed->session != session)
-                follow(id, session);
+            if (!followed || followed->session != session) {
+                try {
+                    follow(id, session);
+                } catch (const winrt::hresult_error &) {
+                }
+            }
         }
         const auto known = m_sessions.keys();
         for (const auto &id : known) {
@@ -206,18 +206,19 @@ private:
     {
         auto entry = std::make_shared<Entry>();
         // The same app again: what was known stays until the new session answers, so the cover doesn't blink.
-        if (const auto before = m_sessions.value(id))
+        if (const auto before = m_sessions.value(id)) {
             entry->song.track = before->song.track;
-        m_sessions.insert(id, entry);
+            entry->timing = before->timing;
+        }
         Entry &e = *entry;
         e.session = session;
-        QPointer<SmtcBackend> self(this);
+        const auto gui = m_gui;
         std::weak_ptr<Entry> original = entry;
-        auto onGui = [self, id, original](auto fn) {
-            QMetaObject::invokeMethod(qApp, [self, id, original, fn] {
-                if (self && !original.expired() && self->m_sessions.value(id) == original.lock())
-                    fn(self.data());
-            }, Qt::QueuedConnection);
+        auto onGui = [gui, id, original](auto fn) {
+            gui.post([id, original, fn](SmtcBackend *self) {
+                if (auto live = original.lock(); live && self->m_sessions.value(id) == live)
+                    fn(self);
+            });
         };
         e.props = session.MediaPropertiesChanged(winrt::auto_revoke, [onGui, id](auto &&, auto &&) {
             onGui([id](SmtcBackend *b) { b->readProperties(id, b->m_sessions.value(id)->session); });
@@ -228,6 +229,10 @@ private:
         e.timeline = session.TimelinePropertiesChanged(winrt::auto_revoke, [onGui, id](auto &&, auto &&) {
             onGui([id](SmtcBackend *b) { b->readTimeline(id, b->m_sessions.value(id)->session); });
         });
+        const bool added = !m_sessions.contains(id);
+        m_sessions.insert(id, entry);
+        if (added)
+            emit playerAdded(id, prettyName(id));
         readProperties(id, session);
         readPlayback(id, session);
         readTimeline(id, session);
@@ -237,6 +242,8 @@ private:
     {
         try {
             const auto info = session.GetPlaybackInfo();
+            if (!info)
+                return;
             const QString status = statusName(info.PlaybackStatus());
             PlayerFlags flags;
             if (const auto shuffle = info.IsShuffleActive())
@@ -262,13 +269,18 @@ private:
     {
         try {
             const auto t = session.GetTimelineProperties();
+            if (!t)
+                return;
             const qint64 pos = toMs(t.Position() - t.StartTime());
             // DateTime counts 100 ns ticks since 1601-01-01 (FILETIME).
             const qint64 ticks = t.LastUpdatedTime().time_since_epoch().count();
             const qint64 updatedMs = (ticks - 116444736000000000LL) / 10000;
-            const qint64 age = Smtc::timelineAge(QDateTime::currentMSecsSinceEpoch() - updatedMs);
+            const auto e = m_sessions.value(id);
+            if (!e)
+                return;
+            const qint64 age = e->timing.age(updatedMs, pos, QDateTime::currentMSecsSinceEpoch());
             const qint64 length = qMax<qint64>(0, toMs(t.EndTime() - t.StartTime()));
-            if (auto e = m_sessions.value(id); e && e->song.track.lengthMs != length) {
+            if (e->song.track.lengthMs != length) {
                 e->song.track.lengthMs = length;
                 emit lengthChanged(id, length);
             }
@@ -279,16 +291,18 @@ private:
 
     void readProperties(const QString &id, const wmc::GlobalSystemMediaTransportControlsSession &session)
     {
-        QPointer<SmtcBackend> self(this);
+        const auto gui = m_gui;
         // Never reuse a request number, even when the same app closes and opens again.
         const quint64 request = ++m_nextRequest;
         m_sessions.value(id)->song.request = request;
         try {
             session.TryGetMediaPropertiesAsync().Completed(
-                [self, id, request](wf::IAsyncOperation<wmc::GlobalSystemMediaTransportControlsSessionMediaProperties> const &op, wf::AsyncStatus status) {
+                [gui, id, request](wf::IAsyncOperation<wmc::GlobalSystemMediaTransportControlsSessionMediaProperties> const &op, wf::AsyncStatus status) {
                     if (status != wf::AsyncStatus::Completed)
                         return;
                     const auto props = op.GetResults();
+                    if (!props)
+                        return;
                     TrackInfo t;
                     t.title = toQString(props.Title());
                     t.artist = toQString(props.Artist());
@@ -296,42 +310,40 @@ private:
                         t.artist = toQString(props.AlbumArtist());
                     t.album = toQString(props.AlbumTitle());
                     const auto thumb = props.Thumbnail();
-                    QMetaObject::invokeMethod(qApp, [self, id, request, t] {
-                        if (!self)
-                            return;
+                    gui.post([id, request, t](SmtcBackend *self) {
                         auto e = self->m_sessions.value(id);
                         if (e && e->song.update(request, t))
                             emit self->trackChanged(id, e->song.track);
-                    }, Qt::QueuedConnection);
+                    });
                     if (thumb)
-                        readThumbnail(self, id, request, thumb);
+                        readThumbnail(gui, id, request, thumb);
                 });
         } catch (const winrt::hresult_error &) {
         }
     }
 
     // Album art arrives as a stream: save it in the cache and hand out a file:// URL.
-    static void readThumbnail(QPointer<SmtcBackend> self, const QString &id, quint64 request, const wss::IRandomAccessStreamReference &ref)
+    static void readThumbnail(Smtc::Gui<SmtcBackend> gui, const QString &id, quint64 request, const wss::IRandomAccessStreamReference &ref)
     {
         try {
-            ref.OpenReadAsync().Completed([self, id, request](wf::IAsyncOperation<wss::IRandomAccessStreamWithContentType> const &op, wf::AsyncStatus status) {
+            ref.OpenReadAsync().Completed([gui, id, request](wf::IAsyncOperation<wss::IRandomAccessStreamWithContentType> const &op, wf::AsyncStatus status) {
                 if (status != wf::AsyncStatus::Completed)
                     return;
                 const auto stream = op.GetResults();
+                if (!stream)
+                    return;
                 const uint64_t bytesToRead = stream.Size();
                 if (!bytesToRead || bytesToRead > 16u * 1024 * 1024)
                     return;
                 const uint32_t size = uint32_t(bytesToRead);
                 wss::DataReader reader(stream);
-                reader.LoadAsync(size).Completed([self, id, request, reader, size](wf::IAsyncOperation<uint32_t> const &, wf::AsyncStatus st) {
+                reader.LoadAsync(size).Completed([gui, id, request, reader, size](wf::IAsyncOperation<uint32_t> const &, wf::AsyncStatus st) {
                     if (st != wf::AsyncStatus::Completed || reader.UnconsumedBufferLength() != size)
                         return;
                     std::vector<uint8_t> bytes(reader.UnconsumedBufferLength());
                     reader.ReadBytes(bytes);
                     QByteArray data(reinterpret_cast<const char *>(bytes.data()), int(bytes.size()));
-                    QMetaObject::invokeMethod(qApp, [self, id, request, data] {
-                        if (!self)
-                            return;
+                    gui.post([id, request, data](SmtcBackend *self) {
                         auto e = self->m_sessions.value(id);
                         if (!e || !e->song.updateArt(request, self->m_artDir, data))
                             return;
@@ -342,13 +354,14 @@ private:
                             inUse.insert(media->artUrl()); // a song held while a video plays
                         Smtc::trimArt(self->m_artDir, inUse);
                         emit self->trackChanged(id, e->song.track);
-                    }, Qt::QueuedConnection);
+                    });
                 });
             });
         } catch (const winrt::hresult_error &) {
         }
     }
 
+    Smtc::Gui<SmtcBackend> m_gui{this};
     wmc::GlobalSystemMediaTransportControlsSessionManager m_manager{nullptr};
     wmc::GlobalSystemMediaTransportControlsSessionManager::SessionsChanged_revoker m_sessionsToken;
     QHash<QString, std::shared_ptr<Entry>> m_sessions;

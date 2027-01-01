@@ -37,23 +37,17 @@ AutoSwitch::AutoSwitch(QObject *parent)
     if (!m_night.contains(QStringLiteral("from")))
         m_night = {{QStringLiteral("on"), false}, {QStringLiteral("from"), QStringLiteral("22:00")},
                    {QStringLiteral("to"), QStringLiteral("07:00")}, {QStringLiteral("skin"), QString()}};
-    m_manual = SkinManager::current(s.value(QStringLiteral("autoswitch/manual")).toString());
-    // Rules made for a built-in player that is gone go on with the one in its place.
-    const QString skinKey = QStringLiteral("skin");
-    for (auto &rule : m_rules) {
-        auto r = rule.toMap();
-        r[skinKey] = SkinManager::current(r.value(skinKey).toString());
-        rule = r;
-    }
-    m_night[skinKey] = SkinManager::current(m_night.value(skinKey).toString());
+    m_manual = s.value(QStringLiteral("autoswitch/manual")).toString();
 
     auto now = [this] {
         if (auto *media = MediaController::instance())
             evaluate(media->sourceApp(), QTime::currentTime());
     };
     if (auto *skins = SkinManager::instance()) {
-        if (m_manual.isEmpty())
-            m_manual = skins->activeSkinId();
+        if (m_manual.isEmpty()) {
+            const QString saved = s.value(QStringLiteral("skin/active")).toString();
+            m_manual = SkinManager::current(saved) == skins->activeSkinId() ? saved : skins->activeSkinId();
+        }
         connect(skins, &SkinManager::activeSkinIdChanged, this, [this, skins] {
             if (m_applying || m_passive)
                 return;
@@ -103,6 +97,26 @@ void AutoSwitch::setEnabled(bool on)
         evaluate(media->sourceApp(), QTime::currentTime());
 }
 
+// Rules made for a built-in player that is gone go on with the one in its place. What is saved
+// keeps the old name, for whoever goes back to an older version.
+QVariantList AutoSwitch::rules() const
+{
+    auto result = m_rules;
+    for (auto &rule : result) {
+        auto r = rule.toMap();
+        r[QStringLiteral("skin")] = SkinManager::current(r.value(QStringLiteral("skin")).toString());
+        rule = r;
+    }
+    return result;
+}
+
+QVariantMap AutoSwitch::night() const
+{
+    auto result = m_night;
+    result[QStringLiteral("skin")] = SkinManager::current(m_night.value(QStringLiteral("skin")).toString());
+    return result;
+}
+
 void AutoSwitch::setRule(const QString &app, const QString &skin)
 {
     if (app.isEmpty())
@@ -129,10 +143,11 @@ void AutoSwitch::setRule(const QString &app, const QString &skin)
 
 void AutoSwitch::setNight(bool on, const QString &from, const QString &to, const QString &skin)
 {
+    const QString previous = m_night.value(QStringLiteral("skin")).toString();
     m_night = {{QStringLiteral("on"), on},
                {QStringLiteral("from"), parseTime(from, QTime(22, 0)).toString(QStringLiteral("HH:mm"))},
                {QStringLiteral("to"), parseTime(to, QTime(7, 0)).toString(QStringLiteral("HH:mm"))},
-               {QStringLiteral("skin"), skin}};
+               {QStringLiteral("skin"), SkinManager::current(previous) == skin ? previous : skin}};
     m_context.clear();
     save();
     if (auto *media = MediaController::instance())
@@ -192,7 +207,7 @@ void AutoSwitch::evaluate(const QString &app, const QTime &now)
 void AutoSwitch::apply(const QString &id)
 {
     auto *skins = SkinManager::instance();
-    if (!skins || id.isEmpty() || id == skins->activeSkinId() || !skins->exists(id))
+    if (!skins || id.isEmpty())
         return;
     m_applying = true;
     skins->setActiveSkinId(id);

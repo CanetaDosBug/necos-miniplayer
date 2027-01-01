@@ -34,7 +34,14 @@ SystemVolume::SystemVolume(QObject *parent)
 
 SystemVolume::~SystemVolume() { delete d; }
 
-bool SystemVolume::available() const { return true; }
+bool SystemVolume::available() const
+{
+    if (auto *v = endpoint()) {
+        v->Release();
+        return true;
+    }
+    return false;
+}
 void SystemVolume::listen(bool) {} // asking is cheap here
 bool SystemVolume::listening() const { return false; }
 
@@ -53,10 +60,10 @@ void SystemVolume::refresh()
     if (IAudioEndpointVolume *v = endpoint()) {
         float level = 0;
         BOOL mute = FALSE;
-        v->GetMasterVolumeLevelScalar(&level);
-        v->GetMute(&mute);
+        const bool ok = SUCCEEDED(v->GetMasterVolumeLevelScalar(&level)) && SUCCEEDED(v->GetMute(&mute));
         v->Release();
-        publish(level, mute);
+        if (ok)
+            publish(level, mute);
     }
 }
 
@@ -78,19 +85,20 @@ void SystemVolume::setVolume(double value)
 {
     value = qBound(0.0, value, 1.0);
     if (IAudioEndpointVolume *v = endpoint()) {
-        v->SetMasterVolumeLevelScalar(float(value), nullptr);
+        const bool ok = SUCCEEDED(v->SetMasterVolumeLevelScalar(float(value), nullptr));
         v->Release();
+        if (ok)
+            publish(value, m_muted);
     }
-    publish(value, m_muted);
 }
 
 void SystemVolume::toggleMute()
 {
     if (IAudioEndpointVolume *v = endpoint()) {
         BOOL mute = FALSE;
-        v->GetMute(&mute);
-        v->SetMute(!mute, nullptr);
+        const bool ok = SUCCEEDED(v->GetMute(&mute)) && SUCCEEDED(v->SetMute(!mute, nullptr));
         v->Release();
-        publish(m_volume, !mute);
+        if (ok)
+            publish(m_volume, !mute);
     }
 }
