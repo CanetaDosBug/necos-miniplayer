@@ -136,10 +136,17 @@ Item {
                 choose(focused && focused.focusInside ? focused : null);
         });
     }
+    // The keyboard may scroll another player under a mouse that lies still: nobody points at that
+    // one until the mouse moves.
+    property bool mouseLies: false
+    readonly property point mouseAt: mouse.point.position
+    onMouseAtChanged: mouseLies = false
+    HoverHandler { id: mouse }
     property Item focused: null     // the last one that had the keyboard
     property string focusedId: ""   // (its row may be gone by now)
     function cardAt(row, n) { const r = list.itemAtIndex(row); return r ? r.cardAt(n) : null; }
     function goTo(row, n) {
+        mouseLies = true;
         // The title of a shelf comes along with its first row.
         if (row > 0 && rows[row - 1].title)
             list.positionViewAtIndex(row - 1, ListView.Contain);
@@ -197,11 +204,23 @@ Item {
         else
             toast.show(qsTr("Using “%1” now").arg(name));
     }
+    // (Not in the card: the shelf is built again as soon as the copy is there, and the card goes.)
+    function duplicate(id, name) {
+        const copy = Skins.duplicateSkin(id);
+        toast.show(copy ? qsTr("Duplicated “%1”").arg(name) : qsTr("Couldn't duplicate it"), !copy);
+        if (copy)
+            reveal(copy);
+    }
     // To the trash; where there is none (some disks), deleting for good is asked about on its own.
     function removeSkin(id, name) {
+        // The keyboard stands on it: it goes on to the one beside (or to the first of all).
+        const at = focusedId === id && focused && focused.byKeyboard ? placeOf(id) : null;
+        const items = at ? rows[at[0]].items : [], next = at ? items[at[1] + 1] || items[at[1] - 1] : null;
+        const goOn = () => { if (at) Qt.callLater(goToId, next ? next.id : ""); };
         confirm.ask(qsTr("Move “%1” to the trash?").arg(name), { yes: qsTr("Move to trash"), danger: true }, () => {
             if (Skins.removeSkin(id).ok) {
                 toast.show(qsTr("Moved to trash"));
+                goOn();
                 return;
             }
             confirm.ask(qsTr("“%1” couldn't be moved to the trash. Delete it for good? You can't get it back.").arg(name),
@@ -209,6 +228,8 @@ Item {
                         () => {
                             const gone = Skins.deleteSkin(id);
                             toast.show(gone ? qsTr("Deleted") : qsTr("Couldn't delete it"), !gone);
+                            if (gone)
+                                goOn();
                         });
         });
     }
@@ -497,9 +518,11 @@ Item {
                     readonly property bool complete: stills.every(s => s.foot !== undefined)
                     readonly property var places: Shelf.places(items, stills, gallery.gap, gallery.ratio)
                     readonly property real line: Shelf.whole(Math.max(0, ...places.map(p => p.h)))
+                    // What is found has no title to keep it, and its focus ring, off the toolbar.
+                    readonly property real air: index || modelData.title ? 0 : Theme.margin
                     function cardAt(n) { return cards.itemAt(n); }
                     width: list.width
-                    height: modelData.title ? (index ? 72 : 52) : line + 64
+                    height: modelData.title ? (index ? 72 : 52) : air + line + 64
                     // The buttons of a thin player reach over its neighbours.
                     z: gallery.chosen && gallery.chosen.shelfRow === row ? 1 : 0
                     Label {
@@ -523,9 +546,10 @@ Item {
                             readonly property Item shelfRow: row
                             place: row.places[index]
                             x: Theme.margin + place.x
+                            y: row.air
                             z: chosen ? 1 : 0
                             width: place.w
-                            height: row.height
+                            height: row.height - row.air
                             opacity: row.complete ? 1 : 0
                             line: row.line
                             picture: row.stills[index].url || ""
@@ -553,7 +577,8 @@ Item {
                                     gallery.choose(card);
                             }
                             Component.onDestruction: stillMaker.forget(card)
-                            onPointedChanged: if (pointed && !list.moving) gallery.choose(card); else gallery.leave(card)
+                            readonly property bool pointedAt: pointed && !gallery.mouseLies
+                            onPointedAtChanged: if (pointedAt && !list.moving) gallery.choose(card); else gallery.leave(card)
                             onFocusInsideChanged: {
                                 if (!focusInside) {
                                     gallery.leave(card);
@@ -568,12 +593,7 @@ Item {
                             onUse: gallery.useSkin(skinId, name)
                             onEdit: gallery.editRequested(skinId)
                             onStar: Skins.setFavorite(skinId, !favorite)
-                            onDuplicate: {
-                                const id = Skins.duplicateSkin(skinId);
-                                gallery.toast.show(id ? qsTr("Duplicated “%1”").arg(name) : qsTr("Couldn't duplicate it"), !id);
-                                if (id)
-                                    gallery.reveal(id);
-                            }
+                            onDuplicate: gallery.duplicate(skinId, name)
                             onExportSkin: {
                                 exportDialog.skinId = skinId;
                                 exportDialog.selectedFile = Skins.suggestedFileName(Skins.loadSkin(skinId));
