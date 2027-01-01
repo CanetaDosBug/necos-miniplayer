@@ -910,6 +910,14 @@
         <translation>Descrição</translation>
     </message>
     <message>
+        <source>W</source>
+        <translation>L</translation>
+    </message>
+    <message>
+        <source>H</source>
+        <translation>A</translation>
+    </message>
+    <message>
         <source>The whole canvas becomes the floating window. Leave some room at the edges for glows, waves and stickers that stick out.</source>
         <translation>A área inteira vira a janelinha flutuante. Deixe uma folga nas bordas pra brilhos, ondas e adesivos que saem pra fora.</translation>
     </message>

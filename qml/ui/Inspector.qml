@@ -120,7 +120,7 @@ Rectangle {
                     label: qsTr("Canvas size")
                     ThemeSpinBox {
                         Layout.fillWidth: true
-                        prefix: "W"
+                        prefix: qsTr("W")
                         from: 40; to: 2000; editable: true
                         Accessible.name: qsTr("Canvas width")
                         value: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.canvas.width : 0; }
@@ -128,7 +128,7 @@ Rectangle {
                     }
                     ThemeSpinBox {
                         Layout.fillWidth: true
-                        prefix: "H"
+                        prefix: qsTr("H")
                         from: 40; to: 2000; editable: true
                         Accessible.name: qsTr("Canvas height")
                         value: { insp.editor.rev; return insp.editor.skin ? insp.editor.skin.canvas.height : 0; }
@@ -329,7 +329,7 @@ Rectangle {
                     LabeledRow {
                         label: qsTr("Size")
                         Repeater {
-                            model: [["w", "W", qsTr("Width")], ["h", "H", qsTr("Height")]]
+                            model: [["w", qsTr("W"), qsTr("Width")], ["h", qsTr("H"), qsTr("Height")]] // (the first letters)
                             delegate: ThemeSpinBox {
                                 required property var modelData
                                 Layout.fillWidth: true
@@ -388,7 +388,7 @@ Rectangle {
                         label: qsTr("Hide when smaller than")
                         ThemeSpinBox {
                             Layout.fillWidth: true
-                            prefix: "W"
+                            prefix: qsTr("W")
                             from: 0; to: 4000; editable: true
                             Accessible.name: qsTr("Hide when narrower than")
                             value: insp.el ? insp.el.hideBelowW || 0 : 0
@@ -396,7 +396,7 @@ Rectangle {
                         }
                         ThemeSpinBox {
                             Layout.fillWidth: true
-                            prefix: "H"
+                            prefix: qsTr("H")
                             from: 0; to: 4000; editable: true
                             Accessible.name: qsTr("Hide when shorter than")
                             value: insp.el ? insp.el.hideBelowH || 0 : 0
