@@ -26,6 +26,7 @@ namespace {
 const QString kBuiltinPrefix = QStringLiteral("builtin:");
 constexpr qint64 kMaxSkinBytes = 40 * 1024 * 1024;
 constexpr qint64 kMaxAssetBytes = 12 * 1024 * 1024;
+constexpr int kMaxAssetName = 120;
 constexpr qint64 kMaxPackBytes = 120 * 1024 * 1024;
 constexpr int kMaxPackPlayers = 100;
 
@@ -1181,15 +1182,47 @@ QString SkinManager::validate(QJsonObject &skin)
     skin[QStringLiteral("elements")] = clean;
 
     QJsonObject assets;
+    QHash<QString, QString> shorter; // the names that had to be cut, and what they became
     const auto rawAssets = skin.value(QStringLiteral("assets")).toObject();
     for (auto it = rawAssets.begin(); it != rawAssets.end(); ++it) {
         const QString data = it.value().toString();
         const QString mime = data.mid(5, data.indexOf(QLatin1Char(';')) - 5);
         if (data.startsWith(QStringLiteral("data:")) && data.contains(QStringLiteral(";base64,")) && isAllowedAssetMime(mime)
-            && data.size() < kMaxAssetBytes * 4 / 3 + 200 && !it.key().contains(QLatin1Char('/')))
-            assets.insert(it.key().left(120), data);
+            && data.size() < kMaxAssetBytes * 4 / 3 + 200 && !it.key().contains(QLatin1Char('/'))) {
+            QString name = it.key().left(kMaxAssetName);
+            for (int n = 2; name != it.key() && (assets.contains(name) || rawAssets.contains(name)); ++n)
+                name = QString::number(n) + QLatin1Char('-') + it.key().left(kMaxAssetName - 10);
+            if (name != it.key())
+                shorter.insert(it.key(), name);
+            assets.insert(name, data);
+        }
     }
     skin[QStringLiteral("assets")] = assets;
+    // The layers go on finding them. (Version 1.4 cut the names when saving and forgot the
+    // layers: there the picture is under the first 120 characters of what the layer says.)
+    static const QLatin1String kRef("asset:");
+    bool renamed = false;
+    for (qsizetype i = 0; i < clean.size(); ++i) {
+        QJsonObject el = clean.at(i).toObject(), props = el.value(QStringLiteral("props")).toObject();
+        bool here = false;
+        for (auto it = props.begin(); it != props.end(); ++it) {
+            const QString ref = it.value().toString();
+            if (ref.size() <= kRef.size() + kMaxAssetName || !ref.startsWith(kRef))
+                continue;
+            const QString full = ref.mid(kRef.size()), name = shorter.value(full, full.left(kMaxAssetName));
+            if (!assets.contains(name))
+                continue;
+            it.value() = kRef + name;
+            here = true;
+        }
+        if (here) {
+            el[QStringLiteral("props")] = props;
+            clean[i] = el;
+            renamed = true;
+        }
+    }
+    if (renamed)
+        skin[QStringLiteral("elements")] = clean;
     return {};
 }
 

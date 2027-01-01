@@ -63,6 +63,6 @@ PLAYER = player(
         # (the line above the one being sung is there, unseen: it keeps that one clear of the soft edge)
         lyrics("Article", COL, TOP + 51, COLW, H - 18 - TOP - 51, font=SERIF, size=13, weight=400, color=INK, otherColor="#bd25221e",
                pastColor=CLEAR, otherScale=1, align="left", linesBefore=1, linesAfter=3, focus="upper", highlight="none",
-               lineSpacing=0.15, distanceDim=0, fadeEdges=True, fadeBottom=8, overflow="wrap"),
+               lineSpacing=0.15, distanceDim=0, fadeEdges=True, overflow="wrap"),
         picture("Worn ink", X, Y + 2, 372, 236, "wear", fit="tile", tileHeight=128),
     ], window=dict(WHOLE, songChange="none", clickEffect="none"), sample=6)

@@ -589,11 +589,12 @@ var followFields = [
 
 var fxFields = [
     { k: "glow", l: QT_TR_NOOP("Glow / shadow"), t: "slider", d: 0, min: 0, max: 1, step: 0.05 },
-    { k: "glowColor", l: QT_TR_NOOP("Glow color"), t: "color", d: "#aaff8fc7", when: function (f) { return f.glow > 0 || f.shadowY !== 0 || f.shadowX !== 0; } },
+    { k: "glowColor", l: QT_TR_NOOP("Glow color"), t: "color", d: "#aaff8fc7", when: function (f) { return f.glow > 0 || f.shadowY !== 0 || f.shadowX !== 0 || f.outlineWidth > 0; } },
     { k: "blur", l: QT_TR_NOOP("Softness (px, 0 = automatic)"), t: "num", d: 0, min: 0, max: 80, when: function (f) { return f.glow > 0 || f.shadowY !== 0 || f.shadowX !== 0; } },
     { k: "spread", l: QT_TR_NOOP("Spread"), t: "slider", d: 0, min: 0, max: 1, step: 0.05, when: function (f) { return f.glow > 0 || f.shadowY !== 0 || f.shadowX !== 0; } },
     { k: "shadowX", l: QT_TR_NOOP("Move the shadow sideways"), t: "num", d: 0, min: -60, max: 60 },
-    { k: "shadowY", l: QT_TR_NOOP("Move the shadow down"), t: "num", d: 0, min: -60, max: 60 }
+    { k: "shadowY", l: QT_TR_NOOP("Move the shadow down"), t: "num", d: 0, min: -60, max: 60 },
+    { k: "outlineWidth", l: QT_TR_NOOP("Outline around it (px)"), t: "num", d: 0, min: 0, max: 8 }
 ];
 
 var reactFields = [
@@ -617,6 +618,12 @@ var clickOptions = [["none", QT_TR_NOOP("Nothing")]].concat(actions);
 
 // A text that shows a time that counts: its digits are all the same width unless told otherwise,
 // so "1:11" and "0:58" take the same room and nothing shifts every second.
+// The time of day or the date, somewhere in the player.
+function usesClock(skin) {
+    return !!skin && !!skin.elements && skin.elements.some(function (e) {
+        return e.type === "text" && /\{(time|hour|minute|weekday|date)\}/.test(String(e.props && e.props.text || ""));
+    });
+}
 function clockText(text) { return /\{(position|duration|remaining|time|hour|minute)\}/.test(String(text || "")); }
 function tabularDigits(props) {
     var t = props ? props.tabular : undefined;

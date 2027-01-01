@@ -1,10 +1,11 @@
 import QtQuick
 import Necos
+import "Layout.js" as Sizing
 
 // Sound spectrum, painted straight from C++ (bars, mirror, wave, radial, circle, dots, scope).
 ElementBase {
     id: root
-    readonly property real k: Math.max(1, root.pixelScale) * Screen.devicePixelRatio
+    readonly property real k: Sizing.textureScale(Math.max(1, root.pixelScale) * Screen.devicePixelRatio, width, height)
     VisualizerItem {
         // Painted k× bigger and scaled back down: sharp at any zoom and screen scale.
         width: root.width * root.k

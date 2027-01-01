@@ -29,6 +29,7 @@
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QResource>
 #include <QSGRendererInterface>
 #include <QSet>
 #include <QSettings>
@@ -82,8 +83,11 @@ void applyDarkPalette()
 void loadBundledFonts()
 {
     QDirIterator it(QStringLiteral(":/fonts"), {QStringLiteral("*.ttf"), QStringLiteral("*.otf")}, QDir::Files);
-    while (it.hasNext())
-        QFontDatabase::addApplicationFont(it.next());
+    while (it.hasNext()) {
+        const QResource font(it.next());
+        QFontDatabase::addApplicationFontFromData(font.compressionAlgorithm() == QResource::NoCompression
+            ? QByteArray::fromRawData(reinterpret_cast<const char *>(font.data()), font.size()) : font.uncompressedData());
+    }
     // Typefaces of 1.4 and before that left: players made with them get the closest one.
     const std::pair<const char *, const char *> gone[] = {
         {"Fantasque Sans Mono", "Adwaita Mono"}, {"Noto Serif", "Libre Caslon Text"}, {"Fredoka", "Manrope"}, {"Quicksand", "Manrope"},

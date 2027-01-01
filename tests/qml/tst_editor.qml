@@ -121,6 +121,42 @@ TestCase {
         compare(ed.selEl.x, 17);
     }
 
+    // A name longer than a player file can hold gets a shorter one right away, and never the same
+    // one for two pictures: after saving, every layer still finds its own.
+    function test_longPictureNames() {
+        const red = "data:image/png;base64,UkVE", blue = "data:image/png;base64,QkxVRQ==";
+        const ed = makeEditor();
+        ed.startFrom("");
+        const long = "a holiday picture ".repeat(12), a = ed.storeAsset(long + "1.png", red), b = ed.storeAsset(long + "2.png", blue);
+        verify(a !== b && a.length <= 120 && b.length <= 120);
+        verify(a.endsWith(".png") && b.endsWith(".png"));
+        compare(ed.storeAsset(long + "1.png", red), a);
+        for (const name of [a, b]) {
+            ed.addElement("sticker");
+            ed.mutate(e => e.props.src = "asset:" + name, "p.src");
+        }
+        const id = Skins.saveSkin(JSON.stringify(ed.skin)), saved = JSON.parse(Skins.loadSkin(id));
+        const data = saved.elements.filter(e => e.type === "sticker").map(e => saved.assets[e.props.src.slice(6)]);
+        compare(data, [red, blue]);
+        Skins.deleteSkin(id);
+    }
+
+    // The sound and the volume are read only while the stage shows something that uses them.
+    function test_stageShowsSoundAndVolume() {
+        const ed = makeEditor();
+        ed.startFrom("");
+        const simulated = Audio.simulate;
+        Audio.simulate = true; // the stage dances to the sample song
+        verify(!ed.showsAudio && !ed.showsVolume);
+        ed.addElement("visualizer");
+        verify(ed.showsAudio && !ed.showsVolume);
+        ed.addElement("volume");
+        verify(ed.showsVolume);
+        ed.active = false;
+        verify(!ed.showsAudio && !ed.showsVolume);
+        Audio.simulate = simulated;
+    }
+
     function test_pasteKeepsBothPicturesWithTheSameName() {
         const ed = makeEditor();
         ed.startFrom("builtin:vu");
@@ -344,6 +380,47 @@ TestCase {
         id: windowComp
         AppWindow {}
     }
+    // Minimized, the window needs nothing: no sound, no volume, no song going on on the stage.
+    function test_minimizedWindowRests() {
+        const win = createTemporaryObject(windowComp, tc, { initialPage: "editor" });
+        win.show();
+        const ed = win.editorPage;
+        tryVerify(() => !!ed.skin && win.onScreen, 3000);
+        ed.startFrom("");
+        const simulated = Audio.simulate;
+        Audio.simulate = true;
+        ed.addElement("visualizer");
+        ed.addElement("volume");
+        const stage = findChild(ed, "stageRenderer");
+        verify(win.showsAudio && win.showsVolume && stage.running && !stage.now.frozen);
+        win.showMinimized();
+        tryVerify(() => !win.onScreen, 1000);
+        verify(!win.showsAudio && !win.showsVolume && !stage.running && stage.now.frozen);
+        win.showNormal();
+        tryVerify(() => win.showsAudio && stage.running && !stage.now.frozen, 1000);
+        Audio.simulate = simulated;
+    }
+
+    Component {
+        id: watchedComp
+        Window {
+            id: watched
+            property alias exposed: watch.exposed
+            width: 60
+            height: 40
+            WindowWatch { id: watch; window: watched }
+        }
+    }
+    // (Wayland never says that a window is minimized, only that nothing of it can be seen.)
+    function test_windowWatch() {
+        const w = createTemporaryObject(watchedComp, tc);
+        verify(!w.exposed);
+        w.show();
+        tryVerify(() => w.exposed, 2000);
+        w.hide();
+        tryVerify(() => !w.exposed, 2000);
+    }
+
     // Liked songs → "Add a ♥ button to my player": a selected like button, inside the canvas.
     function test_addLikeButton() {
         const ed = makeEditor();

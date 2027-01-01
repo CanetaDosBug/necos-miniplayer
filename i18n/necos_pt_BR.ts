@@ -741,6 +741,18 @@
         <source>Using “%1” now</source>
         <translation>Usando “%1” agora</translation>
     </message>
+    <message>
+        <source>“%1” couldn&apos;t be moved to the trash. Delete it for good? You can&apos;t get it back.</source>
+        <translation>Não deu pra mover “%1” pra lixeira. Excluir de vez? Depois não dá pra recuperar.</translation>
+    </message>
+    <message>
+        <source>Delete for good</source>
+        <translation>Excluir de vez</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t delete it</source>
+        <translation>Não deu pra excluir</translation>
+    </message>
     <message numerus="yes">
         <source>Imported %n player(s) from “%1”</source>
         <translation>
@@ -790,10 +802,6 @@
     <message>
         <source>Move “%1” to the trash?</source>
         <translation>Mover “%1” pra lixeira?</translation>
-    </message>
-    <message>
-        <source>Couldn&apos;t move it to the trash</source>
-        <translation>Não deu pra mover pra lixeira</translation>
     </message>
     <message>
         <source>Import players</source>

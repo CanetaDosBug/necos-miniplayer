@@ -417,6 +417,35 @@ private slots:
         QVERIFY(!error.isEmpty());
     }
 
+    // A picture's name that is too long gets cut, never to one that is taken, and its layers go on
+    // finding it. In files saved by 1.4 the names were cut and the layers weren't told: healed.
+    void longAssetNames()
+    {
+        const QString head(130, QLatin1Char('a')), red = "data:image/png;base64,UkVE", blue = "data:image/png;base64,QkxVRQ==";
+        const auto sticker = [](const QString &name) {
+            return QJsonObject{{"type", "sticker"}, {"props", QJsonObject{{"src", "asset:" + name}, {"note", "asset"}}}};
+        };
+        const auto shownBy = [](const QJsonObject &skin, int i) {
+            const QString ref = skin["elements"].toArray().at(i).toObject()["props"].toObject()["src"].toString();
+            return ref.size() <= 126 ? skin["assets"].toObject().value(ref.mid(6)).toString() : ref;
+        };
+        QJsonObject s = minimalSkin();
+        s["assets"] = QJsonObject{{head + "1.png", red}, {head + "2.png", blue}, {"short.png", red}};
+        s["elements"] = QJsonArray{sticker(head + "1.png"), sticker(head + "2.png"), sticker("short.png")};
+        QVERIFY(SkinManager::validate(s).isEmpty());
+        QCOMPARE(s["assets"].toObject().size(), 3);
+        QCOMPARE(shownBy(s, 0), red);
+        QCOMPARE(shownBy(s, 1), blue);
+        QCOMPARE(shownBy(s, 2), red);
+
+        QJsonObject old = minimalSkin();
+        old["assets"] = QJsonObject{{head.left(120), red}};
+        old["elements"] = QJsonArray{sticker(head + "1.png"), sticker(QString(130, QLatin1Char('b')))};
+        QVERIFY(SkinManager::validate(old).isEmpty());
+        QCOMPARE(shownBy(old, 0), red);
+        QVERIFY(shownBy(old, 1).startsWith("asset:bbb")); // a picture that isn't there: left as it was
+    }
+
     // The limits never change a built-in template: every number in them is already in range.
     void builtinNumbersAreUntouched()
     {

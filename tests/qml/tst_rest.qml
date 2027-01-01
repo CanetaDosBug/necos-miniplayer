@@ -17,6 +17,7 @@ TestCase {
             property bool playing: true
             property int frames: 0
             property alias now: renderer.now
+            property alias player: renderer
             width: renderer.width
             height: renderer.height
             visible: true
@@ -82,6 +83,21 @@ TestCase {
         w.frames = 0;
         wait(1000);
         compare(w.frames, 0);
+    }
+
+    // A layer that isn't showing holds still, whatever the music does: moving it would keep the
+    // whole app awake 60 times a second for nobody. It goes on when it shows up.
+    function test_hiddenLayersHoldStill() {
+        const skin = machine();
+        skin.elements = [Object.assign({}, skin.elements[4], { show: "hover" })];
+        const w = createTemporaryObject(playerWindow, tc, { skin: skin });
+        const strip = w.player.hostAt(0).content;
+        tryVerify(() => !strip.visible, 1000);
+        const x = strip.slideX;
+        wait(300);
+        compare(strip.slideX, x);
+        w.player.hovered = true;
+        tryVerify(() => strip.slideX !== x, 1000);
     }
 
     // What moves a hair at a time is drawn when the song's time comes (4 times a second), not 60.

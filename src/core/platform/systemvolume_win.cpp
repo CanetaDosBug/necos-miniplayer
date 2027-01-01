@@ -35,6 +35,8 @@ SystemVolume::SystemVolume(QObject *parent)
 SystemVolume::~SystemVolume() { delete d; }
 
 bool SystemVolume::available() const { return true; }
+void SystemVolume::listen(bool) {} // asking is cheap here
+bool SystemVolume::listening() const { return false; }
 
 void SystemVolume::publish(double volume, bool muted)
 {

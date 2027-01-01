@@ -35,6 +35,13 @@ function place(el, W, H, W2, H2) {
     return { x: hx[0], y: vy[0], w: hx[1], h: vy[1] };
 }
 
+// Texture pixels per unit for something w × h drawn k times bigger. Zoomed in a lot (the editor
+// goes up to 800 %), a large layer would ask for hundreds of megabytes: it stops at the pixels of
+// a 4K screen (32 MB) and only gets softer.
+function textureScale(k, w, h) {
+    return Math.min(k, 8192 / Math.max(1, w, h), Math.sqrt(3840 * 2160 / Math.max(1, w * h)));
+}
+
 // The player's resize settings with sensible limits filled in.
 function resizeInfo(skin) {
     var c = skin && skin.canvas ? skin.canvas : { width: 360, height: 140 };

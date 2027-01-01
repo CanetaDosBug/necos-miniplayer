@@ -187,6 +187,28 @@ TestCase {
         verify(Schema.usesVolume(following("volume")) && !Schema.usesVolume(following("vu")));
     }
 
+    // Zoomed in on, a layer is drawn sharp up to the pixels of a 4K screen, and no further.
+    function test_texturesStayWithinReason() {
+        compare(Sizing.textureScale(2, 300, 100), 2);
+        compare(Sizing.textureScale(16, 0, 0), 16); // no size yet
+        for (const [w, h] of [[2000, 1200], [4000, 20], [20, 4000], [600, 600]]) {
+            const k = Sizing.textureScale(16, w, h);
+            verify(k > 0 && k <= 16);
+            verify(w * h * k * k <= 3840 * 2160 * 1.0001, w + "x" + h + " at " + k);
+            verify(Math.max(w, h) * k <= 8192.001, w + "x" + h + " at " + k);
+        }
+    }
+
+    // The clock only ticks for a player that shows the time.
+    function test_usesClock() {
+        const withText = t => ({ elements: [{ type: "text", props: { text: t } }] });
+        for (const t of ["{time}", "{hour}:{minute}", "It is {weekday}", "{date}"])
+            verify(Schema.usesClock(withText(t)), t);
+        for (const t of ["{title}", "{position} / {duration}", "time", ""])
+            verify(!Schema.usesClock(withText(t)), t);
+        verify(!Schema.usesClock(null) && !Schema.usesClock({ elements: [{ type: "text" }] }));
+    }
+
     // Lyrics are only looked up when a player shows them; album tint recolors color fields only.
     function test_lyricsUseAndColorKeys() {
         const lyr = Schema.create("lyrics", { width: 300, height: 120 });

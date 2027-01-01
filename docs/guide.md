@@ -194,7 +194,7 @@ player is made of layers, and there are 13 kinds of element:
 And on **any** element: animations (float, bounce, sway, swing, wiggle, shake, spin, pulse,
 heartbeat, breathe, blink), **reactions to the sound** (grow, jump, turn, flash or glow with the
 bass, mids, treble, volume or beats), when it shows up (always, only while playing, only while
-paused, **only on hover**, only when the song has lyrics or only when it has none), what a click does, glow/shadow, and how it follows the player when
+paused, **only on hover**, only when the song has lyrics or only when it has none), what a click does, glow/shadow, an outline as thick as you like (letters that read over any wallpaper), and how it follows the player when
 it is resized (stay left/right/centered, stretch or scale, hide when too small).
 
 **Follows the song** makes an element move, turn, grow or fade little by little instead of dancing.

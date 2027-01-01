@@ -13,6 +13,7 @@ Item {
     property bool editMode: false
     property bool running: true  // false = animations paused (gallery card at rest, music paused…)
     property bool active: true   // false = window hidden: not even the clock needs to tick
+    property bool frozen: !active // the song stands still on it: what follows it would go on for nobody
     property real pixelScale: 1  // outside zoom (editor/player scale/gallery), keeps textures sharp
     property bool hovered: false
     property bool preview: false // gallery thumbnail
@@ -82,6 +83,8 @@ Item {
         forceDemo: renderer.forceDemo
         sample: { renderer.rev; return renderer.skin && renderer.skin.meta && renderer.skin.meta.sample || 0; }
         running: renderer.active
+        frozen: renderer.frozen
+        showsClock: { renderer.rev; return Schema.usesClock(renderer.skin); }
         reduceMotion: renderer.reduceMotion
         onGalleryRequested: renderer.galleryRequested()
         onHideRequested: renderer.hideRequested()
@@ -296,8 +299,8 @@ Item {
         hideSource: renderer.texturing
         live: true
         smooth: true
-        textureSize: Qt.size(Math.ceil(renderer.width * Math.max(0.25, renderer.pixelScale) * Screen.devicePixelRatio),
-                             Math.ceil(renderer.height * Math.max(0.25, renderer.pixelScale) * Screen.devicePixelRatio))
+        readonly property real k: Sizing.textureScale(Math.max(0.25, renderer.pixelScale) * Screen.devicePixelRatio, renderer.width, renderer.height)
+        textureSize: Qt.size(Math.ceil(renderer.width * k), Math.ceil(renderer.height * k))
     }
     ShaderEffect {
         id: rippleFx

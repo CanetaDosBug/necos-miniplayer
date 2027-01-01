@@ -59,9 +59,10 @@ TestCase {
     // (A stand-in for the app window: the real one is tested with the editor.)
     QtObject {
         id: windowStub
-        property bool visible: true
-        property int visibility: Window.Windowed
-        property QtObject editorPage: QtObject { property bool showsLyrics: false }
+        property bool onScreen: true
+        property bool showsLyrics: false
+        property bool showsAudio: false
+        property bool showsVolume: false
     }
     function test_lyricsOnlyWhileShown() {
         // (the lyrics view going away while it waits to lay itself out is quiet about it)
@@ -73,20 +74,81 @@ TestCase {
         compare(Lyrics.active, false);
         app.mainWindow = windowStub; // the gallery is open
         compare(Lyrics.active, false); // the gallery's cards only sing sample lines
-        windowStub.editorPage.showsLyrics = true; // the editor's stage shows the Lyrics Card
+        windowStub.showsLyrics = true; // the editor's stage shows the Lyrics Card
         compare(Lyrics.active, true);
-        verify(Audio.active);
-        verify(Media.watchSystemVolume);
-        windowStub.visibility = Window.Minimized;
-        verify(!Audio.active);
-        verify(!Media.watchSystemVolume);
-        verify(!Lyrics.active);
-        windowStub.visibility = Window.Windowed;
-        verify(Lyrics.active);
-        windowStub.visible = false;
+        windowStub.onScreen = false; // minimized
+        compare(Lyrics.active, false);
+        windowStub.onScreen = true;
+        compare(Lyrics.active, true);
+        windowStub.showsLyrics = false;
         compare(Lyrics.active, false);
         app.mainWindow = null;
         Skins.activeSkinId = Skins.defaultSkinId;
+    }
+
+    // The same for the sound and the volume (which starts a program every two seconds on Linux).
+    function test_soundAndVolumeOnlyWhileShown() {
+        const id = Skins.saveSkin(playerJson("Still"));
+        Skins.activeSkinId = id;
+        const app = createTemporaryObject(mainComp, tc);
+        app.mainWindow = windowStub;
+        verify(!Audio.active && !Media.watchSystemVolume); // an open window is no reason
+        windowStub.showsAudio = true;
+        verify(Audio.active && !Media.watchSystemVolume);
+        windowStub.showsAudio = false;
+        windowStub.showsVolume = true;
+        verify(!Audio.active && Media.watchSystemVolume);
+        windowStub.showsAudio = true;
+        windowStub.onScreen = false; // minimized
+        verify(!Audio.active && !Media.watchSystemVolume);
+        windowStub.onScreen = true;
+        verify(Audio.active && Media.watchSystemVolume);
+        windowStub.showsAudio = windowStub.showsVolume = false;
+        verify(!Audio.active && !Media.watchSystemVolume);
+        app.mainWindow = null;
+        Skins.activeSkinId = Skins.defaultSkinId;
+        Skins.deleteSkin(id);
+    }
+
+    // Hidden, the player's song stands still: its progress bar would move 60 times a second for
+    // nobody. Shown again, it is where the song is.
+    function test_hiddenPlayerHoldsStill() {
+        const app = createTemporaryObject(mainComp, tc);
+        const find = item => item.now && item.hostAt ? item : [...item.children].reduce((hit, c) => hit || find(c), null);
+        const player = find(app.overlay.contentItem), before = Floating.shown;
+        verify(player);
+        Floating.shown = false;
+        app.ready = true;
+        tryVerify(() => !app.overlay.visible);
+        verify(player.now.frozen && !player.active);
+        Floating.shown = true; // (it says hello)
+        tryVerify(() => app.overlay.visible, 2000);
+        verify(!player.now.frozen);
+        Floating.shown = before;
+    }
+
+    // Hidden because nothing plays, the player still comes when it is asked for by name, and shows
+    // what the editor sends it.
+    function test_idlePlayerComesWhenAskedFor() {
+        const app = createTemporaryObject(mainComp, tc);
+        const before = { shown: Floating.shown, hide: Floating.hideWhenIdle, only: Floating.onlyWithMusic };
+        Floating.shown = true;
+        Floating.hideWhenIdle = true;
+        app.ready = true;
+        app.peeking = false; // (it says hello for a moment when it starts)
+        app.idleHidden = true;
+        verify(!app.wantVisible);
+        app.peek();
+        verify(app.wantVisible);
+        app.peeking = false;
+        verify(!app.wantVisible);
+        app.previewSkin = app.skin;
+        verify(app.wantVisible);
+        app.previewSkin = null;
+        verify(!app.wantVisible);
+        Floating.shown = before.shown;
+        Floating.hideWhenIdle = before.hide;
+        Floating.onlyWithMusic = before.only;
     }
 
     Component {

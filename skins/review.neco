@@ -513,7 +513,6 @@
     "lineSpacing": 0.15,
     "distanceDim": 0,
     "fadeEdges": true,
-    "fadeBottom": 8,
     "overflow": "wrap"
    },
    "fx": {},

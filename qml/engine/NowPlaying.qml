@@ -35,7 +35,16 @@ QtObject {
     // The colors of its cover, found like those of a real one.
     readonly property var demoColors: useDemo ? Media.colorsOf(artUrl) : ({})
     readonly property real length: useDemo ? demoLength : Media.length
-    readonly property real position: useDemo ? Math.min(demoPos, demoLength) : Media.position
+    readonly property real position: useDemo ? Math.min(demoPos, demoLength) : frozen ? frozenAt : Media.position
+    // Where nobody is looking (a card at rest, a hidden player) the song stands still: following it
+    // would draw every card again four times a second. It catches up when it wakes, or with a new song.
+    property bool frozen: false
+    property real frozenAt: 0
+    onFrozenChanged: {
+        frozenAt = Media.position;
+        if (!frozen)
+            positionJumped();
+    }
     readonly property bool playing: useDemo ? demoPlaying : Media.playing
     readonly property real rate: useDemo ? 1 : Media.rate
     readonly property bool shuffle: useDemo ? demoShuffle : Media.shuffle
@@ -65,7 +74,7 @@ QtObject {
     property int demoSleep: 0
     readonly property int sleepMinutes: useDemo ? demoSleep : Media.sleepMinutes
     readonly property string trackKey: title + "\u001f" + artist
-    onTrackKeyChanged: trackSerial++
+    onTrackKeyChanged: { trackSerial++; frozenAt = Media.position; }
 
     // Album-art palette, with a smooth transition when the song changes.
     property color main: useDemo ? demoColors.main : Media.coverColor
@@ -73,11 +82,11 @@ QtObject {
     property color dark: useDemo ? demoColors.dark : Media.coverDark
     property color light: useDemo ? demoColors.light : Media.coverLight
     property color textColor: useDemo ? demoColors.text : Media.coverText
-    Behavior on main { ColorAnimation { duration: 700 } }
-    Behavior on second { ColorAnimation { duration: 700 } }
-    Behavior on dark { ColorAnimation { duration: 700 } }
-    Behavior on light { ColorAnimation { duration: 700 } }
-    Behavior on textColor { ColorAnimation { duration: 700 } }
+    Behavior on main { enabled: !now.frozen; ColorAnimation { duration: 700 } }
+    Behavior on second { enabled: !now.frozen; ColorAnimation { duration: 700 } }
+    Behavior on dark { enabled: !now.frozen; ColorAnimation { duration: 700 } }
+    Behavior on light { enabled: !now.frozen; ColorAnimation { duration: 700 } }
+    Behavior on textColor { enabled: !now.frozen; ColorAnimation { duration: 700 } }
 
     // ---- album tint (the player's "Tint with album colors"): every colored color of the player
     // turns toward the album art's hue, keeping its lightness, saturation and transparency ----
@@ -177,10 +186,12 @@ QtObject {
 
     readonly property var locale: Qt.locale(Lang.language === "en" ? "en_US" : Lang.language)
     property date clock: new Date()
+    property bool showsClock: false // only then does it tick
     property Timer clockTimer: Timer {
         interval: 1000
         repeat: true
-        running: now.running
+        triggeredOnStart: true
+        running: now.running && now.showsClock
         onTriggered: now.clock = new Date()
     }
 

@@ -12,7 +12,7 @@ Item {
     property var host
     property var toast
     property var confirm
-    property bool active: true
+    property bool active: true // false = another page is open, or the window can't be seen
 
     // ------------------------------------------------------------------ state
     property var skin: null
@@ -21,6 +21,9 @@ Item {
     property bool dirty: false
     // The stage shows a lyrics element right now (the song's real lyrics, while music plays).
     readonly property bool showsLyrics: { rev; return active && Schema.usesLyrics(skin); }
+    // …and something that dances to the sound, or shows the volume.
+    readonly property bool showsAudio: { rev; return active && stageMoves && Schema.usesAudio(skin); }
+    readonly property bool showsVolume: { rev; return active && Schema.usesVolume(skin); }
     property real zoom: 2
     property bool autoZoom: true // keeps fitting the window until the zoom is changed by hand
     // Where the canvas sits: centered, plus however far it was moved by hand (pixels on screen).
@@ -261,20 +264,11 @@ Item {
         if (!clipboard || !skin) return;
         remember("paste");
         const el = JSON.parse(JSON.stringify(clipboard.el));
-        // Two players can have different pictures called "front". Undo keeps the
-        // pictures, so even a currently unused one must stay intact.
+        // What it brings along may get another name here (another picture has it already).
         for (const k in el.props) {
             const ref = el.props[k];
-            if (typeof ref !== "string" || !ref.startsWith("asset:"))
-                continue;
-            const key = ref.slice(6), data = clipboard.assets[key];
-            if (typeof data !== "string")
-                continue;
-            let name = key;
-            for (let i = 2; name in skin.assets && skin.assets[name] !== data; ++i)
-                name = key.slice(0, 100) + "-" + i;
-            skin.assets[name] = data;
-            el.props[k] = "asset:" + name;
+            if (typeof ref === "string" && ref.startsWith("asset:") && clipboard.assets[ref.slice(6)])
+                el.props[k] = "asset:" + storeAsset(ref.slice(6), clipboard.assets[ref.slice(6)]);
         }
         el.x += 12; el.y += 12;
         el.locked = false;
@@ -420,6 +414,19 @@ Item {
     Timer { id: fitRetry; interval: 60; onTriggered: page.fitZoom() }
     onActiveChanged: if (active) Qt.callLater(fitZoom)
 
+    // Keeps a picture or font in the player and says under which name. Nothing that is there is
+    // ever replaced: other data under the same name gets a name of its own ("2-logo.png"). Long
+    // names are cut (they would be when saving), keeping the ending.
+    function storeAsset(name, data) {
+        for (const k in skin.assets)
+            if (skin.assets[k] === data) return k;
+        const dot = name.lastIndexOf("."), ending = dot > 0 && name.length - dot <= 10 ? name.slice(dot) : "";
+        const short = name.length <= 100 ? name : name.slice(0, 100 - ending.length).replace(/[\ud800-\udbff]$/, "") + ending;
+        let free = short, n = 2;
+        while (skin.assets[free]) free = (n++) + "-" + short;
+        skin.assets[free] = data;
+        return free;
+    }
     // Stores a file (image/GIF/font) inside the player and returns "asset:name".
     function addAsset(url) {
         const r = Skins.fileToAsset(url);
@@ -427,10 +434,7 @@ Item {
             toast.show(r.error, true);
             return null;
         }
-        let name = r.name, n = 2;
-        while (skin.assets[name] && skin.assets[name] !== r.data) name = (n++) + "-" + r.name;
-        skin.assets[name] = r.data;
-        return { ref: "asset:" + name, info: r };
+        return { ref: "asset:" + storeAsset(r.name, r.data), info: r };
     }
     function addImageElement(url, x, y) {
         const a = addAsset(url);

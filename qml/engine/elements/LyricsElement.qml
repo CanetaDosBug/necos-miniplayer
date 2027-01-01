@@ -437,13 +437,12 @@ ElementBase {
         width: view.width
         height: view.height
         readonly property real fade: Math.min(height * 0.2, root.mainSize * 1.1) / Math.max(1, height)
-        readonly property real bottomFade: root.p.fadeBottom > 0 ? Math.min(0.5, root.p.fadeBottom / Math.max(1, height)) : fade
         layer.enabled: view.layer.enabled
         layer.textureSize: Qt.size(2, Math.max(16, Math.ceil(height * root.texScale)))
         gradient: Gradient {
             GradientStop { position: 0; color: "transparent" }
             GradientStop { position: edgeMask.fade; color: "white" }
-            GradientStop { position: 1 - edgeMask.bottomFade; color: "white" }
+            GradientStop { position: 1 - edgeMask.fade; color: "white" }
             GradientStop { position: 1; color: "transparent" }
         }
     }
