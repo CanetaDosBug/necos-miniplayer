@@ -221,7 +221,7 @@
    "props": {
     "font": "League Gothic",
     "size": 18,
-    "weight": 400,
+    "weight": 700,
     "color": "auto:text",
     "valign": "middle",
     "overflow": "fit",
@@ -249,7 +249,7 @@
    "props": {
     "font": "League Gothic",
     "size": 28,
-    "weight": 400,
+    "weight": 700,
     "color": "auto:text",
     "valign": "middle",
     "overflow": "fit",
@@ -277,7 +277,7 @@
    "props": {
     "font": "League Gothic",
     "size": 18,
-    "weight": 400,
+    "weight": 700,
     "color": "auto:text",
     "valign": "middle",
     "overflow": "shrink",
@@ -304,7 +304,7 @@
    "props": {
     "font": "League Gothic",
     "size": 18,
-    "weight": 400,
+    "weight": 700,
     "color": "auto:text",
     "valign": "middle",
     "overflow": "shrink",

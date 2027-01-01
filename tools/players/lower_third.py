@@ -4,7 +4,7 @@ from .kit import LEFT, RIGHT, WIDE, cover, frame, free, player, progress, text, 
 W, H = 388, 84
 WHITE = "#ffffffff"
 STRIP = dict(shape="rect", radius=0, fillType="solid", strokeType="none", pin=WIDE)
-TITLE = dict(font="League Gothic", size=38, color="#ff14161a", transition="none", pin=WIDE)
+TITLE = dict(font="League Gothic", size=38, weight=700, color="#ff14161a", transition="none", pin=WIDE)
 ARTIST = dict(font="Libre Franklin", size=18, weight="600", color=WHITE, transition="none", pin=WIDE)
 
 PLAYER = player(

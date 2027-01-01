@@ -55,6 +55,18 @@ TestCase {
         tryVerify(() => h.showFactor === 1, 10000, "'" + e.name + "' appears (" + show + ")");
     }
 
+    // League Gothic is as heavy as letters get, and says so. The letters it lacks (Japanese, Russian…)
+    // come from other fonts, in the weight asked for: bold, or they look thin next to it.
+    FontLoader { id: gothic; source: "qrc:/fonts/LeagueGothic.ttf" }
+    function test_heavyLettersAreAskedForInBold() {
+        tryCompare(gothic, "status", FontLoader.Ready);
+        compare(gothic.font.weight, Font.Bold);
+        const asked = [].concat(...Skins.listSkins().filter(s => s.builtin).map(s => JSON.parse(Skins.loadSkin(s.id)).elements))
+                          .filter(e => e.props && e.props.font === "League Gothic").map(e => Number(e.props.weight));
+        verify(asked.length > 3);
+        verify(asked.every(w => w === Font.Bold), asked.join(" "));
+    }
+
     function test_everyControlAnswers_data() {
         return Skins.listSkins().filter(s => s.builtin).map(s => ({ tag: s.id, id: s.id }));
     }

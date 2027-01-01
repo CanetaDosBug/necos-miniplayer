@@ -165,7 +165,8 @@ GridLayout {
                 model: [{ value: "", text: qsTr("App font (Adwaita Sans)") }]
                     .concat(Schema.bundledFonts.filter(f => f !== "Adwaita Sans").map(f => ({ value: f, text: qsTr("%1 (built in)").arg(f) })))
                     .concat(custom.map(n => ({ value: "asset:" + n, text: qsTr("%1 (in this player)").arg(n) })))
-                    .concat(Qt.fontFamilies().filter(f => Schema.bundledFonts.indexOf(f) < 0).map(f => ({ value: f, text: f })))
+                    .concat(Qt.fontFamilies().filter(f => Schema.bundledFonts.indexOf(f) < 0 && f !== "Neco Pixel") // (that one only has what others lack)
+                              .map(f => ({ value: f, text: f })))
                 textRole: "text"
                 valueRole: "value"
                 currentIndex: model.findIndex(o => o.value === (row.value || ""))

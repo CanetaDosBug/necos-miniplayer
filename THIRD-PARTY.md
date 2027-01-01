@@ -7,13 +7,14 @@
 | PulseAudio client libraries (PulseAudio contributors) | LGPL | Optional Linux audio capture via `libpulse-simple`. |
 | [Adwaita Sans and Adwaita Mono](https://gitlab.gnome.org/GNOME/adwaita-fonts) (Inter Project Authors, Rasmus Andersson, Renzhi Li, Jamie Gravendeel and Florian Müllner) | SIL OFL 1.1 | `fonts/`, subset to Latin, Greek, Cyrillic and symbols. License: `fonts/LICENSE-Adwaita.txt`. |
 | [Libre Franklin](https://github.com/googlefonts/Libre-Franklin) (Libre Franklin Project Authors, including Pablo Impallari, Rodrigo Fuenzalida and Nhung Nguyen) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-LibreFranklin.txt`. |
-| [League Gothic](https://github.com/theleagueof/league-gothic) (League Gothic Project Authors, The League of Moveable Type) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-LeagueGothic.txt`. |
+| [League Gothic](https://github.com/theleagueof/league-gothic) (League Gothic Project Authors, The League of Moveable Type) | SIL OFL 1.1 | `fonts/`, only the full width of the variable font, and marked as the bold it is. License: `fonts/LICENSE-LeagueGothic.txt`. |
 | [Libre Caslon Text](https://github.com/thundernixon/Libre-Caslon) (Libre Caslon Text Project Authors, including Pablo Impallari, Rodrigo Fuenzalida and Katja Schimmel) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-LibreCaslonText.txt`. |
 | [Noto Serif Display](https://notofonts.github.io) (Google, Monotype Design Team) | SIL OFL 1.1 | `fonts/`, only the condensed bold of the variable font. License: `fonts/LICENSE-NotoSerifDisplay.txt`. |
 | [Chomsky](https://github.com/ctrlcctrlv/chomsky) (Fredrick R. Brennan and contributors) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-Chomsky.txt`. |
 | [Courier Prime](https://github.com/quoteunquoteapps/CourierPrime) (Courier Prime Project Authors, Alan Dague-Greene and Quote-Unquote Apps) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-CourierPrime.txt`. |
 | [Departure Mono](https://github.com/rektdeckard/departure-mono) (Helena Zhang) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-DepartureMono.txt`. |
 | [Bedstead](https://bjh21.me.uk/bedstead/) (Ben Harris) | CC0 | `fonts/`. License: `fonts/LICENSE-Bedstead.txt`. |
+| [Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font) (TakWolf, from Ark Pixel, Cubic 11, the M+ bitmap fonts, JF Dot and Galmuri by Lee Minseo) | SIL OFL 1.1 | `fonts/NecoPixel.otf`: its usual Japanese, Korean and Chinese letters with larger dots, made by `tools/cjk_font.py`. License: `fonts/LICENSE-NecoPixel.txt`. |
 | [Selawik](https://github.com/microsoft/Selawik) (Microsoft, Aaron Bell) | SIL OFL 1.1 | `fonts/`, release 1.01. Reserved Font Name "Selawik". License: `fonts/LICENSE-Selawik.txt`. |
 | [DSEG7 Classic](https://github.com/keshikan/DSEG) (keshikan) | SIL OFL 1.1 | `fonts/`, version 0.46. Reserved Font Name "DSEG". License: `fonts/LICENSE-DSEG.txt`. |
 | [VT323](https://fonts.google.com/specimen/VT323) (VT323 Project Authors, Peter Hull) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-VT323.txt`. |
@@ -25,7 +26,7 @@ The full license texts come with the app: in the `licenses` folder next to it on
 `share/licenses/necos-miniplayer` on Linux.
 
 Adwaita was cut down to keep the app small; song titles in other scripts fall back to your
-system's fonts. The Chat Noir player brings two fonts of its own, Chat Noir Initials and Chat Noir
+system's fonts (Japanese, Korean and Chinese ones on a pixel display to Neco Pixel). The Chat Noir player brings two fonts of its own, Chat Noir Initials and Chat Noir
 Letters. They are Steinlen's lettering, traced from the poster listed below, with the missing
 letters drawn to match, and they are CC0 like the poster.
 

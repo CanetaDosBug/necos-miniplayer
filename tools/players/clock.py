@@ -6,7 +6,7 @@ INK = "#ff242320"
 
 
 def digits(name, x, token):
-    return text(name, x - 60, 0, 120, 141, token, font="League Gothic", size=122, color="#fffaf9f2",
+    return text(name, x - 60, 0, 120, 141, token, font="League Gothic", size=122, weight=700, color="#fffaf9f2",
                 tabular=True, align="center", overflow="shrink", transition="flip", transitionTime=290)
 
 

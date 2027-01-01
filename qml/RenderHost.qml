@@ -26,6 +26,8 @@ Window {
         now.demoSays = song;
         now.demoVolume = volume;
         now.demoPlaying = !paused;
+        // The player comes after its song: one that starts with another would be caught changing it.
+        renderer.skin = JSON.parse(skinJson);
         if (at >= 0) {
             now.demoHeld = true;
             now.demoPos = at * now.length;
@@ -43,7 +45,6 @@ Window {
         transformOrigin: Item.TopLeft
         SkinRenderer {
             id: renderer
-            skin: host.skinJson ? JSON.parse(host.skinJson) : null
             demo: true
             forceDemo: true
             running: !host.paused

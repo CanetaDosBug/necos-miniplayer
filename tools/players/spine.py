@@ -28,12 +28,12 @@ def key(name, y, action, icon=.5):
 
 
 def words(name, y, length, thick, what, size, **p):
-    return along(text, name, y, length, thick, what, font="League Gothic", size=size, weight=400, color=INK, valign="middle",
+    return along(text, name, y, length, thick, what, font="League Gothic", size=size, weight=700, color=INK, valign="middle",
                  overflow="fit", lineHeight=.86, transition="fade", **p)
 
 
 def number(name, x, w, what, **p):
-    return text(name, x, 313, w, 24, what, font="League Gothic", size=18, weight=400, color=INK, valign="middle", overflow="shrink", transition="none", **p)
+    return text(name, x, 313, w, 24, what, font="League Gothic", size=18, weight=700, color=INK, valign="middle", overflow="shrink", transition="none", **p)
 
 
 PLAYER = player(

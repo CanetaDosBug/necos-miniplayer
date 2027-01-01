@@ -75,6 +75,7 @@
    "props": {
     "font": "League Gothic",
     "size": 130,
+    "weight": 700,
     "minSize": 24,
     "lineHeight": 0.85,
     "color": "auto:dark",

@@ -10,7 +10,7 @@ PLAYER = player(
     "poster", "Poster", "The title fills a gig poster in the album's colors.", ["everyday"], W, H, [
         frame("Paper", 0, 0, W, H, fill="auto:main", **PAPER),
         frame("Light ink", 0, 0, W, H, fill="auto:light/64", **PAPER),
-        text("Title", 14, 0, 352, 150, "{title}", font="League Gothic", size=130, minSize=24, lineHeight=.85,
+        text("Title", 14, 0, 352, 150, "{title}", font="League Gothic", size=130, weight=700, minSize=24, lineHeight=.85,
              color=INK, overflow="fit", valign="middle", transition="none"),
         progress("Seek", 16, 146, 348, 15, thickness=5, edge="center", ends="square", knob=False,
                  color=INK, color2=INK, track="auto:dark/30"),

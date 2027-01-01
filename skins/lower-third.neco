@@ -140,6 +140,7 @@
     "lineHeight": 0.95,
     "font": "League Gothic",
     "size": 38,
+    "weight": 700,
     "color": "#ff14161a",
     "transition": "none",
     "text": "{title}"

@@ -124,6 +124,15 @@ void loadBundledFonts()
         {"Pacifico", "Comic Neue"}, {"Orbitron", "Libre Franklin"}, {"Press Start 2P", "Departure Mono"}};
     for (const auto &[old, now] : gone)
         QFont::insertSubstitution(QString::fromLatin1(old), QString::fromLatin1(now));
+    // A substitute also lends the letters a font doesn't have. Japanese, Korean and Chinese on a pixel
+    // display are made of dots too; Russian and Greek keep the looks of the face they stand in for.
+    const std::pair<const char *, const char *> lends[] = {
+        {"Departure Mono", "Neco Pixel"}, {"Bedstead", "Neco Pixel"}, {"VT323", "Neco Pixel"}, {"Press Start 2P", "Neco Pixel"},
+        {"League Gothic", "Adwaita Sans"}, {"Selawik", "Adwaita Sans"}, {"Libre Franklin", "Adwaita Sans"},
+        {"Libre Caslon Text", "Georgia"}, {"Noto Serif Display", "Georgia"}, // (Windows has these)
+        {"Courier Prime", "Courier New"}, {"Comic Neue", "Comic Sans MS"}};
+    for (const auto &[face, other] : lends)
+        QFont::insertSubstitution(QString::fromLatin1(face), QString::fromLatin1(other));
 }
 
 // A Wayland window can only stay above the others through the layer-shell protocol. Where it is
