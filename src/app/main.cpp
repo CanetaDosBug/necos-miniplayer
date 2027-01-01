@@ -211,7 +211,9 @@ int main(int argc, char *argv[])
     QIcon appIcon;
     for (int size : {16, 22, 24, 32, 48, 64, 128, 256, 512})
         appIcon.addFile(QStringLiteral(":/icons/necos-miniplayer-%1.png").arg(size), QSize(size, size));
-    app.setWindowIcon(appIcon);
+    // By its name where it is installed: sent as pictures, its edges come out broken on KDE
+    // (Qt 6.12 with KWin 6.8).
+    app.setWindowIcon(QIcon::fromTheme(QStringLiteral("necos-miniplayer"), appIcon));
     app.setQuitOnLastWindowClosed(false);
     QQuickStyle::setStyle(QStringLiteral("Fusion"));
     if (!QImageReader::supportedImageFormats().contains("webp"))
