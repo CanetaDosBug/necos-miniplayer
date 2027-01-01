@@ -209,6 +209,8 @@ def lint(path):
                 b = els[j]
                 if not shown[j] or b["type"] not in SOLID or never_together(e, b) or not overlap(boxes[i], boxes[j]):
                     continue
+                if "nolyrics" in (e.get("show"), b.get("show")) and "lyrics" in (e["type"], b["type"]):
+                    out.append(f"{label}'{e['name']}' and '{b['name']}' meet when lyrics are off: the words say there how to turn them on")
                 both = {e["type"], b["type"]}
                 if both <= {"text", "lyrics"} and (i, j) in meet:
                     continue        # two designed layers of the same words (a shadow, a second printing)

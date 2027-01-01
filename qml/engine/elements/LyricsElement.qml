@@ -1,5 +1,6 @@
 import QtQuick
 import "Schema.js" as Schema
+import "LyricRows.js" as Rows
 
 // Lyrics, following the song. With lines around the one being sung, they scroll like a list: every
 // line keeps its own place, glides up as the song goes on, grows when it is sung and lights up
@@ -480,7 +481,7 @@ ElementBase {
     readonly property bool oneLit: oneLine && !plain && oneLineLit > 0 && !current.moving
     Item {
         visible: root.oneLit && root.marker && !root.oneWrap
-        x: root.textLeft - root.markPad
+        x: root.textLeft - root.markPad + (root.oneFromRight ? current.textWidth * (1 - root.oneLineLit) : 0)
         y: current.y + current.height / 2 - root.mainSize * 0.24
         width: current.textWidth * root.oneLineLit + 2 * root.markPad
         height: root.mainSize * 0.62
@@ -489,6 +490,7 @@ ElementBase {
     Repeater { // (wrapped: one band per row, the rows before the sung one whole)
         model: root.oneLit && root.marker && root.oneWrap ? root.oneRows.length : 0
         Rectangle {
+            id: band
             required property int index
             readonly property var r: root.oneRows[index]
             x: r.x0 - root.markPad
@@ -497,6 +499,7 @@ ElementBase {
             height: r.h * 0.66
             radius: Math.min(3, height / 4)
             color: root.litColor
+            transform: Scale { origin.x: (band.r.x0 + band.r.x1) / 2 - band.x; xScale: band.r.rtl ? -1 : 1 }
         }
     }
 
@@ -513,13 +516,17 @@ ElementBase {
         const free = Math.max(0, width - current.textWidth);
         return align === "center" ? free / 2 : align === "right" ? free : 0;
     }
+    readonly property bool oneFromRight: Rows.fromRight(currentLine)
     Item {
+        id: oneCut
         visible: root.oneLit && !root.marker && !root.oneWrap
+        x: root.oneFromRight ? root.textLeft + current.textWidth * (1 - root.oneLineLit) : 0
         y: current.y
-        width: Math.max(0, root.textLeft + current.textWidth * root.oneLineLit)
+        width: root.oneFromRight ? Math.max(0, root.width - x) : Math.max(0, root.textLeft + current.textWidth * root.oneLineLit)
         height: current.height
         clip: true
         Line {
+            x: -oneCut.x
             height: parent.height
             el: root.line(root.currentLine, root.mainSize, root.raw("karaokeColor"), "none")
         }
@@ -559,48 +566,12 @@ ElementBase {
     }
     function measureOneNow() {
         oneMeasurePending = false;
-        const n = oneMeasure.text.length, X = new Array(n + 1), R = [];
-        for (let i = 0; i <= n; ++i) {
-            const r = oneMeasure.positionToRectangle(i);
-            X[i] = r.x;
-            const last = R.length ? R[R.length - 1] : null;
-            if (!last || Math.abs(r.y - last.y) > 0.5) {
-                if (last)
-                    last.c1 = i;
-                R.push({ y: r.y, h: r.height, c0: i, c1: n, x0: r.x, x1: r.x });
-            }
-        }
-        for (let k = 0; k < R.length; ++k) {
-            const v = R[k];
-            const lastChar = Math.max(v.c0, v.c1 - 1);
-            if (k === R.length - 1)
-                v.x1 = X[n];
-            else if (/\s/.test(oneMeasure.text[lastChar]))
-                v.x1 = X[lastChar]; // a row ends after its last letter, not after the space that wraps it
-            else
-                v.x1 = X[lastChar] + Math.max(1, X[lastChar] - (lastChar > v.c0 ? X[lastChar - 1] : X[lastChar] - mainSize * 0.5));
-            for (let i = v.c0; i < v.c1; ++i)
-                v.x0 = Math.min(v.x0, X[i]);
-            if (k < R.length - 1)
-                v.h = R[k + 1].y - v.y;
-        }
-        oneXs = X;
-        oneRows = n ? R : [];
+        const m = Rows.measure(oneMeasure, mainSize * 0.5);
+        oneXs = m.xs;
+        oneRows = m.rows;
     }
     // How far the light is on a row (an x), for the letters lit so far.
-    function oneEdge(k) {
-        const v = oneRows[k];
-        if (!v)
-            return 0;
-        const pos = oneLineLit * oneMeasure.text.length;
-        if (pos >= v.c1)
-            return v.x1;
-        if (pos <= v.c0)
-            return v.x0;
-        const i = Math.floor(pos);
-        const a = oneXs[i], b = i + 1 < v.c1 ? oneXs[i + 1] : v.x1;
-        return Math.min(v.x1, a + Math.max(0, b - a) * (pos - i));
-    }
+    function oneEdge(k) { return Rows.edge(oneXs, oneRows[k], oneLineLit * oneMeasure.text.length); }
     Item { // the lit copy, cut row by row
         visible: root.oneLit && !root.marker && root.oneWrap && root.oneRows.length > 0
         width: root.width
@@ -626,6 +597,7 @@ ElementBase {
         Repeater {
             model: root.oneRows.length
             Rectangle {
+                id: beam
                 required property int index
                 readonly property var r: root.oneRows[index]
                 x: r.x0 - 2
@@ -633,6 +605,7 @@ ElementBase {
                 width: Math.max(0, root.oneEdge(index) - r.x0 + (root.oneEdge(index) >= r.x1 ? 4 : 2))
                 height: r.h
                 color: "white"
+                transform: Scale { origin.x: (beam.r.x0 + beam.r.x1) / 2 - beam.x; xScale: beam.r.rtl ? -1 : 1 }
             }
         }
     }

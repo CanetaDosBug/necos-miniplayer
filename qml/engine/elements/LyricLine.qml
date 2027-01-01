@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import "LyricRows.js" as Rows
 
 // One line of the lyrics in the scrolling view (LyricsElement): it keeps its place in the song the
 // whole time it is on screen, and moves, grows and shrinks as the song goes. It is laid out once,
@@ -191,54 +192,14 @@ Item {
     }
     function measureNow() {
         measurePending = false;
-        const n = measure.text.length;
-        if (!n) {
-            xs = []; lineOf = []; vlines = [];
-            return;
-        }
-        const X = new Array(n + 1), L = new Array(n + 1), V = [];
-        for (let i = 0; i <= n; ++i) {
-            const r = measure.positionToRectangle(i);
-            X[i] = r.x;
-            const last = V.length ? V[V.length - 1] : null;
-            if (!last || Math.abs(r.y - last.y) > 0.5) {
-                if (last)
-                    last.c1 = i;
-                V.push({ y: r.y, h: r.height, c0: i, c1: n, x0: r.x, x1: r.x });
-            }
-            L[i] = V.length - 1;
-        }
-        // Each visual line ends after its last letter (a trailing space marks where the words end).
-        for (let k = 0; k < V.length; ++k) {
-            const v = V[k];
-            const lastChar = Math.max(v.c0, v.c1 - 1);
-            if (k === V.length - 1)
-                v.x1 = X[n];
-            else if (/\s/.test(measure.text[lastChar]))
-                v.x1 = X[lastChar];
-            else
-                v.x1 = X[lastChar] + Math.max(1, X[lastChar] - (lastChar > v.c0 ? X[lastChar - 1] : X[lastChar] - lyr.mainSize * 0.5));
-            for (let i = v.c0; i < v.c1; ++i)
-                v.x0 = Math.min(v.x0, X[i]);
-            if (overflow === "elide")
-                v.x1 = Math.min(v.x1, v.x0 + base.contentWidth);
-            if (k < V.length - 1)
-                v.h = V[k + 1].y - v.y; // no gap between them: the mask covers the whole line
-        }
-        xs = X; lineOf = L; vlines = V;
+        const m = Rows.measure(measure, lyr.mainSize * 0.5);
+        if (overflow === "elide")
+            m.rows.forEach(v => v.x1 = Math.min(v.x1, v.x0 + base.contentWidth));
+        xs = m.xs; lineOf = m.rowOf; vlines = m.rows;
     }
 
     // The lit edge, as an x on its visual line, for a (fractional) letter position.
-    function edgeOn(k, pos) {
-        const v = vlines[k];
-        if (!v)
-            return 0;
-        if (pos >= v.c1)
-            return v.x1;
-        const i = Math.max(v.c0, Math.min(v.c1 - 1, Math.floor(pos)));
-        const a = xs[i], b = i + 1 < v.c1 ? xs[i + 1] : v.x1;
-        return a + (b - a) * Math.max(0, Math.min(1, pos - i));
-    }
+    function edgeOn(k, pos) { return Rows.edge(xs, vlines[k], pos); }
     readonly property real feather: Math.max(0.5, lyr.mainSize * lyr.sweepSoftness)
     readonly property int litLine: {
         if (!vlines.length || litPos <= 0)
@@ -302,6 +263,7 @@ Item {
         Repeater {
             model: line.vlines.length
             Rectangle {
+                id: ray
                 required property int index
                 readonly property var v: line.vlines[index] || ({ y: 0, h: 0, x0: 0, x1: 0, c0: 0, c1: 0 })
                 readonly property bool whole: index < line.litLine
@@ -319,6 +281,7 @@ Item {
                 y: index === 0 ? 0 : v.y
                 height: index === line.vlines.length - 1 ? line.height - y : v.y + v.h - y
                 width: whole ? span + 2 * reach : here ? Math.max(0, edge + soft / 2 - x) : 0
+                transform: Scale { origin.x: (ray.v.x0 + ray.v.x1) / 2 - ray.x; xScale: ray.v.rtl ? -1 : 1 }
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: "white" }

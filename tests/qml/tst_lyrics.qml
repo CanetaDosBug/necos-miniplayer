@@ -473,6 +473,45 @@ TestCase {
         });
     }
 
+    // Arabic and Hebrew are read from the right, and the light comes from there, in every view.
+    function test_lightComesFromWhereTheLineIsRead_data() {
+        const rows = [];
+        for (const [name, props] of [["scrolling", {}], ["scrolling, wrapped", { overflow: "wrap", size: 24 }], ["one line", { linesBefore: 0, linesAfter: 0 }],
+                                     ["one line, wrapped", { linesBefore: 0, linesAfter: 0, overflow: "wrap", size: 24 }]])
+            for (const style of ["glow", "marker"])
+                for (const align of ["left", "center", "right"])
+                    for (const text of ["أكتب رسالة في الصباح", "Writing a letter today"])
+                        rows.push({ tag: [name, style, align, text[0] === "W" ? "Latin" : "Arabic"].join(", "), text: text, wraps: !!props.overflow,
+                                    props: Object.assign({ highlightStyle: style, align: align, karaokeColor: "#ffff00ff", color: "#ff00a000", scroll: "instant", transition: "none" }, props) });
+        return rows;
+    }
+    function test_lightComesFromWhereTheLineIsRead(data) {
+        const fromRight = data.text[0] !== "W";
+        const long = data.wraps ? data.text + " " + data.text : data.text; // (two rows: the first lights up first)
+        const r = make(data.props, [entry(10000, 14000, long)]);
+        for (const [at, done] of [[0.25, 0.25], [1.2, 1]]) {
+            seek(10000 + 4000 * at);
+            eventually(() => {
+                const img = grabImage(r), line = lineFor(r, 0);
+                const row = data.wraps ? (line ? line.vlines[0] : r.lyr.oneRows[0]) : null;
+                const y0 = !row ? 0 : line ? line.mapToItem(r, 0, row.y).y : r.lyr.oneTop + row.y, y1 = row ? y0 + row.h : img.height;
+                let left = img.width, right = 0, lit = [];
+                for (let x = 0; x < img.width; ++x) {
+                    const ink = count(img, x, y0, x + 1, y1, (c) => c.r > 0.35 || c.g > 0.35), light = count(img, x, y0, x + 1, y1, (c) => c.r > 0.35 && c.b > 0.35);
+                    if (ink) { left = Math.min(left, x); right = x; }
+                    if (light) lit.push(x);
+                }
+                if (left >= right)
+                    return "nothing drawn";
+                if (!lit.length)
+                    return "nothing lit";
+                const a = (lit[0] - left) / (right - left), b = (lit[lit.length - 1] - left) / (right - left), share = data.wraps ? Math.min(1, done * 2) : done;
+                const near = (v, want) => Math.abs(v - want) < 0.16;
+                return (fromRight ? near(b, 1) && near(a, 1 - share) : near(a, 0) && near(b, share)) ? "" : "lit from " + a.toFixed(2) + " to " + b.toFixed(2) + " at " + at;
+            });
+        }
+    }
+
     // Only the line being sung, in a box that has room for more rows: a long line goes on over the
     // next row, and the light goes along the rows in order.
     function test_oneLineWrapsAndLightsRowByRow() {

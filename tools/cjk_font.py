@@ -61,7 +61,7 @@ def main(source):
     for key in ("FullName", "FamilyName"):
         setattr(top, key, NAME)
     line, os2 = font["hhea"], font["OS/2"]
-    line.ascent = os2.sTypoAscender = os2.usWinAscent = 10 * DOT
+    line.ascent = os2.sTypoAscender = os2.usWinAscent = 9 * DOT
     line.descent = os2.sTypoDescender = -2 * DOT
     os2.usWinDescent, line.lineGap, os2.sTypoLineGap = 2 * DOT, 0, 0
     names = font["name"]

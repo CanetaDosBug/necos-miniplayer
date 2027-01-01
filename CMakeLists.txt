@@ -105,6 +105,7 @@ set(QML_SOURCES
     qml/engine/elements/VolumeElement.qml
     qml/engine/elements/LyricsElement.qml
     qml/engine/elements/LyricLine.qml
+    qml/engine/elements/LyricRows.js
     qml/ui/Theme.qml
     qml/ui/AppWindow.qml
     qml/ui/Gallery.qml
