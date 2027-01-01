@@ -213,10 +213,10 @@ Item {
     }
     // To the trash; where there is none (some disks), deleting for good is asked about on its own.
     function removeSkin(id, name) {
-        // The keyboard stands on it: it goes on to the one beside (or to the first of all).
+        // The keyboard stands on it: it goes on to the one beside (or to the one in use).
         const at = focusedId === id && focused && focused.byKeyboard ? placeOf(id) : null;
         const items = at ? rows[at[0]].items : [], next = at ? items[at[1] + 1] || items[at[1] - 1] : null;
-        const goOn = () => { if (at) Qt.callLater(goToId, next ? next.id : ""); };
+        const goOn = () => { if (at) heir = next ? next.id : Skins.activeSkinId; };
         confirm.ask(qsTr("Move “%1” to the trash?").arg(name), { yes: qsTr("Move to trash"), danger: true }, () => {
             if (Skins.removeSkin(id).ok) {
                 toast.show(qsTr("Moved to trash"));
@@ -233,6 +233,11 @@ Item {
                         });
         });
     }
+    // Who has the keyboard next. Not before the question is gone: as it closes, it hands the
+    // keyboard to the page, whoever had taken it in the meantime.
+    property string heir: ""
+    readonly property bool heirsTurn: heir !== "" && !confirm?.visible
+    onHeirsTurnChanged: if (heirsTurn) Qt.callLater(() => { goToId(heir); heir = ""; })
     function openImport() { importDialog.open(); }
     // One message for whatever came in: a player, several, a template pack.
     function importFiles(urls) {

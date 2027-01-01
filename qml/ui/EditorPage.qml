@@ -251,7 +251,7 @@ Item {
         target: page.Window.window
         function onActiveFocusItemChanged() {
             let at = page.Window.activeFocusItem;
-            if (!(at instanceof Loader))
+            if (!page.visible || !(at instanceof Loader))
                 return;
             while (at && at !== page)
                 at = at.parent;

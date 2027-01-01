@@ -117,9 +117,25 @@ TestCase {
             keyClick(Qt.Key_Tab);
             keyClick(Qt.Key_Return);
         }
-        tryCompare(gallery, "focusedId", ids[1], 10000);
-        tryVerify(() => gallery.focused.activeFocus, 10000);
+        tryVerify(() => !gallery.confirm.visible, 10000);
+        tryVerify(() => gallery.focusedId === ids[1] && gallery.focused.activeFocus, 10000);
         compare(Skins.listSkins().filter(s => !s.builtin).length, 1);
+        win.close();
+    }
+
+    // The tips live in the gallery: asked for in the settings over another page, they are shown.
+    function test_tipsAgain() {
+        const [win] = openGallery();
+        win.showPage("liked");
+        win.showPage("settings");
+        let root = win.contentItem;
+        while (root.parent) // (dialogs stand beside the page)
+            root = root.parent;
+        const again = () => all(root, i => i.text === "Show the welcome tips again")[0];
+        tryVerify(() => !!again(), 10000);
+        again().clicked();
+        compare(win.page, "gallery");
+        verify(AppInfo.welcomeStrip);
         win.close();
     }
 

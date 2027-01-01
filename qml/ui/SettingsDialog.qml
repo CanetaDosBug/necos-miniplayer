@@ -7,6 +7,7 @@ import QtQuick.Dialogs
 // wait behind an info button.
 Dialog {
     id: dlg
+    signal galleryRequested()
     property var host // the app root (Main.qml)
     property string section: "general"
     // The Visualizer section says whether the sound can be heard: it has to listen to know.
@@ -253,7 +254,7 @@ Dialog {
                         ThemeButton {
                             text: qsTr("Show the welcome tips again")
                             enabled: !AppInfo.welcomeStrip
-                            onClicked: { AppInfo.showWelcomeStrip(); dlg.close(); }
+                            onClicked: { AppInfo.showWelcomeStrip(); dlg.close(); dlg.galleryRequested(); } // (they are there)
                         }
                     }
                     Item { Layout.preferredHeight: 24 }

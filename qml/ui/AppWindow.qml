@@ -485,7 +485,7 @@ ApplicationWindow {
         }
         function close() { if (item) item.close(); }
     }
-    DeferredDialog { id: settings; sourceComponent: SettingsDialog { host: win.host } }
+    DeferredDialog { id: settings; sourceComponent: SettingsDialog { host: win.host; onGalleryRequested: win.showPage("gallery") } }
     DeferredDialog { id: shortcutsHelp; sourceComponent: ShortcutsDialog { groups: win.shortcutGroups } }
 
     // After your third own player, once ever (and only in builds with a support link).
