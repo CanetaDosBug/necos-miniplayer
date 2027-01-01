@@ -274,6 +274,7 @@ endif()
 # ---- Translations (English is the source language) ----
 qt_add_translations(TARGETS necos_core
     SOURCE_TARGETS necos_core
+    SOURCES src/app/main.cpp
     TS_FILES i18n/necos_pt_BR.ts
     RESOURCE_PREFIX /i18n
     LUPDATE_OPTIONS -no-obsolete -locations none)
