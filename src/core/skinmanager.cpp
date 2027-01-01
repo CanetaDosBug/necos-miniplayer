@@ -378,6 +378,7 @@ const QHash<QString, QString> kSuccessors = {
     QT_TRANSLATE_NOOP("Layers", "Tape played"),
     QT_TRANSLATE_NOOP("Layers", "Thumb"),
     QT_TRANSLATE_NOOP("Layers", "Time"),
+    QT_TRANSLATE_NOOP("Layers", "Time mark"),
     QT_TRANSLATE_NOOP("Layers", "Time so far"),
     QT_TRANSLATE_NOOP("Layers", "Time, color"),
     QT_TRANSLATE_NOOP("Layers", "Times"),

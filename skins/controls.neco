@@ -111,8 +111,8 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "color": "#171d1c1a",
-    "color2": "#171d1c1a",
+    "color": "#1f1d1c1a",
+    "color2": "#1f1d1c1a",
     "source": "position",
     "thickness": 30,
     "ends": "square",
@@ -124,6 +124,39 @@
    "anim": {},
    "show": "always",
    "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Time mark",
+   "x": 0,
+   "y": 88,
+   "w": 352,
+   "h": 30,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "custom",
+    "viewBox": "0 0 352 30",
+    "keepAspect": false,
+    "path": "M0 0h1.5v30H0z",
+    "fill": "#ff1d1c1a",
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "follow": {
+    "source": "position",
+    "x": 352
+   },
    "pin": {
     "h": "stretch",
     "v": "top"
@@ -170,8 +203,8 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "color": "#171d1c1a",
-    "color2": "#171d1c1a",
+    "color": "#1f1d1c1a",
+    "color2": "#1f1d1c1a",
     "source": "appVolume",
     "thickness": 44,
     "ends": "square",

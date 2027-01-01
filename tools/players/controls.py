@@ -23,11 +23,11 @@ def key(name, column, action, icon=.46, **p):
     return button(name, column * U, ROW, U, U, action, iconScale=icon, pin=TOP_LEFT, ripple=False, **p)
 
 
-def amount(name, x, y, w, h, source, shows):
+def amount(name, x, y, w, h, source):
     """Two layers: the album's color, and a little ink so that it also shows with a white cover."""
     p = dict(source=source, thickness=h, ends="square", knob=False, track="#00000000", pin=TOP_STRETCH)
     return [progress(name + ", color", x, y, w, h, color="auto:main/50", color2="auto:main/50", interactive=False, **p),
-            progress(name, x, y, w, h, color="#171d1c1a", color2="#171d1c1a", **p)]
+            progress(name, x, y, w, h, color="#1f1d1c1a", color2="#1f1d1c1a", **p)]
 
 
 PLAYER = player(
@@ -35,8 +35,11 @@ PLAYER = player(
     ["everyday"], W, H, [
         frame("Paper", 0, 0, W, H, fill=PAPER, pin=TOP_STRETCH, **FLAT),
         cover("Cover", 0, 0, 2 * U, 2 * U, radius=0, placeholderImage="asset:no-cover", transition="slideleft", pin=TOP_LEFT),
-        amount("Time", 0, 2 * U, W, SEEK, "position", "time"),
-        amount("Volume", 6 * U, ROW, 2 * U, U, "appVolume", "volume"),
+        amount("Time", 0, 2 * U, W, SEEK, "position"),
+        # (The layer is as wide as the row, and only its left end is drawn: that way it stretches with the row.)
+        frame("Time mark", 0, 2 * U, W, SEEK, shape="custom", viewBox="0 0 %d %d" % (W, SEEK), keepAspect=False, path="M0 0h1.5v%dH0z" % SEEK,
+              fill=INK, fillType="solid", strokeType="none", follow={"source": "position", "x": W}, pin=TOP_STRETCH),
+        amount("Volume", 6 * U, ROW, 2 * U, U, "appVolume"),
 
         rule("Line beside the cover", 2 * U, 0, 1, 2 * U, TOP_LEFT),
         rule("Line above the time", 0, 2 * U, W, 1, TOP_STRETCH), rule("Line below the time", 0, ROW, W, 1, TOP_STRETCH),
