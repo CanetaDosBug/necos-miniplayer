@@ -65,8 +65,8 @@ by app or time of day, sharing, command line.
 
 ## Build it
 
-You need CMake 3.21, a C++17 compiler and Qt 6.8 or newer (Base, Declarative, SVG, ShaderTools,
-Tools, WebSockets, Wayland).
+You need CMake 3.21, a C++17 compiler and Qt 6.8 or newer (Base, Declarative, SVG, Image Formats,
+ShaderTools, Tools, WebSockets, Wayland).
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release

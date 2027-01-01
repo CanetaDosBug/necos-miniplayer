@@ -1,12 +1,12 @@
 # Maintainer: CanetaDosBug
 pkgname=necos-miniplayer
-pkgver=1.4.0
+pkgver=1.5.0
 pkgrel=1
 pkgdesc="A floating, fully customizable music mini player (Spotify, YouTube, VLC…)"
 arch=('x86_64' 'aarch64')
 url="https://github.com/CanetaDosBug/necos-miniplayer"
 license=('MIT')
-depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'qt6-wayland' 'qt6-websockets' 'libpulse' 'layer-shell-qt' 'kglobalaccel' 'kwindowsystem' 'hicolor-icon-theme')
+depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'qt6-imageformats' 'qt6-wayland' 'qt6-websockets' 'libpulse' 'layer-shell-qt' 'kglobalaccel' 'kwindowsystem' 'hicolor-icon-theme')
 makedepends=('cmake' 'ninja' 'qt6-tools' 'qt6-shadertools')
 optdepends=('qt6-webengine: the HTML/CSS element')
 # Builds the checkout this file lives in (git clone → cd packaging/arch → makepkg -si).

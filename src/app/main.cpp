@@ -21,6 +21,7 @@
 #include <QFontDatabase>
 #include <QIcon>
 #include <QImage>
+#include <QImageReader>
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QLockFile>
@@ -213,6 +214,8 @@ int main(int argc, char *argv[])
     app.setWindowIcon(appIcon);
     app.setQuitOnLastWindowClosed(false);
     QQuickStyle::setStyle(QStringLiteral("Fusion"));
+    if (!QImageReader::supportedImageFormats().contains("webp"))
+        qWarning("This Qt can't read WebP, so the pictures of the players will be missing: install its Image Formats module (qt6-imageformats).");
     loadBundledFonts();
     {
         QFont ui(QStringLiteral("Adwaita Sans"));

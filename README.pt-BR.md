@@ -65,7 +65,7 @@ por horário, compartilhar, linha de comando.
 ## Compilar
 
 Precisa de CMake 3.21, um compilador C++17 e Qt 6.8 ou mais novo (Base, Declarative, SVG,
-ShaderTools, Tools, WebSockets, Wayland).
+Image Formats, ShaderTools, Tools, WebSockets, Wayland).
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release

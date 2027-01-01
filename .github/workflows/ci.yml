@@ -113,9 +113,11 @@ jobs:
         run: |
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
           Remove-Item Env:QT_PLUGIN_PATH, Env:QML2_IMPORT_PATH, Env:QT_ROOT_DIR -ErrorAction SilentlyContinue
-          $app = Start-Process dist\necos-miniplayer.exe -PassThru -ArgumentList '--render', 'skins\fluffy-cloud.neco', '--out', 'player.png'
+          $app = Start-Process dist\necos-miniplayer.exe -PassThru -ArgumentList '--render', 'skins\sleeve.neco', '--out', 'player.png'
           if (-not $app.WaitForExit(90000)) { $app.Kill(); throw 'it did not finish' }
           if (-not (Test-Path player.png)) { throw 'it drew nothing' }
+          # Made of photographs: without the WebP plugin only the letters would be there.
+          if ((Get-Item player.png).Length -lt 150000) { throw 'its pictures are missing' }
 
       - name: Package
         shell: pwsh
@@ -176,8 +178,10 @@ jobs:
           app=$(ls "$GITHUB_WORKSPACE"/dist/*.AppImage)
           env -u LD_LIBRARY_PATH -u QT_PLUGIN_PATH -u QML2_IMPORT_PATH -u QT_ROOT_DIR APPIMAGE_EXTRACT_AND_RUN=1 \
             QT_QPA_PLATFORM=offscreen dbus-run-session -- "$app" \
-            --render "$GITHUB_WORKSPACE/skins/fluffy-cloud.neco" --out player.png
+            --render "$GITHUB_WORKSPACE/skins/sleeve.neco" --out player.png
           file player.png | grep -q "PNG image"
+          # Made of photographs: without the WebP plugin only the letters would be there.
+          [ "$(stat -c %s player.png)" -gt 150000 ]
 
       - uses: actions/upload-artifact@v4
         with:
