@@ -327,6 +327,7 @@ ApplicationWindow {
             id: gallery
             toast: toast
             confirm: confirm
+            onScreen: win.onScreen
             onEditRequested: (id) => win.editSkin(id)
             onNewRequested: (id) => win.newFrom(id)
             onSettingsRequested: (section) => settings.open(section)

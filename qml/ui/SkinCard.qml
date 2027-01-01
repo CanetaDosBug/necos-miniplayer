@@ -1,192 +1,286 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Layouts
+import "Shelf.js" as Shelf
 
-// Artwork stays still until hovered or focused. Tab reaches the actions below the name.
-// Keyboard: Tab reaches the tile, Enter uses the player, Space customizes it, the menu key (or
-// Shift+F10) opens "More".
-Rectangle {
+// A player on its shelf, at its real size, its name below: a still picture until you point at it
+// or reach it with the keyboard. Then it comes alive, and what you can do with it shows up under
+// its name, in room that was already there: nothing moves.
+Item {
     id: card
     property string skinId
     property string name
     property string author
     property string description
     property bool builtin
-    property bool active
     property bool favorite
-    property real skinWidth: 0
-    property real skinHeight: 0
-    property real k: 1            // 1 = true size
-    property real matHeight: 200  // the same for the whole row
-    property var skinData: null
-    property bool showActions: false // as if the mouse were over it (pictures for the docs)
+    property real k: 1              // 1 = its real size (less only for what is wider than the window)
+    property real areaWidth: 0      // the picture, on whole pixels of the screen
+    property real areaHeight: 0
+    property var still: ({})        // {url, left, right, foot}: see Skins.still
+    property var shot: null         // the picture itself, when it was only just taken
+    property real line: 0           // where the row stands: everything of it touches this y
+    property real nameWidth: width  // how far the name may reach (past a thin player)
+    property real rightEdge: 1e6    // …and the buttons
+    property bool light: false      // the surface is the light one
+    property bool chosen: false     // the one pointed at, or with the keyboard (the gallery says so)
+    property bool settled: true     // the shelf stands still
     signal use()
     signal edit()
     signal duplicate()
     signal exportSkin()
     signal remove()
+    signal star()
+    signal move(int key)
 
-    readonly property bool focusInside: activeFocus || useButton.activeFocus || editButton.activeFocus
-                                        || moreButton.activeFocus || starButton.activeFocus
-    readonly property bool lively: hh.hovered || focusInside || showActions || menu.visible
-    readonly property bool moving: previewTime.running
-    Timer { id: previewTime; interval: 8000; running: card.lively && card.visible && !Theme.reduceMotion }
-    activeFocusOnTab: true
+    readonly property bool active: skinId === Skins.activeSkinId
+    readonly property bool pointed: zoneHover.hovered || placeHover.hovered || actionsHover.hovered
+    readonly property bool focusInside: activeFocus || !!actions.item && actions.item.focusInside
+    readonly property bool menuOpen: !!actions.item && actions.item.menuOpen
+    property bool byKeyboard: false // the focus came from a key: it shows
+    // What the live one shows needs the sound or the volume (the window asks for them).
+    readonly property var liveSkin: live.item ? live.item.skin : null
+    readonly property color ink: light ? Theme.deskText : Theme.text
+    readonly property color accent: light ? Theme.deskAccent : Theme.accent
+
+    function take(reason) {
+        byKeyboard = reason !== Qt.MouseFocusReason;
+        forceActiveFocus(reason);
+    }
+    function openMenu() { if (actions.item) actions.item.openMenu(); }
+    onChosenChanged: if (!chosen) live.wanted = false
+    onUse: if (focusInside) take(byKeyboard ? Qt.TabFocusReason : Qt.MouseFocusReason) // (the button that was pressed goes away)
+
     Accessible.role: Accessible.Button
     Accessible.name: card.name + (card.active ? ", " + qsTr("in use") : "")
     Accessible.description: card.description
+    Accessible.focusable: true
+    Accessible.onPressAction: if (!card.active) card.use()
     Keys.onReturnPressed: if (!card.active) card.use()
     Keys.onEnterPressed: if (!card.active) card.use()
     Keys.onSpacePressed: card.edit()
-    Keys.onMenuPressed: moreButton.openMenu()
-    Keys.onPressed: (e) => { if (e.key === Qt.Key_F10 && (e.modifiers & Qt.ShiftModifier)) { moreButton.openMenu(); e.accepted = true; } }
-
-    radius: Theme.radiusDialog
-    color: card.lively ? Theme.panel : "transparent"
-    border.width: activeFocus ? 2 : 0
-    border.color: Theme.accent
-
-    function load() {
-        const t = Skins.loadSkin(skinId);
-        skinData = t ? JSON.parse(t) : null;
-    }
-    onSkinIdChanged: load()
-    Connections {
-        target: Skins
-        function onSkinSaved(id) { if (id === card.skinId) card.load(); }
+    Keys.onMenuPressed: card.openMenu()
+    Keys.onPressed: (e) => {
+        if (e.key === Qt.Key_F10 && (e.modifiers & Qt.ShiftModifier))
+            openMenu();
+        else if (!e.modifiers || e.modifiers === Qt.KeypadModifier) {
+            if ([Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down, Qt.Key_Home, Qt.Key_End].indexOf(e.key) < 0)
+                return;
+            card.move(e.key);
+        } else
+            return;
+        e.accepted = true;
     }
 
-    HoverHandler { id: hh }
-    ToolTip.visible: (activeFocus || matMouse.containsMouse) && !menu.visible && !starButton.hovered
-    ToolTip.delay: 800
-    ToolTip.text: [name, description || (author ? qsTr("by %1").arg(author) : ""),
-                   Math.round(skinWidth) + " × " + Math.round(skinHeight)].filter(Boolean).join("\n")
-
+    // ---- the player ----
     Item {
-        id: mat
-        width: parent.width
-        height: card.matHeight
-        // The software renderer draws shapes past any clip: there, the mat goes through a texture,
-        // so a player never paints over the toolbar when the gallery scrolls.
-        layer.enabled: mat.GraphicsInfo.api === GraphicsInfo.Software
+        id: place
+        x: -(card.still.left || 0)
+        y: card.line - height + (card.still.foot || 0)
+        width: card.areaWidth
+        height: card.areaHeight
+        // The software renderer draws shapes past any clip: there, the live one goes through a
+        // texture, so it never paints over the toolbar when the gallery scrolls.
+        layer.enabled: live.active && place.GraphicsInfo.api === GraphicsInfo.Software
 
-        Item {
-            id: fit
-            width: Math.round(preview.width * card.k)
-            height: Math.round(preview.height * card.k)
-            x: Math.round((mat.width - width) / 2)
-            y: Math.round((mat.height - height) / 2)
-            // At rest the player is one still picture (a single texture to draw, however many
-            // parts it has); alive, it draws itself.
-            layer.enabled: !card.lively && fit.GraphicsInfo.api !== GraphicsInfo.Software
-            layer.smooth: true
-            SkinRenderer {
-                id: preview
-                skin: card.skinData
+        Image {
+            anchors.fill: parent
+            visible: !live.shown
+            source: card.still.url || ""
+        }
+        // Passing over it on the way to another one doesn't count.
+        Timer { id: rest; interval: 120; running: card.chosen && card.settled && !live.wanted; onTriggered: live.wanted = true }
+        // Left alone with the mouse on it, it stops after a while.
+        Timer { id: tired; interval: 20000; running: live.active && live.awake; onTriggered: live.awake = false }
+        Loader {
+            id: live
+            property bool wanted: false
+            property bool awake: true
+            property bool shown: false // its images are there: it takes the place of the picture
+            active: wanted
+            opacity: shown ? 1 : 0
+            onActiveChanged: {
+                shown = false;
+                awake = true;
+            }
+            sourceComponent: SkinRenderer {
+                id: player
+                skin: { const t = Skins.loadSkin(card.skinId); return t ? Shelf.atOnce(JSON.parse(t)) : null; }
+                // Your song, while there is one playing; otherwise its own, as in the picture.
                 demo: true
+                Component.onCompleted: forceDemo = !Media.playing
                 preview: true
-                // Still at rest, clock and all (a still picture costs nothing, sixty of them
-                // ticking cost a lot); comes alive (from where it was) while the mouse is over it.
-                running: previewTime.running
-                active: previewTime.running
-                hovered: card.lively
+                running: live.awake
+                active: live.awake
+                hovered: true
                 reduceMotion: AppInfo.reduceMotion
                 pixelScale: card.k
                 scale: card.k
                 transformOrigin: Item.TopLeft
             }
+            FrameAnimation {
+                property int pictures: 0
+                running: !!live.item && !live.shown
+                onRunningChanged: pictures = 0
+                onTriggered: if (++pictures > 1 && !Shelf.loading(live.item)) live.shown = true
+            }
         }
-
-        MouseArea { // clicking the player uses it; double click opens it in the editor
-            id: matMouse
-            hoverEnabled: true
-            anchors.fill: parent
+        HoverHandler {
+            id: placeHover
             cursorShape: card.active ? Qt.ArrowCursor : Qt.PointingHandCursor
-            onClicked: if (!card.active) card.use()
-            onDoubleClicked: card.edit()
+            onPointChanged: { // (moving the mouse wakes it up again)
+                live.awake = true;
+                if (live.active)
+                    tired.restart();
+            }
         }
-        // Star: starred players are the ones listed in the floating player's menu.
-        IconButton {
-            id: starButton
-            anchors.top: parent.top
-            anchors.right: parent.right
-            size: 28
-            visible: card.lively
-            iconName: card.favorite ? "star" : "starOutline"
-            tint: card.favorite ? Theme.accent : Theme.dim
-            tip: card.favorite ? qsTr("Remove from favorites") : qsTr("Add to favorites (listed in the player's menu)")
-            onClicked: Skins.setFavorite(card.skinId, !card.favorite)
+        TapHandler {
+            onTapped: (point, button) => {
+                card.take(Qt.MouseFocusReason);
+                if (tapCount === 2)
+                    card.edit();
+                else if (!card.active)
+                    card.use();
+            }
         }
     }
+    Rectangle { // the keyboard is here
+        visible: card.activeFocus && card.byKeyboard
+        x: place.x - 8
+        y: place.y - 8
+        width: place.width + 16
+        height: place.height + 16
+        radius: Theme.radiusDialog
+        color: "transparent"
+        border.width: 2
+        border.color: card.accent
+    }
 
-    RowLayout {
-        anchors.top: mat.bottom
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.min(implicitWidth, card.width - Theme.margin)
-        spacing: Theme.gap
-        Icon {
-            visible: card.favorite && !card.lively
-            Layout.preferredWidth: 16; Layout.preferredHeight: 16
-            name: "star"
-            color: Theme.dim
-        }
+    // ---- its name ----
+    Item {
+        id: zone // (between the player and the buttons, the mouse is still on it)
+        y: card.line
+        width: Math.max(place.width, actions.width)
+        height: 64
+        HoverHandler { id: zoneHover }
+    }
+    Row {
+        id: caption
+        y: card.line + 10
+        spacing: 6
+        readonly property real marks: (star.visible ? star.width + spacing : 0) + (check.visible ? check.width + spacing : 0)
         Label {
-            Layout.fillWidth: true
+            id: title
+            width: Math.min(implicitWidth, Math.max(24, card.nameWidth - caption.marks - (inUse.visible ? inUse.width + 4 : 0)))
             text: card.name
             textFormat: Text.PlainText
-            color: Theme.text
-            font.pixelSize: Theme.title
+            color: card.ink
             elide: Text.ElideRight
         }
         Icon {
+            id: star
+            visible: card.favorite
+            anchors.verticalCenter: title.verticalCenter
+            width: 14; height: 14
+            name: "star"
+            color: card.accent
+        }
+        Icon {
+            id: check
             visible: card.active
-            Layout.preferredWidth: 16; Layout.preferredHeight: 16
+            anchors.verticalCenter: title.verticalCenter
+            width: 14; height: 14
             name: "check"
-            color: Theme.accent
+            color: card.accent
         }
         Label {
-            visible: card.active
+            id: inUse
+            visible: card.active && title.implicitWidth + caption.marks + implicitWidth + 4 <= card.nameWidth
+            leftPadding: -2
             text: qsTr("In use")
-            color: Theme.accent
+            color: card.accent
             font.weight: Font.DemiBold
         }
     }
-    RowLayout {
-        anchors.bottom: parent.bottom
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.margins: Theme.unit
-        visible: card.lively
-        spacing: 0
-        Item { Layout.fillWidth: true }
-        ThemeButton {
-            id: useButton
-            visible: !card.active
-            compact: true
-            primary: true
-            text: qsTr("Use")
-            onClicked: card.use()
-        }
-        ThemeButton {
-            id: editButton
-            compact: true
-            quiet: true
-            text: card.builtin ? qsTr("Customize") : qsTr("Edit")
-            onClicked: card.edit()
-        }
-        Item { Layout.fillWidth: true }
-        IconButton {
-            id: moreButton
-            iconName: "more"
-            tip: qsTr("More options")
-            function openMenu() { menu.popup(moreButton, 0, moreButton.height); }
-            onClicked: openMenu()
+
+    // ---- what you can do with it ----
+    Loader {
+        id: actions
+        active: card.chosen
+        y: card.line + 26
+        x: Math.min(0, card.rightEdge - width)
+        HoverHandler { id: actionsHover; blocking: true }
+        sourceComponent: FocusScope {
+            id: bar
+            readonly property bool focusInside: useButton.activeFocus || editButton.activeFocus || starButton.activeFocus || moreButton.activeFocus
+            readonly property bool menuOpen: menu.visible
+            function openMenu() { menu.popup(moreButton, 0, moreButton.height - 4); }
+            implicitWidth: buttons.implicitWidth
+            implicitHeight: buttons.implicitHeight
+            Row {
+                id: buttons
+                x: useButton.visible ? 0 : -14 // (its text lines up with the name)
+                ThemeButton {
+                    id: useButton
+                    visible: !card.active
+                    compact: true
+                    primary: true
+                    onLight: card.light
+                    text: qsTr("Use")
+                    onClicked: card.use()
+                }
+                ThemeButton {
+                    id: editButton
+                    compact: true
+                    quiet: true
+                    onLight: card.light
+                    text: card.builtin ? qsTr("Customize") : qsTr("Edit")
+                    onClicked: card.edit()
+                }
+                // Starred players are the ones listed in the floating player's menu.
+                IconButton {
+                    id: starButton
+                    hitSize: 34
+                    onLight: card.light
+                    iconName: card.favorite ? "star" : "starOutline"
+                    tint: card.favorite ? card.accent : card.light ? Theme.deskDim : Theme.dim
+                    tip: card.favorite ? qsTr("Remove from favorites") : qsTr("Add to favorites (listed in the player's menu)")
+                    implicitHeight: Theme.hit
+                    onClicked: card.star()
+                }
+                IconButton {
+                    id: moreButton
+                    hitSize: 34
+                    onLight: card.light
+                    iconName: "more"
+                    tip: qsTr("More options")
+                    implicitHeight: Theme.hit
+                    onClicked: bar.openMenu()
+                }
+            }
             ThemeMenu {
                 id: menu
                 ThemeMenuItem { text: qsTr("Duplicate"); onTriggered: card.duplicate() }
                 ThemeMenuItem { text: qsTr("Export .neco…"); onTriggered: card.exportSkin() }
                 ThemeMenuSeparator { visible: !card.builtin }
                 ThemeMenuItem { text: qsTr("Move to trash"); danger: true; visible: !card.builtin; onTriggered: card.remove() }
+            }
+            // What it is, for whoever stays a moment (and the whole name, if it was cut).
+            ToolTip {
+                id: about
+                readonly property string what: [title.truncated ? card.name : "", card.description || (card.author ? qsTr("by %1").arg(card.author) : "")].filter(Boolean).join("\n")
+                x: 0
+                y: bar.height + 2
+                visible: what !== "" && (placeHover.hovered || card.activeFocus && card.byKeyboard) && !menu.visible
+                delay: 700
+                contentItem: Text {
+                    width: Math.min(implicitWidth, 320)
+                    text: about.what
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    color: Theme.text
+                    font.family: Theme.font
+                    font.pixelSize: Theme.body
+                }
             }
         }
     }

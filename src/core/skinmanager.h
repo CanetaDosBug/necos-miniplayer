@@ -5,6 +5,7 @@
 #include <QHash>
 #include <QJsonObject>
 #include <QObject>
+#include <QSizeF>
 #include <QTimer>
 #include <QUrl>
 
@@ -81,6 +82,13 @@ public:
     Q_INVOKABLE QUrl assetUrl(const QString &dataUri);              // data: → cached file
     Q_INVOKABLE void openSkinsFolder() const;
 
+    // The gallery shows a still picture of every player: taken once, then read from the cache
+    // folder. {url, left, right, foot}: the file, and how much of the picture is empty (or faint
+    // shadow) at its edges, so that players line up by what one sees of them. {} = not taken yet.
+    // `look` is whatever else changes it (the language, the renderer).
+    Q_INVOKABLE QVariantMap still(const QString &id, const QString &look, const QSizeF &size, qreal ratio) const;
+    Q_INVOKABLE QVariantMap keepStill(const QString &id, const QString &look, const QSizeF &size, qreal ratio, QObject *grab);
+
     // Sanitizes a player that came from outside. "" = ok, else an error message.
     static QString validate(QJsonObject &skin);
     // The same for a player's raw file contents (e.g. a file given on the command line): the
@@ -104,6 +112,7 @@ private:
     void notifyChanged();
     void normalizeFolder();
     void cleanAssetCache() const;
+    QString stillPath(const QString &id, const QString &look, const QSizeF &size, qreal ratio) const;
     QVariantMap importPack(QFile &file);
     QString writeSkin(QJsonObject skin, bool *isNew);
     void forget(const QString &id); // a deleted player: not active, not a favorite

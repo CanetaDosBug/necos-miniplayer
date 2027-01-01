@@ -9,7 +9,8 @@ AbstractButton {
     id: btn
     property string iconName: "plus"
     property string tip: ""
-    property color tint: Theme.dim
+    property bool onLight: false // it stands on the light surface (Theme.desk)
+    property color tint: onLight ? Theme.deskDim : Theme.dim
     property int size: 32
     property int hitSize: Theme.hit
     implicitWidth: Math.max(size, hitSize)
@@ -35,7 +36,8 @@ AbstractButton {
             width: btn.size
             height: btn.size
             radius: Theme.radius
-            color: btn.checked ? Theme.accentSoft : btn.pressed ? Theme.press : btn.hovered ? Theme.hover : "transparent"
+            color: btn.checked ? Theme.accentSoft : btn.pressed ? (btn.onLight ? Theme.deskPress : Theme.press)
+                 : btn.hovered ? (btn.onLight ? Theme.deskHover : Theme.hover) : "transparent"
             Behavior on color { EaseColor {} }
         }
         Rectangle {
@@ -45,7 +47,7 @@ AbstractButton {
             radius: Theme.radius + 2
             color: "transparent"
             border.width: 2
-            border.color: Theme.accent
+            border.color: btn.onLight ? Theme.deskAccent : Theme.accent
         }
     }
     contentItem: Item {
@@ -54,7 +56,7 @@ AbstractButton {
             width: Math.round(btn.size * 0.56)
             height: width
             name: btn.iconName
-            color: !btn.enabled ? Theme.disabled : btn.checked ? Theme.accent : btn.hovered ? Theme.text : btn.tint
+            color: !btn.enabled ? Theme.disabled : btn.checked ? Theme.accent : btn.hovered ? (btn.onLight ? Theme.deskText : Theme.text) : btn.tint
         }
     }
 }

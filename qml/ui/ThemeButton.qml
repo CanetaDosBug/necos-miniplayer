@@ -11,6 +11,7 @@ AbstractButton {
     property bool danger: false
     property bool quiet: false
     property bool compact: false
+    property bool onLight: false // it stands on the light surface (Theme.desk)
     property string iconName: ""
     readonly property int visualHeight: compact ? 32 : 36
     implicitHeight: Theme.hit
@@ -27,6 +28,7 @@ AbstractButton {
     readonly property color ink: !enabled ? Theme.disabled
                                  : primary ? Theme.accentInk
                                  : danger ? Theme.danger
+                                 : onLight ? (checked ? Theme.deskAccent : Theme.deskText)
                                  : checked ? Theme.accent : Theme.text
 
     scale: pressed ? Theme.pressScale : 1
@@ -39,12 +41,14 @@ AbstractButton {
             width: parent.width
             height: btn.visualHeight
             radius: Theme.radius
-            color: !btn.enabled ? (btn.quiet ? "transparent" : Theme.hover)
+            readonly property color hover: btn.onLight ? Theme.deskHover : Theme.hover
+            readonly property color press: btn.onLight ? Theme.deskPress : Theme.press
+            color: !btn.enabled ? (btn.quiet ? "transparent" : hover)
                  : btn.primary ? (btn.hovered ? Theme.accentHover : Theme.accent)
-                 : btn.danger ? (btn.hovered ? Theme.hover : Theme.dangerSoft)
+                 : btn.danger ? (btn.hovered ? hover : Theme.dangerSoft)
                  : btn.checked ? Theme.accentSoft
-                 : btn.quiet ? (btn.hovered ? Theme.hover : "transparent")
-                 : (btn.hovered ? Theme.press : Theme.hover)
+                 : btn.quiet ? (btn.hovered ? hover : "transparent")
+                 : (btn.hovered ? press : hover)
             Behavior on color { EaseColor {} }
         }
         Rectangle { // keyboard focus: a 2 px ring just outside
@@ -54,7 +58,7 @@ AbstractButton {
             radius: Theme.radius + 3
             color: "transparent"
             border.width: 2
-            border.color: Theme.accent
+            border.color: btn.onLight ? Theme.deskAccent : Theme.accent
         }
     }
     contentItem: Item {
