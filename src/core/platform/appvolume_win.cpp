@@ -8,16 +8,17 @@
 
 #include <QFileInfo>
 #include <functional>
+#include <vector>
 
 namespace {
 QString processName(DWORD pid)
 {
     QString out;
     if (HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid)) {
-        wchar_t path[MAX_PATH];
-        DWORD size = MAX_PATH;
-        if (QueryFullProcessImageNameW(h, 0, path, &size))
-            out = QFileInfo(QString::fromWCharArray(path, int(size))).completeBaseName().toLower();
+        std::vector<wchar_t> path(32768); // (the longest a path can be)
+        DWORD size = DWORD(path.size());
+        if (QueryFullProcessImageNameW(h, 0, path.data(), &size))
+            out = QFileInfo(QString::fromWCharArray(path.data(), int(size))).completeBaseName().toLower();
         CloseHandle(h);
     }
     return out;

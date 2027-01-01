@@ -193,7 +193,7 @@ double VuScale::place(double loudness) const
 }
 
 // ---------------------------------------------------------------------------------------------
-// Captura
+// Capture
 
 namespace {
 // FPS-independent smoothing: "how far per frame" at 60 fps converted to the current fps.

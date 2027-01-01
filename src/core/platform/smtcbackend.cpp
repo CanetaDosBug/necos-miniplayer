@@ -18,8 +18,10 @@
 #include <QHash>
 #include <QSet>
 #include <QStandardPaths>
+#include <QTimer>
 #include <QUrl>
 
+#include <algorithm>
 #include <chrono>
 #include <memory>
 #include <utility>
@@ -60,19 +62,9 @@ public:
     {
         m_artDir = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/necos-miniplayer/art");
         QDir().mkpath(m_artDir);
-        const auto gui = m_gui;
-        try {
-            wmc::GlobalSystemMediaTransportControlsSessionManager::RequestAsync().Completed(
-                [gui](wf::IAsyncOperation<wmc::GlobalSystemMediaTransportControlsSessionManager> const &op, wf::AsyncStatus status) {
-                    if (status != wf::AsyncStatus::Completed)
-                        return;
-                    auto manager = op.GetResults();
-                    if (manager)
-                        gui.post([manager](SmtcBackend *self) { self->setManager(manager); });
-                });
-        } catch (const winrt::hresult_error &) {
-            // SMTC unavailable (very old Windows 10): the app still works, just without media info.
-        }
+        m_again.setSingleShot(true);
+        connect(&m_again, &QTimer::timeout, this, &SmtcBackend::askForManager);
+        askForManager();
     }
 
     ~SmtcBackend() override
@@ -87,8 +79,11 @@ public:
     void previous(const QString &id) override { withSession(id, [](auto &s) { s.TrySkipPreviousAsync(); }); }
     void seek(const QString &id, qint64 ms, qint64, const QString &) override
     {
-        // Ticks of 100 ns.
-        withSession(id, [ms](auto &s) { s.TryChangePlaybackPositionAsync(ms * 10000); });
+        // In ticks of 100 ns, from where the song starts (see readTimeline).
+        withSession(id, [ms](auto &s) {
+            const auto t = s.GetTimelineProperties();
+            s.TryChangePlaybackPositionAsync((t ? t.StartTime().count() : 0) + ms * 10000);
+        });
     }
     void setShuffle(const QString &id, bool on) override { withSession(id, [on](auto &s) { s.TryChangeShuffleActiveAsync(on); }); }
     void setLoop(const QString &id, const QString &mode) override
@@ -130,8 +125,43 @@ private:
         }
     }
 
+    void askForManager()
+    {
+        using Manager = wmc::GlobalSystemMediaTransportControlsSessionManager;
+        const auto gui = m_gui;
+        try {
+            Manager::RequestAsync().Completed([gui](wf::IAsyncOperation<Manager> const &op, wf::AsyncStatus status) {
+                Manager manager{nullptr};
+                try {
+                    if (status == wf::AsyncStatus::Completed)
+                        manager = op.GetResults();
+                } catch (const winrt::hresult_error &) {
+                }
+                gui.post([manager](SmtcBackend *self) { self->setManager(manager); });
+            });
+        } catch (const winrt::hresult_class_not_registered &) {
+            // Windows without its media features (the N editions): the app still works, just without media info.
+        } catch (const winrt::hresult_error &) {
+            askAgainSoon();
+        }
+    }
+
+    // The service that knows what plays may not be up yet when the app starts with Windows, and
+    // may restart under it: what was known stays, and it is asked again, less and less often.
+    void askAgainSoon()
+    {
+        if (m_again.isActive())
+            return;
+        m_again.start(m_wait);
+        m_wait = std::min(m_wait * 2, 60'000);
+    }
+
     void setManager(wmc::GlobalSystemMediaTransportControlsSessionManager manager)
     {
+        if (!manager) {
+            askAgainSoon();
+            return;
+        }
         m_manager = manager;
         const auto gui = m_gui;
         try {
@@ -157,6 +187,7 @@ private:
                     alive.insert_or_assign(id, session);
             }
         } catch (const winrt::hresult_error &) {
+            askAgainSoon();
             return;
         }
         for (const auto &[id, session] : alive) {
@@ -261,7 +292,9 @@ private:
                 emit lengthChanged(id, length);
             }
             emit positionReported(id, pos, age); // the controller knows the playback speed
+            m_wait = kFirstWait;
         } catch (const winrt::hresult_error &) {
+            askAgainSoon(); // (asked every second while it plays: the first to notice that the service is gone)
         }
     }
 
@@ -337,7 +370,10 @@ private:
         }
     }
 
+    static constexpr int kFirstWait = 2000;
     Smtc::Gui<SmtcBackend> m_gui{this};
+    QTimer m_again;
+    int m_wait = kFirstWait;
     wmc::GlobalSystemMediaTransportControlsSessionManager m_manager{nullptr};
     wmc::GlobalSystemMediaTransportControlsSessionManager::SessionsChanged_revoker m_sessionsToken;
     QHash<QString, std::shared_ptr<Entry>> m_sessions;
