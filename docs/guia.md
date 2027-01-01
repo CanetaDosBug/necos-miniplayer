@@ -223,7 +223,8 @@ tamanho original. Dê dois cliques ali pra voltar.
 
 **Texto** aceita `{title}` `{artist}` `{album}` `{position}` `{duration}` `{remaining}` `{player}`
 `{status}` `{volume}` (do sistema) e `{sleep}` (minutos que faltam, vazio com o timer desligado).
-Pro relógio, use `{time}` `{date}` `{hour}` `{minute}` `{weekday}` e `{ampm}` (vazio no formato de 24 horas).
+Pro relógio, use `{time}` `{date}` `{hour}` `{minute}` `{weekday}` `{day}` (o dia da semana, curto) e
+`{ampm}` (vazio no formato de 24 horas).
 
 **Quebrar linhas e diminuir até caber** respeita o **Menor tamanho**. Se ainda terminar em “…”, passe
 o mouse sobre o player pra ler tudo rolando numa linha só. Quando você tira o mouse, o texto volta

@@ -79,7 +79,7 @@ Item {
                 Accessible.name: qsTr("Search liked songs")
                 text: page.search
                 onTextEdited: page.search = text
-                Keys.onEscapePressed: { text = ""; page.search = ""; focus = false; }
+                Keys.onEscapePressed: (e) => { e.accepted = text !== ""; text = ""; page.search = ""; }
                 Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; name: "search"; color: Theme.dim }
             }
             ThemeButton {

@@ -100,6 +100,8 @@ Item {
         // Whoever was at the top of the window stays there.
         const top = list.indexAt(1, list.contentY + 1), down = top < 0 ? 0 : list.contentY - list.itemAtIndex(top).y;
         const first = top >= 0 && rows[top] ? (rows[top].items || [rows[top]])[0] : null;
+        if (focused && focused.focusInside)
+            Qt.callLater(keepKeyboard);
         arranged = key;
         rows = next;
         const now = first ? next.findIndex(r => r.items ? r.items.some(it => it.id === first.id) : r.title === first.title) : -1;
@@ -149,6 +151,7 @@ Item {
     HoverHandler { onPointChanged: if (hovered) gallery.mouseIsAt(point.scenePosition) } // (a player keeps it to itself, and says it)
     property Item focused: null     // the last one that had the keyboard
     property string focusedId: ""   // (its row may be gone by now)
+    property bool byKeys: false     // it came to it by a key
     function cardAt(row, n) { const r = list.itemAtIndex(row); return r ? r.cardAt(n) : null; }
     function goTo(row, n) {
         mouseLies = true;
@@ -172,6 +175,26 @@ Item {
         const at = placeOf(id) || [rows.findIndex(r => !!r.items), 0];
         if (at[0] >= 0)
             goTo(at[0], at[1]);
+    }
+    // The player with the keyboard is gone: the shelf was built again (a wider window), or its row
+    // was scrolled away. It gets it back where it stands now; out of sight, the shelf waits for a
+    // key, so that nobody is pulled back to it.
+    function keepKeyboard() {
+        if (!Window.active || !visible)
+            return;
+        const has = Window.activeFocusItem;
+        let nobody = !has || has.parent === list.contentItem; // (a list hands it to a row of its own)
+        for (let i = list; i && !nobody; i = i.parent)
+            nobody = i === has;
+        if (!nobody)
+            return;
+        list.forceLayout();
+        const at = placeOf(focusedId), card = at ? cardAt(at[0], at[1]) : null;
+        mouseLies = byKeys;
+        if (card)
+            card.take(byKeys ? Qt.TabFocusReason : Qt.MouseFocusReason);
+        else
+            entry.wait();
     }
     function move(row, n, key) {
         const step = dir => { let r = row + dir; while (rows[r] && !rows[r].items) r += dir; return rows[r] ? r : -1; };
@@ -456,7 +479,7 @@ Item {
                 Accessible.name: qsTr("Search players")
                 text: gallery.search
                 onTextEdited: gallery.search = text
-                Keys.onEscapePressed: { gallery.clearSearch(); focus = false; }
+                Keys.onEscapePressed: if (text) gallery.clearSearch(); else gallery.goToId(gallery.focusedId || Skins.activeSkinId)
                 Keys.onDownPressed: gallery.goToId("")
                 Keys.onReturnPressed: gallery.goToId("")
                 Keys.onEnterPressed: gallery.goToId("")
@@ -502,7 +525,16 @@ Item {
             Item {
                 id: entry
                 activeFocusOnTab: !(gallery.focused && gallery.focused.focusInside) && gallery.found > 0
-                onActiveFocusChanged: if (activeFocus) gallery.goToId(gallery.focusedId || Skins.activeSkinId)
+                property bool waiting: false
+                function wait() { waiting = true; forceActiveFocus(); }
+                function go() { gallery.goToId(gallery.focusedId || Skins.activeSkinId); }
+                onActiveFocusChanged: if (!activeFocus) waiting = false; else if (!waiting) go()
+                Keys.onPressed: (e) => {
+                    if ([Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down, Qt.Key_Tab, Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].indexOf(e.key) < 0)
+                        return;
+                    go();
+                    e.accepted = true;
+                }
             }
             ListView {
                 id: list
@@ -592,15 +624,18 @@ Item {
                             onFocusInsideChanged: {
                                 if (!focusInside) {
                                     gallery.leave(card);
+                                    Qt.callLater(gallery.keepKeyboard);
                                     return;
                                 }
                                 gallery.focused = card;
                                 gallery.focusedId = skinId;
+                                gallery.byKeys = card.byKeyboard;
                                 gallery.choose(card);
                             }
                             onMenuOpenChanged: if (!menuOpen) gallery.leave(card)
                             onMove: (key) => gallery.move(row.index, index, key)
                             onMouseIsAt: (at) => gallery.mouseIsAt(at)
+                            onKeyed: { gallery.mouseLies = true; gallery.choose(card); }
                             onUse: gallery.useSkin(skinId, name)
                             onEdit: gallery.editRequested(skinId)
                             onStar: Skins.setFavorite(skinId, !favorite)

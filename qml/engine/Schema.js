@@ -19,7 +19,7 @@ var actions = [
     ["shuffle", QT_TR_NOOP("Shuffle")], ["repeat", QT_TR_NOOP("Repeat")],
     ["volup", QT_TR_NOOP("Volume up")], ["voldown", QT_TR_NOOP("Volume down")], ["mute", QT_TR_NOOP("Mute")],
     ["open", QT_TR_NOOP("Open the music app")], ["gallery", QT_TR_NOOP("Open My players")],
-    ["hide", QT_TR_NOOP("Hide the player")], ["collapse", QT_TR_NOOP("Shrink to bubble")],
+    ["hide", QT_TR_NOOP("Hide the player")], ["collapse", QT_TR_NOOP("Shrink to a bubble")],
     ["menu", QT_TR_NOOP("Open the player menu")], ["like", QT_TR_NOOP("Like (save to your liked songs)")],
     ["sleep", QT_TR_NOOP("Sleep timer (15, 30, 60, 90 min)")]
 ];
@@ -232,7 +232,7 @@ var types = {
         description: QT_TR_NOOP("Title, artist, time, clock… or any text of yours."),
         fields: [
             { k: "text", l: QT_TR_NOOP("Text"), g: "content", t: "text", d: "{title}",
-              hint: "{title} {artist} {album} {position} {duration} {remaining} {player} {status} {time} {hour} {ampm} {minute} {weekday} {date} {volume} {sleep}" },
+              hint: "{title} {artist} {album} {position} {duration} {remaining} {player} {status} {time} {hour} {ampm} {minute} {weekday} {day} {date} {volume} {sleep}" },
             { k: "font", l: QT_TR_NOOP("Font"), g: "typography", t: "font", d: "" },
             { k: "size", l: QT_TR_NOOP("Size"), g: "typography", t: "num", d: 16, min: 6, max: 160 },
             { k: "color", l: QT_TR_NOOP("Color"), g: "typography", t: "color", d: "#ffffffff" },
@@ -625,7 +625,7 @@ var clickOptions = [["none", QT_TR_NOOP("Nothing")]].concat(actions);
 // The time of day or the date, somewhere in the player.
 function usesClock(skin) {
     return !!skin && !!skin.elements && skin.elements.some(function (e) {
-        return e.visible !== false && e.type === "text" && /\{(time|hour|ampm|minute|weekday|date)\}/.test(String(e.props && e.props.text || ""));
+        return e.visible !== false && e.type === "text" && /\{(time|hour|ampm|minute|weekday|day|date)\}/.test(String(e.props && e.props.text || ""));
     });
 }
 function clockText(text) { return /\{(position|duration|remaining|time|hour|minute)\}/.test(String(text || "")); }

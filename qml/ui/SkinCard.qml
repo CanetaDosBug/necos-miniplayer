@@ -30,6 +30,7 @@ Item {
     property bool settled: true     // the shelf stands still
     property int tiresAfter: 20000  // ms with the mouse left on it
     signal mouseIsAt(point at) // in the window
+    signal keyed() // a key wants its buttons, while the mouse points at another one
     signal use()
     signal edit()
     signal duplicate()
@@ -57,7 +58,11 @@ Item {
         card.shot = shot;
         pictured(still);
     }
-    function openMenu() { if (actions.item) actions.item.openMenu(); }
+    function openMenu() {
+        if (!chosen)
+            keyed();
+        actions.item?.openMenu();
+    }
     onChosenChanged: if (!chosen) live.wanted = false
     onUse: if (focusInside) take(byKeyboard ? Qt.TabFocusReason : Qt.MouseFocusReason) // (the button that was pressed goes away)
 

@@ -54,6 +54,73 @@ TestCase {
         win.close();
     }
 
+    // A wider window builds the shelf again: the player with the keyboard keeps it.
+    function test_keyboardInAWiderWindow() {
+        const [win, gallery] = openGallery();
+        gallery.goToId("builtin:deck");
+        tryVerify(() => gallery.focusedId === "builtin:deck" && gallery.focused.activeFocus, 10000);
+        const before = gallery.focused, rows = gallery.rows;
+        win.width += 260;
+        tryVerify(() => gallery.rows !== rows, 10000);
+        tryVerify(() => gallery.focused && gallery.focused !== before && gallery.focused.activeFocus, 10000);
+        compare(gallery.focused.skinId, "builtin:deck");
+        verify(gallery.focused.byKeyboard);
+        tryCompare(gallery.focused, "chosen", true, 10000);
+        win.close();
+    }
+
+    // Scrolled away with the mouse, it stays away; the next key goes back to it.
+    function test_keyboardScrolledAway() {
+        const [win, gallery] = openGallery();
+        gallery.goToId(gallery.rows.find(r => !!r.items).items[0].id);
+        tryVerify(() => gallery.focused && gallery.focused.activeFocus, 10000);
+        const id = gallery.focusedId, list = all(win.contentItem, i => !!i.positionViewAtEnd)[0];
+        list.positionViewAtEnd();
+        tryVerify(() => !gallery.focused, 10000);
+        const far = list.contentY;
+        verify(far > 500);
+        wait(100);
+        compare(list.contentY, far);
+        keyClick(Qt.Key_Down);
+        tryVerify(() => gallery.focused && gallery.focused.activeFocus && gallery.focused.skinId === id, 10000);
+        verify(list.contentY < far);
+        win.close();
+    }
+
+    // The mouse points at one player, the keyboard stands on another: the menu key is for that one.
+    function test_menuKeyWithTheMouseElsewhere() {
+        const [win, gallery] = openGallery();
+        gallery.goToId("builtin:card");
+        tryVerify(() => gallery.focused && gallery.focused.chosen, 10000);
+        const card = gallery.focused, other = gallery.cardAt(card.shelfRow.index, 1);
+        const at = other.mapToItem(win.contentItem, other.place.w / 2, other.line - other.place.h / 2);
+        mouseMove(win.contentItem, at.x, at.y);
+        mouseMove(win.contentItem, at.x + 2, at.y);
+        tryCompare(gallery, "chosen", other, 10000);
+        keyClick(Qt.Key_F10, Qt.ShiftModifier);
+        tryVerify(() => card.menuOpen, 10000);
+        compare(gallery.chosen, card);
+        keyClick(Qt.Key_Escape);
+        tryVerify(() => !card.menuOpen, 10000);
+        win.close();
+    }
+
+    // Esc empties the search, and then goes on to the shelf: the keyboard is never nowhere.
+    function test_escInTheSearch() {
+        const [win, gallery] = openGallery();
+        const field = all(win.contentItem, i => i.placeholderText === "Search players…")[0];
+        field.forceActiveFocus();
+        keyClick(Qt.Key_V);
+        compare(gallery.search, "v");
+        keyClick(Qt.Key_Escape);
+        compare(gallery.search, "");
+        compare(field.text, "");
+        verify(field.activeFocus);
+        keyClick(Qt.Key_Escape);
+        tryVerify(() => gallery.focused && gallery.focused.activeFocus, 10000);
+        win.close();
+    }
+
     // What is found has no title above it: it stands clear of the toolbar, with its focus ring.
     function test_whatIsFoundHasAir() {
         const [win, gallery] = openGallery();

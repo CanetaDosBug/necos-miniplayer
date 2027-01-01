@@ -19,7 +19,7 @@ Item {
     property int rev: 0
     property int sel: -1
     property bool dirty: false
-    property string saved: "" // the player as its file has it ("" = it has none yet)
+    property string saved: "" // the player as its file has it, or as it was before you touched it
     // The stage shows a lyrics element right now (the song's real lyrics, while music plays).
     readonly property bool showsLyrics: { rev; return active && Schema.usesLyrics(skin); }
     // …and something that dances to the sound, or shows the volume.
@@ -339,8 +339,8 @@ Item {
         sel = -1;
         mouseOver = false;
         resetHistory();
-        saved = "";
-        dirty = true;
+        saved = snapshot(); // (as it is, nobody would miss it)
+        dirty = false;
         rev++;
         Qt.callLater(fitZoom);
     }

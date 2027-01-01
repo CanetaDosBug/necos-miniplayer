@@ -233,6 +233,7 @@ QtObject {
                     ? (now.clock.getHours() < 12 ? now.locale.amText : now.locale.pmText) : "";
             case "minute": return String(now.clock.getMinutes()).padStart(2, "0");
             case "weekday": return now.clock.toLocaleDateString(now.locale, "dddd");
+            case "day": return now.clock.toLocaleDateString(now.locale, "ddd"); // ("Fri")
             case "date": return now.clock.toLocaleDateString(now.locale, now.locale.name.startsWith("en") ? "MMM d" : "d MMM");
             case "volume": return Math.round(now.volume * 100) + "%";
             case "sleep": return now.sleepMinutes > 0 ? qsTr("%1 min").arg(now.sleepMinutes) : "";

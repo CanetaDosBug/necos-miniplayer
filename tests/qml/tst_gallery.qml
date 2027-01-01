@@ -267,7 +267,7 @@ TestCase {
             mouseClick(g, at.x, at.y);
             compare(Skins.activeSkinId, id);
             Skins.activeSkinId = before;
-            g.forceActiveFocus(); // (the click left the keyboard there)
+            findAll(g, i => i.placeholderText === "Search players…")[0].forceActiveFocus(); // (the click left the keyboard there)
             mouseMove(g, 1, 1);
             tryVerify(() => !card.liveSkin, 10000);
         }

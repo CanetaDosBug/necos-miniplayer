@@ -182,7 +182,8 @@ QString LikedSongs::exportCsv(const QUrl &file) const
             s.prepend(QLatin1Char('\''));
         return QLatin1Char('"') + s.replace(QLatin1Char('"'), QStringLiteral("\"\"")) + QLatin1Char('"');
     };
-    QByteArray out = "title,artist,album,app,date\n";
+    // Excel takes a file without this mark for an old one, and spoils every accent in it.
+    QByteArray out = "\xEF\xBB\xBF" "title,artist,album,app,date\n";
     for (const auto &v : m_items) {
         const QJsonObject o = v.toObject();
         out += (cell(o.value(QStringLiteral("title")).toString()) + QLatin1Char(',') + cell(o.value(QStringLiteral("artist")).toString())

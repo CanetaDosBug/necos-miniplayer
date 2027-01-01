@@ -999,7 +999,7 @@ void OverlayController::buildMenu()
     auto *toggle = m_menu->addAction(tr("Show player"));
     toggle->setCheckable(true);
     connect(toggle, &QAction::toggled, this, &OverlayController::setShown);
-    auto *bubble = m_menu->addAction(tr("Collapse to bubble"));
+    auto *bubble = m_menu->addAction(tr("Shrink to a bubble"));
     bubble->setCheckable(true);
     connect(bubble, &QAction::triggered, this, &OverlayController::collapseToggleRequested);
     auto *skinsMenu = m_menu->addMenu(tr("Switch player"));

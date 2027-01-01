@@ -2425,8 +2425,8 @@
         <translation>Mostrar o player</translation>
     </message>
     <message>
-        <source>Collapse to bubble</source>
-        <translation>Encolher em bolha</translation>
+        <source>Shrink to a bubble</source>
+        <translation>Encolher numa bolha</translation>
     </message>
     <message>
         <source>Switch player</source>
@@ -2616,10 +2616,6 @@
     <message>
         <source>Hide the player</source>
         <translation>Esconder o player</translation>
-    </message>
-    <message>
-        <source>Shrink to bubble</source>
-        <translation>Encolher em bolha</translation>
     </message>
     <message>
         <source>Sleep timer (15, 30, 60, 90 min)</source>
@@ -3780,6 +3776,10 @@
     <message>
         <source>Only while music plays</source>
         <translation>Só quando a música toca</translation>
+    </message>
+    <message>
+        <source>Shrink to a bubble</source>
+        <translation>Encolher numa bolha</translation>
     </message>
     <message>
         <source>Printed as</source>

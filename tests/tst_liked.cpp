@@ -143,6 +143,7 @@ private slots:
         QTemporaryDir tmp;
         QCOMPARE(liked.exportCsv(QUrl::fromLocalFile(tmp.filePath("liked"))), QString());
         const QString csv = QString::fromUtf8(readFile(tmp.filePath("liked.csv")));
+        QVERIFY(readFile(tmp.filePath("liked.csv")).startsWith("\xEF\xBB\xBF" "title,")); // (for Excel's accents)
         QVERIFY2(csv.contains("\"'=HYPERLINK(\"\"http://x\"\",\"\"hi\"\")\",\"'+1 Band\""), qPrintable(csv));
         QVERIFY2(csv.contains("\"'@app\""), qPrintable(csv));
         QVERIFY2(csv.contains("\"'-minus\",\"Normal \"\"quoted\"\"\""), qPrintable(csv));

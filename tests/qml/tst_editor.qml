@@ -562,6 +562,8 @@ TestCase {
         const win = createTemporaryObject(windowComp, tc, { initialPage: "editor" });
         win.show();
         win.editor.startFrom("");
+        verify(!win.editor.dirty, "nobody touched it: nothing to save");
+        win.editor.addElement("text");
         win.allShortcuts.find(s => s.keys.includes("Ctrl+Q")).run();
         tryVerify(() => win.editor.confirm.opened, 10000);
         verify(win.editor.dirty);

@@ -80,7 +80,7 @@
     "transition": "none",
     "color": "#ffffffff",
     "align": "center",
-    "text": "{weekday} {date}"
+    "text": "{day} {date}"
    },
    "fx": {},
    "react": {},

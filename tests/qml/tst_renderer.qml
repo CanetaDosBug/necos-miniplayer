@@ -1162,13 +1162,14 @@ TestCase {
         n.clock = new Date(2026, 11, 31, 14, 5);
         Lang.language = "en";
         compare(n.format("{ampm}"), "PM");
-        compare(n.format("{hour}|{minute}|{weekday}"), "2|05|Thursday");
+        compare(n.format("{hour}|{minute}|{weekday}|{day}"), "2|05|Thursday|Thu");
         n.clock = new Date(2026, 11, 31, 0, 30);
         compare(n.format("{hour}:{minute} {ampm}"), "12:30 AM");
         Lang.language = "pt_BR";
         compare(n.format("{hour}:{minute}"), n.format("{time}"));
         compare(n.format("{ampm}"), "");
         compare(n.format("{weekday}"), "quinta-feira");
+        compare(n.format("{day}"), "qui.");
         Lang.language = before;
     }
 

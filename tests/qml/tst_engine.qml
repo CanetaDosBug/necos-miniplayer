@@ -254,7 +254,7 @@ TestCase {
     // The clock only ticks for a player that shows the time.
     function test_usesClock() {
         const withText = t => ({ elements: [{ type: "text", props: { text: t } }] });
-        for (const t of ["{time}", "{ampm}", "{hour}:{minute}", "It is {weekday}", "{date}"])
+        for (const t of ["{time}", "{ampm}", "{hour}:{minute}", "It is {weekday}", "{day}", "{date}"])
             verify(Schema.usesClock(withText(t)), t);
         for (const t of ["{title}", "{position} / {duration}", "time", ""])
             verify(!Schema.usesClock(withText(t)), t);
