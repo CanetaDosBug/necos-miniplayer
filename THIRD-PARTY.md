@@ -36,7 +36,6 @@ CC0 or in the public domain; they were cropped, recoloured or taken apart for th
 | [Mountain at dusk](https://opengameart.org/content/mountain-at-dusk-background) | Luis Zuno (ansimuz), 2015 | CC0-1.0 | Dusk |
 | [Warped ocean view](https://opengameart.org/content/warped-ocean-view) | Luis Zuno (ansimuz), 2021 | CC0-1.0 | Ocean |
 | [Scolopendrium Vulgare (cyanotype)](https://clevelandart.org/art/1995.26) | Anna Atkins, 1852-54 | CC0 1.0 | cover of the sample song The Blue Danube |
-| [Courier Prime](https://github.com/quoteunquoteapps/CourierPrime) | The Courier Prime Project Authors, 2015 | OFL 1.1 | Lyric sheet |
 | [Palais de Glace](https://www.artic.edu/artworks/218856) | Jules Chéret, 1891 | CC0 1.0 | cover of the sample song The Entertainer |
 | [A&M Records 12" LP (Side 1)](https://commons.wikimedia.org/wiki/File:A%26M_Records_12%22_LP_(Side_1).jpg) | DiscoA340, 2023 | CC0 1.0 | Turntable; Record sleeve |
 | [walnut_veneer](https://polyhaven.com/a/walnut_veneer) | Jenelle van Heerden / Poly Haven, 2026 | CC0 1.0 | Record sleeve |

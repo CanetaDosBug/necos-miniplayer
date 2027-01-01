@@ -205,6 +205,9 @@ private:
     void follow(const QString &id, const wmc::GlobalSystemMediaTransportControlsSession &session)
     {
         auto entry = std::make_shared<Entry>();
+        // The same app again: what was known stays until the new session answers, so the cover doesn't blink.
+        if (const auto before = m_sessions.value(id))
+            entry->song.track = before->song.track;
         m_sessions.insert(id, entry);
         Entry &e = *entry;
         e.session = session;

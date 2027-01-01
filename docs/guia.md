@@ -19,7 +19,7 @@ YouTube) e um **timer pra dormir** que pausa a música em 15, 30, 60 ou 90 minut
 ter um botão de lua pra isso também).
 
 Os botões da janela também podem aparecer com o mouse em cima, nunca, ou ficar a critério de cada
-player (alguns têm os próprios, como o [_] [≡] [x] do Terminal): Configurações → Player
+player (alguns têm os próprios, como o [_] [x] da Janela): Configurações → Player
 flutuante.
 
 **Pra trazer de volta** depois de esconder: clique no ícone da bandeja, aperte **Ctrl+Alt+M**
@@ -146,8 +146,8 @@ o OBS nunca lê meio título.
 ## Trocar de player sozinho
 
 Configurações → Player flutuante → **Trocar de player sozinho**: escolha um player pra cada app
-de música ("quando a música vem do Spotify → HUD Neon") e, se quiser, um pra noite (das 22:00 às
-07:00 → Prédio à Noite). As regras agem quando outro app começa a tocar ou quando a noite começa ou
+de música ("quando a música vem do Spotify → Disco na capa") e, se quiser, um pra noite (das 22:00 às
+07:00 → Anoitecer). As regras agem quando outro app começa a tocar ou quando a noite começa ou
 acaba; um player que você escolhe na mão fica até lá, e quando nenhuma regra vale mais, a sua
 escolha volta.
 
