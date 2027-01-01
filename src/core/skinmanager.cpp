@@ -13,11 +13,13 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QMimeDatabase>
+#include <QQuickItemGrabResult>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QSet>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QThreadPool>
 #include <QXmlStreamReader>
 #include <algorithm>
 #include <cmath>
@@ -757,6 +759,7 @@ QVariantList SkinManager::listSkins() const
             {QStringLiteral("builtin"), builtin},
             {QStringLiteral("favorite"), m_favorites.contains(id)},
             {QStringLiteral("active"), id == m_active},
+            {QStringLiteral("stamp"), builtin ? 0 : cached.modified.toMSecsSinceEpoch()}, // another one = it was changed
         };
     };
     for (const auto &fi : QDir(QStringLiteral(":/skins")).entryInfoList({QStringLiteral("*.neco")}, QDir::Files))
@@ -1437,6 +1440,73 @@ QUrl SkinManager::assetUrl(const QString &dataUri)
     const QUrl url = QUrl::fromLocalFile(path);
     m_assetCache.insert(key, url);
     return url;
+}
+
+// ---- still pictures for the gallery ----
+
+QString SkinManager::stillPath(const QString &id, const QString &look, const QSizeF &size, qreal ratio) const
+{
+    // A new version of the app may draw the same player another way.
+    static const QString app = [] {
+        const QFileInfo fi(QCoreApplication::applicationFilePath());
+        return QStringLiteral("%1/%2/%3").arg(QCoreApplication::applicationVersion()).arg(fi.size()).arg(fi.lastModified().toMSecsSinceEpoch());
+    }();
+    const QFileInfo fi(pathFor(id));
+    const QString what = QStringLiteral("%1|%2|%3|%4|%5|%6x%7@%8").arg(app, id, QString::number(fi.size()),
+        QString::number(isBuiltin(id) ? 0 : fi.lastModified().toMSecsSinceEpoch()), look).arg(size.width()).arg(size.height()).arg(ratio);
+    return m_cacheDir + QStringLiteral("/still-") + QString::fromLatin1(QCryptographicHash::hash(what.toUtf8(), QCryptographicHash::Sha1).toHex())
+        + QStringLiteral(".png");
+}
+
+QVariantMap SkinManager::still(const QString &id, const QString &look, const QSizeF &size, qreal ratio) const
+{
+    const QString path = stillPath(id, look, size, ratio);
+    QImageReader reader(path);
+    const QStringList edges = reader.text(QStringLiteral("edges")).split(QLatin1Char(' '));
+    if (edges.size() != 3)
+        return {};
+    // Still in use: the cache cleanup (a month without use) leaves it alone.
+    if (QFile f(path); QFileInfo(path).lastModified() < QDateTime::currentDateTime().addDays(-7) && f.open(QIODevice::Append))
+        f.setFileTime(QDateTime::currentDateTime(), QFileDevice::FileModificationTime);
+    return {{QStringLiteral("url"), QUrl::fromLocalFile(path)}, {QStringLiteral("left"), edges[0].toDouble()},
+            {QStringLiteral("right"), edges[1].toDouble()}, {QStringLiteral("foot"), edges[2].toDouble()}};
+}
+
+QVariantMap SkinManager::keepStill(const QString &id, const QString &look, const QSizeF &size, qreal ratio, QObject *grab)
+{
+    const auto *shot = qobject_cast<QQuickItemGrabResult *>(grab);
+    QImage img = shot ? shot->image().convertToFormat(QImage::Format_ARGB32_Premultiplied) : QImage();
+    if (img.isNull() || ratio <= 0)
+        return {};
+    int left = img.width(), right = img.width(), foot = img.height();
+    for (int y = 0; y < img.height(); ++y) {
+        const auto *line = reinterpret_cast<const QRgb *>(img.constScanLine(y));
+        int a = 0, b = img.width() - 1;
+        while (a <= b && qAlpha(line[a]) < 100) // (less than that is a shadow, or nothing)
+            ++a;
+        if (a > b)
+            continue;
+        while (qAlpha(line[b]) < 100)
+            --b;
+        left = std::min(left, a);
+        right = std::min(right, img.width() - 1 - b);
+        foot = img.height() - 1 - y;
+    }
+    // More than a shadow's width is part of the design (a line of text in the middle of nothing).
+    auto edge = [ratio](int px) { return std::min(20.0, std::round(px / ratio)); };
+    const QVariantMap found{{QStringLiteral("url"), shot->url()}, {QStringLiteral("left"), edge(left)}, {QStringLiteral("right"), edge(right)},
+                            {QStringLiteral("foot"), edge(foot)}};
+    img.setText(QStringLiteral("edges"), QStringLiteral("%1 %2 %3").arg(edge(left)).arg(edge(right)).arg(edge(foot)));
+    // Writing it can wait: this time the picture is shown from memory.
+    QThreadPool::globalInstance()->start([img, path = stillPath(id, look, size, ratio)] {
+        QDir().mkpath(QFileInfo(path).path());
+        QByteArray png;
+        QBuffer buffer(&png);
+        buffer.open(QIODevice::WriteOnly);
+        if (img.save(&buffer, "PNG"))
+            writeAtomically(path, png);
+    });
+    return found;
 }
 
 void SkinManager::openSkinsFolder() const { QDesktopServices::openUrl(QUrl::fromLocalFile(m_dir)); }

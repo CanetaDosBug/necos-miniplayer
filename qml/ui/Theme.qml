@@ -31,6 +31,15 @@ QtObject {
     readonly property color ok: "#9ad6ad"
     readonly property color wait: accent
 
+    // The light surface a player can be looked at on (the gallery's shelf, the editor's desk), and
+    // the inks that read on it.
+    readonly property color desk: "#ecebe6"
+    readonly property color deskText: "#201f1e"
+    readonly property color deskDim: "#5d5e59"
+    readonly property color deskAccent: "#8f4714"
+    readonly property color deskHover: "#12000000"
+    readonly property color deskPress: "#20000000"
+
     readonly property int unit: 4
     readonly property int gap: 8
     readonly property int inset: 16

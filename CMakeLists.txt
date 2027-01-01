@@ -109,6 +109,8 @@ set(QML_SOURCES
     qml/ui/AppWindow.qml
     qml/ui/Gallery.qml
     qml/ui/SkinCard.qml
+    qml/ui/StillMaker.qml
+    qml/ui/Shelf.js
     qml/ui/EditorPage.qml
     qml/ui/LayerList.qml
     qml/ui/AddElementPopup.qml

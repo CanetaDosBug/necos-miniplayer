@@ -248,7 +248,7 @@ TestCase {
         win.show();
         win.requestActivate();
         tryVerify(() => win.active, 3000);
-        const ed = win.editorPage;
+        const ed = win.editor;
         tryVerify(() => !!ed.skin, 2000);
         ed.startFrom("");
         ed.addElement("button");
@@ -435,7 +435,7 @@ TestCase {
     function test_minimizedWindowRests() {
         const win = createTemporaryObject(windowComp, tc, { initialPage: "editor" });
         win.show();
-        const ed = win.editorPage;
+        const ed = win.editor;
         tryVerify(() => !!ed.skin && win.onScreen, 3000);
         ed.startFrom("");
         const simulated = Audio.simulate;
@@ -502,7 +502,7 @@ TestCase {
         win.show();
         win.requestActivate();
         tryVerify(() => win.active, 3000);
-        const ed = win.editorPage;
+        const ed = win.editor;
         ed.openSkin("builtin:cassette"); // (has a stored picture: the longest line)
         const panel = descendants(ed, i => i.hasOwnProperty("labelWidth") && i.hasOwnProperty("fieldGroups"), [])[0];
         verify(panel);
@@ -533,12 +533,12 @@ TestCase {
     function test_quitWithUnsavedWork() {
         const win = createTemporaryObject(windowComp, tc, { initialPage: "editor" });
         win.show();
-        win.editorPage.startFrom("");
+        win.editor.startFrom("");
         win.allShortcuts.find(s => s.keys.includes("Ctrl+Q")).run();
-        tryVerify(() => win.editorPage.confirm.opened, 10000);
-        verify(win.editorPage.dirty);
-        win.editorPage.confirm.close();
-        win.editorPage.dirty = false;
+        tryVerify(() => win.editor.confirm.opened, 10000);
+        verify(win.editor.dirty);
+        win.editor.confirm.close();
+        win.editor.dirty = false;
         win.close();
     }
 
@@ -548,7 +548,7 @@ TestCase {
         win.show();
         win.requestActivate();
         tryVerify(() => win.active, 3000);
-        const ed = win.editorPage;
+        const ed = win.editor;
         tryVerify(() => !!ed.skin, 2000);
         const n = ed.skin.elements.length;
 
