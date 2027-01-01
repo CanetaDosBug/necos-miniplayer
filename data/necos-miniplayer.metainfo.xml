@@ -81,8 +81,8 @@
           <li>Opened by hand, the app always shows its window; started with the computer, it waits in the tray</li>
           <li>Long titles shrink to fit, and can be read in full under the mouse</li>
           <li>Japanese, Korean and Chinese titles are made of dots on the pixel players, and lyrics in Arabic and Hebrew light up from the right</li>
-          <li>New in the editor: layers that move with the song, meters with needles, covers printed like a newspaper, and outlines for text</li>
-          <li>Many fixes: lyrics don't flash between songs, pasted pictures don't replace others, and on Windows the player follows a tab that was closed and opened again</li>
+          <li>New in the editor: layers that move with the song, meters with needles, covers printed like a newspaper, outlines for text, and colors picked beside the player, from anywhere on the screen</li>
+          <li>Many fixes: the player's menu opens every time, lyrics don't flash between songs, pasted pictures don't replace others, and on Windows the player follows a tab that was closed and opened again</li>
         </ul>
       </description>
     </release>

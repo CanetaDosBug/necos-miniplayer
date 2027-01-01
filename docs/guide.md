@@ -243,10 +243,12 @@ music plays stops where it is. A spin slows down and picks up speed like a recor
 blocks, newspaper dots, engraving lines, two inks or a 1-bit screen. The last four let you
 pick the ink and paper colors. Transparent paper shows what's behind the picture.
 
-Colors can follow the song: `auto:main`, `auto:second`, `auto:dark`, `auto:light` and
-`auto:text` are picked from the album art, with smooth transitions. Or keep your colors and turn
-on **Tint with album colors** (press Esc to deselect the layer, then open **On screen**).
-This shifts the hues of your chosen colors while keeping lightness and grays.
+Click a color's square to choose another one: the player shows it as you do, next to the
+colors it already has, and the eyedropper takes one from anywhere on the screen. Colors can
+also follow the song: `auto:main`, `auto:second`, `auto:dark`, `auto:light` and `auto:text`
+are picked from the album art, with smooth transitions. Or keep your colors and turn on
+**Tint with album colors** (press Esc to deselect the layer, then open **On screen**). This
+shifts the hues of your chosen colors while keeping lightness and grays.
 
 ### Sharing players
 

@@ -251,9 +251,11 @@ Uma animação que só se mexe com a música para onde está. Um giro perde e ga
 teletexto, pontinhos de jornal, traços de gravura, duas tintas ou tela de 1 bit. Nas quatro
 últimas opções, você escolhe as cores da tinta e do papel. Papel transparente mostra o que está atrás.
 
-As cores `auto:main`, `auto:second`, `auto:dark`, `auto:light` e `auto:text` vêm da capa e mudam
-aos poucos. Se preferir, mantenha as suas e ligue **Tingir com as cores do álbum** (aperte Esc pra
-tirar a seleção e abra **Na tela**). Os tons puxam pra cor da capa sem mudar a claridade nem os cinzas.
+Clique no quadradinho de uma cor pra escolher outra: o player vai mudando junto, as cores que ele
+já tem ficam à mão, e o conta-gotas pega uma de qualquer lugar da tela. As cores `auto:main`,
+`auto:second`, `auto:dark`, `auto:light` e `auto:text` vêm da capa e mudam aos poucos. Se
+preferir, mantenha as suas e ligue **Tingir com as cores do álbum** (aperte Esc pra tirar a
+seleção e abra **Na tela**). Os tons puxam pra cor da capa sem mudar a claridade nem os cinzas.
 
 ### Compartilhar players
 
