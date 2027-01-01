@@ -240,21 +240,16 @@ void OverlayController::attach(QWindow *window)
 #endif
 
     if (!m_layerShell) {
-        // Native windows can also be moved by the system (e.g. keyboard move): keep track.
-        auto onMove = [this] {
-            if (!m_window || !m_window->isVisible() || m_dragging)
-                return;
-            if (targetScreen() && m_window->position() == targetScreen()->geometry().topLeft() + m_pos)
-                return; // our own move, even if the player spans two monitors
-            QScreen *s = screenFor(m_window->geometry());
-            m_pos = m_window->position() - s->geometry().topLeft();
-            standOn(s);
-            m_saveTimer.start();
-        };
-        connect(window, &QWindow::xChanged, this, onMove);
-        connect(window, &QWindow::yChanged, this, onMove);
+        connect(window, &QWindow::xChanged, this, &OverlayController::followWindow);
+        connect(window, &QWindow::yChanged, this, &OverlayController::followWindow);
     }
-    connect(window, &QWindow::screenChanged, this, &OverlayController::clampToScreen, Qt::QueuedConnection);
+    connect(window, &QWindow::screenChanged, this, [this] {
+        // Qt 6.8 may name the new monitor before the new place: clamped to the old one, the player
+        // would be sent back. (One whose monitor is gone keeps its place, on the one that is left.)
+        if (targetScreen() && targetScreen()->name() == m_screenName)
+            followWindow();
+        clampToScreen();
+    }, Qt::QueuedConnection);
     connect(window, &QWindow::widthChanged, this, &OverlayController::clampToScreen);
     connect(window, &QWindow::heightChanged, this, &OverlayController::clampToScreen);
     connect(window, &QWindow::visibleChanged, this, [this](bool v) {
@@ -268,6 +263,19 @@ void OverlayController::attach(QWindow *window)
     else
         clampToScreen();
     emit attachedChanged();
+}
+
+// Native windows can also be moved by the system (e.g. keyboard move): keep track.
+void OverlayController::followWindow()
+{
+    if (m_layerShell || !m_window || !m_window->isVisible() || m_dragging || !targetScreen())
+        return;
+    if (m_window->position() == targetScreen()->geometry().topLeft() + m_pos)
+        return; // our own move, even if the player spans two monitors
+    QScreen *s = screenFor(m_window->geometry());
+    m_pos = m_window->position() - s->geometry().topLeft();
+    standOn(s);
+    m_saveTimer.start();
 }
 
 void OverlayController::applyLayer()

@@ -179,6 +179,7 @@ private:
     void applyScreen();
     void applyPosition();
     void applyLayer();
+    void followWindow();
     void clampToScreen();
     void applyBlur();
     void finishDrag();
