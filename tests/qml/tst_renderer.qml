@@ -28,13 +28,7 @@ TestCase {
         verify(r, "renderer created");
         compare(r.width, skin.canvas.width);
         compare(r.height, skin.canvas.height);
-        wait(250);
-        const img = grabImage(r);
-        let opaque = 0;
-        for (let y = 2; y < img.height; y += 7)
-            for (let x = 2; x < img.width; x += 7)
-                if (img.pixel(x, y).a > 0.05) opaque++;
-        verify(opaque > 10, data.id + " drew pixels (" + opaque + ")");
+        tryVerify(() => colorsIn(r) > 3, 10000, data.id + " drew something");
     }
 
     function test_editModeAndRev() {
@@ -46,6 +40,24 @@ TestCase {
         wait(50);
         verify(r.now.title.length > 0);
         compare(r.now.format("{title} · {position}/{duration}").indexOf("{"), -1);
+    }
+
+    // An image element without an image says where it is in the editor, and nothing on the player.
+    function test_imageWithoutAnImage() {
+        const skin = { canvas: { width: 80, height: 80 }, assets: {}, elements: [Object.assign(Schema.create("sticker", { width: 80, height: 80 }), { x: 0, y: 0, w: 80, h: 80 })] };
+        const inEditor = createTemporaryObject(rendererComp, tc, { skin: skin, editMode: true });
+        const onPlayer = createTemporaryObject(rendererComp, tc, { skin: skin, x: 100 });
+        waitForRendering(onPlayer);
+        verify(colorsIn(inEditor) > 1);
+        compare(colorsIn(onPlayer), 1); // the window behind it
+    }
+    // How many colors a picture of it has, looking at every 7th pixel (pictures have the window behind them: no alpha).
+    function colorsIn(item) {
+        const img = grabImage(item), colors = new Set();
+        for (let y = 2; y < img.height; y += 7)
+            for (let x = 2; x < img.width; x += 7)
+                colors.add(String(img.pixel(x, y)));
+        return colors.size;
     }
 
     // The Lyrics Card shows sample lines with the sample songs, and they follow the position.

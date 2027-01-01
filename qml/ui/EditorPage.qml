@@ -470,6 +470,9 @@ Item {
         });
     }
 
+    // An "Image or GIF" that has none yet.
+    function withoutImage(i) { const e = i >= 0 ? skin.elements[i] : null; return !!e && e.type === "sticker" && e.props.src === ""; }
+
     property var pendingField: null // {key, group}: where the picked file goes
     function pickFile(field) {
         pendingField = field;
@@ -492,7 +495,11 @@ Item {
         }
         const a = addAsset(url);
         if (a)
-            mutate(e => e.props[f.k] = a.ref, "p." + f.k);
+            mutate(e => {
+                if (f.k === "src" && e.props.src === "") // (small GIFs are usually pixel art)
+                    e.props.pixelated = Math.max(a.info.width, a.info.height) <= 128;
+                e.props[f.k] = a.ref;
+            }, "p." + f.k);
     }
 
     FileDialog {
@@ -895,7 +902,7 @@ Item {
                     onWheel: (w) => { w.accepted = false; } // the navigation area below handles it
                 }
 
-                // Selection (paw pink) + handles on the four corners (10 px to see, 36 to grab)
+                // Selection + handles on the four corners (10 px to see, 36 to grab)
                 Rectangle {
                     id: selBox
                     objectName: "selBox"
@@ -991,6 +998,16 @@ Item {
                         }
                     }
                 }
+                ThemeButton {
+                    objectName: "chooseImage"
+                    visible: { page.rev; return selBox.visible && page.withoutImage(page.sel); }
+                    x: selBox.middle.x - width / 2
+                    y: selBox.middle.y + selBox.height / 2 + 32
+                    compact: true
+                    iconName: "image"
+                    text: qsTr("Choose an image…")
+                    onClicked: page.pickFile({ t: "image", k: "src" })
+                }
             }
 
             MouseArea { // Space held: drag to move the canvas
@@ -1040,7 +1057,14 @@ Item {
                             page.applyPicked(url);
                         } else {
                             const p = stage.mapFromItem(stageArea, drop.x, drop.y);
-                            page.addImageElement(url, p.x / page.zoom, p.y / page.zoom);
+                            const i = page.hitTest(p.x / page.zoom, p.y / page.zoom);
+                            if (page.withoutImage(i)) { // onto an element that waits for one
+                                page.sel = i;
+                                page.pendingField = { t: "image", k: "src" };
+                                page.applyPicked(url);
+                            } else {
+                                page.addImageElement(url, p.x / page.zoom, p.y / page.zoom);
+                            }
                         }
                     }
                     drop.accept();

@@ -368,6 +368,34 @@ TestCase {
         verify(ed.skin.assets["leftover.png"] !== undefined); // the editor keeps it (undo may need it)
     }
 
+    // A new "Image or GIF" waits for its image: one is chosen for it, or dropped onto it.
+    function test_newImageWaitsForItsPicture() {
+        const win = createTemporaryObject(windowComp, tc, { initialPage: "editor" });
+        win.show();
+        const ed = win.editor;
+        ed.startFrom("");
+        ed.addElement("sticker");
+        compare(ed.selEl.props.src, "");
+        const id = Skins.saveSkin(JSON.stringify(ed.skin)); // (it may wait for it until another day)
+        compare(JSON.parse(Skins.loadSkin(id)).elements[1].props.src, "");
+        compare(JSON.parse(Skins.loadSkin(id)).elements[1].fx.glowColor, ed.selEl.fx.glowColor);
+        Skins.deleteSkin(id);
+        const choose = findChild(ed, "chooseImage");
+        verify(choose.visible);
+        ed.sel = 0;
+        verify(!choose.visible); // (the background waits for nothing)
+        ed.sel = 1;
+        ed.pendingField = { t: "image", k: "src" };
+        ed.applyPicked(Qt.resolvedUrl("../data/pixel-heart.gif"));
+        compare(ed.skin.elements.length, 2);
+        compare(ed.selEl.props.src, "asset:pixel-heart.gif");
+        verify(ed.selEl.props.pixelated);
+        verify(!choose.visible && !ed.withoutImage(1));
+        ed.undo();
+        verify(ed.withoutImage(1));
+        ed.dirty = false;
+    }
+
     // Undo after saving brings back a deleted picture with its image: saving leaves unused assets
     // out of the file, never out of the editor.
     function test_undoAfterSaveKeepsAssets() {

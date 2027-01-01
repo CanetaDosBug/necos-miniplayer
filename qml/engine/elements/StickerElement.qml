@@ -158,4 +158,20 @@ ElementBase {
             }
         }
     }
+
+    // In the editor, an element without an image yet shows where it is (nothing on the real player).
+    Rectangle {
+        anchors.fill: parent
+        visible: root.editMode && root.src === ""
+        color: "#1f808080"
+        border.width: 1 / Math.max(0.25, root.pixelScale)
+        border.color: "#a0808080"
+        Icon {
+            anchors.centerIn: parent
+            width: Math.min(28, parent.width / 2, parent.height / 2)
+            height: width
+            name: "image"
+            color: "#c0909090"
+        }
+    }
 }

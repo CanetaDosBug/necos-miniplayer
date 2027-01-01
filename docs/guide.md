@@ -186,7 +186,7 @@ player is made of layers, and there are 13 kinds of element:
 | **Volume control** | A button that grows into a slider, a button with a pop-up slider card, a slider that is always there, a **rotary knob** (drawn, or a picture of one that turns) or a row of **rising bars**; controls only the music app (or the whole system) |
 | **Sound visualizer** | Bars, mirrored, wave, rays, pulsing ring, LEDs, oscilloscope, rainbow |
 | **Bass orb** | The ball that pulses with the bass and **sends out a wave on every beat** |
-| **Image or GIF** | PNG, **animated GIF**, WebP, SVG; crisp pixel art; 9-slice frames; tiles, which can **slide along** like clouds or a road; **remove a background color**; hue shifts on the beat; GIFs that only move while music plays or **speed up with the sound**; built-in stickers like the **kitty that wags its tail** |
+| **Image or GIF** | PNG, **animated GIF**, WebP, SVG; crisp pixel art; 9-slice frames; tiles, which can **slide along** like clouds or a road; **remove a background color**; hue shifts on the beat; GIFs that only move while music plays or **speed up with the sound**; or a simple shape, like a heart or a star |
 | **Particles** | Sparkles, snow, bubbles, hearts, notes, stars, paws or **your own image**, bursting on the beats |
 | **Lava** | Soft blobs that drift, swell with the music and melt into each other, like a lava lamp |
 | **HTML and CSS** | **Paste HTML + CSS from sites like uiverse.io**: conic gradients, keyframes, filters, pseudo-elements… |

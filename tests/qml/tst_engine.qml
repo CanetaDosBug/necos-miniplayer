@@ -8,6 +8,7 @@ import "qrc:/qt/qml/Necos/Layout.js" as Sizing
 import "qrc:/qt/qml/Necos/HtmlEscape.js" as Escape
 
 TestCase {
+    id: tc
     name: "Engine"
 
     function test_everyShapeMakesAPath() {
@@ -152,6 +153,57 @@ TestCase {
         }
         compare(Schema.def("frame", "shape"), "rect"); // one rectangle with a corner radius (format 2)
         compare(Schema.def("does-not-exist", "x"), undefined);
+    }
+
+    // What "Add element" puts in brings no colors of its own: the album's, or plain light and dark.
+    function test_newElementsTakeTheAlbumsColors() {
+        const colorful = c => { const q = Qt.color(c); return Math.max(q.r, q.g, q.b) - Math.min(q.r, q.g, q.b) > 0.15; };
+        for (const type of Schema.order) {
+            const el = Schema.create(type, { width: 380, height: 150 });
+            for (const f of Schema.types[type].fields) {
+                const c = String(el.props[f.k] || "");
+                if (f.t === "color" && c && !(f.when && !f.when(el.props)))
+                    verify(c.startsWith("auto:") || !colorful(c), type + "." + f.k + " starts " + c);
+                if (f.t === "code")
+                    for (const hex of c.match(/#[0-9a-fA-F]{6}/g) || [])
+                        verify(!colorful(hex), type + "." + f.k + " has " + hex);
+            }
+            verify(el.fx.glowColor.startsWith("auto:"), type);
+        }
+        // A player saved without one of these still looks as it did.
+        const before = { frame: { fillType: "linear", fill: "#ee1d1a2b", fill2: "#ee2b2140", stroke2: "#ffb07cff" }, cover: { placeholder: "#ff8b5cf6" },
+            lyrics: { color: "#ffffffff", otherColor: "#8cffffff", karaokeColor: "#ffff8fc7" }, progress: { color: "#ffff8fc7", color2: "#ffb07cff" },
+            button: { activeColor: "#ffff8fc7" }, volume: { fillColor: "#ffff8fc7" }, visualizer: { color: "#ffff8fc7", color2: "#ff7dd3fc" },
+            orb: { color: "#ffffb3d9", color2: "#ff8b5cf6" }, liquid: { color: "#ffff8fc7", color2: "#ff8b5cf6" },
+            sticker: { src: "builtin:cat", color: "#ffffd6a5", color2: "#ffff8fab" }, particles: { kind: "sparkle", direction: "up" } };
+        for (const type in before)
+            for (const k in before[type])
+                compare(Schema.def(type, k), before[type][k], type + "." + k);
+    }
+
+    // The shapes that aren't offered any more are still there for the players that have one.
+    Component {
+        id: imageRow
+        FieldRow { width: 300; field: Schema.types.sticker.fields[0] }
+    }
+    function test_retiredShapes() {
+        const offered = value => {
+            const row = createTemporaryObject(imageRow, tc, { value: value });
+            const list = (function find(i) { return i.valueRole === "value" ? i : Array.from(i.children).map(find).filter(Boolean)[0]; })(row);
+            compare(list.currentValue, value);
+            return list.model.map(o => o.value);
+        };
+        verify(offered("").indexOf("builtin:cat") < 0);
+        verify(offered("builtin:heart").indexOf("builtin:cat") < 0);
+        verify(offered("builtin:cat").indexOf("builtin:cat") > 0);
+        verify(offered("builtin:moon").indexOf("builtin:moon") > 0);
+        // The kitty, its options and its ears for the beat: as before for whoever has it, or never said.
+        for (const props of [{}, { src: "builtin:cat" }]) {
+            const p = Schema.withDefaults(Schema.types.sticker.fields, props);
+            compare(Schema.types.sticker.fields.filter(f => ["speed", "beatSync", "color2"].indexOf(f.k) >= 0 && f.when(p)).length, 3);
+            verify(Schema.usesAudio({ elements: [{ type: "sticker", props: props }] }));
+        }
+        verify(!Schema.usesAudio({ elements: [Schema.create("sticker", { width: 380, height: 150 })] }));
     }
 
     // Clocks get digits of the same width ("1:11" as wide as "0:58"), unless the player says
