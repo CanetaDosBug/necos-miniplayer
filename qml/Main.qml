@@ -100,6 +100,7 @@ QtObject {
         if (mainWindow) {
             mainWindow.destroy();
             mainWindow = null;
+            AppInfo.releaseMemory();
         }
     }
     function importFile(url) {

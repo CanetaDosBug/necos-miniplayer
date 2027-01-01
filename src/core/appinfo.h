@@ -64,6 +64,9 @@ public:
     Q_INVOKABLE QString thirdPartyText() const; // THIRD-PARTY.md
     Q_INVOKABLE void openSupport() const;
 
+    // The window closed, and everything in it is gone: what it took goes back to the system.
+    Q_INVOKABLE void releaseMemory();
+
 signals:
     void welcomeStripChanged();
     void supportNudgeChanged();

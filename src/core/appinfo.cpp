@@ -7,10 +7,14 @@
 #include <QJSEngine>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QTimer>
 #include <QUrl>
 
 #ifdef Q_OS_WIN
 #include <windows.h>
+#endif
+#ifdef __GLIBC__
+#include <malloc.h>
 #endif
 
 AppInfo *AppInfo::s_instance = nullptr;
@@ -95,6 +99,16 @@ void AppInfo::dismissWelcomeStrip()
     m_welcomeStrip = false;
     QSettings().setValue(QStringLiteral("app/welcomeStrip"), false);
     emit welcomeStripChanged();
+}
+
+void AppInfo::releaseMemory()
+{
+#ifdef __GLIBC__
+    // The C library keeps what was freed for the next time, which may be days away. Once more when
+    // Qt has dropped the pictures that nothing shows: it holds them for half a minute.
+    for (const int ms : {1000, 40000})
+        QTimer::singleShot(ms, this, [] { malloc_trim(0); });
+#endif
 }
 
 void AppInfo::notePlayerCreated()
