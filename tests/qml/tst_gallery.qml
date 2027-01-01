@@ -243,6 +243,52 @@ TestCase {
         g.choose(null);
         tryVerify(() => players(g) === 0, 10000);
     }
+    // Its buttons work on the floating player. Here the mouse is on the player, whatever part of it
+    // is there: it stays alive, a click uses it, and the wheel turns the page.
+    function test_mouseOnItsControls() {
+        const skin = JSON.parse(playerJson("Remote"));
+        skin.elements = [{ type: "frame", x: 0, y: 0, w: 200, h: 80, props: { color: "#336699" } },
+                         { type: "button", x: 0, y: 0, w: 200, h: 40, props: { action: "playpause" } },
+                         { type: "progress", x: 0, y: 40, w: 200, h: 40 }];
+        const id = Skins.saveSkin(JSON.stringify(skin)), before = Skins.activeSkinId;
+        const g = shelf(), card = cards(g).find(c => c.skinId === id), list = findAll(g, i => !!i.positionViewAtIndex)[0];
+        let comes = 0;
+        card.chosenChanged.connect(() => ++comes);
+        for (const y of [20, 60]) { // the button, the bar
+            const at = card.mapToItem(g, 100, card.line - 80 + y);
+            comes = 0;
+            mouseMove(g, at.x - 1, at.y);
+            mouseMove(g, at.x, at.y);
+            tryVerify(() => !!card.liveSkin, 10000);
+            wait(500);
+            verify(!!card.liveSkin);
+            compare(comes, 1);
+            compare(findAll(card, i => !!i.containsMouse).length, 0); // (nothing lights up that doesn't work)
+            mouseClick(g, at.x, at.y);
+            compare(Skins.activeSkinId, id);
+            Skins.activeSkinId = before;
+            g.forceActiveFocus(); // (the click left the keyboard there)
+            mouseMove(g, 1, 1);
+            tryVerify(() => !card.liveSkin, 10000);
+        }
+        const bar = card.mapToItem(g, 100, card.line - 20);
+        mouseMove(g, bar.x, bar.y);
+        tryVerify(() => !!card.liveSkin, 10000);
+        mouseWheel(g, bar.x, bar.y, 0, -120);
+        tryVerify(() => list.contentY > list.originY + 20, 10000);
+    }
+    // Left alone with the mouse on it, it stops after a while, and moving the mouse wakes it up.
+    function test_stopsUnderAStillMouse() {
+        const g = shelf(), card = cards(g)[0], at = card.mapToItem(g, 60, card.line - 20);
+        const awake = () => findAll(card, i => i.skin !== undefined && i.editMode !== undefined)[0].running;
+        card.tiresAfter = 1500;
+        mouseMove(g, at.x - 1, at.y);
+        mouseMove(g, at.x, at.y);
+        tryVerify(() => !!card.liveSkin && awake(), 10000);
+        tryVerify(() => !awake(), 10000);
+        mouseMove(g, at.x + 1, at.y);
+        verify(awake());
+    }
     // At 125 % some versions of Qt make a picture bigger than it was asked for: it is taken again.
     Component {
         id: paintedComp

@@ -28,6 +28,7 @@ Item {
     property bool light: false      // the surface is the light one
     property bool chosen: false     // the one pointed at, or with the keyboard (the gallery says so)
     property bool settled: true     // the shelf stands still
+    property int tiresAfter: 20000  // ms with the mouse left on it
     signal use()
     signal edit()
     signal duplicate()
@@ -83,30 +84,6 @@ Item {
 
     // ---- the player ----
     Item {
-        id: body // (what one sees of it: its canvas may be larger)
-        y: Math.round((card.line - height - scene.inY) * card.ratio) / card.ratio + scene.inY
-        width: card.place.w
-        height: card.place.h
-        HoverHandler {
-            id: bodyHover
-            cursorShape: card.active ? Qt.ArrowCursor : Qt.PointingHandCursor
-            onPointChanged: { // (moving the mouse wakes it up again)
-                live.awake = true;
-                if (live.active)
-                    tired.restart();
-            }
-        }
-        TapHandler {
-            onTapped: {
-                card.take(Qt.MouseFocusReason);
-                if (tapCount === 2)
-                    card.edit();
-                else if (!card.active)
-                    card.use();
-            }
-        }
-    }
-    Item {
         id: scene
         readonly property real inY: card.place.top
         x: -card.place.left
@@ -125,9 +102,10 @@ Item {
         // Passing over it on the way to another one doesn't count.
         Timer { id: rest; interval: 120; running: card.chosen && card.settled && !live.wanted; onTriggered: live.wanted = true }
         // Left alone with the mouse on it, it stops after a while.
-        Timer { id: tired; interval: 20000; running: live.active && live.awake; onTriggered: live.awake = false }
+        Timer { id: tired; interval: card.tiresAfter; running: live.active && live.awake; onTriggered: live.awake = false }
         Loader {
             id: live
+            enabled: false // to look at: a click or the wheel here is for the shelf, not for the song
             property bool wanted: false
             property bool awake: true
             property bool shown: false // its images are there: it takes the place of the picture
@@ -158,6 +136,32 @@ Item {
                 running: !!live.item && !live.shown
                 onRunningChanged: ready = 0
                 onTriggered: if (!Shelf.loading(live.item) && (ready += frameTime) > patience) live.shown = true
+            }
+        }
+    }
+    Item {
+        id: body // what one sees of it (its canvas may be larger), and where the mouse is on it
+        y: Math.round((card.line - height - scene.inY) * card.ratio) / card.ratio + scene.inY
+        width: card.place.w
+        height: card.place.h
+        HoverHandler {
+            id: bodyHover
+            blocking: true // (the player's own buttons don't light up: they do nothing here)
+            cursorShape: card.active ? Qt.ArrowCursor : Qt.PointingHandCursor
+            readonly property point at: point.position // ("point" changes with every picture drawn, too)
+            onAtChanged: { // (moving the mouse wakes it up again)
+                live.awake = true;
+                if (live.active)
+                    tired.restart();
+            }
+        }
+        TapHandler {
+            onTapped: {
+                card.take(Qt.MouseFocusReason);
+                if (tapCount === 2)
+                    card.edit();
+                else if (!card.active)
+                    card.use();
             }
         }
     }
