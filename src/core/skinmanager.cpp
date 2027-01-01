@@ -1461,16 +1461,24 @@ QUrl SkinManager::assetUrl(const QString &dataUri)
     if (auto it = m_assetCache.constFind(key); it != m_assetCache.constEnd() && QFile::exists(it->toLocalFile()))
         return it.value();
 
-    const QString path = m_cacheDir + QLatin1Char('/') + key + QLatin1Char('.') + extensionForMime(mime);
+    const QString name = key + QLatin1Char('.') + extensionForMime(mime);
+    QString path = m_cacheDir + QLatin1Char('/') + name;
     if (QFile f(path); f.exists()) {
         // Still in use: the cache cleanup (a month without use) leaves it alone.
         if (f.open(QIODevice::Append))
             f.setFileTime(QDateTime::currentDateTime(), QFileDevice::FileModificationTime);
     } else {
         QDir().mkpath(m_cacheDir);
+        const QByteArray data = QByteArray::fromBase64(dataUri.mid(comma + 1).toLatin1());
         // (a half-written image would stay in the cache, broken, under its final name)
-        if (!writeAtomically(path, QByteArray::fromBase64(dataUri.mid(comma + 1).toLatin1())))
-            return {};
+        if (!writeAtomically(path, data)) {
+            // A full disk, or a folder that isn't ours: until the app closes, the temporary one does.
+            if (!m_spareDir)
+                m_spareDir = std::make_unique<QTemporaryDir>();
+            path = m_spareDir->filePath(name);
+            if (!m_spareDir->isValid() || !writeAtomically(path, data))
+                return {};
+        }
     }
     const QUrl url = QUrl::fromLocalFile(path);
     m_assetCache.insert(key, url);

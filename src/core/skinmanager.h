@@ -7,13 +7,14 @@
 #include <QObject>
 #include <QRectF>
 #include <QSizeF>
+#include <QTemporaryDir>
 #include <QTimer>
 #include <QUrl>
-
-class QFile;
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
+#include <memory>
 
+class QFile;
 class QJSEngine;
 class QQmlEngine;
 
@@ -123,6 +124,7 @@ private:
 
     QString m_dir;
     QString m_cacheDir;
+    std::unique_ptr<QTemporaryDir> m_spareDir; // where pictures go when that one can't be written
     QString m_saveError;
     QString m_active;
     QStringList m_favorites;
