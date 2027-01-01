@@ -698,6 +698,24 @@ TestCase {
         verify(copy.contentWidth <= 160.5 && copy.contentHeight <= 56.5, "inside its box: " + copy.contentWidth + " x " + copy.contentHeight);
     }
 
+    // The editor changes the face of a title that is on screen: its size is worked out again, once.
+    function test_fittedTitleTakesAnotherFace() {
+        failOnWarning(/.*/);
+        const title = { type: "text", x: 10, y: 5, w: 180, h: 60, props: { text: "The quick brown fox jumps over it", overflow: "fit", size: 40, minSize: 8, font: "Libre Franklin", weight: 400 } };
+        const r = createTemporaryObject(rendererComp, tc, { skin: skinWith(title), editMode: true });
+        const sizes = [];
+        for (const change of [{}, { weight: 900 }, { font: "League Gothic" }, { italic: true }, { spacing: 6 }, { lineHeight: 1.6 }, { font: "Departure Mono", weight: 400, italic: false, spacing: 0, lineHeight: 1 }]) {
+            Object.assign(title.props, change);
+            r.skin.elements[0] = JSON.parse(JSON.stringify(title));
+            r.rev++;
+            waitForRendering(r);
+            const line = r.hostAt(0).content;
+            verify(line.fontSize <= 40 && line.fontSize >= 8);
+            sizes.push(Math.round(line.fontSize * 10) / 10);
+        }
+        verify(new Set(sizes).size > 4, "each face has a size of its own: " + sizes);
+    }
+
     function test_fitRevealsOnlyCutTextOnHover() {
         failOnWarning(/.*/);
         const el = { type: "text", x: 10, y: 10, w: 160, h: 56,

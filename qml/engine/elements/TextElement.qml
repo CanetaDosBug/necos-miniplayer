@@ -8,6 +8,12 @@ ElementBase {
     readonly property string overflowMode: v("overflow")
     readonly property string fontRef: raw("font")
     readonly property bool fontIsAsset: String(fontRef).startsWith("asset:")
+    // ("" = the app font, bundled Adwaita Sans.) The line and the hidden copy that works out its size
+    // both take their face from here: from one another, the size would come round while it is measured.
+    readonly property string fontFamily: fontIsAsset ? (fontLoader.status === FontLoader.Ready ? fontLoader.font.family : appFont.font.family)
+                                                     : (fontRef || appFont.font.family)
+    readonly property var fontFeatures: fixedPitch ? (tabularDigits ? { "tnum": 1, "liga": 0, "calt": 0 } : { "liga": 0, "calt": 0 })
+                                                   : tabularDigits ? { "tnum": 1 } : ({})
     readonly property string str: {
         const s = root.now ? root.now.format(raw("text")) : raw("text");
         return v("uppercase") ? s.toUpperCase() : s;
@@ -46,14 +52,14 @@ ElementBase {
     // A display has no half letters: in a face made like one, a long title goes by letter after
     // letter, and is cut between two of them (as long as all its letters are of that width: those
     // of another alphabet may not be).
-    readonly property bool display: /vt323|press start|pixel|bedstead|departure/i.test(String(label.font.family))
+    readonly property bool display: /vt323|press start|pixel|bedstead|departure/i.test(fontFamily)
     readonly property real cell: display && letters.font ? letters.advanceWidth("0") : 0
     readonly property bool steps: scrolling && cell > 1 && width > cell * 2
                                   && Math.abs(naturalWidth - cell * label.text.length) < cell / 2
     readonly property real laneWidth: steps ? Math.floor(width / cell + 0.1) * cell : width
     FontMetrics { id: letters; font: label.font }
     // Monospaced, pixel and segment faces keep one letter per cell: no "fi" ligature in "lofi".
-    readonly property bool fixedPitch: /mono|vt323|press start|dseg|pixel|bedstead/i.test(String(label.font.family))
+    readonly property bool fixedPitch: /mono|vt323|press start|dseg|pixel|bedstead/i.test(fontFamily)
 
     // ---- song change: the old line leaves first, then the new one comes in ----
     // (two lines never sit on top of each other: the new one starts once the old one is gone)
@@ -183,13 +189,13 @@ ElementBase {
             text: root.str
             textFormat: Text.PlainText
             renderType: label.renderType
-            font.family: label.font.family
+            font.family: root.fontFamily
             font.pixelSize: root.fullSize
-            font.weight: label.font.weight
-            font.italic: label.font.italic
-            font.letterSpacing: label.font.letterSpacing
-            font.features: label.font.features
-            lineHeight: label.lineHeight
+            font.weight: Number(root.v("weight"))
+            font.italic: root.v("italic")
+            font.letterSpacing: root.v("spacing")
+            font.features: root.fontFeatures
+            lineHeight: root.v("lineHeight")
             fontSizeMode: Text.Fit
             minimumPixelSize: root.minSize
             wrapMode: widest.contentWidth > root.width + 0.5 ? Text.Wrap : Text.WordWrap
@@ -201,12 +207,12 @@ ElementBase {
                 text: root.str
                 textFormat: Text.PlainText
                 renderType: label.renderType
-                font.family: label.font.family
+                font.family: root.fontFamily
                 font.pixelSize: root.minSize
-                font.weight: label.font.weight
-                font.italic: label.font.italic
-                font.letterSpacing: label.font.letterSpacing
-                font.features: label.font.features
+                font.weight: Number(root.v("weight"))
+                font.italic: root.v("italic")
+                font.letterSpacing: root.v("spacing")
+                font.features: root.fontFeatures
                 wrapMode: Text.WordWrap
             }
         }
@@ -254,15 +260,12 @@ ElementBase {
         // Sharp text: hinted native glyphs when nothing transforms the element, otherwise
         // resolution-independent curves (zoom, rotation, scaling and animations stay smooth).
         renderType: root.steady ? Text.NativeRendering : Text.CurveRendering
-        // "" = the app font (bundled Adwaita Sans)
-        font.family: root.fontIsAsset ? (fontLoader.status === FontLoader.Ready ? fontLoader.font.family : appFont.font.family)
-                                      : (root.fontRef || appFont.font.family)
+        font.family: root.fontFamily
         font.pixelSize: root.fitted && !root.reveal ? root.fitted.fontInfo.pixelSize : root.fullSize
         font.weight: Number(root.v("weight"))
         font.italic: root.v("italic")
         font.letterSpacing: root.v("spacing")
-        font.features: root.fixedPitch ? (root.tabularDigits ? { "tnum": 1, "liga": 0, "calt": 0 } : { "liga": 0, "calt": 0 })
-                                       : root.tabularDigits ? { "tnum": 1 } : ({})
+        font.features: root.fontFeatures
         style: root.v("outline") === "outline" ? Text.Outline : root.v("outline") === "raised" ? Text.Raised
              : root.v("outline") === "sunken" ? Text.Sunken : Text.Normal
         styleColor: root.v("outlineColor")
