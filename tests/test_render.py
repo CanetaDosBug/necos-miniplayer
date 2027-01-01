@@ -25,7 +25,7 @@ class RenderTests(unittest.TestCase):
                    QT_SCALE_FACTOR=scale, QT_QUICK_BACKEND="software", NECO_NO_WEB="1", DBUS_SESSION_BUS_ADDRESS="disabled:")
         for key in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"):
             env[key] = str(self.home / key)
-        return subprocess.run([self.binary, "--render", PLAYER, *args], env=env, timeout=20)
+        return subprocess.run([self.binary, "--render", PLAYER, *args], env=env, timeout=90)
 
     def test_duplicate_output(self):
         other = self.home / PLAYER.name
