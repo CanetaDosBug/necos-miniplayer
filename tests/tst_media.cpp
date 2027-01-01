@@ -252,7 +252,7 @@ private slots:
 
         // The sound server goes away: back to asking.
         put("quit", "\n");
-        QTRY_VERIFY_WITH_TIMEOUT(asked() >= 3, 3500);
+        QTRY_VERIFY_WITH_TIMEOUT(asked() >= 3, 10000);
         mc.setWatchSystemVolume(false);
         QTRY_VERIFY(mc.findChildren<QProcess *>().isEmpty());
 

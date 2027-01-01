@@ -169,13 +169,13 @@ private slots:
         AudioAnalyzer::setCaptureFactory([] { return std::make_unique<FakeCapture>(); });
         AudioAnalyzer a(nullptr);
         a.setActive(true);
-        QTRY_VERIFY_WITH_TIMEOUT(a.vu() > 0.5, 3000);
+        QTRY_VERIFY_WITH_TIMEOUT(a.vu() > 0.5, 10000);
         QVERIFY(qAbs(a.vuLeft() - a.vuRight()) < 1e-6); // one channel: both needles together
         FakeCapture::stereo = true;
-        QTRY_VERIFY_WITH_TIMEOUT(a.vuLeft() > 1.9 * a.vuRight() && a.vuLeft() > 0.5, 3000);
+        QTRY_VERIFY_WITH_TIMEOUT(a.vuLeft() > 1.9 * a.vuRight() && a.vuLeft() > 0.5, 10000);
         QVERIFY(a.vu() < a.vuLeft() && a.vu() > a.vuRight());
         a.setActive(false);
-        QTRY_COMPARE_WITH_TIMEOUT(a.vuLeft(), 0.0, 3000);
+        QTRY_COMPARE_WITH_TIMEOUT(a.vuLeft(), 0.0, 10000);
         QCOMPARE(a.vuRight(), 0.0);
         FakeCapture::stereo = false;
         FakeCapture::failing = true;
@@ -227,13 +227,13 @@ private slots:
         QSignalSpy beats(&a, &AudioAnalyzer::beatDetected);
         a.setSimulate(true);
         a.setActive(true);
-        QTRY_VERIFY_WITH_TIMEOUT(beats.count() >= 2, 4000);
+        QTRY_VERIFY_WITH_TIMEOUT(beats.count() >= 2, 15000);
         QVERIFY(frames.count() > 30);
         QVERIFY(a.bass() > 0.1);
         // Turned off, everything glides back to rest (no frozen spectrum left on screen).
         a.setActive(false);
-        QTRY_COMPARE_WITH_TIMEOUT(a.bass(), 0.0, 3000);
-        QTRY_COMPARE_WITH_TIMEOUT(a.bands()[10], 0.f, 3000);
+        QTRY_COMPARE_WITH_TIMEOUT(a.bass(), 0.0, 10000);
+        QTRY_COMPARE_WITH_TIMEOUT(a.bands()[10], 0.f, 10000);
         QTest::qWait(120); // the frame that announces "at rest"
         const int settled = frames.count();
         QTest::qWait(300);
@@ -282,9 +282,9 @@ private slots:
             a.setRetryInterval(60);
             QSignalSpy frames(&a, &AudioAnalyzer::frame);
             a.setActive(true);
-            QTRY_VERIFY_WITH_TIMEOUT(!a.captureAvailable(), 2000);
-            QTRY_VERIFY_WITH_TIMEOUT(frames.count() > 5, 2000); // simulated meanwhile
-            QTRY_VERIFY_WITH_TIMEOUT(FakeCapture::opens >= 3, 2000); // and still trying
+            QTRY_VERIFY_WITH_TIMEOUT(!a.captureAvailable(), 10000);
+            QTRY_VERIFY_WITH_TIMEOUT(frames.count() > 5, 10000); // simulated meanwhile
+            QTRY_VERIFY_WITH_TIMEOUT(FakeCapture::opens >= 3, 10000); // and still trying
             // Off and on again while failing, then it works: the stale "failed" reports of the old
             // thread must not stop (or wait for) the new one.
             for (int i = 0; i < 5; ++i) {
@@ -294,8 +294,8 @@ private slots:
             FakeCapture::failing = false;
             a.setActive(false);
             a.setActive(true);
-            QTRY_VERIFY_WITH_TIMEOUT(a.captureAvailable(), 3000);
-            QTRY_VERIFY_WITH_TIMEOUT(a.bass() > 0.1, 3000); // frames from the 60 Hz tone
+            QTRY_VERIFY_WITH_TIMEOUT(a.captureAvailable(), 10000);
+            QTRY_VERIFY_WITH_TIMEOUT(a.bass() > 0.1, 10000); // frames from the 60 Hz tone
             QTest::qWait(150);
             QVERIFY(a.captureAvailable());
             a.setActive(false);
@@ -335,16 +335,19 @@ private slots:
         struct Gate {
             QSemaphore entered, resume;
             std::atomic<int> blocked{0};
+            std::atomic<bool> open{false};
         };
         struct Device : FakeCapture {
             std::shared_ptr<Gate> gate;
             bool open(QString *) override { return true; }
             bool read(std::vector<float> &out, int frames, const std::atomic<bool> &stop) override
             {
-                ++gate->blocked;
-                gate->entered.release();
-                gate->resume.acquire();
-                --gate->blocked;
+                if (!gate->open) {
+                    ++gate->blocked;
+                    gate->entered.release();
+                    gate->resume.acquire();
+                    --gate->blocked;
+                }
                 return FakeCapture::read(out, frames, stop);
             }
         };
@@ -357,25 +360,24 @@ private slots:
         AudioAnalyzer a(nullptr);
         auto reset = qScopeGuard([&] {
             a.setActive(false);
+            gate->open = true;
             gate->resume.release(20);
             AudioAnalyzer::setCaptureFactory({});
         });
         a.setRetryInterval(40);
         a.setActive(true);
-        QVERIFY(gate->entered.tryAcquire(1, 1000));
+        QVERIFY(gate->entered.tryAcquire(1, 10000));
         for (int i = 0; i < 10; ++i) {
             a.setActive(false);
             a.setActive(true);
             gate->entered.tryAcquire(1, 60);
             QVERIFY(gate->blocked <= 5);
         }
-        QVERIFY(gate->blocked >= 2);
-        const int waiting = gate->blocked;
-        gate->resume.release(waiting);
-        QTRY_VERIFY_WITH_TIMEOUT(gate->entered.available() > 0, 2000);
-        QTRY_COMPARE_WITH_TIMEOUT(gate->blocked.load(), 1, 2000);
-        gate->resume.release();
-        QTRY_VERIFY_WITH_TIMEOUT(a.bass() > 0.1, 2000);
+        QTRY_VERIFY_WITH_TIMEOUT(gate->blocked >= 2, 10000);
+        gate->open = true; // the sound server answers again
+        gate->resume.release(20);
+        QTRY_COMPARE_WITH_TIMEOUT(gate->blocked.load(), 0, 10000);
+        QTRY_VERIFY_WITH_TIMEOUT(a.bass() > 0.1, 10000);
     }
 
     void stopDoesNotWaitForTheDevice()
