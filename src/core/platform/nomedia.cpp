@@ -17,6 +17,7 @@ void SystemVolume::publish(double volume, bool muted)
     emit changed();
 }
 void SystemVolume::refresh() {}
+void SystemVolume::changeVolume(double delta) { setVolume(m_volume + delta); }
 void SystemVolume::setVolume(double v) { publish(qBound(0.0, v, 1.0), m_muted); }
 void SystemVolume::toggleMute() { publish(m_volume, !m_muted); }
 
@@ -32,6 +33,7 @@ void AppVolume::setTarget(const QString &appKey, const QString &name, qint64 pid
     m_pid = pid;
 }
 void AppVolume::refresh() {}
+void AppVolume::changeVolume(double delta) { emit noStream(delta); }
 void AppVolume::setVolume(double) {}
 void AppVolume::toggleMute() {}
 void AppVolume::publish(bool available, double volume, bool muted)

@@ -63,8 +63,9 @@ Lyrics::Lyrics(QObject *parent)
     m_globalOffset = std::clamp(QSettings().value(QStringLiteral("lyrics/offset"), 0).toInt(), -kMaxOffsetMs, kMaxOffsetMs);
     m_cacheDir = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/necos-miniplayer/lyrics");
     const QDateTime old = QDateTime::currentDateTime().addDays(-kForgetDays);
+    static const QRegularExpression ours(QStringLiteral("^[a-f0-9]{24}\\."));
     for (const auto &fi : QDir(m_cacheDir).entryInfoList(QDir::Files)) {
-        if (fi.lastModified() < old)
+        if (fi.lastModified() < old && ours.match(fi.fileName()).hasMatch())
             QFile::remove(fi.filePath());
     }
     if (m_online)
@@ -343,7 +344,8 @@ void Lyrics::lookUp(const QString &title, const QString &artist, const QString &
         return;
     }
     const QFileInfo none(base + QStringLiteral(".none"));
-    if (none.exists() && none.lastModified() > QDateTime::currentDateTime().addDays(-kNotFoundDays)) {
+    const auto now = QDateTime::currentDateTimeUtc();
+    if (none.exists() && none.lastModified() <= now && none.lastModified() > now.addDays(-kNotFoundDays)) {
         setStatus(QStringLiteral("notfound"));
         return;
     }
@@ -392,7 +394,12 @@ void Lyrics::finished(QNetworkReply *reply, bool search)
         return;
     }
     QString kind;
-    const QString text = http == 404 ? QString() : pickFromApi(reply->read(kMaxAnswerBytes), m_length, &kind);
+    const QByteArray data = http == 404 ? QByteArray() : reply->read(kMaxAnswerBytes);
+    const QString text = pickFromApi(data, m_length, &kind);
+    if (search && http != 404 && kind.isEmpty() && !QJsonDocument::fromJson(data).isArray()) {
+        setStatus(QStringLiteral("error")); // a broken reply isn't a week-long miss
+        return;
+    }
     if (kind.isEmpty() && !search) {
         fetch(true);
         return;

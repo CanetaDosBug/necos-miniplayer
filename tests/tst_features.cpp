@@ -180,7 +180,11 @@ private slots:
         QCOMPARE(song.track.artUrl, url);
         QVERIFY(song.updateArt(2, dir.path(), "unused"));
         const auto other = song.track.artUrl;
+        QFile own(dir.filePath("disk.img"));
+        QVERIFY(own.open(QIODevice::WriteOnly));
+        own.close();
         Smtc::trimArt(dir.path(), {url}, 0);
+        QVERIFY(own.exists());
         QVERIFY(file.exists());
         QVERIFY(!QFile::exists(QUrl(other).toLocalFile()));
     }
@@ -408,6 +412,14 @@ private slots:
         QVERIFY(lyrics.lines().isEmpty());
         QVERIFY(!lyrics.found());
 
+        // The clock was corrected after the miss. Don't wait for it to catch up.
+        QVERIFY(none.open(QIODevice::Append));
+        QVERIFY(none.setFileTime(QDateTime::currentDateTimeUtc().addDays(30), QFileDevice::FileModificationTime));
+        none.close();
+        lyrics.lookUp("Song", "Artist", "Album", 200000);
+        lyrics.lookUp("Quiet", "Band", "", 90000);
+        QCOMPARE(lyrics.status(), QStringLiteral("loading"));
+
         // Whether a song has words is only said once its search ends: until then it stays as the
         // last song left it. An instrumental has none.
         lyrics.lookUp("Song", "Artist", "Album", 200000);
@@ -456,6 +468,39 @@ private slots:
     }
 
     // ---------------------------------------------------------------- streaming files
+    void brokenLyricsReplyIsNotCached()
+    {
+        QTemporaryDir tmp;
+        QVERIFY(QDir().mkpath(tmp.filePath("api")));
+        QFile bad(tmp.filePath("api/search"));
+        QVERIFY(bad.open(QIODevice::WriteOnly));
+        bad.write("[{");
+        bad.close();
+        Lyrics lyrics(nullptr);
+        lyrics.setApiBase(QUrl::fromLocalFile(tmp.path()).toString());
+        lyrics.setOnline(true);
+        lyrics.lookUp("Broken", "Artist", {}, 0);
+        QTRY_COMPARE(lyrics.status(), QStringLiteral("error"));
+        QVERIFY(!QFile::exists(lyrics.cacheFolder() + "/" + Lyrics::cacheKey("Broken", "Artist", {}, 0) + ".none"));
+        lyrics.setOnline(false);
+    }
+
+    void lyricsCacheLeavesOtherFilesAlone()
+    {
+        const QString cache = Lyrics(nullptr).cacheFolder();
+        QVERIFY(QDir().mkpath(cache));
+        const QString ours = Lyrics::cacheKey("Old", "Band", {}, 0) + ".lrc";
+        const QString other = "notes.txt";
+        for (const auto &name : {ours, other}) {
+            QFile f(cache + "/" + name);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            QVERIFY(f.setFileTime(QDateTime::currentDateTime().addDays(-200), QFileDevice::FileModificationTime));
+        }
+        Lyrics lyrics(nullptr);
+        QVERIFY(!QFile::exists(cache + "/" + ours));
+        QVERIFY(QFile::exists(cache + "/" + other));
+    }
+
     void streamingFilesAreWritten()
     {
         QTemporaryDir dir;
@@ -528,7 +573,9 @@ private slots:
         };
         song.artist = QStringLiteral("Midnight Arcade");
         share.setFolder(folder);
+        QVERIFY(StreamShare::write(folder, song)); // left after a crash, nothing playing now
         share.setEnabled(true);
+        QVERIFY(cleared());
         QVERIFY(StreamShare::write(folder, song)); // (a song arrived)
         QVERIFY(!cleared());
         share.setEnabled(false);

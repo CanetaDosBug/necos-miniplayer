@@ -7,6 +7,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QSet>
 #include <QUrl>
@@ -109,7 +110,10 @@ struct Timeline {
 
 inline void trimArt(const QString &dir, const QSet<QString> &inUse, qint64 budget = 128 * 1024 * 1024)
 {
+    static const QRegularExpression ours(QStringLiteral("^[a-f0-9]{40}\\.img$"));
     for (const auto &file : QDir(dir).entryInfoList({QStringLiteral("*.img")}, QDir::Files, QDir::Time)) {
+        if (!ours.match(file.fileName()).hasMatch())
+            continue;
         budget -= file.size();
         if (budget < 0 && !inUse.contains(QUrl::fromLocalFile(file.filePath()).toString()))
             QFile::remove(file.filePath());

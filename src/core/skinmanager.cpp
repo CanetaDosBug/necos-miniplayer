@@ -651,9 +651,10 @@ SkinManager::SkinManager(QObject *parent)
 // They come back by themselves if a player needs them again.
 void SkinManager::cleanAssetCache() const
 {
+    static const QRegularExpression ours(QStringLiteral("^(still-)?[a-f0-9]{40}\\."));
     const QDateTime old = QDateTime::currentDateTime().addDays(-30);
     for (const auto &fi : QDir(m_cacheDir).entryInfoList(QDir::Files)) {
-        if (fi.lastModified() < old)
+        if (fi.lastModified() < old && ours.match(fi.fileName()).hasMatch())
             QFile::remove(fi.filePath());
     }
 }
@@ -735,7 +736,8 @@ QString SkinManager::uniqueId(const QString &name) const
 {
     const QString base = slug(name);
     QString id = base;
-    for (int i = 2; QFile::exists(pathFor(id)); ++i)
+    // QSaveFile follows a link even when its destination doesn't exist yet.
+    for (int i = 2; QFile::exists(pathFor(id)) || QFileInfo(pathFor(id)).isSymLink(); ++i)
         id = base + QLatin1Char('-') + QString::number(i);
     return id;
 }
@@ -1167,6 +1169,8 @@ QString SkinManager::validate(QJsonObject &skin)
         QJsonObject el = v.toObject();
         if (!kElementTypes.contains(el.value(QStringLiteral("type")).toString()))
             continue;
+        if (clean.size() >= 300)
+            return tr("Too many elements (max. 300)");
         auto number = [&el](const QString &k, double def, double lo, double hi) {
             double d = el.value(k).isDouble() ? el.value(k).toDouble() : def;
             if (!std::isfinite(d))
@@ -1251,8 +1255,6 @@ QString SkinManager::validate(QJsonObject &skin)
         }
         clean.append(el);
     }
-    if (clean.size() > 300)
-        return tr("Too many elements (max. 300)");
     double area = 0; // each layer with an effect takes a picture of its size in the memory of the graphics card
     for (const auto &v : std::as_const(clean))
         area += v.toObject().value(QStringLiteral("w")).toDouble() * v.toObject().value(QStringLiteral("h")).toDouble();

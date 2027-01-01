@@ -3,6 +3,8 @@
 #include <QDir>
 #include <QFile>
 #include <QImage>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -68,6 +70,19 @@ private slots:
         LikedSongs third(nullptr);
         QCOMPARE(readFile(listFile() + ".bad"), broken);
         QCOMPARE(readFile(listFile() + ".bad-2"), QByteArray("not json"));
+    }
+
+    void unrelatedArtSurvivesRemoval()
+    {
+        QVERIFY(QDir().mkpath(dataDir() + "/liked-art"));
+        const QString path = dataDir() + "/liked-art/notes.img";
+        writeFile(path, "keep");
+        const QJsonObject item{{"title", "Song"}, {"art", QUrl::fromLocalFile(path).toString()}};
+        writeFile(listFile(), QJsonDocument(QJsonArray{item}).toJson());
+        LikedSongs liked(nullptr);
+        liked.remove(0);
+        QVERIFY(liked.list().isEmpty());
+        QCOMPARE(readFile(path), QByteArray("keep"));
     }
 
     void artCopiesGoWithTheLastSong()
