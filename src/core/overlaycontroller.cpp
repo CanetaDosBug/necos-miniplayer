@@ -795,8 +795,9 @@ void OverlayController::repairAutostart()
 {
 #ifdef Q_OS_WIN
     QSettings run(QLatin1String(runKey), QSettings::NativeFormat);
-    const QString command = run.value(runName()).toString();
-    if (startsProgram(command, QCoreApplication::applicationFilePath()) && !command.contains(QLatin1String(" --tray")))
+    const QString command = run.value(runName()).toString().trimmed();
+    const bool bare = command.count(QLatin1Char('"')) == 2 && command.endsWith(QLatin1Char('"')); // as 1.4 wrote it
+    if (bare && startsProgram(command, QCoreApplication::applicationFilePath()))
         run.setValue(runName(), runCommand());
 #else
     QFile f(autostartPath());

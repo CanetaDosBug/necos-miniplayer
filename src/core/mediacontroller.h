@@ -250,7 +250,7 @@ private:
     };
 
     const Player *cur() const;
-    void remember(const QString &id, const QString &name);
+    bool remember(const QString &id, const QString &name);
     bool passes(const QString &id, const TrackInfo &track) const;
     void keepLike(Player &player);
     void releaseHolds();

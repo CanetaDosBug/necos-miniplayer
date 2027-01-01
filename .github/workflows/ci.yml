@@ -140,10 +140,9 @@ jobs:
             if (-not (Test-Path "pictures\app\$name.png")) { throw "no picture of the $name" }
           }
 
-      # Chromium may have nothing to draw with on a build machine: look at the picture.
+      # Without all of Chromium in the package these layers are a grey box: this one is red and gold.
       - name: Picture of an HTML layer
         shell: pwsh
-        continue-on-error: true
         run: |
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
           Remove-Item Env:QT_PLUGIN_PATH, Env:QML2_IMPORT_PATH, Env:QT_ROOT_DIR -ErrorAction SilentlyContinue
@@ -151,6 +150,10 @@ jobs:
           $null = $app.Handle
           if (-not $app.WaitForExit(60000)) { $app.Kill(); throw 'it did not finish' }
           if ($app.ExitCode -ne 0) { throw "it ended with $($app.ExitCode)" }
+          Add-Type -AssemblyName System.Drawing
+          $picture = [System.Drawing.Bitmap]::new("$PWD\pictures\html.png")
+          $color = $picture.GetPixel([int]($picture.Width * 0.8), [int]($picture.Height * 0.3))
+          if ($color.R - $color.B -lt 60) { throw "the HTML layer isn't drawn ($color)" }
 
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }} # most wanted when the step above failed

@@ -266,15 +266,20 @@ QString SourceFilter::remember(const QString &playerId, const QString &displayNa
     const QString key = appKey(playerId);
     if (key.isEmpty() || displayName.isEmpty())
         return {};
-    // An app seen for the first time under another name than in version 1.4 takes the rule it had
-    // with it. "io" belonged to the one it was last seen as; "app" to every app called that.
     QString former = nameIn14(playerId);
+    const bool mpris = playerId.startsWith(kMpris);
+    // On Linux the start of its address stands for an app until it says its name a moment later.
+    if (mpris && displayName == playerId.mid(kMpris.size()).section(QLatin1Char('.'), 0, 0) && (former != key || m_seen.contains(key)))
+        return {};
+    // An app that had another name in version 1.4 takes what was chosen for it with it, once. "io"
+    // belonged to the one it was last seen as; "app" to every app called that.
     const bool everyone = former == QLatin1String("app");
-    const bool known = playerId.startsWith(kMpris) ? m_seen.value(former) == displayName : everyone || m_seen.contains(former);
-    if (former == key || m_seen.contains(key) || !known) {
+    const bool known = mpris ? m_seen.value(former) == displayName : everyone || m_seen.contains(former);
+    if (former == key || !known || (everyone && m_seen.contains(key))) {
         former.clear();
     } else {
-        if (m_rules.contains(former) && !m_rules.contains(key))
+        // (another profile of the same browser may have come first: its rule stays)
+        if (m_rules.contains(former) && !m_rules.contains(key) && !m_seen.contains(key))
             setRule(key, m_rules.value(former));
         QSettings s;
         m_seen.remove(former);

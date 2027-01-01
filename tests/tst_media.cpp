@@ -847,6 +847,50 @@ private slots:
         s.remove("sources");
     }
 
+    // An app is known by the start of its address until it says its name: what was chosen for it in
+    // version 1.4 counts from then on.
+    void rulesOfVersion14WaitForTheName()
+    {
+        QSettings s;
+        s.remove("sources");
+        s.setValue("sources/rules/io", "never");
+        s.setValue("sources/names/io", "Amberol");
+        const QString amberol = "org.mpris.MediaPlayer2.io.bassi.Amberol";
+        for (int start = 0; start < 2; ++start) {
+            auto *backend = new ScriptedBackend(nullptr);
+            MediaController mc(nullptr, backend);
+            emit backend->playerAdded(amberol, "io");
+            QVERIFY(!s.value("sources/names/amberol").isValid() || start == 1);
+            emit backend->identityChanged(amberol, "Amberol");
+            TrackInfo song;
+            song.title = "One";
+            song.album = "Album";
+            emit backend->trackChanged(amberol, song);
+            emit backend->statusChanged(amberol, "Playing");
+            QCOMPARE(mc.activePlayer(), start == 0 ? QString() : amberol);
+            QCOMPARE(s.value("sources/names/amberol").toString(), QStringLiteral("Amberol"));
+            QVERIFY(!s.contains("sources/names/io"));
+            mc.setSourceRule("amberol", "always"); // chosen since: it stays
+        }
+        s.remove("sources");
+    }
+
+    // Two profiles of a browser were two apps in version 1.4 and are one now: no row stays behind.
+    void profilesOfABrowserAreOneApp()
+    {
+        QSettings s;
+        s.remove("sources");
+        s.setValue("sources/rules/chrome.userdata.profile1", "never");
+        s.setValue("sources/names/chrome.userdata.profile1", "Chrome.UserData.Profile1");
+        s.setValue("sources/names/chrome", "Chrome");
+        SourceFilter filter;
+        filter.remember("Chrome", "Chrome");
+        filter.remember("Chrome.UserData.Profile1", "Chrome");
+        QCOMPARE(filter.seen().keys(), QStringList{"chrome"});
+        QCOMPARE(filter.rule("chrome"), SourceFilter::defaultRule("chrome")); // what the other one plays isn't hidden
+        s.remove("sources");
+    }
+
     // On Windows the names changed more: each app brings what was chosen for it, and all the ones
     // that were just "app" bring what was chosen for that.
     void rulesOfVersion14OnWindows()

@@ -67,6 +67,9 @@ public:
         QDir().mkpath(m_artDir);
         m_again.setSingleShot(true);
         connect(&m_again, &QTimer::timeout, this, &SmtcBackend::askForManager);
+        m_look.setInterval(15'000);
+        connect(&m_look, &QTimer::timeout, this, &SmtcBackend::lookAgain);
+        m_look.start();
         askForManager();
     }
 
@@ -149,14 +152,8 @@ public:
     }
     void refreshPosition(const QString &id) override
     {
-        const auto entry = m_sessions.value(id);
-        if (!entry)
-            return;
-        readTimeline(id, entry->session);
-        // Asked once a second while it plays. Once a minute the song is asked too, in case the news
-        // of another one got lost.
-        if (++entry->asked % 60 == 0)
-            readProperties(id, entry->session);
+        if (const auto entry = m_sessions.value(id))
+            readTimeline(id, entry->session);
     }
 
 private:
@@ -168,7 +165,7 @@ private:
         wmc::GlobalSystemMediaTransportControlsSession::TimelinePropertiesChanged_revoker timeline;
         Smtc::Song song;
         Smtc::Timeline timing;
-        int asked = 0, misses = 0;
+        int misses = 0;
     };
 
     template<typename F>
@@ -215,6 +212,21 @@ private:
             return;
         m_again.start(m_wait);
         m_wait = std::min(m_wait * 2, 60'000);
+    }
+
+    // What Windows tells can get lost, above all after the computer slept: now and then it is asked
+    // whether it still plays, and once a minute what it plays and which apps there are.
+    void lookAgain()
+    {
+        const bool everything = ++m_looks % 4 == 0;
+        if (everything)
+            syncSessions();
+        const auto sessions = m_sessions;
+        for (auto it = sessions.cbegin(); it != sessions.cend(); ++it) {
+            readPlayback(it.key(), it.value()->session);
+            if (everything)
+                readProperties(it.key(), it.value()->session);
+        }
     }
 
     void setManager(wmc::GlobalSystemMediaTransportControlsSessionManager manager)
@@ -362,12 +374,15 @@ private:
         }
     }
 
-    void readProperties(const QString &id, const wmc::GlobalSystemMediaTransportControlsSession &session)
+    void readProperties(const QString &id, const wmc::GlobalSystemMediaTransportControlsSession &session, bool again = false)
     {
         const auto gui = m_gui;
         // Never reuse a request number, even when the same app closes and opens again.
         const quint64 request = ++m_nextRequest;
-        m_sessions.value(id)->song.request = request;
+        const auto entry = m_sessions.value(id);
+        entry->song.request = request;
+        if (!again)
+            entry->misses = 0;
         try {
             session.TryGetMediaPropertiesAsync().Completed(
                 [gui, id, request](wf::IAsyncOperation<wmc::GlobalSystemMediaTransportControlsSessionMediaProperties> const &op, wf::AsyncStatus status) {
@@ -386,10 +401,8 @@ private:
                         t.album = toQString(props.AlbumTitle());
                         gui.post([id, request, t](SmtcBackend *self) {
                             auto e = self->m_sessions.value(id);
-                            if (!e || !e->song.update(request, t))
-                                return;
-                            e->misses = 0;
-                            emit self->trackChanged(id, e->song.track);
+                            if (e && e->song.update(request, t))
+                                emit self->trackChanged(id, e->song.track);
                         });
                         if (const auto thumb = props.Thumbnail())
                             readThumbnail(gui, id, request, thumb);
@@ -411,7 +424,7 @@ private:
         QTimer::singleShot(500 * entry->misses, this, [this, id, request] {
             const auto now = m_sessions.value(id);
             if (now && now->song.request == request)
-                readProperties(id, now->session);
+                readProperties(id, now->session, true);
         });
     }
 
@@ -456,8 +469,8 @@ private:
 
     static constexpr int kFirstWait = 2000;
     Smtc::Gui<SmtcBackend> m_gui{this};
-    QTimer m_again;
-    int m_wait = kFirstWait;
+    QTimer m_again, m_look{this};
+    int m_wait = kFirstWait, m_looks = 0;
     wmc::GlobalSystemMediaTransportControlsSessionManager m_manager{nullptr};
     wmc::GlobalSystemMediaTransportControlsSessionManager::SessionsChanged_revoker m_sessionsToken;
     QHash<QString, std::shared_ptr<Entry>> m_sessions;

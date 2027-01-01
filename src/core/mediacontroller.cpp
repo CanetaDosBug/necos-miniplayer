@@ -134,13 +134,15 @@ void MediaController::connectBackend(MediaBackend *backend)
         if (it == m_players.end() || it->identity == identity)
             return;
         it->identity = identity;
-        remember(id, identity);
+        const bool carried = remember(id, identity);
         emit playersChanged();
         emit sourcesChanged();
         if (id == m_active) {
             emit activePlayerChanged();
             retargetAppVolume();
         }
+        if (carried)
+            chooseActive();
     });
     connect(backend, &MediaBackend::trackChanged, this, [this](const QString &id, const TrackInfo &track) {
         auto it = m_players.find(id);
@@ -491,10 +493,13 @@ void MediaController::raise()
         b->raise(m_active);
 }
 
-void MediaController::remember(const QString &id, const QString &name)
+// Whether it brought what was chosen for it under the name it had before.
+bool MediaController::remember(const QString &id, const QString &name)
 {
-    if (const QString former = m_filter.remember(id, name); !former.isEmpty())
+    const QString former = m_filter.remember(id, name);
+    if (!former.isEmpty())
         AutoSwitch::alsoFor(former, SourceFilter::appKey(id));
+    return !former.isEmpty();
 }
 
 bool MediaController::passes(const QString &id, const TrackInfo &track) const
