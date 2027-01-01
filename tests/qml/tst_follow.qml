@@ -79,6 +79,24 @@ TestCase {
         compare(h.followT, 250 / h.now.length);
     }
 
+    // What moves a pixel or two between two ticks takes a few steps there, not a picture per frame.
+    function test_slowMovesTakeFewSteps() {
+        const h = make({ follow: { source: "position", x: 300 } });
+        steps.target = h;
+        steps.clear();
+        h.now.position = 800; // 1.2 pixels
+        compare(h.followT, 0);
+        tryVerify(() => Math.abs(h.followT - 800 / h.now.length) < 1e-9, 10000);
+        verify(steps.count > 1 && steps.count <= 6, steps.count + " steps");
+        h.now.position = 1600;
+        h.now.scrub = 0.5; // a hand takes it from there
+        compare(h.followT, 0.5);
+        wait(300);
+        compare(h.followT, 0.5);
+        steps.target = null;
+    }
+    SignalSpy { id: steps; signalName: "followTChanged" }
+
     function test_goesAlongWithTheHand() {
         const h = make({ follow: { source: "position", x: 100 } });
         h.now.scrub = 0.8;

@@ -82,7 +82,8 @@ Item {
     property real followT: 0
     // About how many pixels of the screen it covers on the way from 0 to 1 (a full fade counts as 32).
     readonly property real followReach: !follows ? 0 : Math.abs(fo.opacity || 0) * 32 + (Math.abs(fo.x || 0) + Math.abs(fo.y || 0)
-        + (Math.abs(fo.turn || 0) * Math.PI / 180 + Math.abs((fo.size === undefined ? 1 : fo.size) - 1)) * (width + height))
+        + (Math.abs(fo.turn || 0) * Math.PI / 180 + Math.abs((fo.size === undefined ? 1 : fo.size) - 1))
+        * Math.hypot(Math.max(originX, 1 - originX) * width, Math.max(originY, 1 - originY) * height)) // (its farthest corner)
         * pixelScale * Screen.devicePixelRatio
     NumberAnimation {
         id: followEase
@@ -90,19 +91,42 @@ Item {
         property: "followT"
         duration: host.fo.source === "playing" ? 700 : 260
     }
+    // Less than a few pixels to go: a quarter of a pixel at a time looks as smooth as 60 pictures
+    // a second, and most of those pictures are never drawn.
+    Timer {
+        id: followSteps
+        property real to
+        property int left
+        repeat: true
+        onTriggered: {
+            host.followT += (to - host.followT) / Math.max(1, left);
+            if (--left <= 0)
+                stop();
+        }
+        function go(at, n) {
+            stop();
+            to = at;
+            interval = 240 / n; // (there before the next one comes)
+            left = n;
+            start();
+        }
+    }
     // The song's time comes four times a second: the steps between are smoothed, unless they are
     // too small to see (then nothing has to be drawn in between), and jumps are eased. It goes
     // straight there while a hand moves it, with "Reduce motion", and while the player is hidden.
     function follow() {
-        const to = followAt, step = Math.abs(to - followT);
+        const to = followAt, step = Math.abs(to - followT), pixels = step * followReach;
         const byTime = fo.source === "position";
         // (a VU needle has its own way of moving; it only eases down when the music pauses)
         const held = !!now && (byTime ? now.scrub >= 0 : fo.source === "volume" ? now.volumeHeld : fo.source === "playing" ? preview && !live : live);
+        const ms = byTime && now ? step * Math.abs((fo.to === undefined ? 1 : fo.to) - (fo.from || 0)) * now.length : 0;
         followEase.stop();
-        if (!placed || still || held || step * followReach < 0.25 || (!live && now && now.playing)) {
+        followSteps.stop();
+        if (!placed || still || held || pixels <= 0.25 || (!live && now && now.playing)) {
             followT = to;
+        } else if (byTime && ms < 1000 && pixels < 2.5) {
+            followSteps.go(to, Math.ceil(pixels / 0.25));
         } else {
-            const ms = step * Math.abs((fo.to === undefined ? 1 : fo.to) - (fo.from || 0)) * now.length;
             followEase.to = to;
             followEase.easing.type = byTime && ms < 1000 ? Easing.Linear : Easing.OutCubic;
             followEase.start();
