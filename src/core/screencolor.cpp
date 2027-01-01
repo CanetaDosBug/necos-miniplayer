@@ -41,8 +41,8 @@ protected:
     void paintEvent(QPaintEvent *event) override
     {
         QPainter p(this);
-        for (const QRect &r : event->region())
-            p.drawImage(QRectF(r), m_picture, QRectF(QPointF(r.topLeft()) * m_ratio, QSizeF(r.size()) * m_ratio));
+        p.setClipRegion(event->region());
+        p.drawImage(QRectF(QPointF(), QSizeF(m_picture.size()) / m_ratio), m_picture);
         if (!QRect(QPoint(), size()).contains(m_at))
             return;
         const QRect box = loupe();
@@ -100,9 +100,10 @@ private:
     }
     void look(const QPoint &at)
     {
-        const QRect before = loupe();
+        const QMargins around(2, 2, 2, 2); // (between two pixels at 125% and the like, its edge would stay behind)
+        const QRect before = loupe() + around;
         m_at = at;
-        update(QRegion(before) + loupe());
+        update(QRegion(before) + (loupe() + around));
     }
     QImage m_picture;
     qreal m_ratio;
