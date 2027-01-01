@@ -182,7 +182,7 @@ Item {
                         elide: Text.ElideRight
                     }
                     Label {
-                        Layout.preferredWidth: 120
+                        Layout.preferredWidth: Math.max(148, Math.min(190, list.width * 0.14)) // at least "YouTube Music (Brave)"
                         text: row.modelData.app || ""
                         textFormat: Text.PlainText
                         color: Theme.dim
