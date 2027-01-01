@@ -74,11 +74,7 @@ OverlayController::OverlayController(QObject *parent)
 
     m_saveTimer.setSingleShot(true);
     m_saveTimer.setInterval(400);
-    connect(&m_saveTimer, &QTimer::timeout, this, [this] {
-        QSettings s;
-        s.setValue(QStringLiteral("overlay/pos"), m_pos);
-        s.setValue(QStringLiteral("overlay/screen"), m_screenName);
-    });
+    connect(&m_saveTimer, &QTimer::timeout, this, &OverlayController::savePosition);
     if (auto *app = qGuiApp) {
         auto watch = [this](QScreen *screen) {
             auto resize = [this, screen] {
@@ -124,8 +120,17 @@ OverlayController::OverlayController(QObject *parent)
 #endif
 }
 
+void OverlayController::savePosition()
+{
+    QSettings s;
+    s.setValue(QStringLiteral("overlay/pos"), m_pos);
+    s.setValue(QStringLiteral("overlay/screen"), m_screenName);
+}
+
 OverlayController::~OverlayController()
 {
+    if (m_saveTimer.isActive())
+        savePosition(); // closed right after it was moved
     clearGhosts();
     delete m_menu;
     if (s_instance == this)
@@ -1066,7 +1071,7 @@ void OverlayController::buildMenu()
     auto *screenMenu = m_menu->addMenu(tr("Monitor"));
     m_menu->addAction(tr("Move to the corner"), this, &OverlayController::resetPosition);
     m_menu->addSeparator();
-    m_menu->addAction(tr("Quit"), qApp, &QCoreApplication::quit);
+    m_menu->addAction(tr("Quit"), this, &OverlayController::quitRequested);
 
     connect(m_menu, &QMenu::aboutToShow, this, [=] {
         const QSignalBlocker b1(toggle), b2(lock), b3(through), b4(idle), b5(bubble);

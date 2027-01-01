@@ -244,6 +244,12 @@ QtObject {
     }
     property Connections trayWatch: Connections {
         target: Floating
+        function onQuitRequested() {
+            if (app.mainWindow)
+                app.mainWindow.requestQuit();
+            else
+                Qt.quit();
+        }
         function onEditorRequested() { app.openEditor(); }
         function onGalleryRequested() { app.openGallery(); }
         function onSettingsRequested() { app.openSettings(); }

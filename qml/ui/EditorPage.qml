@@ -104,9 +104,9 @@ Item {
         return JSON.stringify({ meta: skin.meta, canvas: skin.canvas, window: skin.window || {}, elements: skin.elements });
     }
     // Groups consecutive changes to the same field (e.g. dragging a slider) into a single undo step.
-    function remember(tag) {
+    function remember(tag, separate = false) {
         const now = Date.now();
-        if (tag !== lastTag || now - lastTime > 900) {
+        if (separate || tag !== lastTag || now < lastTime || now - lastTime > 900) {
             undoStack.push(snapshot());
             if (undoStack.length > 100) undoStack.shift();
             redoStack = [];
@@ -171,7 +171,7 @@ Item {
     onResizeModeChanged: { previewW = 0; previewH = 0; }
     function addElement(type, init) {
         if (!skin) return -1;
-        remember("add");
+        remember("add", true);
         const el = Schema.create(type, skin.canvas, qsTranslate("Schema", Schema.types[type].label));
         if (init) init(el);
         skin.elements.push(el);
@@ -183,14 +183,14 @@ Item {
     }
     function removeSelected() {
         if (sel < 0 || !skin) return;
-        remember("remove");
+        remember("remove", true);
         skin.elements.splice(sel, 1);
         sel = Math.min(sel, skin.elements.length - 1);
         touch();
     }
     function duplicateSelected() {
         if (sel < 0) return;
-        remember("dup");
+        remember("dup", true);
         const copy = JSON.parse(JSON.stringify(skin.elements[sel]));
         copy.x += 10; copy.y += 10;
         copy.locked = false;
@@ -202,7 +202,7 @@ Item {
     function moveLayer(dir) { // +1 = forward
         const to = sel + dir;
         if (sel < 0 || to < 0 || to >= skin.elements.length) return;
-        remember("order");
+        remember("order", true);
         const e = skin.elements.splice(sel, 1)[0];
         skin.elements.splice(to, 0, e);
         sel = to;
@@ -210,7 +210,7 @@ Item {
     }
     function moveLayerTo(from, to) {
         if (from === to || from < 0 || to < 0 || from >= skin.elements.length || to >= skin.elements.length) return;
-        remember("order");
+        remember("order", true);
         const e = skin.elements.splice(from, 1)[0];
         skin.elements.splice(to, 0, e);
         sel = to;
@@ -266,7 +266,7 @@ Item {
     }
     function paste() {
         if (!clipboard || !skin) return;
-        remember("paste");
+        remember("paste", true);
         const el = JSON.parse(JSON.stringify(clipboard.el));
         // What it brings along may get another name here (another picture has it already).
         for (const k in el.props) {
@@ -350,6 +350,7 @@ Item {
         if (isNew)
             AppInfo.notePlayerCreated();
         skin.id = id;
+        lastTag = "";
         dirty = false;
         toast.show(qsTr("Saved"));
         return id;

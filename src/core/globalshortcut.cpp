@@ -129,11 +129,13 @@ bool GlobalShortcut::setSequence(const QKeySequence &sequence)
     QSettings().setValue(QStringLiteral("shortcuts/") + m_id, m_sequence.toString());
     return ok && m_sequence == sequence;
 #else
-    unregisterNative();
-    const bool ok = registerNative(sequence);
-    m_sequence = ok ? sequence : QKeySequence();
+    if (sequence.isEmpty())
+        unregisterNative();
+    else if (!registerNative(sequence))
+        return false;
+    m_sequence = sequence;
     QSettings().setValue(QStringLiteral("shortcuts/") + m_id, m_sequence.toString());
-    return ok;
+    return true;
 #endif
 }
 
@@ -156,11 +158,11 @@ bool GlobalShortcut::registerNative(const QKeySequence &sequence)
     if (combo.keyboardModifiers() & Qt::MetaModifier)
         mods |= MOD_WIN;
     static int nextId = 0xBEEF;
-    m_nativeId = ++nextId;
-    if (!RegisterHotKey(nullptr, m_nativeId, mods, vk)) {
-        m_nativeId = 0;
+    const int id = ++nextId;
+    if (!RegisterHotKey(nullptr, id, mods, vk))
         return false;
-    }
+    unregisterNative();
+    m_nativeId = id;
     return true;
 #else
     Q_UNUSED(sequence)

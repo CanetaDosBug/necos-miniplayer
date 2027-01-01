@@ -162,6 +162,7 @@ signals:
     void draggingChanged();
     void ghostedChanged();
     void attachedChanged();
+    void quitRequested();
     void editorRequested();
     void galleryRequested();
     void settingsRequested();
@@ -171,6 +172,7 @@ private:
     QScreen *targetScreen() const;
     QScreen *screenFor(const QRect &rect) const;
     QPoint globalTopLeft() const;
+    void savePosition();
     void applyScreen();
     void applyPosition();
     void applyLayer();

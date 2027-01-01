@@ -97,6 +97,32 @@ TestCase {
         compare(ed.skin.elements.length, n);
     }
 
+    function test_fiftyLayerEdits() {
+        const ed = makeEditor();
+        ed.startFrom("");
+        const n = ed.skin.elements.length;
+        for (let i = 0; i < 50; ++i) ed.addElement("text");
+        for (let i = 49; i >= 0; --i) {
+            ed.undo();
+            compare(ed.skin.elements.length, n + i);
+        }
+        for (let i = 1; i <= 50; ++i) {
+            ed.redo();
+            compare(ed.skin.elements.length, n + i);
+        }
+    }
+
+    function test_saveEndsAnUndoStep() {
+        const ed = makeEditor();
+        ed.setMeta("name", "Saved");
+        const id = ed.save();
+        verify(id);
+        ed.setMeta("name", "Unsaved");
+        ed.undo();
+        Skins.deleteSkin(id);
+        compare(ed.skin.meta.name, "Saved");
+    }
+
     function test_editsAreGroupedWhileDragging() {
         const ed = makeEditor();
         ed.sel = 0;
@@ -501,6 +527,18 @@ TestCase {
         verify(description.text.indexOf("\t") < 0);
         Lang.language = "en";
         ed.dirty = false;
+        win.close();
+    }
+
+    function test_quitWithUnsavedWork() {
+        const win = createTemporaryObject(windowComp, tc, { initialPage: "editor" });
+        win.show();
+        win.editorPage.startFrom("");
+        win.allShortcuts.find(s => s.keys.includes("Ctrl+Q")).run();
+        tryVerify(() => win.editorPage.confirm.opened, 10000);
+        verify(win.editorPage.dirty);
+        win.editorPage.confirm.close();
+        win.editorPage.dirty = false;
         win.close();
     }
 

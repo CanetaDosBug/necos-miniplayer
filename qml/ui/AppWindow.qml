@@ -133,6 +133,15 @@ ApplicationWindow {
         if (initialPage === "settings")
             settings.open();
     }
+    function requestQuit() {
+        if (editor.dirty) {
+            if (visibility === Window.Minimized)
+                showNormal();
+            raise();
+            requestActivate();
+        }
+        editor.guard(() => Qt.quit());
+    }
     onClosing: (close) => {
         if (editor.dirty) {
             close.accepted = false;
@@ -374,7 +383,7 @@ ApplicationWindow {
             { keys: ["Ctrl+Shift+H"], label: qsTr("Show or hide the floating player"), run: () => Floating.toggleShown() },
             { keys: ["Ctrl+Shift+B"], label: qsTr("Shrink the player to a bubble (or back)"), run: () => win.host.setCollapsed(!Floating.collapsed) },
             { keys: ["Ctrl+W"], label: qsTr("Close this window"), run: () => win.close() },
-            { keys: ["Ctrl+Q"], label: qsTr("Quit Neco's Miniplayer"), run: () => Qt.quit() }
+            { keys: ["Ctrl+Q"], label: qsTr("Quit Neco's Miniplayer"), run: () => win.requestQuit() }
         ] },
         { title: qsTr("Editor"), items: [
             { keys: ["Ctrl+Z"], label: qsTr("Undo"), run: () => editor.undo(), editor: true },

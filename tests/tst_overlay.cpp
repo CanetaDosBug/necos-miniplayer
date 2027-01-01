@@ -1,4 +1,5 @@
 #include "appinfo.h"
+#include "globalshortcut.h"
 #include "overlaycontroller.h"
 
 #include <QFile>
@@ -50,6 +51,19 @@ private slots:
         again.setPlayerOpacity(1);
     }
 
+#ifdef Q_OS_WIN
+    void failedShortcutKeepsPrevious()
+    {
+        const QKeySequence first("Ctrl+Alt+Shift+F19");
+        GlobalShortcut key("test", {}, first, nullptr);
+        QCOMPARE(key.sequence(), first);
+        QVERIFY(!key.setSequence(QKeySequence("Ctrl+.")));
+        QCOMPARE(key.sequence(), first);
+        QVERIFY(key.setSequence({}));
+        QSettings().remove("shortcuts/test");
+    }
+#endif
+
     void autostartBelongsToThisInstall()
     {
         const QString exe = "C:/My Apps/necos-miniplayer.exe";
@@ -58,6 +72,22 @@ private slots:
         QVERIFY(!OverlayController::startsProgram("C:/Old/necos-miniplayer.exe", exe));
         QVERIFY(!OverlayController::startsProgram(exe + ".bak", exe));
         QVERIFY(!OverlayController::startsProgram({}, exe));
+    }
+
+    void positionSurvivesImmediateQuit()
+    {
+        QSettings s;
+        s.setValue("overlay/pos", QPoint(5, 5));
+        QPoint corner;
+        {
+            OverlayController o(nullptr);
+            o.resetPosition();
+            corner = o.position();
+        }
+        const auto saved = s.value("overlay/pos").toPoint();
+        s.remove("overlay/pos");
+        s.remove("overlay/screen");
+        QCOMPARE(saved, corner);
     }
 
     void restoredPositionFitsTheScreen()
