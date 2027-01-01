@@ -98,7 +98,7 @@ def cover(renders, out):
     im = Image.new("RGB", (W, H), SURFACE)
     # A shelf: the players stand on one line, at sizes that look right together.
     floor, side, row = 905, 64, []
-    for n, height in (("window-cat", 520), ("sleeve", 400), ("clock", 250)):
+    for n, height in (("window-cat", 440), ("sleeve", 330), ("clock", 212)):
         a = Image.open(f"{renders}/{n}.png").convert("RGBA")
         a = a.crop(a.getchannel("A").point(lambda v: 255 if v > 200 else 0).getbbox())
         row.append(a.resize((round(a.width * height / a.height), height), Image.LANCZOS))
