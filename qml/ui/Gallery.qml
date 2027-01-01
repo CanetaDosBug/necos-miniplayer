@@ -79,8 +79,12 @@ Item {
                 next.push({ items: row, pictures: look + "@" + ratio });
         };
         const all = skins.map(s => item(s));
-        const family = s => s.builtin ? (s.tags && s.tags[0]) || "" : "own";
-        const shelves = [["own", qsTr("Yours")]].concat(Shelf.families.map(f => [f[0], qsTranslate("Shelf", f[1])]));
+        // Copies of the app's own players that an earlier version left in your folder aren't what
+        // you made: they come last, and don't stand between you and the players of today.
+        const today = s => Shelf.families.some(f => f[0] === s.tags[0]);
+        const family = s => s.builtin ? s.tags[0] || "" : s.author === "Neco's Miniplayer" && !today(s) ? "old" : "own";
+        const shelves = [["own", qsTr("Yours")]].concat(Shelf.families.map(f => [f[0], qsTranslate("Shelf", f[1])]),
+                                                        [["old", qsTr("From earlier versions")]]);
         const q = Shelf.plain(search.trim());
         const results = [];
         for (const [key, title] of shelves) {

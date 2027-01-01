@@ -107,7 +107,8 @@ TestCase {
 
     // ---- who stands where ----
 
-    // Yours first, when there are any, then a shelf per family; everyone once.
+    // Yours first, when there are any, then a shelf per family; everyone once. What an earlier
+    // version of the app left in your folder comes last.
     function test_shelves() {
         const g = createTemporaryObject(galleryComp, tc);
         const families = ["Everyday", "Hi-fi", "Paper and pictures", "Screens", "Lyrics", "Streaming"];
@@ -123,7 +124,21 @@ TestCase {
         const id = Skins.saveSkin(playerJson("Mine"));
         compare(titles(g), ["Yours"].concat(families));
         compare(g.rows[1].items.map(it => it.id), [id]);
+        const signed = tags => {
+            const player = JSON.parse(playerJson("Signed"));
+            player.meta.author = "Neco's Miniplayer";
+            player.meta.tags = tags;
+            return Skins.saveSkin(JSON.stringify(player));
+        };
+        const old = signed(["retro", "lyrics"]);
+        compare(titles(g), ["Yours"].concat(families, "From earlier versions"));
+        compare(g.rows[g.rows.length - 1].items.map(it => it.id), [old]);
+        const friends = signed(["hifi"]); // one of today's, exported and sent by somebody
+        compare(g.rows[1].items.map(it => it.id).sort(), [id, friends].sort());
         Skins.deleteSkin(id);
+        Skins.deleteSkin(friends);
+        compare(titles(g), families.concat("From earlier versions"));
+        Skins.deleteSkin(old);
         compare(titles(g), families);
     }
 

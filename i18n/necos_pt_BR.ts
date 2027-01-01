@@ -748,6 +748,10 @@
         <translation>“%1” duplicado</translation>
     </message>
     <message>
+        <source>From earlier versions</source>
+        <translation>De versões anteriores</translation>
+    </message>
+    <message>
         <source>Couldn&apos;t duplicate it</source>
         <translation>Não deu pra duplicar</translation>
     </message>
