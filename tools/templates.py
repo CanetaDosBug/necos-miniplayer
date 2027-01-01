@@ -71,8 +71,8 @@ def sync_credits(players, path):
 
     seen, lines = {}, []
     for r in [r for i in ORDER for r in rows("tools/players/art/" + i, players[i]["meta"]["name"])] + rows("qml/engine/samples", ""):
-        if r["author"] == "Neco's Miniplayer":
-            continue        # drawn for the app: covered by its own licence
+        if r["author"] == "Neco's Miniplayer" or r["licence"].startswith("OFL"):
+            continue        # drawn for the app, or typed with one of the typefaces listed above it
         seen.setdefault((r["title"], r["source_url"]), dict(r, used_in=[]))["used_in"].append(r["used_in"])
     for r in sorted(seen.values(), key=lambda r: (r["author"].split()[-1], r["title"])):
         year = ", %s" % r["year"] if r.get("year") else ""
