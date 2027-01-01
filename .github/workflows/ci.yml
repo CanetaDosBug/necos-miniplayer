@@ -132,6 +132,7 @@ jobs:
           if (-not $app.WaitForExit(120000)) { $app.Kill(); throw 'it did not finish' }
 
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }} # most wanted when the step above failed
         with:
           name: windows-pictures
           path: pictures
