@@ -4,7 +4,7 @@
     python3 tools/pictures.py <folder with name.png of every player> <folder with name-000.png frames>
 
 The renders come from the app itself, drawn with the GPU path even without a screen:
-    QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=rhi necos-miniplayer --render skins/x.neco --out x.png --scale 1.5
+    QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=rhi necos-miniplayer --render skins/x.neco --out x.png --scale 2
     … --scale 1 --frames 60 --fps 15 (for the players of DEMO)
 """
 import glob
@@ -60,10 +60,11 @@ def rows_of(sizes, width, gap):
     return out[::-1]
 
 
-def sheet(renders, out, width=1640, gap=44, edge=56):
+def sheet(renders, out, width=1870, gap=44, edge=56):
     """Every player at the size it has on the screen, all at the same scale."""
     names = order()
-    pics = [Image.open(f"{renders}/{n}.png").convert("RGBA") for n in names]
+    # Drawn at twice that: four pixels make one, so pixel art stays sharp.
+    pics = [Image.open(f"{renders}/{n}.png").convert("RGBa").reduce(2).convert("RGBA") for n in names]
     rows = rows_of([p.size for p in pics], width - 2 * edge, gap)
     height = sum(max(p.height for p in pics[a:b]) for a, b in rows) + gap * (len(rows) - 1) + 2 * edge
     im, y = Image.new("RGB", (width, height), SURFACE), edge
