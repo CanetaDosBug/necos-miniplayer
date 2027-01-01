@@ -10,18 +10,18 @@
     <p>
       A small player that floats over your desktop and shows what is playing in Spotify, your
       browser (YouTube, YouTube Music, SoundCloud…), VLC and any other app that publishes its media
-      controls. Pick one of the built-in looks or design your own in the visual editor: clouds,
-      neon HUDs, cassettes, vinyl decks, sound-reactive visualizers, animated stickers and GIFs.
+      controls. It can be a cassette, a record in its sleeve, a flip clock or the front page of a
+      newspaper, and every one can be taken apart in the editor, or made from nothing.
     </p>
     <ul>
       <li>Visual editor with layers, undo/redo and keyboard shortcuts</li>
-      <li>Sound-reactive elements: spectrum visualizers, a bass orb, anything can dance</li>
+      <li>Layers that move with the song or with its sound: needles, dials, spectrum visualizers</li>
       <li>Share your players as .neco files, or many at once as .necopack template packs</li>
       <li>Synced lyrics, line by line (optional, from lrclib.net)</li>
       <li>Colors that follow the album art, and players that switch by themselves per music app or at night</li>
       <li>Now-playing files for OBS and other streaming apps</li>
       <li>Shrink to a bubble or hide it with a global shortcut or the tray icon</li>
-      <li>Light: animations pause when the music pauses</li>
+      <li>Light on your computer: when the music pauses, everything rests</li>
     </ul>
   </description>
   <launchable type="desktop-id">necos-miniplayer.desktop</launchable>
