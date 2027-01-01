@@ -4925,8 +4925,8 @@
         <translation>Este app</translation>
     </message>
     <message>
-        <source>Fonts, icons and Qt</source>
-        <translation>Fontes, ícones e Qt</translation>
+        <source>Credits and licenses</source>
+        <translation>Créditos e licenças</translation>
     </message>
     <message>
         <source>Music</source>
