@@ -416,9 +416,11 @@ Item {
                 ToolTip.text: qsTr(".neco players and .necopack template packs (Ctrl+O)")
             }
             ThemeButton {
+                id: newButton
                 text: qsTr("New player")
                 iconName: "plus"
                 primary: true
+                KeyNavigation.tab: entry // (said here too, or every player below would put itself there)
                 onClicked: gallery.newRequested("")
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
@@ -433,8 +435,10 @@ Item {
             color: gallery.light ? Theme.desk : Theme.bg
 
             // The shelf is one stop for Tab: it leads to the player you were on (or the one in
-            // use), the arrow keys go on from there.
+            // use), the arrow keys go on from there. Its order is set by hand, since a list keeps
+            // its rows in the order they were made: New player, a player and its buttons, the footer.
             Item {
+                id: entry
                 activeFocusOnTab: !(gallery.focused && gallery.focused.focusInside) && gallery.found > 0
                 onActiveFocusChanged: if (activeFocus) gallery.goToId(gallery.focusedId || Skins.activeSkinId)
             }
@@ -508,6 +512,8 @@ Item {
                             favorite: { Skins.favorites; return Skins.isFavorite(modelData.id); }
                             light: gallery.light
                             settled: !list.moving
+                            after: list.footerItem ? list.footerItem.button : null
+                            KeyNavigation.backtab: newButton
                             onPictured: (still) => row.stills = row.stills.map((s, i) => i === index ? still : s)
                             Component.onCompleted: {
                                 if (still.foot === undefined)
@@ -550,12 +556,22 @@ Item {
                     height: 72
                     visible: gallery.found > 0
                     spacing: 4
+                    readonly property alias button: folderButton
                     Label {
                         Layout.leftMargin: Theme.margin
                         text: qsTr("Drop .neco files here to add them, or put them in the players folder.")
                         color: gallery.light ? Theme.deskDim : Theme.dim
                     }
-                    ThemeButton { compact: true; quiet: true; onLight: gallery.light; text: qsTr("Open folder"); onClicked: Skins.openSkinsFolder() }
+                    ThemeButton {
+                        id: folderButton
+                        compact: true
+                        quiet: true
+                        onLight: gallery.light
+                        text: qsTr("Open folder")
+                        KeyNavigation.backtab: entry
+                        onActiveFocusChanged: if (visualFocus) list.positionViewAtEnd()
+                        onClicked: Skins.openSkinsFolder()
+                    }
                     Item { Layout.fillWidth: true }
                 }
             }

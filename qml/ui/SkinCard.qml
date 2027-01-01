@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Window
 import "Shelf.js" as Shelf
 
 // A player on its shelf, at its real size, its name below: a still picture until you point at it
@@ -22,6 +23,7 @@ Item {
     property real line: 0           // where the row stands: everything in it touches this y
     property real nameWidth: width  // how far the name may reach (past a thin player)
     property real rightEdge: 1e6    // …and the buttons
+    property Item after: null       // what Tab reaches after its buttons
     property bool light: false      // the surface is the light one
     property bool chosen: false     // the one pointed at, or with the keyboard (the gallery says so)
     property bool settled: true     // the shelf stands still
@@ -56,6 +58,7 @@ Item {
     onChosenChanged: if (!chosen) live.wanted = false
     onUse: if (focusInside) take(byKeyboard ? Qt.TabFocusReason : Qt.MouseFocusReason) // (the button that was pressed goes away)
 
+    activeFocusOnTab: focusInside // (Tab goes on from here to its buttons; the shelf is one stop)
     Accessible.role: Accessible.Button
     Accessible.name: card.name + (card.active ? ", " + qsTr("in use") : "")
     Accessible.description: card.description
@@ -265,6 +268,7 @@ Item {
                     iconName: "more"
                     tip: qsTr("More options")
                     implicitHeight: Theme.hit
+                    KeyNavigation.tab: card.after
                     onClicked: bar.openMenu()
                 }
             }
@@ -281,8 +285,11 @@ Item {
                 padding: 10
                 background: Surface {}
                 readonly property string what: [title.truncated ? card.name : "", card.description || (card.author ? qsTr("by %1").arg(card.author) : "")].filter(Boolean).join("\n")
+                // Below the buttons; above the player when the window ends there.
+                property bool above: false
+                onAboutToShow: above = bar.mapToItem(null, 0, bar.height).y + 2 + height > bar.Window.height - 8
                 x: 0
-                y: bar.height + 2
+                y: above ? -actions.y + place.y - height - 12 : bar.height + 2
                 visible: what !== "" && (placeHover.hovered || card.activeFocus && card.byKeyboard) && !menu.visible
                 delay: 700
                 contentItem: Text {
