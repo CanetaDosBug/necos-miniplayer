@@ -366,8 +366,9 @@ if(NECO_BUILD_TESTS)
         # All windows render on the test's own thread, one after the other: with a render thread
         # per window, a window closed by one test file could leave the next file's window drawing
         # nothing (or garbage) for a while, and its animations stalling.
+        # Letters as on a system that smooths them in RGB: the players' stay gray.
         set_tests_properties(qml PROPERTIES ENVIRONMENT
-            "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=rhi;QSG_RHI_BACKEND=opengl;QSG_RENDER_LOOP=basic;QT_FORCE_STDERR_LOGGING=1;NECO_NO_WEB=1")
+            "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=rhi;QSG_RHI_BACKEND=opengl;QSG_RENDER_LOOP=basic;QT_FORCE_STDERR_LOGGING=1;NECO_NO_WEB=1;FONTCONFIG_FILE=${CMAKE_CURRENT_SOURCE_DIR}/tests/data/rgb-letters.conf")
     endif()
 
     # --render, the way the pictures of the docs are made: two players in one go, in a moment of our own.

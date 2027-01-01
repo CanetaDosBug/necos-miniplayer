@@ -4,6 +4,7 @@
 #include <QCoreApplication>
 #include <QDesktopServices>
 #include <QFile>
+#include <QFont>
 #include <QGuiApplication>
 #include <QJSEngine>
 #include <QScreen>
@@ -47,6 +48,13 @@ QSize AppInfo::roomForWindow() const
     if (!screen || QGuiApplication::platformName() == QLatin1String("offscreen")) // (pictures and tests)
         return {10000, 10000};
     return screen->availableSize() - QSize(16, 40);
+}
+
+void AppInfo::smoothInGray(QObject *text) const
+{
+    QFont font = text->property("font").value<QFont>();
+    font.setStyleStrategy(QFont::StyleStrategy(font.styleStrategy() | QFont::NoSubpixelAntialias));
+    text->setProperty("font", font); // (its font.family, font.pixelSize… stay bound)
 }
 
 QString AppInfo::programPath()

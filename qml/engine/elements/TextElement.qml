@@ -96,6 +96,7 @@ ElementBase {
     // The first text counts as "the previous one" for the first song change (no change signal
     // comes for the value a text starts with).
     Component.onCompleted: {
+        AppInfo.smoothInGray(label);
         curStr = str;
         Qt.callLater(rest);
     }

@@ -68,6 +68,10 @@ public:
     // How large a window can open and still be whole on the screen, with its title bar.
     Q_INVOKABLE QSize roomForWindow() const;
 
+    // Letters smoothed in gray, whatever the system does elsewhere: with a color for every third of
+    // a pixel, what floats over your desktop gets colored edges and the dots of a pixel font blur.
+    Q_INVOKABLE void smoothInGray(QObject *text) const;
+
     // The window closed, and everything in it is gone: what it took goes back to the system.
     Q_INVOKABLE void releaseMemory();
 
