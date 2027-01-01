@@ -19,7 +19,7 @@ and a **sleep timer** that pauses the music in 15, 30, 60 or 90 minutes (a playe
 moon button for it too).
 
 The window buttons can also show up on hover, never, or be left to each player (some have their
-own, like the Terminal's [_] [≡] [x]): Settings → Floating player.
+own, like the [_] [x] of Window): Settings → Floating player.
 
 **Bringing it back** after hiding it: click the tray icon, press **Ctrl+Alt+M** (change it in
 Settings), or run `necos-miniplayer --toggle`. A click on the bubble expands it again.
@@ -28,7 +28,7 @@ Settings), or run `necos-miniplayer --toggle`. A click on the bubble expands it 
 |---|---|
 | `necos-miniplayer` | Start (or open the gallery if it is already running) |
 | `--toggle` | Show or hide the player |
-| `--use neon-hud` | Switch player (by id or name) |
+| `--use turntable` | Switch player (by id or name) |
 | `--screen DP-1` | Move the player to a monitor |
 | `--editor`, `--gallery` | Open the editor or the gallery |
 | `--diagnose` | Print what the app sees: monitors, music apps, audio capture |
@@ -152,8 +152,8 @@ half a title.
 ## Switch players automatically
 
 Settings → Floating player → **Switch player automatically**: pick a player for each music app
-("when the music comes from Spotify → Neon HUD") and, if you like, one for the night (from
-22:00 to 07:00 → Night Building). The rules act when another app starts playing or the night begins
+("when the music comes from Spotify → Record sleeve") and, if you like, one for the night (from
+22:00 to 07:00 → Dusk). The rules act when another app starts playing or the night begins
 or ends; a player you pick by hand stays until then, and when no rule applies any more your own
 pick comes back.
 
