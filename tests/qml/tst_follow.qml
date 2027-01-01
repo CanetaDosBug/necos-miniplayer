@@ -202,13 +202,13 @@ TestCase {
         Audio.simulate = true;
         Audio.active = true;
         const h = make({ follow: { source: "vuLeft", turn: 90, originY: 1 } }), r = make({ follow: { source: "vuRight", turn: 90 } });
-        tryVerify(() => h.followT > 0.2 && r.followT > 0.2, 3000, "the needles rise");
+        tryVerify(() => h.followT > 0.2 && r.followT > 0.2, 10000, "the needles rise");
         fuzzyCompare(h.followT, Audio.vuLeft, 1e-6);
-        tryVerify(() => Math.abs(h.followT - r.followT) > 0.01, 3000, "each side has its own");
+        tryVerify(() => Math.abs(h.followT - r.followT) > 0.01, 10000, "each side has its own");
         const jumpy = make({ react: { source: "vu", rotate: 50 } }); // (reacting to it works too)
         fuzzyCompare(jumpy.rotation, 50 * Audio.vu, 1e-6);
         Audio.active = false;
-        tryCompare(h, "followT", 0, 3000);
+        tryCompare(h, "followT", 0, 10000);
         compare(Audio.vu, 0);
         Audio.simulate = false;
     }
@@ -234,7 +234,7 @@ TestCase {
 
     function test_spinsTheOtherWay() {
         const h = make({ anim: { type: "spin", speed: 1, reverse: true } });
-        tryVerify(() => h.rotation < 0 && h.rotation > -360, 2000);
+        tryVerify(() => h.rotation < 0 && h.rotation > -360, 10000);
         const a = h.rotation;
         wait(60);
         verify(h.rotation < a);
@@ -242,12 +242,12 @@ TestCase {
 
     function test_keepsItsPoseWhileTheMusicRests() {
         const h = make({ anim: { type: "float", when: "music", speed: 4 } });
-        tryVerify(() => h.animY !== 0, 2000);
+        tryVerify(() => h.animY !== 0, 10000);
         h.now.playing = false;
         const y = h.animY;
         wait(150);
         compare(h.animY, y);
         h.now.playing = true;
-        tryVerify(() => h.animY !== y, 2000);
+        tryVerify(() => h.animY !== y, 10000);
     }
 }

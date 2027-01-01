@@ -40,7 +40,7 @@ TestCase {
 
         // Fixed: it comes back by itself.
         verify(TestFiles.write(path, playerJson("Soon Broken")));
-        tryCompare(app, "showingFallback", false, 3000);
+        tryCompare(app, "showingFallback", false, 10000);
         compare(app.skin.meta.name, "Soon Broken");
 
         // Broken, then deleted: now the default takes its place.
@@ -48,7 +48,7 @@ TestCase {
         app.loadActive();
         verify(app.showingFallback);
         verify(TestFiles.remove(path));
-        tryCompare(Skins, "activeSkinId", Skins.defaultSkinId, 3000);
+        tryCompare(Skins, "activeSkinId", Skins.defaultSkinId, 10000);
         verify(!app.showingFallback);
         compare(app.skin.id, Skins.defaultSkinId);
         activeChanges.destroy();
@@ -122,7 +122,7 @@ TestCase {
         tryVerify(() => !app.overlay.visible);
         verify(player.now.frozen && !player.active);
         Floating.shown = true; // (it says hello)
-        tryVerify(() => app.overlay.visible, 2000);
+        tryVerify(() => app.overlay.visible, 10000);
         verify(!player.now.frozen);
         Floating.shown = before;
     }

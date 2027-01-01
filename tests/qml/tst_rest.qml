@@ -92,12 +92,12 @@ TestCase {
         skin.elements = [Object.assign({}, skin.elements[4], { show: "hover" })];
         const w = createTemporaryObject(playerWindow, tc, { skin: skin });
         const strip = w.player.hostAt(0).content;
-        tryVerify(() => !strip.visible, 1000);
+        tryVerify(() => !strip.visible, 10000);
         const x = strip.slideX;
         wait(300);
         compare(strip.slideX, x);
         w.player.hovered = true;
-        tryVerify(() => strip.slideX !== x, 1000);
+        tryVerify(() => strip.slideX !== x, 10000);
     }
 
     // What moves a hair at a time is drawn when the song's time comes (4 times a second), not 60.

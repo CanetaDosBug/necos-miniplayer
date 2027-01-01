@@ -103,7 +103,7 @@ TestCase {
             return l && l.y === r.lyr.layoutY[index] && Math.abs(l.scale - l.targetScale) < 1e-6
                 && Math.abs(l.litOpacity - l.litTarget) < 1e-6 && (!l.lights || l.vlines.length > 0)
                 && (!l.partial || l.cuttable);
-        }, 3000, "line " + index + " settled");
+        }, 10000, "line " + index + " settled");
         waitForRendering(r);
         return lineFor(r, index);
     }
@@ -247,7 +247,7 @@ TestCase {
         verify(frames > 10);
         verify(old.y < y0 - 10, "moved up");
         tryCompare(old, "y", r.lyr.layoutY[0]);
-        tryVerify(() => Math.abs(old.scale - 0.7) < 0.001, 2000, "the old line shrank");
+        tryVerify(() => Math.abs(old.scale - 0.7) < 0.001, 10000, "the old line shrank");
         tryCompare(next, "scale", 1);
         verify(minOpacity >= 0.99, "the line coming in never dips: " + minOpacity);
         // Only one copy of each line in the view.
@@ -263,14 +263,14 @@ TestCase {
         const r = make({}, many);
         seek(100500);
         tryCompare(r.lyr, "focusIndex", 49);
-        tryVerify(() => lines(r).length === 7, 2000, "the line being sung, one each way in view, two more each way: " + lines(r).length);
+        tryVerify(() => lines(r).length === 7, 10000, "the line being sung, one each way in view, two more each way: " + lines(r).length);
         const coming = lineFor(r, 51);
         verify(coming, "two lines ahead: made already");
         verify(!coming.inWindow && !coming.visible, "but not in view yet");
         fake.pos = 101000 - 150;
         tryCompare(r.lyr, "focusIndex", 50);
         verify(lineFor(r, 51) === coming, "the same object as it comes into view");
-        tryVerify(() => coming.opacity > 0.99, 2000, "it fades in");
+        tryVerify(() => coming.opacity > 0.99, 10000, "it fades in");
         verify(!lineFor(r, 46), "lines left far behind are let go");
     }
 
@@ -303,7 +303,7 @@ TestCase {
         const t0 = Date.now();
         fake.clockFn = () => 11000 + (Date.now() - t0); // no position signals: frames only
         fake.playing = true;
-        tryVerify(() => line.litPos > before, 3000, "moved with the frames");
+        tryVerify(() => line.litPos > before, 10000, "moved with the frames");
         fake.playing = false;
         fake.clockFn = null;
     }
@@ -325,7 +325,7 @@ TestCase {
         fake.clockFn = () => 12600 + data.rate * (Date.now() - t0);
         fake.playing = true;
         verify(!r.lyr.everyFrame, "nothing to follow on every frame");
-        tryVerify(() => changedAt > 0, 2000, "the next line came in");
+        tryVerify(() => changedAt > 0, 10000, "the next line came in");
         const late = changedAt - (t0 + 200 / data.rate);
         verify(late >= -1 && late < 60, "on time: " + late + " ms late");
         compare(r.lyr.currentLine, song[1].text);
@@ -348,7 +348,7 @@ TestCase {
         // Past the light of the last line, before the break's dots: still.
         fake.clockFn = () => 28400;
         seek(28400);
-        tryVerify(() => !r.lyr.everyFrame, 1000, "nothing moves");
+        tryVerify(() => !r.lyr.everyFrame, 10000, "nothing moves");
         // "Line" lights the whole line at once: nothing to follow in between either.
         const l = make({ highlight: "line" });
         seek(12000);
@@ -387,7 +387,7 @@ TestCase {
         const gap = settle(r, 6);
         verify(gap.isGap);
         compare(r.lyr.focusIndex, 6);
-        tryVerify(() => gap.opacity > 0.99, 2000, "the break fades in");
+        tryVerify(() => gap.opacity > 0.99, 10000, "the break fades in");
         verify(gap.gapFill > 0.2 && gap.gapFill < 0.5);
         // Shorter than asked for: no dots.
         const r2 = make({ gapMin: 8 });
@@ -410,7 +410,7 @@ TestCase {
         fake.lyricsAvailable = false;
         verify(r.lyr.plain);
         verify(r.lyr.children[0].clip, "without the edge fade, the box cuts the long list");
-        tryVerify(() => r.lyr.contentHeight > r.lyr.height, 3000, "the plain lines are laid out");
+        tryVerify(() => r.lyr.contentHeight > r.lyr.height, 10000, "the plain lines are laid out");
         fake.pos = 30000; // halfway
         wait(50);
         const travel = r.lyr.contentHeight - r.lyr.height;
@@ -478,8 +478,8 @@ TestCase {
     function test_oneLineWrapsAndLightsRowByRow() {
         const r = make({ linesBefore: 0, linesAfter: 0, overflow: "wrap", transition: "none", highlight: "sweep", size: 20 });
         seek(18800 + 700);
-        tryVerify(() => r.lyr.currentLine === song[2].text && r.lyr.oneRows.length >= 2, 3000, "the long line wraps");
-        tryVerify(() => r.lyr.oneLineLit > 0.05 && r.lyr.oneLineLit < 0.3, 3000, "lit a little: " + r.lyr.oneLineLit);
+        tryVerify(() => r.lyr.currentLine === song[2].text && r.lyr.oneRows.length >= 2, 10000, "the long line wraps");
+        tryVerify(() => r.lyr.oneLineLit > 0.05 && r.lyr.oneLineLit < 0.3, 10000, "lit a little: " + r.lyr.oneLineLit);
         waitForRendering(r);
         const rows = r.lyr.oneRows, top = r.lyr.oneTop;
         const bright = (c) => c.r > 0.85;

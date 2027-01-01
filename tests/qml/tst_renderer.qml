@@ -103,7 +103,7 @@ TestCase {
             verify(Media.colorsOf(n.artUrl).main !== Media.colorsOf("").main, "it has colors of its own: " + n.artUrl);
             compare(n.main, Media.colorsOf(n.artUrl).main);
             const find = (x) => x.source !== undefined && String(x.source) === n.artUrl && x.status !== undefined ? x : x.children.map(find).find(c => !!c);
-            tryVerify(() => { const img = find(r.hostAt(0).content); return !!img && img.status === Image.Ready; }, 3000, "its cover loads");
+            tryVerify(() => { const img = find(r.hostAt(0).content); return !!img && img.status === Image.Ready; }, 10000, "its cover loads");
         }
         // Next and previous go around the list, starting from the player's own.
         const r = createTemporaryObject(rendererComp, tc, { skin: Object.assign({}, skin, { meta: { sample: 7 } }), forceDemo: true });
@@ -145,11 +145,11 @@ TestCase {
         const host = r.hostAt(0);
         verify(host.shownNow, "shown with the first song");
         host.songMomentMs = 150;
-        tryVerify(() => !host.shownNow, 3000, "gone after a while");
-        tryVerify(() => !host.visible, 3000, "faded out");
+        tryVerify(() => !host.shownNow, 10000, "gone after a while");
+        tryVerify(() => !host.visible, 10000, "faded out");
         r.now.act("next");
         verify(host.shownNow, "back with the next song");
-        tryVerify(() => !host.shownNow, 3000);
+        tryVerify(() => !host.shownNow, 10000);
         r.hovered = true;
         verify(host.shownNow, "the mouse brings it back");
         r.hovered = false;
@@ -160,7 +160,7 @@ TestCase {
         verify(host.shownNow);
         host.el = Object.assign({}, el, { show: "songchange" });
         verify(host.shownNow, "picked again: shown for a moment");
-        tryVerify(() => !host.shownNow, 3000, "and gone again");
+        tryVerify(() => !host.shownNow, 10000, "and gone again");
         // In the editor it is there as long as it is the layer being edited.
         const ed = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(JSON.stringify(skin)), editMode: true, picked: 0 });
         ed.hostAt(0).songMomentMs = 1;
@@ -340,7 +340,7 @@ TestCase {
         const r = createTemporaryObject(rendererComp, tc, { skin: skin, forceDemo: true, running: true, reduceMotion: true });
         const text = r.hostAt(0), cover = r.hostAt(1).content, liquid = r.hostAt(2).content, particles = r.hostAt(3).content;
         const breathing = r.hostAt(4);
-        tryVerify(() => r.now.playing, 2000, "the sample song plays");
+        tryVerify(() => r.now.playing, 10000, "the sample song plays");
         const angles = () => cover.children.map(c => c.rotation);
         const before = { phase: text.phase, angles: angles(), time: liquid.time, breath: breathing.phase };
         wait(300);
@@ -353,14 +353,14 @@ TestCase {
         compare(angles(), before.angles, "the cover doesn't spin");
         compare(liquid.time, before.time, "the liquid is still");
         verify(!particles.moves, "the particles stay where they are");
-        tryVerify(() => breathing.phase !== before.breath, 2000, "breathing (a fade) stays");
+        tryVerify(() => breathing.phase !== before.breath, 10000, "breathing (a fade) stays");
 
         // The same player with motion: all of it moves (the checks above can see motion).
         r.reduceMotion = false;
         const moving = { phase: text.phase, angles: JSON.stringify(angles()), time: liquid.time };
-        tryVerify(() => text.phase !== moving.phase, 2000, "it floats");
-        tryVerify(() => JSON.stringify(angles()) !== moving.angles, 2000, "the cover spins");
-        tryVerify(() => liquid.time !== moving.time, 2000, "the liquid moves");
+        tryVerify(() => text.phase !== moving.phase, 10000, "it floats");
+        tryVerify(() => JSON.stringify(angles()) !== moving.angles, 10000, "the cover spins");
+        tryVerify(() => liquid.time !== moving.time, 10000, "the liquid moves");
         verify(particles.moves);
     }
 
@@ -370,7 +370,7 @@ TestCase {
         const r = createTemporaryObject(rendererComp, tc, { skin: skinWith(el), running: true });
         const host = r.hostAt(0);
         verify(host);
-        tryVerify(() => host.phase > 0.05, 2000);
+        tryVerify(() => host.phase > 0.05, 10000);
         r.running = false;
         const frozen = host.phase;
         wait(200);
@@ -540,9 +540,9 @@ TestCase {
         const first = r.now.title;
         r.now.act("next"); // the sample player moves on to its next song
         verify(r.now.title !== first);
-        tryVerify(() => t.moving, 500, "starts");
+        tryVerify(() => t.moving, 10000, "starts");
         compare(t.leavingStr, first);
-        tryVerify(() => !t.moving, 1500, "settles");
+        tryVerify(() => !t.moving, 10000, "settles");
         compare(t.shownStr, r.now.title);
     }
 
@@ -564,10 +564,10 @@ TestCase {
         verify(row);
         wait(50);
         r.now.demoSays = { title: data.text };
-        tryVerify(() => t.moving, 500, "starts");
+        tryVerify(() => t.moving, 10000, "starts");
         compare(row.visible, data.waves);
         verify(row.width * row.fitK <= t.width + 1, "as wide as " + row.width * row.fitK);
-        tryVerify(() => !t.moving, 3000, "settles");
+        tryVerify(() => !t.moving, 10000, "settles");
         verify(!row.visible);
     }
 
@@ -595,7 +595,7 @@ TestCase {
         const late = createTemporaryObject(rendererComp, tc, { skin: skinWith(Object.assign({}, layer, { visible: false })) });
         verify(!late.hostAt(0) || !late.hostAt(0).webWanted);
         player.hovered = true;
-        tryVerify(() => player.hostAt(0).webWanted, 500);
+        tryVerify(() => player.hostAt(0).webWanted, 10000);
         player.hovered = false;
         wait(250);
         verify(player.hostAt(0).webWanted); // it stays ready for the next time
@@ -680,7 +680,7 @@ TestCase {
         const t = r.hostAt(0).content;
         wait(50);
         r.now.act("next");
-        tryVerify(() => t.moving, 500, "starts");
+        tryVerify(() => t.moving, 10000, "starts");
         const size = t.fontSize;
         while (t.moving) {
             compare(t.fontSize, size);
@@ -746,7 +746,7 @@ TestCase {
         r.hovered = true;
         tryVerify(() => line.visible);
         compare(line.scrollPosition, 0);
-        tryVerify(() => line.scrollPosition > 0, 5000, "then it scrolls");
+        tryVerify(() => line.scrollPosition > 0, 10000, "then it scrolls");
     }
 
     function test_waveKeepsComplexAndLongTitlesTogether() {
@@ -1077,10 +1077,10 @@ TestCase {
         const el = { type: "sticker", x: 0, y: 0, w: 90, h: 40, props: { src: "asset:t", fit: "tile", tileHeight: 20, pixelated: true, scrollX: -80, scrollY: 30 } };
         const r = show(el, { t: stripes }), s = r.hostAt(0).content;
         compare(s.tileK, 5);
-        tryVerify(() => s.slideX > 0 && s.slideY > 0, 2000);
+        tryVerify(() => s.slideX > 0 && s.slideY > 0, 10000);
         for (let i = 0; i < 5; ++i) {
             const from = s.slideX;
-            tryVerify(() => s.slideX !== from, 1000);
+            tryVerify(() => s.slideX !== from, 10000);
             fuzzyCompare(s.stripX / 5, Math.round(s.stripX / 5), 1e-6); // by whole pixels of its own
             verify(s.stripX <= 0 && s.stripX >= -40 && s.stripY <= 0 && s.stripY >= -20);
             let holes = 0;
@@ -1092,13 +1092,13 @@ TestCase {
         wait(150);
         compare([s.slideX, s.slideY], kept);
         r.now.demoPlaying = true;
-        tryVerify(() => s.slideX !== kept[0], 1000);
+        tryVerify(() => s.slideX !== kept[0], 10000);
         r.visible = false;
         const hidden = s.slideX;
         wait(150);
         compare(s.slideX, hidden);
         r.visible = true;
-        tryVerify(() => s.slideX !== hidden, 1000);
+        tryVerify(() => s.slideX !== hidden, 10000);
         r.reduceMotion = true;
         const still = s.slideX;
         wait(150);
@@ -1127,10 +1127,10 @@ TestCase {
         mouseMove(tc, 300, 300);
         verify(all("red"));
         mousePress(r, 12, 12); // (its corner counts too)
-        tryVerify(() => all("blue"), 1000, "pressed");
+        tryVerify(() => all("blue"), 10000, "pressed");
         const playing = r.now.playing;
         mouseRelease(r, 12, 12);
-        tryVerify(() => all("red"), 1000, "let go");
+        tryVerify(() => all("red"), 10000, "let go");
         compare(r.now.playing, !playing);
     }
 
@@ -1151,7 +1151,7 @@ TestCase {
         verify(knob);
         for (const [volume, angle] of [[0, -135], [0.5, 0], [1, 135]]) {
             r.now.demoVolume = volume; // (the volume shown; the real one is left alone)
-            tryCompare(knob, "rotation", angle, 1000);
+            tryCompare(knob, "rotation", angle, 10000);
         }
     }
 

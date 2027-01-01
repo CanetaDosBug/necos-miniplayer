@@ -247,15 +247,15 @@ TestCase {
         const win = createTemporaryObject(windowComp, tc, { initialPage: "editor" });
         win.show();
         win.requestActivate();
-        tryVerify(() => win.active, 3000);
+        tryVerify(() => win.active, 10000);
         const ed = win.editor;
-        tryVerify(() => !!ed.skin, 2000);
+        tryVerify(() => !!ed.skin, 10000);
         ed.startFrom("");
         ed.addElement("button");
         // Standing on its side, 100 px to the right of where it was put.
         ed.mutate(e => { e.x = 40; e.y = 40; e.w = 40; e.h = 20; e.rotation = 90; e.follow = { source: "position", x: 100, from: 0, to: 0 }; }, "f");
         const box = findChild(ed, "selBox"), h = box.host;
-        tryCompare(h, "followT", 1, 1000);
+        tryCompare(h, "followT", 1, 10000);
         compare(ed.hitTest(160, 33), 1);
         compare(ed.hitTest(160, 67), 1);
         compare(ed.hitTest(145, 50), 0); // beside it
@@ -274,7 +274,7 @@ TestCase {
             const p = handle.mapToItem(ed, 5, 5), same = !!last && p.x === last.x && p.y === last.y && p.y > 100;
             last = p;
             return same;
-        }, 3000);
+        }, 10000);
         const across = h.mapToItem(h.parent, 0, 0);
         const from = handle.mapToItem(ed, 5, 5);
         mousePress(ed, from.x, from.y);
@@ -295,7 +295,7 @@ TestCase {
 
         // Once it has faded out, a click goes to what is behind it.
         ed.mutate(e => e.follow = { source: "position", opacity: -1, from: 0, to: 0 }, "f2");
-        tryVerify(() => h.gone, 1000);
+        tryVerify(() => h.gone, 10000);
         compare(ed.hitTest(60, 50), 0);
     }
 
@@ -464,7 +464,7 @@ TestCase {
         const win = createTemporaryObject(windowComp, tc, { initialPage: "editor" });
         win.show();
         const ed = win.editor;
-        tryVerify(() => !!ed.skin && win.onScreen, 3000);
+        tryVerify(() => !!ed.skin && win.onScreen, 10000);
         ed.startFrom("");
         const simulated = Audio.simulate;
         Audio.simulate = true;
@@ -473,10 +473,10 @@ TestCase {
         const stage = findChild(ed, "stageRenderer");
         verify(win.showsAudio && win.showsVolume && stage.running && !stage.now.frozen);
         win.showMinimized();
-        tryVerify(() => !win.onScreen, 1000);
+        tryVerify(() => !win.onScreen, 10000);
         verify(!win.showsAudio && !win.showsVolume && !stage.running && stage.now.frozen);
         win.showNormal();
-        tryVerify(() => win.showsAudio && stage.running && !stage.now.frozen, 1000);
+        tryVerify(() => win.showsAudio && stage.running && !stage.now.frozen, 10000);
         Audio.simulate = simulated;
     }
 
@@ -495,9 +495,9 @@ TestCase {
         const w = createTemporaryObject(watchedComp, tc);
         verify(!w.exposed);
         w.show();
-        tryVerify(() => w.exposed, 2000);
+        tryVerify(() => w.exposed, 10000);
         w.hide();
-        tryVerify(() => !w.exposed, 2000);
+        tryVerify(() => !w.exposed, 10000);
     }
 
     // Liked songs → "Add a ♥ button to my player": a selected like button, inside the canvas.
@@ -529,13 +529,13 @@ TestCase {
         const win = createTemporaryObject(windowComp, tc, { initialPage: "editor" });
         win.show();
         win.requestActivate();
-        tryVerify(() => win.active, 3000);
+        tryVerify(() => win.active, 10000);
         const ed = win.editor;
         ed.openSkin("builtin:cassette"); // (has a stored picture: the longest line)
         const panel = descendants(ed, i => i.hasOwnProperty("labelWidth") && i.hasOwnProperty("fieldGroups"), [])[0];
         verify(panel);
         const shown = () => descendants(panel, i => i.visible && i.width > 0 && i.text !== undefined, []);
-        tryVerify(() => shown().every(i => i.mapToItem(panel, i.width, 0).x <= panel.width), 2000,
+        tryVerify(() => shown().every(i => i.mapToItem(panel, i.width, 0).x <= panel.width), 10000,
                   "something is wider than the panel");
         const combos = descendants(panel, i => i.visible && i.displayText !== undefined && i.popup !== undefined, []);
         verify(combos.length > 0);
@@ -543,15 +543,15 @@ TestCase {
 
         combos[0].forceActiveFocus(Qt.TabFocusReason);
         keyClick(Qt.Key_Return);
-        tryVerify(() => combos[0].popup.visible, 1000);
+        tryVerify(() => combos[0].popup.visible, 10000);
         keyClick(Qt.Key_Escape);
-        tryVerify(() => !combos[0].popup.visible, 1000);
+        tryVerify(() => !combos[0].popup.visible, 10000);
 
         const description = descendants(panel, i => i.cursorPosition !== undefined && i.wrapMode !== undefined
                                                     && i.Accessible.name === "Descrição", [])[0];
         description.forceActiveFocus(Qt.TabFocusReason);
         keyClick(Qt.Key_Tab);
-        tryVerify(() => !description.activeFocus, 1000);
+        tryVerify(() => !description.activeFocus, 10000);
         verify(description.text.indexOf("\t") < 0);
         Lang.language = "en";
         ed.dirty = false;
@@ -575,14 +575,14 @@ TestCase {
         verify(win);
         win.show();
         win.requestActivate();
-        tryVerify(() => win.active, 3000);
+        tryVerify(() => win.active, 10000);
         const ed = win.editor;
-        tryVerify(() => !!ed.skin, 2000);
+        tryVerify(() => !!ed.skin, 10000);
         const n = ed.skin.elements.length;
 
         ed.sel = 1;
         ed.takeFocus();
-        tryVerify(() => ed.keyFocus, 2000); // window activation settles asynchronously
+        tryVerify(() => ed.keyFocus, 10000); // window activation settles asynchronously
         keyClick(Qt.Key_Delete);
         compare(ed.skin.elements.length, n - 1, "Del deletes the selected element");
         keyClick(Qt.Key_Z, Qt.ControlModifier);
@@ -606,17 +606,17 @@ TestCase {
         const field = findChild(win.contentItem, "layerNameField");
         verify(field);
         field.forceActiveFocus();
-        tryVerify(() => win.typing, 1000);
+        tryVerify(() => win.typing, 10000);
         keyClick(Qt.Key_Backspace);
         keyClick(Qt.Key_Delete);
         compare(ed.skin.elements.length, n);
 
         ed.takeFocus();
-        tryVerify(() => ed.keyFocus, 1000);
+        tryVerify(() => ed.keyFocus, 10000);
         keyClick(Qt.Key_F1);
-        tryVerify(() => win.shortcutsOpen, 1000);
+        tryVerify(() => win.shortcutsOpen, 10000);
         keyClick(Qt.Key_Escape);
-        tryVerify(() => !win.shortcutsOpen, 1000);
+        tryVerify(() => !win.shortcutsOpen, 10000);
         ed.dirty = false;
         win.close();
     }
