@@ -110,8 +110,8 @@ can't connect to the app, only extensions can, and only after pairing.
 
 ## Lyrics
 
-Add a **Lyrics** element to a player (or pick one of the templates in the gallery's **Lyrics**
-filter) and turn on
+Add a **Lyrics** element to a player (or pick a player from the gallery's **Lyrics**
+shelf) and turn on
 Settings → Music → **Fetch lyrics online (lrclib.net)**. It is **off by default**: only while it
 is on, and only while a player with lyrics is on screen (or on the editor's stage), the song's
 title, artist, album and length are sent to [LRCLIB](https://lrclib.net), a free and open lyrics
@@ -201,10 +201,9 @@ it is resized (stay left/right/centered, stretch or scale, hide when too small).
 Put it where it starts, say how far it goes, and it gets there when the song ends (or when the
 volume is all the way up). That is how a cassette winds its tape, how a needle crosses the dial of a
 tuner and how a knob made of a picture turns. *From* and *until* keep it to a part of the song, like a
-sunset in the last third. Choose **Playing or paused** (`follow.source` set to `playing`) to slide a
-record out of its sleeve when music starts and back in when it pauses or stops. It starts in place
-and takes 700 ms to ease between 0 (paused or stopped) and 1 (playing). It can also be the needle of a **VU meter**, for both sides or one of them:
-0 VU is at 0.7 of the way, and it moves as lazily as a real one. An animation that only moves while
+sunset in the last third. With **Playing or paused** it goes when the music starts and comes back when
+it stops: that is how a record slides out of its sleeve. It can also be the needle of a **VU meter**,
+for both sides or one of them: 0 VU is at 0.7 of the way, and it moves as lazily as a real one. An animation that only moves while
 music plays stops where it is; a spin slows down and picks up speed like a record.
 
 **Printed as** turns the album art or an image into newspaper dots, an engraving, two inks, a 1-bit

@@ -102,7 +102,7 @@ conseguem se conectar ao app, só extensões, e só depois de parear.
 
 ## Letras
 
-Coloque um elemento **Letra** num player (ou escolha um dos modelos do filtro **Letras** da
+Coloque um elemento **Letra** num player (ou escolha um player da prateleira **Letras** da
 galeria) e ligue
 Configurações → Música → **Buscar letras na internet (lrclib.net)**. Isso vem **desligado**: só
 com ele ligado, e só enquanto um player com letra está na tela (ou no palco do editor), o
@@ -175,8 +175,13 @@ cartão que aparece, controle sempre visível, **botão giratório** ou **barras
 visualizador de som, orbe do grave,
 imagem ou GIF, partículas, **lava** e **HTML e CSS** (cole componentes do
 uiverse.io). Em **qualquer** elemento: animações, reação ao som, quando aparece (inclusive **só
-com o mouse em cima**), o que o clique faz, brilho/sombra e como ele acompanha o player quando
-é redimensionado. O texto também mostra o relógio em pedaços (`{hour}`, `{minute}`, `{weekday}`), o
+com o mouse em cima**, só quando a música tem letra ou só quando não tem), o que o clique faz,
+brilho/sombra, um contorno da grossura que você quiser (letras que se leem sobre qualquer papel de
+parede) e como ele acompanha o player quando é redimensionado.
+
+Um título comprido rola, termina em “…”, quebra linhas ou **quebra linhas e diminui até caber**; nesse
+modo, se ainda sobrar texto, ele rola inteiro com o mouse em cima do player. O texto também mostra o
+relógio em pedaços (`{hour}`, `{minute}`, `{weekday}` e `{ampm}`, vazio num relógio de 24 horas), o
 botão aceita uma imagem pra cada estado (parado, ligado, apertado) e a imagem repetida pode
 **deslizar**, como nuvens ou uma estrada. As cores podem acompanhar a música (`auto:main`, `auto:dark`…), ou você
 mantém as suas e liga **Tingir com as cores do álbum** (clique num espaço vazio do palco → Na
@@ -187,7 +192,8 @@ continua cinza.
 Ponha ele onde começa, diga até onde vai, e ele chega lá quando a música acaba (ou com o volume no
 máximo). É assim que uma fita cassete enrola, que o ponteiro atravessa o mostrador de um rádio e que
 um botão feito de imagem gira. *A partir* e *até* deixam isso só num trecho da música, como um
-pôr do sol no último terço. Ele também pode ser o ponteiro de um **VU**, dos dois lados ou de um só:
+pôr do sol no último terço. Com **Tocando ou pausado**, ele vai quando a música começa e volta quando
+ela para: é assim que um disco sai da capa. Ele também pode ser o ponteiro de um **VU**, dos dois lados ou de um só:
 o 0 VU fica em 0,7 do caminho, e ele se mexe com a calma de um de verdade. Uma animação que só se
 mexe com a música para onde está; um giro perde e ganha velocidade como um disco.
 

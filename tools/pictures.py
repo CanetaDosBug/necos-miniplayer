@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Puts together the pictures for the README and the store page from rendered players.
 
-    python3 tools/pictures.py <folder with name.png of every template> <folder with name-000.png frames>
+    python3 tools/pictures.py <folder with name.png of every player> <folder with name-000.png frames>
 
 The renders come from the app itself, drawn with the GPU path even without a screen:
     QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=rhi necos-miniplayer --render skins/x.neco --out x.png --scale 1.5
-    … --scale 1 --frames 48 --fps 16
+    … --scale 1 --frames 60 --fps 15 (for the players of DEMO)
 """
 import glob
 import os
@@ -17,6 +17,7 @@ import tempfile
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+DEMO = ["cassette", "vu", "sleeve", "teletext", "lyric-sheet", "dusk"]      # the moving ones of the README
 SURFACE, INK, DIM = (214, 210, 202), (28, 27, 26), (92, 88, 82)
 
 
@@ -77,7 +78,7 @@ def sheet(renders, out, width=1640, gap=44, edge=56):
     im.save(out, quality=90, optimize=True, progressive=True)
 
 
-def demo(frames, out, names, cols=3, w=300, h=230):
+def demo(frames, out, names, cols=3, w=414, h=296):
     count = len(glob.glob(f"{frames}/{names[0]}-*.png"))
     with tempfile.TemporaryDirectory() as tmp:
         for f in range(count):
@@ -86,7 +87,7 @@ def demo(frames, out, names, cols=3, w=300, h=230):
                 a = fit(Image.open(f"{frames}/{n}-{f:03d}.png").convert("RGBA"), w - 24, h - 20)
                 im.paste(a, (i % cols * w + (w - a.width) // 2, i // cols * h + (h - a.height) // 2), a)
             im.save(f"{tmp}/{f:03d}.png")
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "16", "-i", f"{tmp}/%03d.png", "-filter_complex",
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "15", "-i", f"{tmp}/%03d.png", "-filter_complex",
                         "split[a][b];[a]palettegen=max_colors=200:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
                         out], check=True)
 
@@ -96,8 +97,8 @@ def cover(renders, out):
     W, H = 1260, 1000
     im = Image.new("RGB", (W, H), SURFACE)
     # A shelf: the players stand on one line, at sizes that look right together.
-    floor, side, row = 905, 70, []
-    for n, height in (("bubblegum", 520), ("clean-card", 455), ("glossy-green", 440)):
+    floor, side, row = 905, 64, []
+    for n, height in (("window-cat", 520), ("sleeve", 400), ("clock", 250)):
         a = Image.open(f"{renders}/{n}.png").convert("RGBA")
         a = a.crop(a.getchannel("A").point(lambda v: 255 if v > 200 else 0).getbbox())
         row.append(a.resize((round(a.width * height / a.height), height), Image.LANCZOS))
@@ -107,7 +108,7 @@ def cover(renders, out):
         im.paste(a, (x, floor - a.height), a)
         x += a.width + gap
     d = ImageDraw.Draw(im)
-    d.line((60, floor + 3, W - 60, floor + 3), fill=(74, 70, 64), width=4)
+    d.line((60, floor + 3, W - 60, floor + 3), fill=(150, 145, 135), width=4)
     icon = Image.open(os.path.join(ROOT, "data/icons/necos-miniplayer-256.png")).convert("RGBA").resize((200, 200), Image.LANCZOS)
     im.paste(icon, (52, 72), icon)
     d.text((280, 84), "Neco's Miniplayer", font=font("Manrope.ttf", 104, 750), fill=INK)
@@ -118,5 +119,5 @@ def cover(renders, out):
 if __name__ == "__main__":
     renders, frames = sys.argv[1:3]
     sheet(renders, os.path.join(ROOT, "docs/templates.jpg"))
-    demo(frames, os.path.join(ROOT, "docs/demo.gif"), ["cassette", "bubblegum", "synthwave", "calculator", "fluffy-cloud", "matinee"])
+    demo(frames, os.path.join(ROOT, "docs/demo.gif"), DEMO)
     cover(renders, os.path.join(ROOT, "packaging/itch/cover.png"))

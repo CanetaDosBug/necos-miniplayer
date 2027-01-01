@@ -1,8 +1,8 @@
 # Neco's Miniplayer
 
 Um player de música pequeno que flutua na sua área de trabalho e fica com a cara que você quiser:
-uma fita cassete, uma latinha, um cupom fiscal, uma linha de texto branco. Pra Linux e Windows.
-De graça e de código aberto.
+uma fita cassete, um disco na capa, um relógio de placas, a primeira página de um jornal. Pra Linux e
+Windows. De graça e de código aberto.
 
 [English](README.md)
 
@@ -35,9 +35,10 @@ esses sites podem ganhar as cores do seu player.
 
 ## Escolha um player
 
-São 60, e dá pra desmontar qualquer um no editor.
+São 25, e dá pra desmontar qualquer um no editor. As fotos, gravuras e pixel arts são de museus e
+artistas que deixam qualquer pessoa usar; o [THIRD-PARTY.md](THIRD-PARTY.md) diz quem fez o quê.
 
-![Os 60 players que vêm com o app](docs/templates.jpg)
+![Os 25 players que vêm com o app](docs/templates.jpg)
 
 ## Ou faça o seu
 

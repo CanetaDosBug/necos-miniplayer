@@ -1,7 +1,8 @@
 # Neco's Miniplayer
 
 A small music player that floats over your desktop and looks however you like: a cassette, a
-soda can, a shop receipt, one line of white text. For Linux and Windows. Free and open source.
+record in its sleeve, a flip clock, a newspaper's front page. For Linux and Windows. Free and open
+source.
 
 [Português (Brasil)](README.pt-BR.md)
 
@@ -34,9 +35,11 @@ your player's colors.
 
 ## Pick a player
 
-There are 60, and every one can be taken apart in the editor.
+There are 25, and every one can be taken apart in the editor. The photographs, prints and pixel art
+in them come from museums and artists who let anyone use them; [THIRD-PARTY.md](THIRD-PARTY.md) says
+who made what.
 
-![All 60 built-in players](docs/templates.jpg)
+![All 25 built-in players](docs/templates.jpg)
 
 ## Or make one
 

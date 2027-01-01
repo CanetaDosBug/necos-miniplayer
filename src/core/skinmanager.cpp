@@ -508,6 +508,7 @@ const QHash<QString, Ranges> &numberRanges()
             {QStringLiteral("lineSpacing"), {0, 5}}, {QStringLiteral("distanceDim"), {0, 1}},
             {QStringLiteral("sweepSoftness"), {0, 4}}, {QStringLiteral("glow"), {0, 1}},
             {QStringLiteral("distanceBlur"), {0, 1}}, {QStringLiteral("scrollTime"), {0, 5000}},
+            {QStringLiteral("gapMin"), {0.5, 60}}}},
         {QStringLiteral("fx"), {
             {QStringLiteral("glow"), {0, 1}}, {QStringLiteral("blur"), {0, 80}}, {QStringLiteral("spread"), {0, 1}},
             {QStringLiteral("outlineWidth"), {0, 8}}, {QStringLiteral("shadowX"), {-400, 400}}, {QStringLiteral("shadowY"), {-400, 400}}}},
