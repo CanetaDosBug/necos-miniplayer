@@ -50,6 +50,31 @@ TestCase {
         verify(!ed.showsLyrics);
     }
 
+    // Layers that swap places under the mouse are not drawn on top of each other: the stage shows
+    // one moment at a time, and always the layer being edited.
+    function test_stageShowsOneMoment() {
+        const ed = makeEditor();
+        const stage = findChild(ed, "stageRenderer"), button = findChild(ed, "mouseOverButton");
+        const at = (show) => ed.skin.elements.findIndex(e => e.show === show && e.type === "text");
+        const away = at("nothover"), over = at("hover");
+        verify(away >= 0 && over >= 0 && ed.mouseMatters);
+        verify(stage.hostAt(away).shownNow && !stage.hostAt(over).shownNow);
+        const e = ed.skin.elements[over];
+        verify(ed.hitTest(e.x + e.w / 2, e.y + e.h / 2) !== over); // what can't be seen can't be clicked
+        ed.sel = over;
+        verify(stage.hostAt(over).shownNow);
+        ed.sel = -1;
+        button.click();
+        verify(!stage.hostAt(away).shownNow && stage.hostAt(over).shownNow);
+        button.click();
+        verify(stage.hostAt(away).shownNow && !stage.hostAt(over).shownNow);
+        button.click();
+        ed.openSkin("builtin:dusk");
+        verify(!ed.mouseOver);
+        ed.startFrom("");
+        verify(!ed.mouseMatters);
+    }
+
     function test_addMutateUndoRedo() {
         const ed = makeEditor();
         const n = ed.skin.elements.length;

@@ -50,6 +50,16 @@ Rectangle {
             spacing: 2
             boundsBehavior: Flickable.StopAtBounds
             model: { panel.editor.rev; return panel.editor.skin ? panel.editor.skin.elements.length : 0; }
+            // The layer picked on the stage can be seen in the list too.
+            function follow() {
+                if (panel.editor.sel >= 0)
+                    positionViewAtIndex(count - 1 - panel.editor.sel, ListView.Contain);
+            }
+            onHeightChanged: follow()
+            Connections {
+                target: panel.editor
+                function onSelChanged() { Qt.callLater(layers.follow); }
+            }
             ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
             delegate: Rectangle {

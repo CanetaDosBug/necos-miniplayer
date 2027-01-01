@@ -11,6 +11,7 @@ Item {
     property bool demo: false
     property bool forceDemo: false
     property bool editMode: false
+    property int picked: -1 // in the editor: the layer being edited
     property bool running: true  // false = animations paused (gallery card at rest, music paused…)
     property bool active: true   // false = window hidden: not even the clock needs to tick
     property bool frozen: !active // the song stands still on it: what follows it would go on for nobody
@@ -212,6 +213,7 @@ Item {
                 now: nowPlaying
                 assets: renderer.skin ? renderer.skin.assets : ({})
                 editMode: renderer.editMode
+                picked: index === renderer.picked
                 live: renderer.running
                 pixelScale: renderer.pixelScale
                 hovered: renderer.hovered

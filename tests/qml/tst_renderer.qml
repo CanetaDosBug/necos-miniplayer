@@ -149,11 +149,13 @@ TestCase {
         host.el = Object.assign({}, el, { show: "songchange" });
         verify(host.shownNow, "picked again: shown for a moment");
         tryVerify(() => !host.shownNow, 3000, "and gone again");
-        // In the editor it is always there, to be placed.
-        const ed = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(JSON.stringify(skin)), editMode: true });
+        // In the editor it is there as long as it is the layer being edited.
+        const ed = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(JSON.stringify(skin)), editMode: true, picked: 0 });
         ed.hostAt(0).songMomentMs = 1;
         wait(50);
         verify(ed.hostAt(0).shownNow);
+        ed.picked = -1;
+        verify(!ed.hostAt(0).shownNow);
     }
 
     // "Tint with album colors": colorful colors turn toward the album's hue; grays and players
@@ -742,7 +744,7 @@ TestCase {
     }
 
     // Shown only with (or only without) lyrics: the sample song has them, a player with nothing
-    // playing doesn't; in the editor both are there, to be placed.
+    // playing doesn't; in the editor the one being edited is there too, to be placed.
     function test_showsWithOrWithoutLyrics() {
         const skin = skinWith({ type: "text", x: 0, y: 0, w: 90, h: 30, show: "lyrics", props: { text: "words" } });
         skin.elements.push({ type: "text", x: 0, y: 40, w: 90, h: 30, show: "nolyrics", props: { text: "no words" } });
@@ -751,7 +753,8 @@ TestCase {
         compare(shown(made({ forceDemo: true })), [true, false]);
         compare(shown(made({ demo: false })), [false, true]);
         compare(shown(made({ demo: false, preview: true })), [true, false]);
-        compare(shown(made({ demo: false, editMode: true })), [true, true]);
+        compare(shown(made({ demo: false, editMode: true })), [false, true]);
+        compare(shown(made({ demo: false, editMode: true, picked: 0 })), [true, true]);
     }
 
     // A text with a clock in it just switches (it changes every second).

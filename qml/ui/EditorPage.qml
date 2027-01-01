@@ -36,6 +36,10 @@ Item {
     // The stage moves along with something: your music, the sample song, or a song change being
     // tried. With none, it is a still picture and costs nothing.
     readonly property bool stageMoves: Media.playing || Audio.simulate || tryingSong
+    // The stage shows the player with the mouse away or over it: layers that swap places then
+    // would otherwise be drawn on top of each other.
+    property bool mouseOver: false
+    readonly property bool mouseMatters: { rev; return !!skin && skin.elements.some(e => ["hover", "nothover", "songchange"].includes(e.show)); }
     Binding {
         target: stageRenderer.now
         property: "demoPlaying"
@@ -280,7 +284,7 @@ Item {
     function hitTest(px, py) {
         for (let i = skin.elements.length - 1; i >= 0; --i) {
             const e = skin.elements[i], h = stageRenderer.hostAt(i);
-            if (e.visible === false || e.locked || !h || h.gone || h.followScale === 0)
+            if (e.visible === false || e.locked || !h || h.gone || !h.shownNow || h.followScale === 0)
                 continue;
             const p = h.mapFromItem(stageRenderer, px, py);
             if (p.x >= 0 && p.y >= 0 && p.x <= e.w && p.y <= e.h)
@@ -298,6 +302,7 @@ Item {
         }
         skin = JSON.parse(txt);
         sel = -1;
+        mouseOver = false;
         resetHistory();
         dirty = false;
         rev++;
@@ -314,6 +319,7 @@ Item {
             skin.meta = Object.assign({}, skin.meta, { name: qsTr("%1 (mine)").arg(qsTranslate("Templates", skin.meta.name)), author: "" });
         }
         sel = -1;
+        mouseOver = false;
         resetHistory();
         dirty = true;
         rev++;
@@ -744,6 +750,8 @@ Item {
                         demo: true
                         forceDemo: page.tryingDemo
                         editMode: !page.previewing && !page.tryingSong
+                        picked: editMode ? page.sel : -1
+                        hovered: page.mouseOver && page.mouseMatters
                         active: page.active // on another page, not even the clock ticks
                         running: page.active && page.stageMoves
                         pixelScale: page.zoom
@@ -1089,7 +1097,7 @@ Item {
                             compact: true
                             iconName: "next"
                             // Just the icon when the stage is narrow (the tooltip still says it all).
-                            text: stageArea.width >= 700 ? qsTr("Try a song change") : ""
+                            text: stageArea.width >= (page.mouseMatters ? 860 : 700) ? qsTr("Try a song change") : ""
                             Accessible.name: qsTr("Try a song change")
                             enabled: !page.tryingSong
                             onClicked: page.trySongChange()
@@ -1097,6 +1105,20 @@ Item {
                             ToolTip.delay: 600
                             ToolTip.text: qsTr("Try a song change") + ": " + qsTr("Plays the text transitions and the song-change effect of this player")
                         }
+                    }
+                    ThemeButton {
+                        objectName: "mouseOverButton"
+                        visible: page.mouseMatters
+                        quiet: true
+                        compact: true
+                        iconName: "pointer"
+                        text: qsTr("Mouse over it")
+                        checkable: true
+                        checked: page.mouseOver
+                        onClicked: page.mouseOver = !page.mouseOver
+                        ToolTip.visible: hovered
+                        ToolTip.delay: 600
+                        ToolTip.text: qsTr("Show what comes up when the mouse is over the player")
                     }
                     ThemeButton {
                         visible: page.previewing

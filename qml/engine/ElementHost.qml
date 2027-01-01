@@ -11,6 +11,7 @@ Item {
     property var now
     property var assets
     property bool editMode
+    property bool picked: false // in the editor: the layer being edited, drawn at any moment
     property bool live: true
     property real pixelScale: 1
     property bool hovered: false
@@ -147,7 +148,7 @@ Item {
     // ---- when it shows up ----
     // (a gallery card always has words to show: the sample ones, see LyricsElement)
     readonly property bool hasLyrics: preview || !!(now && now.hasLyrics)
-    readonly property bool shownNow: fitsView && (editMode || showMode === "always"
+    readonly property bool shownNow: fitsView && (picked || showMode === "always"
         || (showMode === "playing" && !!now && now.playing)
         || (showMode === "paused" && !!now && !now.playing)
         || (showMode === "hover" && hovered)
