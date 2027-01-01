@@ -47,7 +47,7 @@
     "transition": "none"
    },
    "fx": {
-    "outlineWidth": 3,
+    "outlineWidth": 2,
     "glowColor": "#ff000000",
     "shadowX": 0,
     "shadowY": 1,
@@ -84,7 +84,7 @@
     "text": "{title}"
    },
    "fx": {
-    "outlineWidth": 3,
+    "outlineWidth": 2,
     "glowColor": "#ff000000",
     "shadowX": 0,
     "shadowY": 1,
@@ -121,7 +121,7 @@
     "text": "{artist}"
    },
    "fx": {
-    "outlineWidth": 3,
+    "outlineWidth": 2,
     "glowColor": "#ff000000",
     "shadowX": 0,
     "shadowY": 1,

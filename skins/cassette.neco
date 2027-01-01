@@ -160,33 +160,10 @@
    "click": "none"
   },
   {
-   "type": "frame",
-   "name": "Label",
-   "x": 62,
-   "y": 50,
-   "w": 262,
-   "h": 23,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "shape": "rect",
-    "radius": 2,
-    "fillType": "solid",
-    "fill": "#ff2d2d2d",
-    "strokeType": "none"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none"
-  },
-  {
    "type": "text",
    "name": "Title",
    "x": 66,
-   "y": 50,
+   "y": 52.5,
    "w": 254,
    "h": 23,
    "rotation": 0,
@@ -194,11 +171,14 @@
    "visible": true,
    "props": {
     "font": "Libre Franklin",
-    "size": 16,
+    "size": 15,
+    "minSize": 15,
     "weight": "800",
     "italic": true,
     "color": "#ffe9c987",
     "align": "center",
+    "valign": "middle",
+    "overflow": "fit",
     "text": "{title}"
    },
    "fx": {},

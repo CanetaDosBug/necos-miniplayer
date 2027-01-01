@@ -31,7 +31,7 @@ PLAYER = player(
         picture("Front", 0, 0, W, H, "front", fit="stretch"),
         key("Previous", "previous", "prev", 15.5), key("Play / pause", "playpause", "play", 56), key("Next", "next", "next", 96.5),
         text("Artist", 222, 12, 152, 18, "{artist}", font=FRANKLIN, size=13, weight="500", color=SOFT, overflow="fit", minSize=13, outline="raised", outlineColor="#73ffffff"),
-        text("Title", 222, 31, 152, 54, "{title}", font=FRANKLIN, size=17, weight="600", color=INK, overflow="wrap", valign="top", outline="raised", outlineColor="#73ffffff"),
+        text("Title", 222, 31, 152, 54, "{title}", font=FRANKLIN, size=17, weight="600", color=INK, overflow="fit", minSize=14, valign="top", outline="raised", outlineColor="#73ffffff"),
         text("Length", 314, 92, 60, 18, "{duration}", font=FRANKLIN, size=12, weight="500", color=SOFT, align="right", tabular=True, outline="raised", outlineColor="#73ffffff"),
         progress("Seek", SLOT_X, SLOT_Y - 12, SLOT_W, 24, style="line", color="#00000000", color2="#00000000", track="#00000000", knob=False),
         picture("Slider", SLOT_X - 8, SLOT_Y - 11.5, 16, 23, "thumb", fit="stretch", follow={"source": "position", "x": SLOT_W}),
