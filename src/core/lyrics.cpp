@@ -1,6 +1,7 @@
 #include "lyrics.h"
 #include "appinfo.h"
 #include "mediacontroller.h"
+#include "wholefile.h"
 
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -14,7 +15,6 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QRegularExpression>
-#include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QUrlQuery>
@@ -421,11 +421,7 @@ void Lyrics::finished(QNetworkReply *reply, bool search)
 void Lyrics::store(const QString &ext, const QString &text)
 {
     QDir().mkpath(m_cacheDir);
-    QSaveFile f(m_cacheDir + QLatin1Char('/') + m_key + ext);
-    if (f.open(QIODevice::WriteOnly)) {
-        f.write(text.toUtf8());
-        f.commit();
-    }
+    writeWholeFile(m_cacheDir + QLatin1Char('/') + m_key + ext, text.toUtf8());
 }
 
 QString Lyrics::cacheKey(const QString &title, const QString &artist, const QString &album, qint64 lengthMs)

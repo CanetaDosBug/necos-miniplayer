@@ -1,5 +1,6 @@
 #include "streamshare.h"
 #include "mediacontroller.h"
+#include "wholefile.h"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -9,21 +10,12 @@
 #include <QJSEngine>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QThread>
 #include <QUrl>
 
 StreamShare *StreamShare::s_instance = nullptr;
-
-namespace {
-bool writeFile(const QString &path, const QByteArray &data)
-{
-    QSaveFile f(path);
-    return f.open(QIODevice::WriteOnly) && f.write(data) == data.size() && f.commit();
-}
-} // namespace
 
 StreamShare *StreamShare::create(QQmlEngine *, QJSEngine *)
 {
@@ -196,8 +188,8 @@ bool StreamShare::write(const QString &folder, const Song &song, bool withText)
 {
     if (!QDir().mkpath(folder))
         return false;
-    bool ok = writeFile(folder + QStringLiteral("/now-playing.json"), jsonFor(song));
+    bool ok = writeWholeFile(folder + QStringLiteral("/now-playing.json"), jsonFor(song));
     if (withText) // UTF-8, one line, no newline at the end: OBS shows exactly this
-        ok = writeFile(folder + QStringLiteral("/now-playing.txt"), textFor(song).toUtf8()) && ok;
+        ok = writeWholeFile(folder + QStringLiteral("/now-playing.txt"), textFor(song).toUtf8()) && ok;
     return ok;
 }

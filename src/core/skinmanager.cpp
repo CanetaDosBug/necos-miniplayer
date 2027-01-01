@@ -1,5 +1,6 @@
 #include "skinmanager.h"
 #include "necopack.h"
+#include "wholefile.h"
 
 #include <QBuffer>
 #include <QCoreApplication>
@@ -15,7 +16,6 @@
 #include <QMimeDatabase>
 #include <QQuickItemGrabResult>
 #include <QRegularExpression>
-#include <QSaveFile>
 #include <QSet>
 #include <QSettings>
 #include <QStandardPaths>
@@ -594,14 +594,6 @@ qint64 changeOf(const QFileInfo &fi)
 #endif
 }
 
-// All or nothing: the old file stays as it was until the new one is complete (a full disk or a
-// crash halfway never leaves a truncated player behind).
-bool writeAtomically(const QString &path, const QByteArray &data)
-{
-    QSaveFile f(path);
-    return f.open(QIODevice::WriteOnly) && f.write(data) == data.size() && f.commit();
-}
-
 bool writePlayer(const QString &path, const QJsonObject &obj, QString *error)
 {
     // The limit on opening a player includes all its pictures and the JSON around them.
@@ -610,7 +602,7 @@ bool writePlayer(const QString &path, const QJsonObject &obj, QString *error)
         *error = SkinManager::tr("Player too big (%1 MiB, max. 40 MiB)").arg(data.size() / (1024.0 * 1024), 0, 'f', 2);
         return false;
     }
-    return writeAtomically(path, data);
+    return writeWholeFile(path, data);
 }
 } // namespace
 
@@ -1537,12 +1529,12 @@ QUrl SkinManager::assetUrl(const QString &dataUri)
         QDir().mkpath(m_cacheDir);
         const QByteArray data = QByteArray::fromBase64(dataUri.mid(comma + 1).toLatin1());
         // (a half-written image would stay in the cache, broken, under its final name)
-        if (!writeAtomically(path, data)) {
+        if (!writeWholeFile(path, data)) {
             // A full disk, or a folder that isn't ours: until the app closes, the temporary one does.
             if (!m_spareDir)
                 m_spareDir = std::make_unique<QTemporaryDir>();
             path = m_spareDir->filePath(name);
-            if (!m_spareDir->isValid() || !writeAtomically(path, data))
+            if (!m_spareDir->isValid() || !writeWholeFile(path, data))
                 return {};
         }
     }
@@ -1626,7 +1618,7 @@ QVariantMap SkinManager::keepStill(const QString &id, const QString &look, const
         QBuffer buffer(&png);
         buffer.open(QIODevice::WriteOnly);
         if (img.save(&buffer, "PNG"))
-            writeAtomically(path, png);
+            writeWholeFile(path, png);
     });
     return found;
 }

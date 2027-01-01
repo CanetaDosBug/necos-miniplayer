@@ -10,13 +10,13 @@
 #include "skinmanager.h"
 #include "streamshare.h"
 #include "updatechecker.h"
+#include "wholefile.h"
 
 #include <QDir>
 #include <QFile>
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QQuickStyle>
-#include <QSaveFile>
 #include <QStandardPaths>
 #include <QtQml/QQmlExtensionPlugin>
 #include <QtQuickTest>
@@ -32,8 +32,7 @@ public:
     using QObject::QObject;
     Q_INVOKABLE bool write(const QString &path, const QString &text)
     {
-        QSaveFile f(path);
-        return f.open(QIODevice::WriteOnly) && f.write(text.toUtf8()) >= 0 && f.commit();
+        return writeWholeFile(path, text.toUtf8());
     }
     Q_INVOKABLE bool remove(const QString &path) { return QFile::remove(path); }
     Q_INVOKABLE QString read(const QString &path) const

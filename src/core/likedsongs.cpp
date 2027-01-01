@@ -1,4 +1,5 @@
 #include "likedsongs.h"
+#include "wholefile.h"
 
 #include <QBuffer>
 #include <QCryptographicHash>
@@ -10,7 +11,6 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
-#include <QSaveFile>
 #include <QStandardPaths>
 
 LikedSongs::LikedSongs(QObject *parent)
@@ -97,11 +97,8 @@ QString LikedSongs::keepArt(const QString &artUrl) const
     QDir().mkpath(m_artDir);
     const QString path = m_artDir + QLatin1Char('/') + QString::fromLatin1(QCryptographicHash::hash(data, QCryptographicHash::Sha1).toHex())
                          + QStringLiteral(".img");
-    if (QFileInfo(path).size() != data.size()) {
-        QSaveFile out(path);
-        if (!out.open(QIODevice::WriteOnly) || out.write(data) != data.size() || !out.commit())
-            return {};
-    }
+    if (QFileInfo(path).size() != data.size() && !writeWholeFile(path, data))
+        return {};
     return QUrl::fromLocalFile(path).toString();
 }
 
@@ -163,9 +160,7 @@ void LikedSongs::remove(int index)
 bool LikedSongs::save(const QJsonArray &items)
 {
     QDir().mkpath(QFileInfo(m_path).path());
-    QSaveFile f(m_path);
-    const QByteArray data = QJsonDocument(items).toJson(QJsonDocument::Indented);
-    if (m_readOnly || !f.open(QIODevice::WriteOnly) || f.write(data) != data.size() || !f.commit()) {
+    if (m_readOnly || !writeWholeFile(m_path, QJsonDocument(items).toJson(QJsonDocument::Indented))) {
         emit saveFailed(tr("Could not save your liked songs."));
         return false;
     }
@@ -179,9 +174,6 @@ QString LikedSongs::exportCsv(const QUrl &file) const
     QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
     if (!path.endsWith(QLatin1String(".csv"), Qt::CaseInsensitive))
         path += QStringLiteral(".csv");
-    QSaveFile f(path);
-    if (!f.open(QIODevice::WriteOnly))
-        return tr("Could not write to %1").arg(path);
     auto cell = [](QString s) {
         // A title like "=HYPERLINK(…)" must stay text when the file is opened in a spreadsheet.
         static const QString formulaStart = QStringLiteral("=+-@\t\r");
@@ -199,6 +191,5 @@ QString LikedSongs::exportCsv(const QUrl &file) const
                 + QLatin1Char('\n'))
                    .toUtf8();
     }
-    f.write(out);
-    return f.commit() ? QString() : tr("Could not write to %1").arg(path);
+    return writeWholeFile(path, out) ? QString() : tr("Could not write to %1").arg(path);
 }

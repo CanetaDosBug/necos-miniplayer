@@ -1,5 +1,6 @@
 #include "localization.h"
 #include "skinmanager.h"
+#include "wholefile.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -13,6 +14,7 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QtTest>
+#include <thread>
 
 class TstSkins : public QObject
 {
@@ -805,12 +807,18 @@ private slots:
         const QString path = m.skinsFolder() + "/replacement.neco";
         const QDateTime when = QDateTime::currentDateTimeUtc().addDays(-1);
         auto replace = [&](const QString &name) {
-            QSaveFile f(path);
-            QVERIFY(f.open(QIODevice::WriteOnly));
-            QVERIFY(f.write(json(minimalSkin(name)).toUtf8()) > 0);
-            QVERIFY(f.flush());
-            QVERIFY(f.setFileTime(when, QFileDevice::FileModificationTime));
-            QVERIFY(f.commit());
+            bool done = false;
+            for (int n = 0; n < 10 && !done; ++n) { // (Windows may hold the one before for a moment)
+                QSaveFile f(path);
+                QVERIFY(f.open(QIODevice::WriteOnly));
+                QVERIFY(f.write(json(minimalSkin(name)).toUtf8()) > 0);
+                QVERIFY(f.flush());
+                QVERIFY(f.setFileTime(when, QFileDevice::FileModificationTime));
+                done = f.commit();
+                if (!done)
+                    QThread::msleep(20);
+            }
+            QVERIFY(done);
         };
         auto listed = [&] {
             for (const auto &v : m.listSkins())
@@ -874,6 +882,29 @@ private slots:
         const auto warn = SkinManager::svgToPath("<svg viewBox=\"0 0 10 10\"><path transform=\"rotate(45)\" d=\"M0 0 H5 V5 Z\"/></svg>");
         QVERIFY(warn["ok"].toBool());
         QVERIFY(!warn["warning"].toString().isEmpty());
+    }
+
+    // A file that another program reads at that moment (an antivirus, OBS) is replaced once it lets go.
+    void writesAFileBeingRead()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath("song.txt");
+        auto text = [&] {
+            QFile f(path);
+            return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+        };
+        QVERIFY(writeWholeFile(path, "one"));
+        QFile reader(path);
+        QVERIFY(reader.open(QIODevice::ReadOnly));
+        std::thread other([&] {
+            QThread::msleep(50);
+            reader.close();
+        });
+        const bool written = writeWholeFile(path, "two");
+        other.join();
+        QVERIFY(written);
+        QCOMPARE(text(), QByteArray("two"));
+        QVERIFY(!writeWholeFile(dir.filePath("no such folder/song.txt"), "three"));
     }
 
     void oddFilenamesNormalized()

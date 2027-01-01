@@ -1,6 +1,7 @@
 #pragma once
 
 #include "mediabackend.h"
+#include "wholefile.h"
 
 #include <QCryptographicHash>
 #include <QDir>
@@ -8,7 +9,6 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QRegularExpression>
-#include <QSaveFile>
 #include <QSet>
 #include <QUrl>
 #include <memory>
@@ -69,11 +69,8 @@ struct Song {
             return false;
         const QString name = QString::fromLatin1(QCryptographicHash::hash(data, QCryptographicHash::Sha1).toHex());
         const QString path = dir + QLatin1Char('/') + name + QStringLiteral(".img");
-        if (QFileInfo(path).size() != data.size()) { // older versions could leave a short file
-            QSaveFile f(path);
-            if (!f.open(QIODevice::WriteOnly) || f.write(data) != data.size() || !f.commit())
-                return false;
-        }
+        if (QFileInfo(path).size() != data.size() && !writeWholeFile(path, data)) // (older versions could leave a short file)
+            return false;
         const QString url = QUrl::fromLocalFile(path).toString();
         if (track.artUrl == url)
             return false;

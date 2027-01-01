@@ -48,6 +48,7 @@ qt_add_library(necos_core STATIC
     src/core/autoswitch.h src/core/autoswitch.cpp
     src/core/updatechecker.h src/core/updatechecker.cpp
     src/core/necopack.h src/core/necopack.cpp
+    src/core/wholefile.h src/core/wholefile.cpp
     src/core/singleinstance.h src/core/singleinstance.cpp
     src/core/browserbridge.h src/core/browserbridge.cpp
 )
