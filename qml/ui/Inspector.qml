@@ -33,14 +33,20 @@ Rectangle {
     }
 
     readonly property var el: editor.selEl
-    readonly property var type: el ? Schema.types[el.type] : null
+    // By its name: for Qt 6.8 the same catalog entry handed over again is a new one, and every edit
+    // would build the rows below again, the slider being dragged among them.
+    readonly property string typeName: el ? el.type : ""
+    readonly property var type: Schema.types[typeName] || null
     // Values with defaults filled in, to decide which fields to show.
     readonly property var propsFull: { editor.rev; return el && type ? Schema.withDefaults(type.fields, el.props || {}) : ({}); }
     readonly property var animFull: { editor.rev; return el ? Schema.withDefaults(Schema.animFields, el.anim || {}) : ({}); }
     readonly property var fxFull: { editor.rev; return el ? Schema.withDefaults(Schema.fxFields, el.fx || {}) : ({}); }
     readonly property var reactFull: { editor.rev; return el ? Schema.withDefaults(Schema.reactFields, el.react || {}) : ({}); }
     readonly property var followFull: { editor.rev; return el ? Schema.withDefaults(Schema.followFields, el.follow || {}) : ({}); }
-    readonly property var assets: { editor.rev; return editor.skin ? editor.skin.assets : ({}); }
+    // What is stored in the player: handed over anew when something came in, not at every edit (the
+    // lists of fonts and pictures are made from it).
+    readonly property string assetNames: { editor.rev; return editor.skin ? Object.keys(editor.skin.assets).join("\n") : ""; }
+    readonly property var assets: { assetNames; return editor.skin ? Object.assign({}, editor.skin.assets) : ({}); }
     readonly property var fieldGroups: {
         if (!type)
             return [];

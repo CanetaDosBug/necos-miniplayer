@@ -147,6 +147,47 @@ TestCase {
         win.close();
     }
 
+    // A row of the layer's own settings is the same one from edit to edit: the slider stays in the
+    // hand, all the way. (Qt 6.8 used to build the rows again at every step.)
+    function test_draggedSliderKeepsUp() {
+        const win = openEditor(), ed = win.editor;
+        ed.startFrom("builtin:card");
+        ed.sel = ed.skin.elements.findIndex(e => e.type === "text");
+        const spacing = all(win.contentItem, i => i.visible && i.handle && i.from === -2 && i.to === 16)[0];
+        verify(spacing);
+        let view = spacing;
+        while (view.contentY === undefined)
+            view = view.parent;
+        waitForRendering(win.contentItem);
+        view.contentY = spacing.mapToItem(view.contentItem, 0, 0).y - 100;
+        compare(spacing.mapToItem(view, 0, 0).y, 100);
+        const y = spacing.height / 2, x = spacing.handle.x + spacing.handle.width / 2;
+        mousePress(spacing, x, y);
+        for (const far of [0.3, 0.5, 0.7, 0.9]) {
+            mouseMove(spacing, spacing.width * far, y, -1, Qt.LeftButton);
+            verify(spacing.pressed, "still in the hand at " + far);
+            compare(ed.selEl.props.spacing, spacing.value);
+        }
+        mouseRelease(spacing, spacing.width * 0.9, y);
+        verify(ed.selEl.props.spacing > 12, "ends at " + ed.selEl.props.spacing);
+        ed.dirty = false;
+        win.close();
+    }
+
+    // A picture brought into the player is on the panel's list at once, and chosen there.
+    function test_importedPictureOnTheList() {
+        const win = openEditor(), ed = win.editor;
+        ed.startFrom("");
+        ed.addElement("sticker");
+        const list = all(win.contentItem, i => i.visible && i.custom !== undefined && i.currentText !== undefined)[0];
+        verify(list);
+        const name = ed.storeAsset("mine.png", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+        ed.mutate(e => e.props.src = "asset:" + name, "p.src");
+        tryCompare(list, "currentText", "mine.png (in this player)");
+        ed.dirty = false;
+        win.close();
+    }
+
     function test_useAnotherPlayerDuringPreview() {
         const win = openEditor();
         win.editor.livePreview = true;
