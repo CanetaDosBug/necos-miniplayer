@@ -62,6 +62,8 @@ Type: files; Name: "{app}\generic\qtuiotouchplugin.dll"; Check: Updating
 Type: dirifempty; Name: "{app}\generic"; Check: Updating
 Type: files; Name: "{app}\position\qtposition_*.dll"; Check: Updating
 Type: dirifempty; Name: "{app}\position"; Check: Updating
+Type: files; Name: "{app}\styles\q*style.dll"; Check: Updating
+Type: dirifempty; Name: "{app}\styles"; Check: Updating
 Type: files; Name: "{app}\resources\qtwebengine_devtools_resources.pak"; Check: Updating
 Type: files; Name: "{app}\translations\qt_*.qm"; Check: Updating
 Type: files; Name: "{app}\translations\qtwebengine_locales\*.pak"; Check: Updating
