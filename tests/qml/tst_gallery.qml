@@ -129,14 +129,18 @@ TestCase {
 
     function test_fullRows_data() {
         return [
-            { tag: "two full rows", column: 1332, widths: [380, 388, 200, 300, 44, 260, 380], rows: [[0, 1, 4, 6], [2, 3, 5]] },
+            { tag: "two even rows", column: 1332, widths: [380, 388, 200, 300, 44, 260, 380], rows: [[0, 1, 2], [3, 4, 5, 6]] },
             { tag: "nobody alone at the end", column: 1332, widths: [400, 400, 400, 400], rows: [[0, 1], [2, 3]] },
             { tag: "unless there is no other way", column: 852, widths: [400, 400, 400], rows: [[0, 1], [2]] },
             { tag: "wider than the window", column: 300, widths: [100, 500, 100], rows: [[0, 2], [1]] },
             { tag: "the tall ones together", column: 1332, widths: [388, 336, 240, 352, 44, 300, 380], heights: [144, 52, 240, 162, 348, 184, 200],
               rows: [[0, 1, 3], [2, 4, 5, 6]] },
-            { tag: "a short row comes last", column: 1000, widths: [480, 300, 200, 480, 480, 480], rows: [[0, 3], [4, 5], [1, 2]] },
-            { tag: "unless the first one is in it", column: 1000, widths: [200, 480, 480], rows: [[0], [1, 2]] },
+            { tag: "a short row comes last", column: 1000, widths: [480, 200, 480, 480, 480], heights: [99, 50, 99, 99, 99], rows: [[0, 2], [3, 4], [1]] },
+            { tag: "unless the first one is in it", column: 1000, widths: [200, 200, 480, 480, 480, 480], heights: [50, 50, 99, 99, 99, 99], rows: [[0, 1], [2, 3], [4, 5]] },
+            { tag: "nobody alone at the start", column: 852, widths: [300, 400, 400, 400, 400], heights: [50, 99, 99, 99, 99], rows: [[1, 2], [3, 4], [0]] },
+            { tag: "even in a wide window too", column: 1872, widths: [388, 336, 240, 352, 44, 300, 380], heights: [144, 52, 240, 162, 348, 184, 200],
+              rows: [[0, 1, 3], [2, 4, 5, 6]] },
+            { tag: "one row where it fits", column: 2512, widths: [388, 336, 240, 352, 44, 300, 380], rows: [[0, 1, 2, 3, 4, 5, 6]] },
             { tag: "nobody", column: 300, widths: [], rows: [] },
         ];
     }

@@ -15,19 +15,30 @@ function plain(text) { return String(text || "").toLowerCase().normalize("NFD").
 // at 125, 150 and 175 % too (anything between two pixels would blur it).
 function whole(length) { return Math.ceil(length / 4 - 0.001) * 4; }
 
-// Fills rows `column` wide. items: [{ w, h, … }], in the order kept inside a row. Either the widest
-// players go first, so that rows end full, or the tallest, so that they stand together and leave no
-// hole above low ones: whichever takes less room. The shelf begins with its first player; what is
-// left over, a short row, comes last (unless that player is in it).
+// Fills rows up to `column` wide, as few as will do. items: [{ w, h, … }], in the order kept inside
+// a row. Either the widest players go first, so that rows end full, or the tallest, so that they
+// stand together and leave no hole above low ones; narrower rows end closer to each other. What
+// takes the least room and looks the most even wins. The shelf begins with its first player; what
+// is left over, a short row, comes last (unless that player is in it, in company).
 function fill(items, column, gap) {
     var first = function (row) { return Math.min.apply(null, row.map(function (entry) { return entry.i; })); };
-    var height = function (rows) {
-        return rows.reduce(function (sum, row) { return sum + Math.max.apply(null, row.map(function (entry) { return entry.item.h || 0; })); }, 0);
-    };
-    var wide = filled(items, "w", column, gap), tall = filled(items, "h", column, gap);
-    var rows = tall.length < wide.length || tall.length === wide.length && height(tall) < height(wide) ? tall : wide;
-    var last = rows[rows.length - 1];
-    var over = last && first(last) > 0 && last.reduce(function (sum, entry) { return sum + entry.item.w + gap; }, -gap) < column * 0.6 ? rows.pop() : null;
+    var width = function (row) { return row.reduce(function (sum, entry) { return sum + entry.item.w + gap; }, -gap); };
+    var height = function (row) { return Math.max.apply(null, row.map(function (entry) { return entry.item.h; })); };
+    var rows = [], widest = 0, least = Infinity;
+    for (var room = column; room > column / 2; room -= 16) {
+        ["w", "h"].forEach(function (by) {
+            var tried = filled(items, by, room, gap), widths = tried.map(width), most = Math.max.apply(null, widths);
+            var cost = tried.reduce(function (sum, row) { return sum + height(row); }, 0) + (most - Math.min.apply(null, widths)) / 4;
+            if (!rows.length || tried.length < rows.length || tried.length === rows.length && cost < least) {
+                rows = tried;
+                widest = most;
+                least = cost;
+            }
+        });
+        if (items.length > 12) // (your own may be hundreds: one look at them is enough)
+            break;
+    }
+    var last = rows[rows.length - 1], over = last && (first(last) > 0 || last.length === 1) && width(last) < widest * 0.6 ? rows.pop() : null;
     rows.sort(function (a, b) { return first(a) - first(b); });
     return rows.concat(over ? [over] : []).map(function (row) {
         return row.sort(function (a, b) { return a.i - b.i; }).map(function (entry) { return entry.item; });
@@ -35,7 +46,7 @@ function fill(items, column, gap) {
 }
 function filled(items, by, column, gap) {
     var left = items.map(function (item, i) { return { item: item, i: i }; });
-    left.sort(function (a, b) { return (b.item[by] || 0) - (a.item[by] || 0) || a.i - b.i; });
+    left.sort(function (a, b) { return b.item[by] - a.item[by] || a.i - b.i; });
     var rows = [];
     while (left.length) {
         var row = [], used = -gap;
