@@ -730,6 +730,28 @@ private slots:
         }
     }
 
+    // A full disk, or a cache folder that can't be written: players still get their pictures.
+    void picturesWithoutACacheFolder()
+    {
+        const QString cache = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/necos-miniplayer/assets";
+        QVERIFY(QDir(cache).removeRecursively());
+        QFile inTheWay(cache); // (a file where the folder should be: nobody can write in there, not even root)
+        QVERIFY(inTheWay.open(QIODevice::WriteOnly));
+        inTheWay.close();
+        QString path;
+        {
+            SkinManager m(nullptr);
+            const QUrl url = m.assetUrl("data:image/png;base64,iVBORw0KGgo=");
+            path = url.toLocalFile();
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            QCOMPARE(f.readAll(), QByteArray::fromBase64("iVBORw0KGgo="));
+            QCOMPARE(m.assetUrl("data:image/png;base64,iVBORw0KGgo="), url);
+        }
+        QVERIFY(!QFile::exists(path)); // nothing is left behind
+        QVERIFY(inTheWay.remove());
+    }
+
     // The gallery re-reads a player only when its file changed.
     void listNoticesChangedFiles()
     {

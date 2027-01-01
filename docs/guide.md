@@ -1,71 +1,83 @@
 # Neco's Miniplayer: the guide
 
-Everything the app does, one topic at a time. [Back to the front page](../README.md)
+[Back to the front page](../README.md)
 
 ## Using it
 
 | On the floating player | |
 |---|---|
-| Drag | Move it (to any monitor). It snaps to the screen edges. |
-| Double click | Show the window buttons: **shrink to a bubble**, **hide**, **menu** and a resize grip |
-| Right click | Menu: favorite players, monitor, music source, liked songs, lock, click-through… |
+| Drag the background | Move it to any monitor. It snaps to the screen edges. |
+| Double-click the background | By default, show or hide **Shrink to a bubble**, **Hide the player**, **Menu** and, on resizable players, a resize grip |
+| Right-click | **Switch player**, **Monitor**, **Music source**, **Liked songs…**, **Lock position**, **Click-through (ignore the mouse)**… |
 | Middle click | Play / pause |
-| Mouse wheel | Volume of the music app (the system volume if the app can't be found) |
-| Ctrl + mouse wheel | Make the player bigger or smaller |
-| Mouse wheel on a progress bar | Skip 5 seconds forward or back |
+| Mouse wheel | Change the music app's volume by 5%, or the system volume if the app's stream can't be found |
+| Ctrl + mouse wheel on the background | Resize the player (change the overall zoom for fixed sizes) |
+| Mouse wheel on an interactive progress bar | Skip 5 seconds forward or back on a seekable track, or change the volume by 5% on a volume bar |
 
 The menu also has **This song** (copy its name, or find it on Spotify, YouTube Music or YouTube)
-and a **sleep timer** that pauses the music in 15, 30, 60 or 90 minutes (a player can have a
+and a **Sleep timer** that pauses the music in 15, 30, 60 or 90 minutes (a player can have a
 moon button for it too).
 
-The window buttons can also show up on hover, never, or be left to each player (some have their
-own, like the [_] [x] of Window): Settings → Floating player.
+In **Settings → Floating player → Window buttons**, the default is **As the player says**.
+You can choose double-click, hover or never. The Window player also has its own bubble and hide buttons.
+By default the player stays visible on pause. You can set it to hide after four seconds.
 
-**Bringing it back** after hiding it: click the tray icon, press **Ctrl+Alt+M** (change it in
-Settings), or run `necos-miniplayer --toggle`. A click on the bubble expands it again.
+To bring it back after hiding it, click the tray icon or run `necos-miniplayer --toggle`.
+On Windows and KDE with KGlobalAccel, **Ctrl+Alt+M** does the same. Change it in
+**Settings → Floating player → Show or hide from anywhere**. Click the bubble to expand it.
+
+Run `necos-miniplayer` followed by the options or files below. Use the app’s full path if needed.
 
 | Command line | |
 |---|---|
 | `necos-miniplayer` | Start (or open the gallery if it is already running) |
 | `--toggle` | Show or hide the player |
-| `--use turntable` | Switch player (by id or name) |
-| `--screen DP-1` | Move the player to a monitor |
+| `--use turntable` or `--use "Record sleeve"` | Switch by ID or name and show the player |
+| `--screen DP-1` | Move it to a monitor. Use a name from `--diagnose` |
 | `--editor`, `--gallery` | Open the editor or the gallery |
-| `--diagnose` | Print what the app sees: monitors, music apps, audio capture |
-| `--render file.neco --out file.png` | Render a player to an image (thumbnails, docs). Repeat `--render` and give a folder to `--out` for one image each |
-| `--render` with `--song "Title\|Artist\|Album"`, `--art file`, `--no-art`, `--paused`, `--hover`, `--at 0.5`, `--volume 0.3` | The same player with another song, in another moment (`--at`: how far along the song is, from 0 to 1) |
+| `--diagnose` | Print monitors, music apps and audio capture details, then exit |
+| `--render skins/sleeve.neco --out player.png` | Save a PNG from the project folder. Repeat `--render` and give `--out` a folder for one PNG per player |
+| With `--render` | Try `--art qml/engine/samples/odeon.webp` or `--no-art`, `--paused`, `--hover`, `--at 0.5` (halfway) or `--volume 0.3` (30%). Position and volume run from 0 to 1 |
+| `--help` | All options, including render size, scale and animation frames |
 | `file.neco`, `pack.necopack` | Import a player, or every player in a template pack |
+
+To change the sample song details, run this from the project folder.
+
+```bash
+necos-miniplayer --render skins/sleeve.neco --out player.png --song "Title|Artist|Album"
+```
 
 ## Music sources
 
-Browsers play a lot more than music. Settings → **Music** lists every app that has played
-something, with a rule for each:
+**Settings → Music → Filter by app** is on by default. It remembers the apps it detects.
+Tabs from the extension use their browser's rule.
 
-- **Always**: music apps (Spotify, VLC, Rhythmbox, Elisa…) start here.
-- **Only music**: browsers start here. Songs that come with album info (YouTube Music, Spotify
-  Web, SoundCloud…) show up; videos (YouTube, TikTok, Instagram…) don't, so they never replace
-  the song you paused.
+- **Always** is the default for known music apps like Spotify, VLC, Rhythmbox and Elisa.
+- **Only music** is the default for browsers and unknown apps. The player checks the site first.
+  It accepts YouTube Music, Spotify Web and SoundCloud and skips sites like YouTube and TikTok.
+  If it can't identify the site, it looks for an album or an artist ending in ` - Topic`.
 - **Never**: the app is ignored.
 
-To control a YouTube video anyway, install the [extension](#browser-extension) and pick its tab
-under **Music source**, or set the browser to **Always**.
+To control a YouTube video, set the browser to **Always**, or install the
+[extension](#browser-extension) and pick its tab under **Music source**. **Never** blocks even
+a tab you pick yourself.
 
-A browser has one set of media controls for all its tabs: if a video starts in the same browser
-as your paused song, the player keeps showing the song instead of vanishing.
+If the browser reports a video in place of a song and the filter skips it, the player keeps
+the song on screen as paused. You may need to pause or close the video to resume the song.
 
 ![Music settings](sources.png)
 
 ## Browser extension
 
-Browsers tell the system what plays, but keep shuffle, repeat and the like button to themselves,
-and show only one tab however many are playing. The extension runs in the music site's tab and
-presses the site's own buttons when you press the player's, with the account you are already
-signed in to there. Each tab becomes a source of its own: "Spotify (Brave)", "YouTube Music
-(Brave)". Pick one in the player's menu (right click, **Music source**), or leave it on Automatic.
-It can also dress Spotify and YouTube Music in the colors, corners and font of your player.
+A browser usually gives the system one set of media controls for all its tabs. The extension
+uses the site's own buttons and the account you're signed in to. Each supported tab with a
+track becomes a source, like “Spotify (Brave)” or “YouTube Music (Brave)”. Right-click the
+player and pick one under **Music source**, or leave **Automatic (whatever is playing)** on.
+Spotify and YouTube Music can use the player's colors and, when available, its font. Spotify
+also picks up the corner radius. Fonts you embed yourself stay in the player.
 
-Without it, music from a browser still shows up, with play, pause and skip. Shuffle and repeat
-are faded, and the heart saves the song in the app's own list.
+Without the extension, the browser's usual controls still work. Unavailable shuffle and repeat
+buttons look faded, and the heart saves songs locally.
 
 ### Install
 
@@ -74,173 +86,197 @@ are faded, and the heart saves the song in the app's own list.
 - **Firefox** (121 or newer): open `about:debugging#/runtime/this-firefox`, click **Load Temporary
   Add-on** and pick `manifest.json` in that folder. Firefox forgets it when it closes.
 
-Settings → Music → **Extension folder** opens the folder. A browser installed as a Flatpak may
+In the installed app or AppImage, **Settings → Music → Extension folder** opens the folder. A browser installed as a Flatpak may
 not see it: copy the folder to your Desktop or Downloads and load it from there.
 
 ### Pair
 
-Click the extension's icon. In the app, Settings → Music → **Browser extension** shows a code:
-press **Copy** and paste it. This is done once per browser and survives restarts. **Forget
-browsers** undoes it.
+Under **Settings → Music → Browser extension**, leave **Connect to the browser extension**
+on and click **Copy**. Open the extension
+and paste the six-digit code. Each code works once and changes every ten minutes. Reload
+any music tabs you already had open. Pairing survives restarts until you use **Forget browsers**
+or remove the extension. A temporary Firefox install may need pairing again.
 
-### What works where
+### Controls by site
 
 | | Shuffle | Repeat | Like | Volume | Colors |
 |---|---|---|---|---|---|
 | Spotify | yes | yes | yes | yes | yes |
 | YouTube Music | shuffles the queue once | yes | yes | yes | yes |
-| YouTube | in playlists | yes | yes | yes | |
-| SoundCloud | yes | yes | not confirmed | | |
-| Deezer, Tidal | not confirmed | not confirmed | not confirmed | | |
-| Apple Music | not confirmed | not confirmed | no | | |
+| YouTube | in playlists | loop video or repeat playlist | yes | yes | no |
+| SoundCloud | yes | yes | unconfirmed | if available | no |
+| Deezer, Tidal | unconfirmed | unconfirmed | unconfirmed | if available | no |
+| Apple Music | unconfirmed | unconfirmed | no | if available | no |
 
-"Not confirmed" means the code is there, but nobody has told us it works with a signed-in
-account. If you use one of those, [tell us](https://github.com/CanetaDosBug/necos-miniplayer/issues).
+“If available” means the extension tries the page's audio or video element. “Unconfirmed”
+means there's code for the button but we haven't verified it while signed in.
+If you use one of those sites, [tell us](https://github.com/CanetaDosBug/necos-miniplayer/issues).
 Sites change their pages: when a button stops answering, say which site and which button. Each
 site is a short file in `extension/content/sites/`.
 
-The desktop apps don't need the extension. Spotify for Linux takes shuffle and repeat directly.
-No desktop app lets others like a song, so there the heart saves to the app's own list.
+Desktop apps don't need the extension. Shuffle and repeat work when the app offers them
+through the system's media controls. The heart saves desktop songs in Neco's own list.
 
 ### Privacy
 
-The extension talks to the app on your computer (`127.0.0.1`) and to nothing else. Web pages
-can't connect to the app, only extensions can, and only after pairing.
+The extension connects to the app on this computer (`127.0.0.1`). After pairing, it shares
+the full URL and playback details of supported music tabs. Likes can change your account on the site.
 [Details](privacy.md).
 
 ## Lyrics
 
 Add a **Lyrics** element to a player (or pick a player from the gallery's **Lyrics**
 shelf) and turn on
-Settings → Music → **Fetch lyrics online (lrclib.net)**. It is **off by default**: only while it
-is on, and only while a player with lyrics is on screen (or on the editor's stage), the song's
-title, artist, album and length are sent to [LRCLIB](https://lrclib.net), a free and open lyrics
-library. Lyrics that are found are kept on your computer (`~/.cache/necos-miniplayer/lyrics/` on
-Linux), so a song is only looked up once.
+Settings → Music → **Fetch lyrics online (lrclib.net)**. It's **off by default**.
+With it on, the player or editor can request lyrics for a Lyrics layer or a layer that appears
+depending on whether lyrics are available. [LRCLIB](https://lrclib.net) gets the title and
+artist, plus the album and duration when the duration is known. On Linux, the cache is usually
+in `~/.cache/necos-miniplayer/lyrics/`. The app clears entries unused for 180 days at startup.
+It remembers a “not found” result for seven days.
 
-The lyrics scroll like a list: each line glides up when the next one starts, grows while it is
-sung and shrinks back after, and the sung part **lights up letter by letter** with a soft edge,
-reaching the end of the line right when the singing does (word by word when the lyrics have word
-timing; otherwise an estimate, so a line followed by a guitar solo doesn't light up over the whole
-solo). Long breaks show three dots filling up; lyrics without timing scroll slowly with the song.
-In the editor you choose how many lines show before and after the one being sung (0 and 0 = only
-that line, changing with the text transitions and going on over more rows when it is long), how
-the words light up (as sung, a smooth sweep, word by word, the whole line, or not at all) and
-whether they change color or get a **highlighter mark** behind them, the colors of the lines to come and the ones
-already sung, the scroll length and motion, line spacing, where the line being sung sits, faded
-edges, fading or blurring the lines further away, glow, all caps and letter spacing. Sample lines
-show how it looks.
+By default, each line grows as you reach it, then shrinks and scrolls up. The words light up
+as they're sung. The player uses word timing when it has it and estimates the pace otherwise.
+Three dots fill up during long breaks. Lyrics without timing scroll slowly with the song.
 
-Lyrics running ahead of the singing (or behind)? Settings → Music → **Lyrics timing** moves them
-for every song, and the player menu → **This song → Lyrics** moves them 0.25 s at a time for that
-song only (remembered), or **searches for them again**.
+In the editor, show up to four lines before the current line and six after it (one each by
+default). Set both to zero to show just that line with a text transition. Long lines can wrap,
+shrink or end in “…”. Try the sample song to see how it looks.
+
+Choose how the words light up, from a smooth sweep to one word or a whole line at a time.
+You can turn highlighting off, change the text color or put a **highlighter mark** behind it.
+You can also adjust the colors of past and upcoming lines, scrolling speed and motion, spacing,
+the current line's position, edge fades, blur, glow and capitalization.
+
+**Settings → Music → Lyrics timing** shifts all songs by up to two seconds either way.
+Right-click the player and open **This song → Lyrics** to adjust just this song in 0.25 s
+steps (up to ten seconds either way). The app remembers the change. **Search for them again**
+clears this song's cached result and asks LRCLIB again.
 
 ## Streaming (OBS)
 
-Settings → Music → **Share what's playing with streaming apps** keeps two files up to date in a
-folder (by default `~/.local/share/necos-miniplayer/now-playing/` on Linux,
-`%LOCALAPPDATA%\necos-miniplayer\now-playing\` on Windows; **Open folder** shows it):
+Turn on **Settings → Music → Share what's playing with streaming apps**. Click **Open folder**
+to see the files. The default is `~/.local/share/necos-miniplayer/now-playing/` on Linux or
+`%LOCALAPPDATA%\necos-miniplayer\now-playing` on Windows.
 
-- `now-playing.txt`: `Artist — Title`, on one line (empty when nothing plays);
-- `now-playing.json`: `title`, `artist`, `album`, `artUrl`, `player`, `position` and `length`
-  (seconds), `playing`, and `updated` (when `position` was true).
+- `now-playing.txt` holds `Artist — Title` on one UTF-8 line, or just the title if the artist
+  is missing. It stays on pause and clears when there's no title.
+- `now-playing.json` contains `title`, `artist`, `album`, `artUrl`, `player`, `text`, `playing`,
+  `position` and `length` in seconds, and `updated` (UTC, ISO 8601). The position is a snapshot
+  at that time. The file updates on track, source or playback status changes.
 
-In OBS: **Sources → + → Text (GDI+)** on Windows or **Text (FreeType 2)** on Linux, tick **Read
-from file** and pick `now-playing.txt`. Both files are written all at once, so OBS never reads
-half a title.
+In OBS, under **Sources → +**, add **Text (GDI+)** on Windows or **Text (FreeType 2)** on Linux.
+Tick **Read from file** and pick `now-playing.txt`. The app replaces each file in one step.
 
 ## Switch players automatically
 
 Settings → Floating player → **Switch player automatically**: pick a player for each music app
 ("when the music comes from Spotify → Record sleeve") and, if you like, one for the night (from
-22:00 to 07:00 → Dusk). The rules act when another app starts playing or the night begins
-or ends; a player you pick by hand stays until then, and when no rule applies any more your own
-pick comes back.
+22:00 to 07:00 → Dusk). An app rule takes priority over the night rule. If you pick a player
+by hand, it stays until the source app changes or the night begins or ends. When no rule
+applies, your own pick comes back. Stopping the music leaves the player as it is.
 
 ## Liked songs
 
-Add a **heart button** to your player (several templates have one), and find your likes in **Liked
-songs** (Ctrl+3), from every app together, with links to look each one up on Spotify, YouTube
-Music or YouTube, and a `.csv` export. Music apps don't let other programs like songs in your
-account, so the list lives here; with the [browser extension](#browser-extension), the heart also
-likes the song on the site playing it (Spotify Web, YouTube Music, YouTube, SoundCloud…) and
-shows whether it already is.
+Card, Controls, Teletext and FM tuner already have a heart. To add one, choose **Button** and set
+**Action** to **Like (save to your liked songs)**. Open **Liked songs** (Ctrl+3 in the app)
+to find songs from all your apps, look them up on Spotify, YouTube Music or YouTube, or
+export a `.csv`. With the [extension](#browser-extension), the heart shows and changes the
+like on supported sites. Removing a song from the list only removes the local copy.
 
 ![Liked songs](liked.png)
 
 ## Make your own player
 
-Open **Players**, pick a template and hit **Customize**, or **New player**. Every
-player is made of layers, and there are 13 kinds of element:
+Open **Players**, pick a template and hit **Customize**, or **New player**.
+**Save** (Ctrl+S) makes a copy of a built-in player. After that it updates your copy.
+**Preview on screen** (Ctrl+P) shows edits on the floating player. **Use this player**
+(Ctrl+Enter) saves and switches to it. Press A to add a layer. There are 13 kinds.
+
+**Try a song change** previews a transition without skipping your song. **Mouse over it**
+lets you test layers that appear or disappear on hover. On freely resizable players, drag
+**Try sizes** to test the layout without changing the design. Double-click it to go back.
 
 ![Adding an element](add-element.png)
 
 | Element | What it does |
 |---|---|
-| **Shape** | 17 ready-made shapes (rectangle with **each corner rounded on its own**, squircle, cloud, scallop, sci-fi HUD, pixel art, ticket, speech bubble, heart, star…), a **shape that morphs on the beat** (floral, geometric, bubbly…), a blob that **dances with the music**, **any SVG path**, or a shape cut out by an image. Solid, linear, radial or **spinning conic** fills, images, the **blurred album art**. Solid, gradient or **spinning neon** borders, dashed, dotted or marching, with adjustable dash lengths. **Glass and depth**: a glossy sheen, 3D edges (soft or classic, raised or sunken), inner glow. **Frosted glass** on KDE. |
-| **Album art** | Rectangle (any corner rounding) or circle, with a glassy sheen if you like; spins like vinyl, with a hole of any size and color; 9 transitions to the next cover (crossfade, slide, push, flip, spin, blur…); your own image when there is no art |
-| **Text** | `{title}` `{artist}` `{album}` `{position}` `{duration}` `{remaining}` `{player}` `{status}` `{time}` `{date}` `{volume}`, the clock in pieces (`{hour}` `{minute}` `{weekday}` and `{ampm}`, the local AM or PM on a 12-hour clock and empty on a 24-hour clock), any font (14 are bundled, and you can embed your own), line height, outline; a long title scrolls, ends in “…”, wraps, shrinks, or **wraps and shrinks until it fits its box** (as big as you say for a short one, never smaller than you say). If **Wrap and shrink to fit** still ends in “…”, hover over the player to read the whole text on one scrolling line. It goes back when you leave. This stays still with **Reduce motion** or in a resting gallery card. Text can sit at the top, middle or bottom of the box; fades, slides or zooms to the next song |
-| **Lyrics** | The song's synced lyrics, **scrolling** with as many lines before and after the one being sung as you like (or just that line, with the text transitions); words that **light up as they are sung**, letter by letter, in a color of their own or with a **highlighter mark**; dots during long breaks; any font |
-| **Progress bar** | Bar, line, neon, **animated wave**, **ring**, dots, pixel blocks; round or straight ends; in the middle of its box or along its top or bottom edge (a thin line flush with the side of the player that is still easy to click: the whole box is); song time, **the music app's volume** or the system volume; knob of any size |
-| **Button** | Play/pause, previous/next, ±10 s, shuffle, repeat, volume, mute, **like**, **sleep timer**, open the music app, shrink to bubble, hide, open the menu… with a built-in icon **or your own images** (one more while it is on, another while it is pressed); plain, circle, rounded, outline or a **glossy glass orb**; squish, bounce, pop, spin or jelly when pressed |
-| **Volume control** | A button that grows into a slider, a button with a pop-up slider card, a slider that is always there, a **rotary knob** (drawn, or a picture of one that turns) or a row of **rising bars**; controls only the music app (or the whole system) |
-| **Sound visualizer** | Bars, mirrored, wave, rays, pulsing ring, LEDs, oscilloscope, rainbow |
-| **Bass orb** | The ball that pulses with the bass and **sends out a wave on every beat** |
-| **Image or GIF** | PNG, **animated GIF**, WebP, SVG; crisp pixel art; 9-slice frames; tiles, which can **slide along** like clouds or a road; **remove a background color**; hue shifts on the beat; GIFs that only move while music plays or **speed up with the sound**; or a simple shape, like a heart or a star |
+| **Shape** | 17 presets including a rectangle with separate corners, a squircle, a cloud, a ticket, a shape that changes on the beat and a blob that can dance to the music. You can also use an SVG path or an image mask. Fill with a color, gradient (including spinning conic), picture or blurred album cover. Borders can glow, spin or have moving dashes. **Glass & depth** adds shine, raised or sunken edges and inner glow. KDE can blur the window behind it. |
+| **Album art** | Rounded rectangle or circle, optional shine, vinyl spin and a hole with adjustable color and size (4–60% of the shorter side). Switch covers instantly or choose one of eight transitions. Pick a fallback picture for missing covers. |
+| **Text** | Use a system font, one of 15 bundled families or your own TTF or OTF. Adjust alignment, line height, outline and transitions. Long text can scroll, end in “…”, wrap, shrink or do both. See below for song and clock fields. |
+| **Lyrics** | Synced lines, highlighting and breaks. See [Lyrics](#lyrics) for the limits and timing controls. |
+| **Progress bar** | Song time, app or system volume as a bar, line, neon strip, wave, ring, dots or pixel blocks. Choose round or straight ends and top, middle or bottom placement on linear bars. Adjust the knob size (0.4–3) except on dots and blocks. |
+| **Button** | Play/pause, skip, ±10 s, shuffle, repeat, system volume and mute, like, sleep timer, open the music app, shrink to a bubble, hide or open a menu. Use an icon or your own pictures for the normal, on and pressed states. Try a circle, rounded square, outline or glass orb and choose a press animation. |
+| **Volume control** | An expanding slider, a pop-up, a fixed slider, a rotary knob (drawn or your own picture) or rising bars. Choose system or app volume. If the app's stream can't be found, the control falls back to system volume. |
+| **Sound visualizer** | Bars, mirrored bars, waves, rays, pulsing rings, LED dots or an oscilloscope, with an optional rainbow effect. |
+| **Bass orb** | A ball that pulses with the bass and can send out waves on the beat. |
+| **Image or GIF** | PNG, animated GIF, WebP, SVG, crisp pixel art, 9-slice frames and tiles that slide like clouds or a road. Remove a background color, shift hues on the beat or make a GIF play only with music or speed up with the sound. It can also be a simple shape, like a heart or a star. |
 | **Particles** | Sparkles, snow, bubbles, hearts, notes, stars, paws or **your own image**, bursting on the beats |
 | **Lava** | Soft blobs that drift, swell with the music and melt into each other, like a lava lamp |
-| **HTML and CSS** | **Paste HTML + CSS from sites like uiverse.io**: conic gradients, keyframes, filters, pseudo-elements… |
+| **HTML and CSS** | Paste HTML and CSS, including gradients, keyframes, filters and pseudo-elements. Requires Qt WebEngine. |
 
-And on **any** element: animations (float, bounce, sway, swing, wiggle, shake, spin, pulse,
-heartbeat, breathe, blink), **reactions to the sound** (grow, jump, turn, flash or glow with the
-bass, mids, treble, volume or beats), when it shows up (always, only while playing, only while
-paused, **only on hover**, only when the song has lyrics or only when it has none), what a click does, glow/shadow, an outline as thick as you like (letters that read over any wallpaper), and how it follows the player when
-it is resized (stay left/right/centered, stretch or scale, hide when too small).
+**Text** accepts `{title}` `{artist}` `{album}` `{position}` `{duration}` `{remaining}` `{player}`
+`{status}` `{volume}` (system) and `{sleep}` (minutes left, blank when off). For the clock use
+`{time}` `{date}` `{hour}` `{minute}` `{weekday}` and `{ampm}` (blank on a 24-hour clock).
 
-**Follows the song** makes an element move, turn, grow or fade little by little instead of dancing.
-Put it where it starts, say how far it goes, and it gets there when the song ends (or when the
-volume is all the way up). That is how a cassette winds its tape, how a needle crosses the dial of a
-tuner and how a knob made of a picture turns. *From* and *until* keep it to a part of the song, like a
-sunset in the last third. With **Playing or paused** it goes when the music starts and comes back when
-it stops: that is how a record slides out of its sleeve. It can also be the needle of a **VU meter**,
-for both sides or one of them: 0 VU is at 0.7 of the way, and it moves as lazily as a real one. An animation that only moves while
-music plays stops where it is; a spin slows down and picks up speed like a record.
+**Wrap and shrink to fit** stops at **Smallest size**. If the text still ends in “…”, hover over
+the player to read it on one scrolling line. It goes back when you leave. Scrolling needs
+animations running. This stays still with **Reduce motion** or in a resting gallery card.
 
-**Printed as** turns the album art or an image into newspaper dots, an engraving, two inks, a 1-bit
-screen, big pixels or teletext, in the ink and on the paper you pick (see-through paper shows what is
-behind it).
+Any layer can float, bounce, spin or pulse. It can grow, jump, turn, flash or glow with the
+bass, mids, treble, overall volume, beats or a VU meter. You can add a glow, shadow or outline
+(up to 8 px), set a click action and choose when it appears. Try showing a title for six seconds
+at each song change and again on hover. Other options include playing, paused, mouse over or
+away, and with or without lyrics. For freely resizable players, choose how a layer moves,
+stretches, scales or hides when space runs out.
+
+**Follows the song** moves, turns, scales or fades a layer as the song plays or the app volume
+changes. In FM tuner, the dial turns under a fixed needle. **From this point on (0 to 1)** and
+**Until this point (0 to 1)** limit the movement to part of the range. With **Playing or paused**,
+the record slides out of its sleeve on play and back in on pause. A VU needle can follow either
+channel or both. Zero VU is about 71% of the way across. An animation set to move only while
+music plays stops where it is. A spin slows down and picks up speed like a record.
+
+**Printed as** gives covers and pictures a choice of black and white, big pixels, teletext
+blocks, newspaper dots, engraving lines, two inks or a 1-bit screen. The last four let you
+pick the ink and paper colors. Transparent paper shows what's behind the picture.
 
 Colors can follow the song: `auto:main`, `auto:second`, `auto:dark`, `auto:light` and
 `auto:text` are picked from the album art, with smooth transitions. Or keep your colors and turn
-on **Tint with album colors** (click an empty spot of the stage → On screen): the whole palette
-turns toward the album's color, keeping its light and dark tones, and grays stay gray.
+on **Tint with album colors** (press Esc to deselect the layer, then open **On screen**).
+This shifts the hues of your chosen colors while keeping lightness and grays.
 
 ### Sharing players
 
-A player is a single `.neco` file (JSON, with its images, GIFs and fonts inside). Export it from
-the gallery or the editor and send it to anyone; they import it with **Import**, by
-double-clicking it, by dropping it on the gallery, or by dropping it into the players folder:
+A `.neco` is a JSON file with the images, GIFs and imported fonts the layers use.
+The limits are 40 MiB per player, 300 layers and 12 MiB per image or font you add.
+Export it from the gallery or the editor (Ctrl+E in the editor). Import it with **Import**,
+by double-clicking an associated file, by dropping it on the gallery, or by dropping it into the players folder:
 
 - Linux: `~/.local/share/necos-miniplayer/skins/`
-- Windows: `%LOCALAPPDATA%\necos-miniplayer\skins\`
+- Windows: `%LOCALAPPDATA%\necos-miniplayer\skins`
 
 For safety, the HTML/CSS element runs **without JavaScript** and without network or file access.
 
-**Template packs** (`.necopack`) carry several players at once: a plain ZIP with `.neco` files
-(in folders or not) and, if you like, a `LICENSE` and a `README`. Import them with **Import**, a
-double-click or by dropping them on the gallery (the players folder only takes single `.neco` files).
-Every player in a pack is checked like a single `.neco`, and the whole pack is refused if any
-file name points outside it, if a player is broken, or if it has more than 100 players or would
-unpack to more than 160 MB. To make one: `zip -r my-pack.necopack *.neco LICENSE README.md`.
+**Template packs** (`.necopack`) are unencrypted ZIPs with `.neco` files in the root or in
+folders. Use Store or Deflate. Import them with **Import**, a double-click if associated,
+or by dropping them on the gallery (the players folder only takes single `.neco` files).
+An unsafe path or a player that fails validation stops the whole import. Allow up to
+100 players, 200 entries including folders, 120 MiB for the ZIP, 40 MiB per unpacked file
+and 160 MiB unpacked in total.
+
+From the folder with your players, run `python3 -m zipfile -c my-pack.necopack *.neco LICENSE README.md`
+in a Linux shell. Leave out `LICENSE` or `README.md` if you don't have them.
 
 ## Desktop support
 
 | | Always on top | Move between monitors | Global shortcut | Tray | Frosted glass |
 |---|---|---|---|---|---|
-| **KDE Plasma** (Wayland/X11) | ✅ layer-shell | ✅ | ✅ Ctrl+Alt+M | ✅ | ✅ |
-| **Hyprland, Sway** (wlroots) | ✅ layer-shell | ✅ | bind `necos-miniplayer --toggle` | ✅ (with a tray bar) | — |
-| **GNOME** | ✅ (runs through XWayland) | ✅ | add a custom shortcut running `necos-miniplayer --toggle` | needs the AppIndicator extension | — |
-| **Windows 10/11** | ✅ (hides over fullscreen games/videos) | ✅ | ✅ Ctrl+Alt+M | ✅ | — |
+| **KDE Plasma** | ✅ layer-shell on Wayland, window flag on X11 | ✅ | ✅ Ctrl+Alt+M | ✅ | ✅ with KWin blur |
+| **Hyprland, Sway** | ✅ layer-shell | ✅ | bind `necos-miniplayer --toggle` | ✅ (with a tray bar) | — |
+| **GNOME** | ✅ XWayland in a Wayland session | ✅ | add a custom shortcut running `necos-miniplayer --toggle` | needs tray support such as AppIndicator | — |
+| **Windows 10/11** | ✅ hides by default when Windows reports a fullscreen app | ✅ | ✅ Ctrl+Alt+M | ✅ | — |
 
-That is the installed app. The AppImage goes through XWayland on every Linux desktop, without
-Ctrl+Alt+M or frosted glass: bind a shortcut to the AppImage with `--toggle`.
+The Linux rows assume a build with the optional desktop libraries. On Wayland, GNOME and
+the AppImage normally use XWayland. On X11 and XWayland the window manager decides what
+stays above fullscreen apps. The AppImage lacks the built-in shortcut, KDE blur and Qt
+WebEngine. Bind a shortcut to the AppImage with `--toggle`.

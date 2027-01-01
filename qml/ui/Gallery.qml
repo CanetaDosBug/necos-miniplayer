@@ -398,14 +398,28 @@ Item {
             }
             Item { Layout.fillWidth: true }
             ToggleSwitch {
+                id: lightSwitch
+                visible: gallery.width >= 960
                 text: qsTr("Light background")
                 checked: gallery.light
                 onToggled: gallery.light = checked
             }
+            ThemeButton { // the same, where there is no room for its name
+                visible: !lightSwitch.visible
+                quiet: true
+                iconName: "contrast"
+                Accessible.name: lightSwitch.text
+                checkable: true
+                checked: gallery.light
+                onToggled: gallery.light = checked
+                ToolTip.visible: hovered
+                ToolTip.delay: 500
+                ToolTip.text: lightSwitch.text
+            }
             ThemeTextField {
                 id: searchField
                 Layout.leftMargin: 8
-                Layout.preferredWidth: Math.max(180, Math.min(240, gallery.width / 5))
+                Layout.preferredWidth: Math.max(160, Math.min(240, gallery.width / 5))
                 leftPadding: 34
                 placeholderText: qsTr("Search players…")
                 Accessible.name: qsTr("Search players")

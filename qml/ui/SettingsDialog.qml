@@ -685,7 +685,7 @@ Dialog {
         heading: qsTr("Licenses")
         pages: [
             { title: qsTr("This app"), text: AppInfo.licenseText() },
-            { title: qsTr("Fonts, icons and Qt"), text: AppInfo.thirdPartyText() }
+            { title: qsTr("Credits and licenses"), text: AppInfo.thirdPartyText() }
         ]
     }
 }

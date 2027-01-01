@@ -13,11 +13,11 @@ volume, mute, play, like, shuffle, repeat and seek availability as reported by t
 
 The app can operate the site's own controls using your existing session. Likes change your
 account on that site. The extension doesn't read passwords or cookies, record audio, or send
-analytics. Optional styling puts the player's colors, corners and font into Spotify and
-YouTube Music pages.
+analytics. Spotify and YouTube Music can use the player's colors and font. Spotify can
+also use its corner radius.
 
 The extension stores the pairing token and color preference locally in the browser. It keeps
 current tab details in memory. The app saves a fingerprint of the token and the browser name.
 Use **Forget browsers** in the app to revoke pairing. Removing the extension clears its local
 storage. The desktop app handles artwork, liked songs and optional features such as
-[online lyrics](../README.md#lyrics) separately.
+[online lyrics](guide.md#lyrics) separately.

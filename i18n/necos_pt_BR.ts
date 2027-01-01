@@ -540,6 +540,14 @@
         <translation>Aumentar o zoom (Ctrl+=)</translation>
     </message>
     <message>
+        <source>Mouse over it</source>
+        <translation>Com o mouse em cima</translation>
+    </message>
+    <message>
+        <source>Show what comes up when the mouse is over the player</source>
+        <translation>Mostra o que aparece com o mouse em cima do player</translation>
+    </message>
+    <message>
         <source>Like button added. Drag it where you want it, then save.</source>
         <translation>Botão de curtir adicionado. Arraste pra onde quiser e depois salve.</translation>
     </message>
@@ -2036,6 +2044,10 @@
         <translation>Botão da régua</translation>
     </message>
     <message>
+        <source>Time mark</source>
+        <translation>Marca do tempo</translation>
+    </message>
+    <message>
         <source>Time so far</source>
         <translation>Tempo até agora</translation>
     </message>
@@ -2301,13 +2313,6 @@
     </message>
 </context>
 <context>
-    <name>main</name>
-    <message>
-        <source>Two players would write to %1.</source>
-        <translation>Dois players iam gravar em %1.</translation>
-    </message>
-</context>
-<context>
     <name>NecoPack</name>
     <message>
         <source>This is not a template pack (not a ZIP file)</source>
@@ -2394,6 +2399,14 @@
     <message>
         <source>Monitor %1</source>
         <translation>Monitor %1</translation>
+    </message>
+    <message>
+        <source>The graphics of this computer could not be started, so the player can&apos;t be drawn.</source>
+        <translation>Não deu pra iniciar os gráficos deste computador, então o player não pode ser desenhado.</translation>
+    </message>
+    <message>
+        <source>Updating the graphics driver usually solves it.</source>
+        <translation>Atualizar o driver de vídeo costuma resolver.</translation>
     </message>
     <message>
         <source>Show or hide the player</source>
@@ -4912,8 +4925,8 @@
         <translation>Este app</translation>
     </message>
     <message>
-        <source>Fonts, icons and Qt</source>
-        <translation>Fontes, ícones e Qt</translation>
+        <source>Credits and licenses</source>
+        <translation>Créditos e licenças</translation>
     </message>
     <message>
         <source>Music</source>
@@ -5321,7 +5334,7 @@
     </message>
     <message>
         <source>The elements of this player are too large</source>
-        <translation>Os elementos desse player são grandes demais</translation>
+        <translation>Os elementos deste player são grandes demais</translation>
     </message>
     <message>
         <source>File too large (max. 12 MB)</source>
@@ -5549,6 +5562,13 @@
     <message>
         <source>Cassette</source>
         <translation>Cassete</translation>
+    </message>
+</context>
+<context>
+    <name>main</name>
+    <message>
+        <source>Two players would write to %1.</source>
+        <translation>Dois players iam gravar em %1.</translation>
     </message>
 </context>
 </TS>

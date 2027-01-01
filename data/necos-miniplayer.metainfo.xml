@@ -34,7 +34,7 @@
   <!-- TODO(owner): add <url type="donation"> once a support page exists (the same link as the
        NECO_SUPPORT_URL build option). -->
   <!-- TODO(owner): the screenshots point at the main branch of the repository above; pin them to
-       a release tag (…/necos-miniplayer/v1.3.0/docs/…) when tagging, so stores keep showing the
+       a release tag (…/necos-miniplayer/v1.5.0/docs/…) when tagging, so stores keep showing the
        pictures of the version they ship. -->
   <screenshots>
     <screenshot type="default">

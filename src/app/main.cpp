@@ -46,10 +46,39 @@
 #ifdef Q_OS_WIN
 #include <windows.h>
 #endif
+#ifdef Q_OS_LINUX
+#include <QSocketNotifier>
+#include <csignal>
+#include <fcntl.h>
+#include <unistd.h>
+#endif
 
 Q_IMPORT_QML_PLUGIN(NecosPlugin)
 
 namespace {
+#ifdef Q_OS_LINUX
+int s_signalPipe[2];
+
+// Logging out (or `kill`) ends the app the way Quit does: what it still had to save is saved, and
+// the song leaves the files for OBS. A second signal ends it on the spot.
+void quitOnSignals(QCoreApplication *app)
+{
+    if (::pipe2(s_signalPipe, O_CLOEXEC | O_NONBLOCK) != 0)
+        return;
+    auto *notifier = new QSocketNotifier(s_signalPipe[0], QSocketNotifier::Read, app);
+    QObject::connect(notifier, &QSocketNotifier::activated, app, [] { QCoreApplication::exit(0); });
+    struct sigaction action = {};
+    action.sa_handler = [](int) {
+        const char one = 1;
+        [[maybe_unused]] const auto written = ::write(s_signalPipe[1], &one, 1);
+    };
+    sigemptyset(&action.sa_mask);
+    action.sa_flags = SA_RESTART | SA_RESETHAND;
+    for (const int signal : {SIGTERM, SIGINT, SIGHUP})
+        ::sigaction(signal, &action, nullptr);
+}
+#endif
+
 void applyDarkPalette()
 {
     QPalette p;
@@ -211,7 +240,9 @@ int main(int argc, char *argv[])
     QIcon appIcon;
     for (int size : {16, 22, 24, 32, 48, 64, 128, 256, 512})
         appIcon.addFile(QStringLiteral(":/icons/necos-miniplayer-%1.png").arg(size), QSize(size, size));
-    app.setWindowIcon(appIcon);
+    // By its name where it is installed: sent as pictures, its edges come out broken on KDE
+    // (Qt 6.12 with KWin 6.8).
+    app.setWindowIcon(QIcon::fromTheme(QStringLiteral("necos-miniplayer"), appIcon));
     app.setQuitOnLastWindowClosed(false);
     QQuickStyle::setStyle(QStringLiteral("Fusion"));
     if (!QImageReader::supportedImageFormats().contains("webp"))
@@ -613,5 +644,8 @@ int main(int argc, char *argv[])
             QTimer::singleShot(1000, &app, [step] { (*step)(); });
         });
     }
+#ifdef Q_OS_LINUX
+    quitOnSignals(&app);
+#endif
     return app.exec();
 }

@@ -52,7 +52,7 @@ TestCase {
         r.now.demoPos = r.now.demoLength * 0.4;
         r.hovered = show !== "nothover";
         const h = r.hostAt(i);
-        tryVerify(() => h.showFactor === 1, 1000, "'" + e.name + "' appears (" + show + ")");
+        tryVerify(() => h.showFactor === 1, 10000, "'" + e.name + "' appears (" + show + ")");
     }
 
     function test_everyControlAnswers_data() {

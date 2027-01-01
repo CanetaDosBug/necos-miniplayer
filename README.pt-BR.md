@@ -8,15 +8,16 @@ Windows. De graça e de código aberto.
 
 ![Seis dos players, se mexendo com a música](docs/demo.gif)
 
-Ele não toca música. Ele mostra e controla o que já está tocando: Spotify, YouTube, YouTube
-Music, SoundCloud, VLC e quase tudo que tenha controles de mídia.
+Ele não toca música. Ele mostra e controla o que já está tocando: Spotify, YouTube Music, SoundCloud,
+VLC e quase tudo que tenha controles de mídia. Vídeos ficam de fora, pra um clipe não tomar o lugar da
+sua música, até você [dizer o contrário](docs/guia.md#fontes-de-música).
 
 ## Baixar
 
 **Windows 10 e 11**: baixe o instalador ou o zip portátil em
 [Releases](https://github.com/CanetaDosBug/necos-miniplayer/releases).
 
-**Linux**: baixe o AppImage na mesma página, dê permissão de execução e abra. No Arch, no CachyOS
+**Linux** (x86-64): baixe o AppImage na mesma página, dê permissão de execução e abra. No Arch, no CachyOS
 e parentes tem um pacote:
 
 ```bash
@@ -26,17 +27,18 @@ makepkg -si
 ```
 
 O pacote tem o que o AppImage não consegue levar: a sobreposição nativa no Wayland (o AppImage
-passa pelo XWayland), o elemento de HTML e CSS e, no KDE, o atalho Ctrl+Alt+M e o vidro fosco. Com
-o AppImage, crie nas configurações do sistema um atalho que rode ele com `--toggle`.
+passa pelo XWayland) e, no KDE, o atalho Ctrl+Alt+M e o vidro fosco. Com o `qt6-webengine` instalado,
+ele também mostra o elemento de HTML e CSS. Pro AppImage, crie nas configurações do sistema um atalho
+que rode ele com `--toggle`.
 
 **Navegador**: com a [extensão](docs/guia.md#extensão-do-navegador), o aleatório, o repetir, o
-curtir e o volume chegam no Spotify, no YouTube e no YouTube Music da aba que você escolher, e
-esses sites podem ganhar as cores do seu player.
+curtir e o volume chegam no Spotify, no YouTube e no YouTube Music da aba que você escolher. O Spotify
+e o YouTube Music também podem ganhar as cores do seu player.
 
 ## Escolha um player
 
-São 25, e dá pra desmontar qualquer um no editor. As fotos, gravuras e pixel arts são de museus e
-artistas que deixam qualquer pessoa usar; o [THIRD-PARTY.md](THIRD-PARTY.md) diz quem fez o quê.
+São 25, e dá pra desmontar qualquer um no editor. As fotos, gravuras e pixel arts são de uso
+livre, e o [THIRD-PARTY.md](THIRD-PARTY.md) diz quem fez o quê.
 
 ![Os 25 players que vêm com o app](docs/templates.jpg)
 
@@ -52,7 +54,7 @@ visualizadores que escutam o som do computador, GIFs, HTML e CSS. Um player pron
 
 - Arraste pra qualquer lugar, até pra outro monitor. Dois cliques mostram os botões da janela, o
   botão direito abre o menu e a rodinha muda o volume do app de música.
-- Ele fica embaixo de jogos e vídeos em tela cheia, e some quando nada está tocando.
+- Ele não atrapalha jogos e vídeos em tela cheia, e some quando não tem nenhuma música pra mostrar.
 - Escondeu? Clique no ícone da bandeja ou aperte Ctrl+Alt+M (Windows e KDE).
 - Ele descansa quando a música pausa. E tem a opção **Reduzir movimento**.
 - Sem conta e sem rastreamento. Ele usa a internet pra pegar a capa do álbum (quando o app de música
