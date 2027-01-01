@@ -5,7 +5,9 @@
 #include "localization.h"
 #include "lyrics.h"
 #include "mediacontroller.h"
+#include "menustyle.h"
 #include "skinmanager.h"
+#include "wholefile.h"
 
 #include <QApplication>
 #include <QCursor>
@@ -22,7 +24,6 @@
 #include <QMessageBox>
 #include <QQuickWindow>
 #include <QScreen>
-#include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QSystemTrayIcon>
@@ -825,11 +826,7 @@ void OverlayController::repairAutostart()
         if (!gone && !(bare && QFileInfo(program) == QFileInfo(AppInfo::programPath())))
             return;
         line = QStringLiteral("Exec=") + desktopExecArgument(AppInfo::programPath()) + (bare ? QStringLiteral(" --tray") : options);
-        QSaveFile out(autostartPath());
-        if (out.open(QIODevice::WriteOnly)) {
-            out.write(lines.join(QLatin1Char('\n')).toUtf8());
-            out.commit();
-        }
+        writeWholeFile(autostartPath(), lines.join(QLatin1Char('\n')).toUtf8());
         return;
     }
 #endif
@@ -1048,6 +1045,12 @@ void OverlayController::updateTrayTooltip()
     m_tray->setToolTip(tip);
 }
 
+// A name in a menu: its "&" would mark the next letter as a shortcut, and vanish.
+static QString asIs(QString name)
+{
+    return name.replace(QLatin1Char('&'), QLatin1String("&&"));
+}
+
 void OverlayController::buildMenu()
 {
     auto *old = m_menu;
@@ -1171,7 +1174,7 @@ void OverlayController::buildMenu()
                 if (!m.value(QStringLiteral("favorite")).toBool() && !m.value(QStringLiteral("active")).toBool()
                     && !suggested.contains(m.value(QStringLiteral("id")).toString()))
                     continue;
-                auto *a = skinsMenu->addAction(m.value(QStringLiteral("displayName")).toString());
+                auto *a = skinsMenu->addAction(asIs(m.value(QStringLiteral("displayName")).toString()));
                 a->setCheckable(true);
                 a->setChecked(m.value(QStringLiteral("active")).toBool());
                 connect(a, &QAction::triggered, this, [this, id = m.value(QStringLiteral("id")).toString()] {
@@ -1193,7 +1196,7 @@ void OverlayController::buildMenu()
             connect(autoAct, &QAction::triggered, this, [] { MediaController::instance()->setPreferredPlayer({}); });
             const auto ids = media->players(), names = media->playerNames();
             for (int i = 0; i < ids.size(); ++i) {
-                auto *a = source->addAction(names.value(i));
+                auto *a = source->addAction(asIs(names.value(i)));
                 a->setCheckable(true);
                 a->setChecked(media->preferredPlayer() == ids[i]);
                 connect(a, &QAction::triggered, this, [id = ids[i]] { MediaController::instance()->setPreferredPlayer(id); });
@@ -1203,16 +1206,30 @@ void OverlayController::buildMenu()
         screenMenu->clear();
         for (const auto *s : QGuiApplication::screens()) {
             const QString label = s->model().isEmpty() ? s->name() : QStringLiteral("%1 — %2").arg(s->name(), s->model());
-            auto *a = screenMenu->addAction(label);
+            auto *a = screenMenu->addAction(asIs(label));
             a->setCheckable(true);
             a->setChecked(targetScreen() == s);
             connect(a, &QAction::triggered, this, [this, name = s->name()] { setScreenName(name); });
         }
     });
 
+    if (!m_menuStyle)
+        m_menuStyle = new MenuStyle(this);
+    m_menuStyle->dress(m_menu);
+
     if (m_tray)
         m_tray->setContextMenu(m_menu);
     delete old;
+}
+
+QPixmap OverlayController::menuPicture()
+{
+    if (!m_menu)
+        buildMenu();
+    emit m_menu->aboutToShow();
+    m_menu->setActiveAction(m_menu->actions().at(1));
+    m_menu->resize(m_menu->sizeHint()); // (whole: by itself it stops at two thirds of the screen)
+    return m_menu->grab();
 }
 
 void OverlayController::showMenu(qreal sceneX, qreal sceneY)
@@ -1222,6 +1239,7 @@ void OverlayController::showMenu(qreal sceneX, qreal sceneY)
     if (!m_menu)
         buildMenu();
     // A real popup attached to the player (on Wayland: an xdg popup of the player's surface).
+    m_menu->ensurePolished(); // before its window: a style that changes the window here left the next one blank on X11
     m_menu->winId();
     if (QWindow *handle = m_menu->windowHandle())
         handle->setTransientParent(m_window);

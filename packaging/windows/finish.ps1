@@ -19,6 +19,7 @@ $unused = @(
     'vc_redist.x64.exe'                                  # the installer of the files copied above
     'opengl32sw.dll', 'dxcompiler.dll', 'dxil.dll'       # the app draws with Direct3D 11
     'qmltooling', 'generic', 'position'                  # QML debugger, touch tables, GPS
+    'styles'                                             # Windows' looks for the menus: the app has its own
     'resources\qtwebengine_devtools_resources.pak'       # Chromium's developer tools
     # The styles of Qt's controls besides the one used (Fusion, which builds on Basic).
     'qml\QtQuick\NativeStyle'

@@ -79,33 +79,38 @@ void quitOnSignals(QCoreApplication *app)
 }
 #endif
 
-void applyDarkPalette()
+// The colors of qml/ui/Theme.qml, for what Qt draws by itself: the player's menu, message boxes.
+void applyPalette()
 {
+#ifdef Q_OS_WIN
+    // Windows' own style leaves parts of them in the system's light colors, under these pale letters.
+    QApplication::setStyle(QStringLiteral("Fusion"));
+#endif
     QPalette p;
-    const QColor window(0x17, 0x15, 0x1f), base(0x12, 0x0f, 0x19), button(0x26, 0x22, 0x31);
-    const QColor text(0xf3, 0xef, 0xf9), dim(0x8f, 0x89, 0xa3), accent(0xff, 0x8f, 0xc7);
+    const QColor window(0x1c, 0x1b, 0x1a), base(0x20, 0x1f, 0x1e), panel(0x25, 0x24, 0x22);
+    const QColor text(0xf5, 0xf1, 0xe9), dim(0xbe, 0xb9, 0xaf), off(0xaa, 0xa5, 0x9c), accent(0xff, 0xb8, 0x87);
     p.setColor(QPalette::Window, window);
     p.setColor(QPalette::WindowText, text);
     p.setColor(QPalette::Base, base);
-    p.setColor(QPalette::AlternateBase, button);
-    p.setColor(QPalette::Button, button);
+    p.setColor(QPalette::AlternateBase, panel);
+    p.setColor(QPalette::Button, panel);
     p.setColor(QPalette::ButtonText, text);
     p.setColor(QPalette::Text, text);
     p.setColor(QPalette::BrightText, Qt::white);
     p.setColor(QPalette::PlaceholderText, dim);
-    p.setColor(QPalette::ToolTipBase, button);
+    p.setColor(QPalette::ToolTipBase, panel);
     p.setColor(QPalette::ToolTipText, text);
     p.setColor(QPalette::Highlight, accent);
     p.setColor(QPalette::Accent, accent);
-    p.setColor(QPalette::HighlightedText, QColor(0x2a, 0x0f, 0x1f));
+    p.setColor(QPalette::HighlightedText, QColor(0x30, 0x1b, 0x0f));
     p.setColor(QPalette::Link, accent);
-    p.setColor(QPalette::Mid, QColor(0x3a, 0x34, 0x4a));
-    p.setColor(QPalette::Midlight, QColor(0x2e, 0x29, 0x3b));
-    p.setColor(QPalette::Dark, QColor(0x0e, 0x0c, 0x14));
-    p.setColor(QPalette::Light, QColor(0x45, 0x3f, 0x57));
-    p.setColor(QPalette::Shadow, QColor(0, 0, 0));
+    p.setColor(QPalette::Light, QColor(0x4b, 0x49, 0x46));
+    p.setColor(QPalette::Midlight, QColor(0x37, 0x36, 0x33));
+    p.setColor(QPalette::Mid, QColor(0x30, 0x2f, 0x2d));
+    p.setColor(QPalette::Dark, QColor(0x16, 0x15, 0x14));
+    p.setColor(QPalette::Shadow, Qt::black);
     for (auto role : {QPalette::Text, QPalette::ButtonText, QPalette::WindowText})
-        p.setColor(QPalette::Disabled, role, dim.darker(130));
+        p.setColor(QPalette::Disabled, role, off);
     QApplication::setPalette(p);
 }
 
@@ -294,7 +299,7 @@ int main(int argc, char *argv[])
         ui.setPointSizeF(QApplication::font().pointSizeF());
         QApplication::setFont(ui);
     }
-    applyDarkPalette();
+    applyPalette();
     Localization lang(nullptr);
 
     QCommandLineParser cli;
@@ -662,11 +667,12 @@ int main(int argc, char *argv[])
         // alive, and a function never holds itself (that cycle would never be freed).
         auto step = std::make_shared<std::function<void()>>();
         const std::weak_ptr<std::function<void()>> weakStep = step;
-        *step = [=, &app]() {
+        *step = [=, &app, &overlay]() {
             if (*next >= int(std::size(shots))) {
                 QMetaObject::invokeMethod(root, "closeWindow");
                 if (overlayWindow && overlayWindow->isVisible())
                     overlayWindow->grabWindow().save(dir + QStringLiteral("/player.png"));
+                overlay.menuPicture().save(dir + QStringLiteral("/menu.png"));
                 std::printf("Pictures saved in %s\n", qPrintable(dir));
                 QCoreApplication::quit();
                 return;

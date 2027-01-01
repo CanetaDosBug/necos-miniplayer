@@ -174,6 +174,7 @@ QtObject {
         onPressed: (m) => {
             const p = mapToItem(null, m.x, m.y);
             if (m.button === Qt.RightButton) {
+                m.accepted = false; // the menu gets the release: waiting here for it, the next right click is lost
                 Floating.showMenu(p.x, p.y);
                 return;
             }

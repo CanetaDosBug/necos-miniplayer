@@ -231,6 +231,27 @@ TestCase {
         Floating.shown = before;
     }
 
+    // The menu takes the mouse, and with it the button's release. Waiting for that one, the player
+    // took no notice of the next right click (after a menu closed with Esc).
+    function test_rightClickIsLeftToTheMenu() {
+        const app = createTemporaryObject(mainComp, tc), before = { shown: Floating.shown, language: Lang.language };
+        const find = item => item.doubleTapped && item.visible ? item : [...item.children].reduce((hit, c) => hit || find(c), null);
+        Floating.shown = true;
+        app.ready = true;
+        tryVerify(() => app.overlay.visible, 10000);
+        const area = find(app.overlay.contentItem);
+        verify(area);
+        mousePress(area, area.width / 2, 4, Qt.RightButton);
+        verify(!area.pressed);
+        Lang.language = Lang.language === "en" ? "pt_BR" : "en"; // (made again in the other language, the menu closes)
+        Lang.language = before.language;
+        mousePress(area, area.width / 2, 4, Qt.LeftButton);
+        verify(area.pressed);
+        mouseRelease(area, area.width / 2, 4, Qt.LeftButton);
+        verify(!area.pressed);
+        Floating.shown = before.shown;
+    }
+
     // Hidden because nothing plays, the player still comes when it is asked for by name, and shows
     // what the editor sends it.
     function test_idlePlayerComesWhenAskedFor() {

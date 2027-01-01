@@ -136,7 +136,7 @@ jobs:
           $null = $app.Handle
           if (-not $app.WaitForExit(120000)) { $app.Kill(); throw 'it did not finish' }
           if ($app.ExitCode -ne 0) { throw "it ended with $($app.ExitCode)" }
-          foreach ($name in 'gallery', 'editor', 'settings') {
+          foreach ($name in 'gallery', 'editor', 'settings', 'menu') {
             if (-not (Test-Path "pictures\app\$name.png")) { throw "no picture of the $name" }
           }
 

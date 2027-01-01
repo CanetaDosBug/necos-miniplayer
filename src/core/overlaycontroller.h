@@ -3,6 +3,7 @@
 #include <QImage>
 #include <QList>
 #include <QObject>
+#include <QPixmap>
 #include <QPoint>
 #include <QPointer>
 #include <QRegion>
@@ -13,6 +14,7 @@
 
 class DragGhost;
 class GlobalShortcut;
+class MenuStyle;
 class QJSEngine;
 class QMenu;
 class QQmlEngine;
@@ -140,6 +142,7 @@ public:
     static QString desktopExecArgument(const QString &arg); // Linux autostart: one quoted Exec argument
     // Shows a window behind every other window without taking focus (used by --snapshot/--render).
     void showBehindEverything(QWindow *window);
+    QPixmap menuPicture(); // (--snapshot) the menu as it opens, with an entry under the mouse
 
 signals:
     void shownChanged();
@@ -196,6 +199,7 @@ private:
     QSystemTrayIcon *m_tray = nullptr;
     int m_trayTries = 0;
     QMenu *m_menu = nullptr;
+    MenuStyle *m_menuStyle = nullptr;
     GlobalShortcut *m_shortcut = nullptr;
     QTimer m_saveTimer;
     QTimer m_fullscreenPoll;

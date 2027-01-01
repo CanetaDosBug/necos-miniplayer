@@ -3,10 +3,12 @@
 #include "overlaycontroller.h"
 #include "windowwatch.h"
 
+#include <QApplication>
+#include <QCursor>
 #include <QFile>
 #include <QImage>
+#include <QMenu>
 #include <QPainter>
-#include <QCursor>
 #include <QScreen>
 #include <QSettings>
 #include <QSignalSpy>
@@ -412,6 +414,74 @@ private slots:
         o.toggleShown();
         QVERIFY(o.shown());
         QCOMPARE(asked.count(), 1);
+    }
+
+    // Prepared after its window was made, the menu could change what the window is (see-through):
+    // X11 then refused its picture in the window of the second time, and it came up blank.
+    void menuIsPreparedBeforeItsWindow()
+    {
+        struct Watch : QObject {
+            int prepared = 0, late = 0;
+            bool eventFilter(QObject *o, QEvent *e) override
+            {
+                if (auto *menu = qobject_cast<QMenu *>(o); menu && e->type() == QEvent::Polish) {
+                    ++prepared;
+                    late += menu->testAttribute(Qt::WA_WState_Created);
+                }
+                return false;
+            }
+        } watch;
+        OverlayController o(nullptr);
+        QWindow w;
+        o.attach(&w);
+        w.show();
+        qApp->installEventFilter(&watch);
+        for (int time = 0; time < 2; ++time) {
+            o.showMenu(5, 5);
+            auto *menu = QApplication::activePopupWidget();
+            QVERIFY(menu);
+            QCOMPARE(menu->windowHandle()->transientParent(), &w);
+            menu->close();
+        }
+        QVERIFY(watch.prepared > 0);
+        QCOMPARE(watch.late, 0);
+    }
+
+    // The menu is readable whatever the desktop's own style would make of it: the app's letters on
+    // the app's panel, in the menus inside it as well.
+    void menuHasTheAppsColors()
+    {
+        const QPalette before = QApplication::palette();
+        QPalette p = before;
+        p.setColor(QPalette::Button, QColor(20, 30, 40));
+        p.setColor(QPalette::WindowText, QColor(250, 240, 230));
+        p.setColor(QPalette::Accent, QColor(255, 120, 0));
+        QApplication::setPalette(p);
+        OverlayController o(nullptr);
+        const QImage image = o.menuPicture().toImage();
+        QCOMPARE(image.pixelColor(image.width() - 8, image.height() - 8), QColor(20, 30, 40));
+        int letters = 0, pointed = 0;
+        for (int y = 0; y < image.height(); ++y) {
+            for (int x = 0; x < image.width(); ++x) {
+                const QColor c = image.pixelColor(x, y);
+                letters += c.red() > 180 && c.green() > 170 && c.blue() > 160;
+                pointed += c.red() > 180 && c.green() < 150 && c.blue() < 80;
+            }
+        }
+        QVERIFY2(letters > 200, qPrintable(QString::number(letters)));
+        QVERIFY2(pointed > 20, qPrintable(QString::number(pointed)));
+        QWindow w;
+        o.attach(&w);
+        w.show();
+        o.showMenu(5, 5);
+        auto *menu = QApplication::activePopupWidget();
+        QVERIFY(menu);
+        const auto inside = menu->findChildren<QMenu *>();
+        QVERIFY(inside.size() > 3);
+        for (const auto *m : inside)
+            QCOMPARE(m->style(), menu->style());
+        menu->close();
+        QApplication::setPalette(before);
     }
 };
 

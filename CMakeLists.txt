@@ -35,6 +35,7 @@ qt_add_library(necos_core STATIC
     src/core/skinmanager.h src/core/skinmanager.cpp
     src/core/overlaycontroller.h src/core/overlaycontroller.cpp
     src/core/dragghost.h src/core/dragghost.cpp
+    src/core/menustyle.h src/core/menustyle.cpp
     src/core/globalshortcut.h src/core/globalshortcut.cpp
     src/core/localization.h src/core/localization.cpp
     src/core/sourcefilter.h src/core/sourcefilter.cpp
