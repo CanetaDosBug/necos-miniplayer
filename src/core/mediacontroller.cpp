@@ -24,7 +24,9 @@ MediaController *MediaController::s_instance = nullptr;
 static bool isTab(const QString &id) { return id.startsWith(QLatin1String("neco-tab:")); }
 // How a picked tab is kept in the settings (not a player id: those are never written for tabs).
 static const QLatin1String kTabChoice("tab-of:");
-static constexpr qint64 kLikeAnswerMs = 1500; // a site still showing the old ♥ by then refused it
+// A site still showing the old ♥ by then refused it. (A little less than the bridge waits before
+// it tells the site's answer again, kSettleMs: that answer always counts.)
+static constexpr qint64 kLikeAnswerMs = 1400;
 
 MediaController *MediaController::create(QQmlEngine *, QJSEngine *)
 {
