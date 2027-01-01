@@ -294,6 +294,8 @@ include(GNUInstallDirs)
 if(WIN32)
     install(TARGETS necos-miniplayer RUNTIME DESTINATION .)
     install(DIRECTORY extension/ DESTINATION extension)
+    install(FILES LICENSE THIRD-PARTY.md DESTINATION .)
+    set(NECO_LICENSES_DIR licenses)
 else()
     install(TARGETS necos-miniplayer RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     # The launcher names the installed program by its full path: written when installing, so a
@@ -311,7 +313,11 @@ else()
     install(DIRECTORY extension/ DESTINATION ${CMAKE_INSTALL_DATADIR}/necos-miniplayer/extension)
     install(FILES data/necos-miniplayer-mime.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/mime/packages RENAME necos-miniplayer.xml)
     install(FILES data/necos-miniplayer.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo RENAME io.github.necos_miniplayer.metainfo.xml OPTIONAL)
+    set(NECO_LICENSES_DIR ${CMAKE_INSTALL_DATADIR}/licenses/necos-miniplayer)
+    install(FILES LICENSE THIRD-PARTY.md DESTINATION ${NECO_LICENSES_DIR})
 endif()
+# The fonts are inside the program, so their licenses go wherever it goes. Qt's and the icons' too.
+install(DIRECTORY fonts/ packaging/licenses/ DESTINATION ${NECO_LICENSES_DIR} FILES_MATCHING PATTERN "LICENSE-*.txt")
 
 # ------------------------------------------------------------------------------------------------
 # Tests:  cmake --build build && ctest --test-dir build --output-on-failure

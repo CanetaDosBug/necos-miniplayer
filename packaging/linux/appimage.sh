@@ -25,8 +25,7 @@ get https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/1-alp
 get https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64 \
     2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d runtime-x86_64
 
-mkdir -p "$root/dist" "$appdir/usr/share/doc/necos-miniplayer"
-cp "$root/LICENSE" "$root/THIRD-PARTY.md" "$appdir/usr/share/doc/necos-miniplayer/"
+mkdir -p "$root/dist"
 
 # Inside the AppImage the program is found by its name, not at the path it was installed to.
 sed -i 's#^Exec=.*/necos-miniplayer#Exec=necos-miniplayer#' "$appdir/usr/share/applications/necos-miniplayer.desktop"

@@ -8,15 +8,16 @@ source.
 
 ![Six of the players, moving with the music](docs/demo.gif)
 
-It doesn't play music itself. It shows and controls what is already playing: Spotify, YouTube,
-YouTube Music, SoundCloud, VLC and almost anything else with media controls.
+It doesn't play music itself. It shows and controls what is already playing: Spotify, YouTube Music,
+SoundCloud, VLC and almost anything else with media controls. Videos are left out, so that a clip
+never takes the place of your song, until you [say otherwise](docs/guide.md#music-sources).
 
 ## Get it
 
 **Windows 10 and 11**: download the installer or the portable zip from
 [Releases](https://github.com/CanetaDosBug/necos-miniplayer/releases).
 
-**Linux**: download the AppImage from the same page, make it executable and open it. On Arch,
+**Linux** (x86-64): download the AppImage from the same page, make it executable and open it. On Arch,
 CachyOS and other relatives there is a package:
 
 ```bash
@@ -26,18 +27,18 @@ makepkg -si
 ```
 
 The package has what the AppImage can't carry: the native overlay on Wayland (the AppImage goes
-through XWayland), the HTML and CSS element and, on KDE, the Ctrl+Alt+M shortcut and frosted glass.
-With the AppImage, make a shortcut in your system's settings that runs it with `--toggle`.
+through XWayland) and, on KDE, the Ctrl+Alt+M shortcut and frosted glass. With `qt6-webengine`
+installed it also draws the HTML and CSS element. For the AppImage, make a shortcut in your system's
+settings that runs it with `--toggle`.
 
 **Browser**: with the [extension](docs/guide.md#browser-extension), shuffle, repeat, like and
-volume reach Spotify, YouTube and YouTube Music in the tab you choose, and those sites can wear
-your player's colors.
+volume reach Spotify, YouTube and YouTube Music in the tab you choose. Spotify and YouTube Music
+can also wear your player's colors.
 
 ## Pick a player
 
 There are 25, and every one can be taken apart in the editor. The photographs, prints and pixel art
-in them come from museums and artists who let anyone use them; [THIRD-PARTY.md](THIRD-PARTY.md) says
-who made what.
+in them are free for anyone to use, and [THIRD-PARTY.md](THIRD-PARTY.md) says who made what.
 
 ![All 25 built-in players](docs/templates.jpg)
 
@@ -46,14 +47,14 @@ who made what.
 ![The editor](docs/editor.png)
 
 Players are made of layers: shapes, text, album art, buttons, synced lyrics, visualizers that
-listen to your speakers, GIFs, HTML and CSS. A finished player is one `.neco` file you can send
+move with the sound, GIFs, HTML and CSS. A finished player is one `.neco` file you can send
 to a friend.
 
 ## Good to know
 
 - Drag it anywhere, to another monitor too. Double-click it for its window buttons, right-click
   for the menu, turn the wheel for the volume of the music app.
-- It stays under fullscreen games and videos, and goes away when nothing is playing.
+- It keeps out of the way of fullscreen games and videos, and goes away when there is no music to show.
 - Hidden it? Click the tray icon or press Ctrl+Alt+M (Windows and KDE).
 - It rests when the music is paused. There is a **Reduce motion** switch too.
 - No account, no tracking. It goes online to get the album cover (when the music app only gives its

@@ -2,33 +2,50 @@
 
 | Component | License | Notes |
 |---|---|---|
-| [Qt 6](https://www.qt.io) | LGPLv3 | Linked dynamically. Qt WebEngine (optional, for the HTML/CSS element) is LGPLv3 too. |
-| [LayerShellQt](https://invent.kde.org/plasma/layer-shell-qt), [KGlobalAccel](https://invent.kde.org/frameworks/kglobalaccel), [KWindowSystem](https://invent.kde.org/frameworks/kwindowsystem) | LGPL | Optional, Linux only. |
-| [Adwaita Sans and Adwaita Mono](https://gitlab.gnome.org/GNOME/adwaita-fonts) | SIL OFL 1.1 | `fonts/`, subset to Latin, Greek, Cyrillic and symbols. License: `fonts/LICENSE-Adwaita.txt`. |
-| [Libre Franklin](https://github.com/googlefonts/Libre-Franklin) | SIL OFL 1.1 | `fonts/`, unmodified. License: `fonts/LICENSE-LibreFranklin.txt`. |
-| [League Gothic](https://github.com/theleagueof/league-gothic) | SIL OFL 1.1 | `fonts/`, unmodified. License: `fonts/LICENSE-LeagueGothic.txt`. |
-| [Libre Caslon Text](https://github.com/thundernixon/Libre-Caslon) | SIL OFL 1.1 | `fonts/`, unmodified. License: `fonts/LICENSE-LibreCaslonText.txt`. |
-| [Noto Serif Display](https://notofonts.github.io) | SIL OFL 1.1 | `fonts/`, only the condensed bold of the variable font. License: `fonts/LICENSE-NotoSerifDisplay.txt`. |
-| [Chomsky](https://github.com/ctrlcctrlv/chomsky) (Fredrick Brennan) | SIL OFL 1.1 | `fonts/`, unmodified. License: `fonts/LICENSE-Chomsky.txt`. |
-| [Courier Prime](https://github.com/quoteunquoteapps/CourierPrime) | SIL OFL 1.1 | `fonts/`, unmodified. License: `fonts/LICENSE-CourierPrime.txt`. |
-| [Departure Mono](https://github.com/rektdeckard/departure-mono) (Helena Zhang) | SIL OFL 1.1 | `fonts/`, unmodified. License: `fonts/LICENSE-DepartureMono.txt`. |
-| [Bedstead](https://bjh21.me.uk/bedstead/) (Ben Harris) | CC0 | `fonts/`, unmodified. License: `fonts/LICENSE-Bedstead.txt`. |
-| [Selawik](https://github.com/microsoft/Selawik) (Microsoft) | SIL OFL 1.1 | `fonts/`, unmodified (release 1.01). Reserved Font Name "Selawik". License: `fonts/LICENSE-Selawik.txt`. |
-| [DSEG7 Classic](https://github.com/keshikan/DSEG) (keshikan) | SIL OFL 1.1 | `fonts/`, unmodified (0.46). Reserved Font Name "DSEG". License: `fonts/LICENSE-DSEG.txt`. |
-| [VT323](https://fonts.google.com/specimen/VT323) | SIL OFL 1.1 | `fonts/`, unmodified. License: `fonts/LICENSE-VT323.txt`. |
-| [Comic Neue](https://fonts.google.com/specimen/Comic+Neue) | SIL OFL 1.1 | `fonts/`, unmodified. License: `fonts/LICENSE-ComicNeue.txt`. |
-| [Manrope](https://fonts.google.com/specimen/Manrope) | SIL OFL 1.1 | `fonts/`, unmodified. License: `fonts/LICENSE-Manrope.txt`. |
-| [Material Icons](https://fonts.google.com/icons) | Apache 2.0 | The media and interface icon paths in `qml/engine/Icon.qml` follow these designs. |
+| [Qt 6](https://www.qt.io) (The Qt Company and Qt contributors) | LGPLv3 | Linked dynamically and unmodified. The Windows and AppImage downloads carry its libraries; their source code is at [download.qt.io](https://download.qt.io/official_releases/qt/). Qt WebEngine (optional, for the HTML/CSS element) is LGPLv3 too. |
+| [LayerShellQt](https://invent.kde.org/plasma/layer-shell-qt), [KGlobalAccel](https://invent.kde.org/frameworks/kglobalaccel), [KWindowSystem](https://invent.kde.org/frameworks/kwindowsystem) (KDE contributors) | LGPL | Optional, Linux only. |
+| PulseAudio client libraries (PulseAudio contributors) | LGPL | Optional Linux audio capture via `libpulse-simple`. |
+| [Adwaita Sans and Adwaita Mono](https://gitlab.gnome.org/GNOME/adwaita-fonts) (Inter Project Authors, Rasmus Andersson, Renzhi Li, Jamie Gravendeel and Florian Müllner) | SIL OFL 1.1 | `fonts/`, subset to Latin, Greek, Cyrillic and symbols. License: `fonts/LICENSE-Adwaita.txt`. |
+| [Libre Franklin](https://github.com/googlefonts/Libre-Franklin) (Libre Franklin Project Authors, including Pablo Impallari, Rodrigo Fuenzalida and Nhung Nguyen) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-LibreFranklin.txt`. |
+| [League Gothic](https://github.com/theleagueof/league-gothic) (League Gothic Project Authors, The League of Moveable Type) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-LeagueGothic.txt`. |
+| [Libre Caslon Text](https://github.com/thundernixon/Libre-Caslon) (Libre Caslon Text Project Authors, including Pablo Impallari, Rodrigo Fuenzalida and Katja Schimmel) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-LibreCaslonText.txt`. |
+| [Noto Serif Display](https://notofonts.github.io) (Google, Monotype Design Team) | SIL OFL 1.1 | `fonts/`, only the condensed bold of the variable font. License: `fonts/LICENSE-NotoSerifDisplay.txt`. |
+| [Chomsky](https://github.com/ctrlcctrlv/chomsky) (Fredrick R. Brennan and contributors) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-Chomsky.txt`. |
+| [Courier Prime](https://github.com/quoteunquoteapps/CourierPrime) (Courier Prime Project Authors, Alan Dague-Greene and Quote-Unquote Apps) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-CourierPrime.txt`. |
+| [Departure Mono](https://github.com/rektdeckard/departure-mono) (Helena Zhang) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-DepartureMono.txt`. |
+| [Bedstead](https://bjh21.me.uk/bedstead/) (Ben Harris) | CC0 | `fonts/`. License: `fonts/LICENSE-Bedstead.txt`. |
+| [Selawik](https://github.com/microsoft/Selawik) (Microsoft, Aaron Bell) | SIL OFL 1.1 | `fonts/`, release 1.01. Reserved Font Name "Selawik". License: `fonts/LICENSE-Selawik.txt`. |
+| [DSEG7 Classic](https://github.com/keshikan/DSEG) (keshikan) | SIL OFL 1.1 | `fonts/`, version 0.46. Reserved Font Name "DSEG". License: `fonts/LICENSE-DSEG.txt`. |
+| [VT323](https://fonts.google.com/specimen/VT323) (VT323 Project Authors, Peter Hull) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-VT323.txt`. |
+| [Comic Neue](https://fonts.google.com/specimen/Comic+Neue) (Comic Neue Project Authors, Craig Rozynski) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-ComicNeue.txt`. |
+| [Manrope](https://fonts.google.com/specimen/Manrope) (Manrope Project Authors, Mikhail Sharanda) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-Manrope.txt`. |
+| [Material Icons](https://fonts.google.com/icons) (Google) | Apache 2.0 | The media and interface icon paths in `qml/engine/Icon.qml` follow these designs. |
 
-The Adwaita fonts were subset (characters outside Latin, Greek, Cyrillic and common symbols removed)
-to keep the app small; song titles in other scripts fall back to your system fonts. The others are
-shipped as released.
+The full license texts come with the app: in the `licenses` folder next to it on Windows, in
+`share/licenses/necos-miniplayer` on Linux.
+
+Adwaita was cut down to keep the app small; song titles in other scripts fall back to your
+system's fonts. The Chat Noir player brings two fonts of its own, Chat Noir Initials and Chat Noir
+Letters. They are Steinlen's lettering, traced from the poster listed below, with the missing
+letters drawn to match, and they are CC0 like the poster.
+
+## Other artwork and text
+
+- The app's icon and the drawn cat that some players made with older versions use
+  (`qml/engine/elements/CatSticker.qml`) were made for this project and are under its MIT license.
+- Made for this project too, and CC0 1.0: the plain sleeve in Bar, Card, Controls and Cover, the
+  case and hinges of the Flip clock, the LCD player and its keys, the color bars of Lower third, the
+  canvas in Museum, the record and the seek strip of Teletext, and the controls and disc of Window.
+- The sample lyrics in `qml/engine/Samples.js` are from Paul Verlaine's “Clair de lune”
+  (1869, public domain). The sample songs are only names and times: there is no recording in the app.
+- The AppStream metadata in `data/necos-miniplayer.metainfo.xml` is by CanetaDosBug, CC0 1.0.
 
 ## Pictures
 
-The built-in players and the sample songs use these drawings, photos and prints. All of them are
-CC0 or in the public domain; they were cropped, recoloured or taken apart for the players (the
-`credits.json` next to each picture says what changed).
+These drawings, photos and prints appear in the players and on the sample covers.
+The `credits.json` files in `tools/players/art/` and `qml/engine/samples/` describe the edits.
+The Metropolitan Museum of Art supplied the photos of the Ogee frame, Grand Piano and
+Hiroshige print. The Chat Noir scan is from the Rijksmuseum.
 
 <!-- pictures: written by tools/templates.py -->
 | Picture | Author | Licence | Where |
@@ -46,10 +63,9 @@ CC0 or in the public domain; they were cropped, recoloured or taken apart for th
 | [Flowers of a Hundred Worlds (Momoyogusa): Dancing (Odori)](https://clevelandart.org/art/1989.85.4) | Kamisaka Sekka, 1909 | CC0 1.0 | cover of the sample song Odeon |
 | [Flowers of a Hundred Worlds (Momoyogusa): Flower-draped Carts](https://clevelandart.org/art/1989.85.2) | Kamisaka Sekka, 1909 | CC0 1.0 | cover of the sample song Corta-Jaca |
 | [Grand Piano](https://www.metmuseum.org/art/collection/search/503056) | John Broadwood & Sons, 1827 | CC0 | The Review |
-| [Tournée du Chat noir avec Rodolphe Salis](https://commons.wikimedia.org/wiki/File:Tourn%C3%A9e_du_Chat_noir_avec_Rodolphe_Salis,_RP-P-1969-78.jpg) | Théophile-Alexandre Steinlen, 1896 | CC0 | Chat Noir |
+| [Tournée du Chat noir avec Rodolphe Salis](https://commons.wikimedia.org/wiki/File:Tourn%C3%A9e_du_Chat_noir_avec_Rodolphe_Salis,_RP-P-1969-78.jpg) | Théophile-Alexandre Steinlen, 1896 | CC0 | Chat Noir (poster and lettering for Chat Noir Initials and Chat Noir Letters) |
 | [Fujiwara no Yasumasa Playing His Flute in the Moonlight](https://www.artic.edu/artworks/102619) | Tsukioka Yoshitoshi, about 1883 | CC0 1.0 | cover of the sample song Clair de lune |
-| [Paper002](https://ambientcg.com/view?id=Paper002) | ambientCG | CC0 | Cat at the window; Museum; The Review; Lyric sheet |
-| [Paper002 (grey board)](https://ambientcg.com/view?id=Paper002) | ambientCG, 2018 | CC0 1.0 | Spine; Record sleeve |
+| [Paper002](https://ambientcg.com/view?id=Paper002) | ambientCG, 2018 | CC0 1.0 | Spine; Record sleeve; Cat at the window; Museum; The Review; Lyric sheet |
 | [Paper005](https://ambientcg.com/view?id=Paper005) | ambientCG | CC0 | Lyric sheet |
 | [Paper006 (brown kraft)](https://ambientcg.com/view?id=Paper006) | ambientCG, 2023 | CC0 1.0 | Spine; Record sleeve |
 | [AGFA HR-S-90 Compact Cassette (1989)](https://commons.wikimedia.org/wiki/File:AGFA_HR-S-90_Compact_Cassette_(1989).svg) | Retired electrician, 2023 | CC0 1.0 | Cassette |
