@@ -106,7 +106,7 @@ RowLayout {
     IconButton {
         id: autoButton
         size: 28
-        iconName: "sparkle"
+        iconName: "album"
         tip: qsTr("Automatic colors taken from the album art")
         checked: field.isAuto
         onClicked: autoMenu.popup(autoButton, 0, autoButton.height)

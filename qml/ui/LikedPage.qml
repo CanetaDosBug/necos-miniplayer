@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
+import "Shelf.js" as Shelf
 
 // Songs liked with the like button, from any app. Music apps don't let other programs like songs
 // for them, so the list lives here; each song can be opened on Spotify, YouTube Music or YouTube.
@@ -11,8 +12,15 @@ Item {
     signal addLikeButtonRequested()
     property string search: ""
     readonly property var songs: {
-        const q = search.trim().toLowerCase();
-        return Media.likedSongs.filter(s => !q || (s.title + " " + s.artist + " " + s.album + " " + s.app).toLowerCase().indexOf(q) >= 0);
+        const q = Shelf.plain(search.trim());
+        return Media.likedSongs.filter(s => !q || Shelf.plain([s.title, s.artist, s.album, s.app].join(" ")).indexOf(q) >= 0);
+    }
+    readonly property bool none: Media.likedSongs.length === 0
+    onNoneChanged: if (none) search = ""
+    // The player in use already has a like button: there is none to offer.
+    readonly property bool canLike: {
+        const text = visible && none ? Skins.loadSkin(Skins.activeSkinId) : "";
+        return !text || JSON.parse(text).elements.some(e => e.click === "like" || e.type === "button" && e.props && e.props.action === "like");
     }
 
     function openOn(site, song) {
@@ -47,6 +55,7 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
+            Layout.minimumHeight: Theme.hit
             spacing: 8
             Label {
                 text: qsTr("Liked songs")
@@ -55,6 +64,7 @@ Item {
                 font.weight: Font.DemiBold
             }
             Label {
+                visible: !page.none
                 text: Media.likedSongs.length
                 color: Theme.dim
                 font.features: { "tnum": 1 }
@@ -62,6 +72,7 @@ Item {
             Item { Layout.fillWidth: true }
             ThemeTextField {
                 id: searchField
+                visible: !page.none
                 Layout.preferredWidth: 240
                 leftPadding: 34
                 placeholderText: qsTr("Search liked songs…")
@@ -73,7 +84,7 @@ Item {
             }
             ThemeButton {
                 text: qsTr("Export .csv…")
-                enabled: Media.likedSongs.length > 0
+                visible: !page.none
                 onClicked: {
                     exportDialog.selectedFile = "liked-songs.csv";
                     exportDialog.open();
@@ -145,6 +156,7 @@ Item {
                         }
                         Label {
                             Layout.fillWidth: true
+                            visible: text !== ""
                             text: row.modelData.artist || ""
                             textFormat: Text.PlainText
                             horizontalAlignment: Text.AlignLeft
@@ -192,37 +204,31 @@ Item {
 
             ColumnLayout { // nothing matches the search
                 anchors.centerIn: parent
-                visible: list.count === 0 && page.search !== ""
+                visible: list.count === 0 && !page.none
                 spacing: 6
                 Label {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.maximumWidth: list.width - 48
                     elide: Text.ElideRight
-                    text: qsTr("No liked song matches “%1”").arg(page.search)
+                    text: qsTr("No liked song matches “%1”").arg(page.search.trim())
                     textFormat: Text.PlainText
                     color: Theme.text
-                    font.pixelSize: Theme.heading
-                    font.weight: Font.DemiBold
+                    font.pixelSize: Theme.title
                 }
                 Label { Layout.alignment: Qt.AlignHCenter; text: qsTr("Search by title, artist, album or app."); color: Theme.dim }
             }
-            // Nothing liked yet: what to do about it, with the button that does it.
+            // Nothing liked yet: how to, and the button for it where the player has none.
             ColumnLayout {
                 anchors.centerIn: parent
                 width: Math.min(list.width - 40, 460)
-                visible: list.count === 0 && page.search === ""
-                spacing: 10
-                Icon { Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 40; Layout.preferredHeight: 40; name: "heartOutline"; color: Theme.accent }
+                visible: page.none
+                spacing: 6
                 Label {
                     Layout.fillWidth: true
-                    Layout.topMargin: 4
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     color: Theme.text
-                    font.pixelSize: Theme.heading
-                    font.weight: Font.DemiBold
-                    Layout.maximumWidth: list.width - 48
-                    elide: Text.ElideRight
+                    font.pixelSize: Theme.title
                     text: qsTr("No liked songs yet")
                 }
                 Label {
@@ -234,7 +240,8 @@ Item {
                 }
                 ThemeButton {
                     Layout.alignment: Qt.AlignHCenter
-                    Layout.topMargin: 6
+                    Layout.topMargin: 10
+                    visible: !page.canLike
                     primary: true
                     text: qsTr("Add a like button to my player")
                     onClicked: page.addLikeButtonRequested()

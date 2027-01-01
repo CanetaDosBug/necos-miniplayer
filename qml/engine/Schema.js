@@ -391,7 +391,7 @@ var types = {
         ].concat(lookFields)
     },
     particles: {
-        label: QT_TR_NOOP("Particles"), icon: "sparkle", short: QT_TR_NOOP("Sparkles, snow, hearts on the beat"), size: [320, 120],
+        label: QT_TR_NOOP("Particles"), icon: "particles", short: QT_TR_NOOP("Sparkles, snow, hearts on the beat"), size: [320, 120],
         description: QT_TR_NOOP("Sparkles, snow, hearts, notes… or your own image, bursting on the beats."),
         fields: [
             { k: "kind", l: QT_TR_NOOP("Kind"), g: "content", t: "enum", d: "sparkle", opts: [
