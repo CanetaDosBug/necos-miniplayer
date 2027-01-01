@@ -245,6 +245,7 @@ TestCase {
         n.demoSays = ({});
         // With no music app around there is still a name for it.
         compare(createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 0, y: 0, w: 50, h: 20, props: {} }), demo: false }).now.format("{player}"), "Music");
+        compare(createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 0, y: 0, w: 50, h: 20, props: {} }), demo: false }).now.format("{player?on }{player}"), "Music");
         const c = n.color("auto:main/50");
         verify(Math.abs(c.a - 0.5) < 0.02);
         compare(n.color("#ff0000"), "#ff0000");

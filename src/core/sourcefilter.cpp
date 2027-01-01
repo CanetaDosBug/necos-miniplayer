@@ -24,6 +24,7 @@ const QStringList kMusicApps = {
     QStringLiteral("gmusicbrowser"), QStringLiteral("gnomemusic"), QStringLiteral("decibels"), QStringLiteral("euphonica"),
     QStringLiteral("supersonic"), QStringLiteral("high-tide"), QStringLiteral("monophony"), QStringLiteral("music"), // (elementary's)
     QStringLiteral("mediamonkey"), QStringLiteral("dopamine"), QStringLiteral("tuner"), QStringLiteral("radiotray-ng"),
+    QStringLiteral("spot"), QStringLiteral("podcasts"), QStringLiteral("deezer-desktop"),
 };
 const QStringList kMusicHosts = {
     QStringLiteral("music.youtube.com"), QStringLiteral("open.spotify.com"), QStringLiteral("soundcloud.com"),
@@ -54,6 +55,12 @@ bool hostIn(const QString &host, const QStringList &list)
     return false;
 }
 
+// Names that start like a web address read backwards ("io.bassi.Amberol") end with the app's own.
+bool appAtTheEnd(const QString &name)
+{
+    return name.count(QLatin1Char('.')) > 1 && name.indexOf(QLatin1Char('.')) <= 4;
+}
+
 QString settingsKey(const QString &appKey) { return QString(appKey).replace(QLatin1Char('/'), QLatin1Char('_')); }
 } // namespace
 
@@ -80,9 +87,7 @@ QString SourceFilter::appKey(const QString &playerId)
     if (k.startsWith(mpris)) {
         static const QRegularExpression instance(QStringLiteral("\\.instance.*$"));
         k = k.mid(mpris.size()).remove(instance);
-        // "io.bassi.Amberol": the app is at the end. ("kdeconnect.mpris_01": it is at the start.)
-        const QStringList parts = k.split(QLatin1Char('.'));
-        k = parts.size() > 2 && parts.first().size() <= 4 ? parts.last() : parts.first();
+        k = appAtTheEnd(k) ? k.section(QLatin1Char('.'), -1) : k.section(QLatin1Char('.'), 0, 0); // ("kdeconnect.mpris_01")
     } else {
         // Windows AppUserModelIDs: "Spotify.exe", "Company.Player_hash!Player", "C:\\...\\vlc.exe"
         if (k.contains(QLatin1Char('!'))) {
@@ -92,6 +97,8 @@ QString SourceFilter::appKey(const QString &playerId)
         k = k.section(QLatin1Char('\\'), -1);
         if (k.endsWith(QLatin1String(".exe"), Qt::CaseInsensitive))
             k.chop(4);
+        else if (appAtTheEnd(k))
+            k = k.section(QLatin1Char('.'), -1); // "com.squirrel.TIDAL.TIDAL"
     }
     k = k.toLower();
     static const QHash<QString, QString> aliases = {

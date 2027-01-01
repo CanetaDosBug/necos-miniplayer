@@ -777,6 +777,9 @@ private slots:
         QCOMPARE(SourceFilter::appKey("Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic"), QStringLiteral("mediaplayer"));
         QCOMPARE(SourceFilter::appKey("AppleInc.AppleMusicWin_nzyj5cx40ttqa!App"), QStringLiteral("applemusic"));
         QCOMPARE(SourceFilter::appKey("Company.Radio_abc123!App"), QStringLiteral("company.radio"));
+        QCOMPARE(SourceFilter::appKey("com.squirrel.TIDAL.TIDAL"), QStringLiteral("tidal"));
+        QCOMPARE(SourceFilter::appKey("com.github.th-ch.youtube-music"), QStringLiteral("youtube-music"));
+        QCOMPARE(SourceFilter::appKey("C:\\Apps\\my.own.player.exe"), QStringLiteral("my.own.player"));
         QCOMPARE(SourceFilter::defaultRule("spotify"), SourceFilter::Always);
         QCOMPARE(SourceFilter::defaultRule("brave"), SourceFilter::MusicOnly);
         QCOMPARE(SourceFilter::defaultRule("some-new-app"), SourceFilter::MusicOnly);

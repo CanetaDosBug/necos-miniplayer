@@ -213,7 +213,7 @@ QtObject {
 
     function format(tpl) {
         // "{artist?by }" is "by " when there is an artist, and nothing when there is none.
-        const text = String(tpl).replace(/\{(\w+)\?([^{}]*)\}/g, (m, k, words) => now.format("{" + k + "}") !== "" ? words : "");
+        const text = String(tpl).replace(/\{(\w+)\?([^{}]*)\}/g, (m, k, words) => (k === "player" ? now.playerName : now.format("{" + k + "}")) ? words : "");
         return text.replace(/\{(\w+)\}/g, (m, k) => {
             switch (k) {
             case "title": return now.title;
