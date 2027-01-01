@@ -591,6 +591,9 @@ private slots:
         const QString file = tmp.filePath("share"); // no extension: the app adds .neco
         QCOMPARE(m.exportSkin(json(s), QUrl::fromLocalFile(file)), QString());
         QVERIFY(QFile::exists(file + ".neco"));
+        const QString shouted = tmp.filePath("SHARE.NECO"); // (it has one)
+        QCOMPARE(m.exportSkin(json(s), QUrl::fromLocalFile(shouted)), QString());
+        QVERIFY(QFile::exists(shouted) && !QFile::exists(shouted + ".neco"));
         QFile exportedFile(file + ".neco");
         QVERIFY(exportedFile.open(QIODevice::ReadOnly));
         const auto exported = QJsonDocument::fromJson(exportedFile.readAll()).object();

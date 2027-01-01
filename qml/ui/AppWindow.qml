@@ -23,10 +23,11 @@ ApplicationWindow {
     signal closed()
     onSceneGraphError: (error, message) => Floating.graphicsFailed(message)
 
-    width: 1380
-    height: 880
-    minimumWidth: 900
-    minimumHeight: 680
+    readonly property size room: host && host.snapshotMode ? Qt.size(10000, 10000) : AppInfo.roomForWindow()
+    width: Math.min(1380, room.width)
+    height: Math.min(880, room.height)
+    minimumWidth: Math.min(900, room.width)
+    minimumHeight: Math.min(680, room.height)
     visible: !(host && host.snapshotMode)
     color: Theme.bg
     font.family: Theme.font
@@ -141,11 +142,31 @@ ApplicationWindow {
             toast.show(r.error || qsTr("Couldn't import it"), true);
     }
 
+    // With nothing playing, a sample beat moves what is shown here: until music plays, unless it
+    // was you who switched it on.
+    property bool beatPicked: false
+    Connections {
+        target: Media
+        function onStatusChanged() {
+            if (Media.playing && !win.beatPicked)
+                Audio.simulate = false;
+        }
+    }
+
     Component.onCompleted: {
         Audio.simulate = !Media.playing;
         showPage(initialPage === "settings" ? "gallery" : initialPage);
         if (initialPage === "settings")
             settings.open();
+    }
+    // In front of the other windows, and back from the taskbar as large as it was.
+    property int shape: Window.Windowed
+    onVisibilityChanged: (now) => { if (now !== Window.Minimized && now !== Window.Hidden) shape = now; }
+    function comeForward() {
+        if (visibility === Window.Minimized)
+            visibility = shape;
+        raise();
+        requestActivate();
     }
     function requestQuit() { // from the keyboard, or from the menu of the player or the tray
         editor?.finishField();
@@ -153,10 +174,7 @@ ApplicationWindow {
             Qt.quit();
             return;
         }
-        if (visibility === Window.Minimized)
-            showNormal();
-        raise();
-        requestActivate();
+        comeForward();
         editor.guard(() => Qt.quit());
     }
     onClosing: (close) => {
@@ -328,7 +346,10 @@ ApplicationWindow {
             ToggleSwitch {
                 text: qsTr("Sample song")
                 checked: Audio.simulate
-                onToggled: Audio.simulate = checked
+                onToggled: {
+                    win.beatPicked = true;
+                    Audio.simulate = checked;
+                }
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
                 ToolTip.text: qsTr("With no music on, the player shows a sample song, and visualizers dance to a pretend beat")

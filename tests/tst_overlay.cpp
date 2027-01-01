@@ -73,18 +73,33 @@ private slots:
         GlobalShortcut key("test", {}, first, nullptr);
         if (key.sequence() != first)
             QSKIP("Windows gives no global shortcuts to this session");
-        QVERIFY(!key.setSequence(QKeySequence("Ctrl+.")));
+        QVERIFY(!key.setSequence(QKeySequence(Qt::CTRL | Qt::Key_MediaPlay)));
         QCOMPARE(key.sequence(), first);
         QVERIFY(key.setSequence({}));
         QSettings().remove("shortcuts/test");
     }
 #endif
 
+    // Keys someone else holds right now don't work, and can be given up for good all the same.
+    void shortcutSwitchedOffStaysOff()
+    {
+        QSettings s;
+        s.setValue("shortcuts/test", "Ctrl+Alt+Shift+F19");
+        GlobalShortcut key("test", {}, QKeySequence("Ctrl+Alt+Shift+F20"), nullptr);
+        QVERIFY(key.setSequence({}));
+        QVERIFY(s.contains("shortcuts/test"));
+        QCOMPARE(s.value("shortcuts/test").toString(), QString());
+        QVERIFY(GlobalShortcut("test", {}, QKeySequence("Ctrl+Alt+Shift+F20"), nullptr).sequence().isEmpty());
+        s.remove("shortcuts/test");
+    }
+
     void autostartBelongsToThisInstall()
     {
         const QString exe = "C:/My Apps/necos-miniplayer.exe";
         QVERIFY(OverlayController::startsProgram("\"c:\\My Apps\\Necos-Miniplayer.exe\"", exe));
+        QVERIFY(OverlayController::startsProgram("\"C:\\My Apps\\necos-miniplayer.exe\" --tray", exe));
         QVERIFY(OverlayController::startsProgram(exe, exe));
+        QVERIFY(!OverlayController::startsProgram("\"C:/My Apps/other.exe\" \"C:/My Apps/necos-miniplayer.exe\"", exe));
         QVERIFY(!OverlayController::startsProgram("C:/Old/necos-miniplayer.exe", exe));
         QVERIFY(!OverlayController::startsProgram(exe + ".bak", exe));
         QVERIFY(!OverlayController::startsProgram({}, exe));
@@ -152,6 +167,17 @@ private slots:
             OverlayController::repairAutostart();
             QCOMPARE(read(), QStringLiteral("[Desktop Entry]\nExec=%1 --toggle\nX-Mine=1\n").arg(OverlayController::desktopExecArgument(image)));
         }
+        // One of an older version opened no window without being told; what else it says stays.
+        write(image);
+        OverlayController::repairAutostart();
+        QCOMPARE(read(), QStringLiteral("[Desktop Entry]\nExec=%1 --toggle\nX-Mine=1\n").arg(OverlayController::desktopExecArgument(image)));
+        {
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QStringLiteral("[Desktop Entry]\nExec=%1\nX-Mine=1\n").arg(OverlayController::desktopExecArgument(image)).toUtf8());
+        }
+        OverlayController::repairAutostart();
+        QCOMPARE(read(), QStringLiteral("[Desktop Entry]\nExec=%1 --tray\nX-Mine=1\n").arg(OverlayController::desktopExecArgument(image)));
         // One that is still there is the person's choice.
         const QString kept = read();
         qputenv("APPIMAGE", "/somewhere/else.AppImage");
@@ -195,7 +221,7 @@ private slots:
         QVERIFY(f.open(QIODevice::ReadOnly));
         const QByteArray appImage = f.readAll();
         f.close();
-        QVERIFY2(appImage.contains("\nExec=\"/home/me/Apps/Neco's Miniplayer.AppImage\"\n"), appImage.constData());
+        QVERIFY2(appImage.contains("\nExec=\"/home/me/Apps/Neco's Miniplayer.AppImage\" --tray\n"), appImage.constData());
         o.setAutostart(false);
 #endif
     }
@@ -285,6 +311,7 @@ private slots:
         o.setScreenName(QStringLiteral("HDMI-A-1"));
         w.show();
         QCOMPARE(w.screen()->name(), QStringLiteral("HDMI-A-1"));
+        QSignalSpy named(&o, &OverlayController::screenNameChanged); // (the settings show where it is)
 
         // Grab the player in the middle and drag it with the mouse onto the right monitor.
         const QPoint grab(190, 75);
@@ -299,6 +326,7 @@ private slots:
         o.endDrag(0, 0);
         QVERIFY(!o.dragging());
         QCOMPARE(o.screenName(), QStringLiteral("DP-1"));
+        QCOMPARE(named.count(), 1);
         QCOMPARE(w.screen()->name(), QStringLiteral("DP-1"));
         QCOMPARE(o.position(), QPoint(700 - grab.x(), 420 - grab.y())); // relative to DP-1
 
@@ -332,6 +360,25 @@ private slots:
         o.setLocked(false);
     }
 
+    // The keyboard or a window manager can move it too: the settings show where it went.
+    void movedByTheSystem()
+    {
+        if (QGuiApplication::screens().size() < 2)
+            QSKIP("needs the two-monitor offscreen layout");
+        OverlayController o(nullptr);
+        QWindow w;
+        w.resize(380, 150);
+        o.attach(&w);
+        o.setScreenName(QStringLiteral("HDMI-A-1"));
+        w.show();
+        QTest::qWait(50);
+        QSignalSpy named(&o, &OverlayController::screenNameChanged);
+        w.setPosition(1164 + 300, 200);
+        QTRY_COMPARE(o.screenName(), QStringLiteral("DP-1"));
+        QCOMPARE(named.count(), 1);
+        QCOMPARE(o.position(), QPoint(300, 200));
+    }
+
     void toggleShowsAndHides()
     {
         OverlayController o(nullptr);
@@ -342,6 +389,29 @@ private slots:
         o.toggleShown();
         QCOMPARE(o.shown(), before);
         QCOMPARE(spy.count(), 2);
+    }
+
+    // With no music the player is out of sight though "shown": the first click on the tray brings it
+    // out instead of hiding what nobody sees.
+    void toggleBringsOutWhatNobodySees()
+    {
+        OverlayController o(nullptr);
+        QWindow w;
+        w.resize(200, 80);
+        o.attach(&w);
+        QSignalSpy hidden(&o, &OverlayController::shownChanged), asked(&o, &OverlayController::attentionRequested);
+        QVERIFY(o.shown() && !w.isVisible());
+        o.toggleShown();
+        QCOMPARE(asked.count(), 1);
+        QVERIFY(o.shown() && hidden.isEmpty());
+        w.show();
+        o.toggleShown();
+        QVERIFY(!o.shown());
+        QCOMPARE(asked.count(), 1);
+        w.hide();
+        o.toggleShown();
+        QVERIFY(o.shown());
+        QCOMPARE(asked.count(), 1);
     }
 };
 

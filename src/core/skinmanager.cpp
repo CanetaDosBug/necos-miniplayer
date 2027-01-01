@@ -601,6 +601,12 @@ SkinManager *SkinManager::create(QQmlEngine *, QJSEngine *)
     return s_instance;
 }
 
+SkinManager::~SkinManager()
+{
+    if (s_instance == this)
+        s_instance = nullptr;
+}
+
 SkinManager::SkinManager(QObject *parent)
     : QObject(parent)
 {
@@ -975,7 +981,7 @@ QString SkinManager::exportSkin(const QString &json, const QUrl &file) const
         return err;
     obj.remove(QStringLiteral("id"));
     QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
-    if (!path.endsWith(kExtension))
+    if (!path.endsWith(kExtension, Qt::CaseInsensitive))
         path += kExtension;
     QString error;
     if (!writePlayer(path, obj, &error))

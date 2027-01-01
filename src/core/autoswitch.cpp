@@ -16,6 +16,22 @@ QTime parseTime(const QVariant &v, const QTime &fallback)
     const QTime t = QTime::fromString(v.toString(), QStringLiteral("H:mm"));
     return t.isValid() ? t : fallback;
 }
+
+QVariantList savedRules()
+{
+    return QJsonDocument::fromJson(QSettings().value(QStringLiteral("autoswitch/rules")).toByteArray()).array().toVariantList();
+}
+QByteArray toJson(const QVariantList &rules) { return QJsonDocument(QJsonArray::fromVariantList(rules)).toJson(QJsonDocument::Compact); }
+
+QString playerFor(const QVariantList &rules, const QString &app)
+{
+    for (const auto &v : rules) {
+        const auto m = v.toMap();
+        if (m.value(QStringLiteral("app")).toString() == app && !m.value(QStringLiteral("skin")).toString().isEmpty())
+            return m.value(QStringLiteral("skin")).toString();
+    }
+    return {};
+}
 } // namespace
 
 AutoSwitch *AutoSwitch::create(QQmlEngine *, QJSEngine *)
@@ -32,7 +48,7 @@ AutoSwitch::AutoSwitch(QObject *parent)
     s_instance = this;
     QSettings s;
     m_enabled = s.value(QStringLiteral("autoswitch/enabled"), false).toBool();
-    m_rules = QJsonDocument::fromJson(s.value(QStringLiteral("autoswitch/rules")).toByteArray()).array().toVariantList();
+    m_rules = savedRules();
     m_night = QJsonDocument::fromJson(s.value(QStringLiteral("autoswitch/night")).toByteArray()).object().toVariantMap();
     if (!m_night.contains(QStringLiteral("from")))
         m_night = {{QStringLiteral("on"), false}, {QStringLiteral("from"), QStringLiteral("22:00")},
@@ -141,6 +157,20 @@ void AutoSwitch::setRule(const QString &app, const QString &skin)
         evaluate(media->sourceApp(), QTime::currentTime());
 }
 
+void AutoSwitch::alsoFor(const QString &former, const QString &app)
+{
+    QVariantList rules = s_instance ? s_instance->m_rules : savedRules(); // (the apps are found before it is there)
+    const QString skin = playerFor(rules, former);
+    if (skin.isEmpty() || !playerFor(rules, app).isEmpty())
+        return;
+    rules << QVariantMap{{QStringLiteral("app"), app}, {QStringLiteral("skin"), skin}};
+    QSettings().setValue(QStringLiteral("autoswitch/rules"), toJson(rules));
+    if (s_instance) {
+        s_instance->m_rules = rules;
+        emit s_instance->changed();
+    }
+}
+
 void AutoSwitch::setNight(bool on, const QString &from, const QString &to, const QString &skin)
 {
     const QString previous = m_night.value(QStringLiteral("skin")).toString();
@@ -159,7 +189,7 @@ void AutoSwitch::save()
     updateClock();
     QSettings s;
     s.setValue(QStringLiteral("autoswitch/enabled"), m_enabled);
-    s.setValue(QStringLiteral("autoswitch/rules"), QJsonDocument(QJsonArray::fromVariantList(m_rules)).toJson(QJsonDocument::Compact));
+    s.setValue(QStringLiteral("autoswitch/rules"), toJson(m_rules));
     s.setValue(QStringLiteral("autoswitch/night"), QJsonDocument(QJsonObject::fromVariantMap(m_night)).toJson(QJsonDocument::Compact));
     emit changed();
 }
@@ -173,13 +203,8 @@ bool AutoSwitch::inWindow(const QTime &from, const QTime &to, const QTime &now)
 
 QString AutoSwitch::pick(const QVariantList &rules, const QVariantMap &night, const QString &app, const QTime &now)
 {
-    if (!app.isEmpty()) {
-        for (const auto &v : rules) {
-            const auto m = v.toMap();
-            if (m.value(QStringLiteral("app")).toString() == app && !m.value(QStringLiteral("skin")).toString().isEmpty())
-                return m.value(QStringLiteral("skin")).toString();
-        }
-    }
+    if (const QString own = app.isEmpty() ? QString() : playerFor(rules, app); !own.isEmpty())
+        return own;
     if (night.value(QStringLiteral("on")).toBool() && !night.value(QStringLiteral("skin")).toString().isEmpty()
         && inWindow(parseTime(night.value(QStringLiteral("from")), QTime(22, 0)), parseTime(night.value(QStringLiteral("to")), QTime(7, 0)), now))
         return night.value(QStringLiteral("skin")).toString();

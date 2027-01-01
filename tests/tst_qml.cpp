@@ -4,6 +4,7 @@
 #include "autoswitch.h"
 #include "localization.h"
 #include "lyrics.h"
+#include "mediabackend.h"
 #include "mediacontroller.h"
 #include "overlaycontroller.h"
 #include "skinmanager.h"
@@ -47,6 +48,33 @@ public:
     }
 };
 
+// A music app the tests start and stop.
+class TestMusic : public MediaBackend
+{
+    Q_OBJECT
+public:
+    explicit TestMusic(MediaController *media) : MediaBackend(media) { media->addBackend(this); }
+    Q_INVOKABLE void play(const QString &title)
+    {
+        TrackInfo song;
+        song.title = title;
+        song.album = QStringLiteral("Album");
+        emit playerAdded(QStringLiteral("test-music"), QStringLiteral("Test music"));
+        emit trackChanged(QStringLiteral("test-music"), song);
+        emit statusChanged(QStringLiteral("test-music"), QStringLiteral("Playing"));
+    }
+    Q_INVOKABLE void close() { emit playerRemoved(QStringLiteral("test-music")); }
+    void playPause(const QString &) override {}
+    void next(const QString &) override {}
+    void previous(const QString &) override {}
+    void seek(const QString &, qint64, qint64, const QString &) override {}
+    void setShuffle(const QString &, bool) override {}
+    void setLoop(const QString &, const QString &) override {}
+    void setVolume(const QString &, double) override {}
+    void raise(const QString &) override {}
+    void refreshPosition(const QString &) override {}
+};
+
 class Setup : public QObject
 {
     Q_OBJECT
@@ -61,7 +89,7 @@ public slots:
         // The singletons exist before the QML engine, like in the app.
         // The tests read English text, whatever language the machine speaks.
         (new Localization(this))->setLanguage(QStringLiteral("en"));
-        new MediaController(this);
+        m_music = new TestMusic(new MediaController(this));
         new AudioAnalyzer(this);
         new SkinManager(this);
         new OverlayController(this);
@@ -82,7 +110,11 @@ public slots:
     {
         engine->addImportPath(QStringLiteral("qrc:/qt/qml"));
         engine->rootContext()->setContextProperty(QStringLiteral("TestFiles"), new TestFiles(engine));
+        engine->rootContext()->setContextProperty(QStringLiteral("TestMusic"), m_music);
     }
+
+private:
+    TestMusic *m_music = nullptr;
 };
 
 QUICK_TEST_MAIN_WITH_SETUP(necos, Setup)

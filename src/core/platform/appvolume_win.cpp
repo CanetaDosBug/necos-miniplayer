@@ -1,29 +1,15 @@
 // Windows: per-app volume through the app's audio session (what the volume mixer shows).
 #include "appvolume.h"
+#include "programs_win.h"
+#include "sourcefilter.h"
 
-#include <windows.h>
 #include <audioclient.h>
 #include <audiopolicy.h>
 #include <mmdeviceapi.h>
 
-#include <QFileInfo>
 #include <functional>
-#include <vector>
 
 namespace {
-QString processName(DWORD pid)
-{
-    QString out;
-    if (HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid)) {
-        std::vector<wchar_t> path(32768); // (the longest a path can be)
-        DWORD size = DWORD(path.size());
-        if (QueryFullProcessImageNameW(h, 0, path.data(), &size))
-            out = QFileInfo(QString::fromWCharArray(path.data(), int(size))).completeBaseName().toLower();
-        CloseHandle(h);
-    }
-    return out;
-}
-
 // Calls fn for every audio session of the default output that belongs to the app.
 int forEachSession(const QString &key, DWORD wantedPid, const std::function<bool(ISimpleAudioVolume *)> &fn)
 {
@@ -48,8 +34,7 @@ int forEachSession(const QString &key, DWORD wantedPid, const std::function<bool
             if (SUCCEEDED(control->QueryInterface(__uuidof(IAudioSessionControl2), reinterpret_cast<void **>(&control2)))) {
                 DWORD pid = 0;
                 control2->GetProcessId(&pid);
-                const QString name = pid ? processName(pid) : QString();
-                if (pid && (pid == wantedPid || (!name.isEmpty() && (name.contains(key) || key.contains(name))))) {
+                if (pid && (pid == wantedPid || SourceFilter::runs(key, programName(programFile(pid))))) {
                     ISimpleAudioVolume *volume = nullptr;
                     if (SUCCEEDED(control2->QueryInterface(__uuidof(ISimpleAudioVolume), reinterpret_cast<void **>(&volume)))) {
                         if (fn(volume))

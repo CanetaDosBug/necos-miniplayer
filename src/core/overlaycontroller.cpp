@@ -78,6 +78,7 @@ OverlayController::OverlayController(QObject *parent)
     if (auto *app = qGuiApp) {
         auto watch = [this](QScreen *screen) {
             auto resize = [this, screen] {
+                emit screensChanged(); // (their names come with their size)
                 if (screen == targetScreen())
                     clampToScreen();
             };
@@ -171,6 +172,14 @@ QScreen *OverlayController::targetScreen() const
     return QGuiApplication::primaryScreen();
 }
 
+void OverlayController::standOn(const QScreen *screen)
+{
+    if (m_screenName == screen->name())
+        return;
+    m_screenName = screen->name();
+    emit screenNameChanged();
+}
+
 QScreen *OverlayController::screenFor(const QRect &rect) const
 {
     if (QScreen *s = QGuiApplication::screenAt(rect.center()))
@@ -238,8 +247,8 @@ void OverlayController::attach(QWindow *window)
             if (targetScreen() && m_window->position() == targetScreen()->geometry().topLeft() + m_pos)
                 return; // our own move, even if the player spans two monitors
             QScreen *s = screenFor(m_window->geometry());
-            m_screenName = s->name();
             m_pos = m_window->position() - s->geometry().topLeft();
+            standOn(s);
             m_saveTimer.start();
         };
         connect(window, &QWindow::xChanged, this, onMove);
@@ -251,6 +260,7 @@ void OverlayController::attach(QWindow *window)
     connect(window, &QWindow::visibleChanged, this, [this](bool v) {
         if (v)
             QTimer::singleShot(0, this, &OverlayController::applyBlur);
+        updateTrayTooltip();
     });
 
     if (m_pos.x() < 0)
@@ -326,7 +336,7 @@ void OverlayController::resetPosition()
     const int w = m_window ? m_window->width() : 360;
     const QRect avail = screen->availableGeometry().intersected(screen->geometry());
     m_pos = QPoint(avail.right() + 1 - w - 24, avail.top() + 24) - screen->geometry().topLeft();
-    m_screenName = screen->name();
+    standOn(screen);
     clampToScreen();
     m_saveTimer.start();
 }
@@ -336,7 +346,7 @@ void OverlayController::applyScreen()
     if (!m_window)
         return;
     QScreen *screen = targetScreen();
-    m_screenName = screen->name();
+    standOn(screen);
 #ifdef HAVE_LAYERSHELL
     if (m_layerShell) {
         // A layer surface lives on one monitor: moving it means recreating it there.
@@ -516,8 +526,8 @@ void OverlayController::setCollapsed(bool on, qreal expandedW, qreal expandedH, 
         p.setX(rect.right() + 1 - to.width());
     if (rect.center().y() > g.center().y())
         p.setY(rect.bottom() + 1 - to.height());
-    m_screenName = screen->name();
     m_pos = clampInto(QRect(p, to), g) - g.topLeft();
+    standOn(screen);
     m_collapsed = on;
     QSettings().setValue(QStringLiteral("overlay/collapsed"), on);
     applyPosition();
@@ -535,6 +545,20 @@ void OverlayController::setShown(bool on)
     m_shown = on;
     emit shownChanged();
     updateTrayTooltip();
+}
+
+// On the screen, or only away while something else fills it.
+bool OverlayController::inSight() const
+{
+    return m_shown && (!m_window || m_window->isVisible() || m_fullscreenActive);
+}
+
+void OverlayController::toggleShown()
+{
+    if (m_shown && !inSight())
+        flash(); // away because nothing plays: whoever asks for it wants to see it
+    else
+        setShown(!m_shown);
 }
 
 void OverlayController::flash()
@@ -719,6 +743,15 @@ QString OverlayController::desktopExecArgument(const QString &arg)
 }
 
 namespace {
+#ifdef Q_OS_WIN
+// What Windows starts with the computer, for this user.
+constexpr char runKey[] = "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+QString runName() { return QStringLiteral("NecosMiniplayer"); }
+QString runCommand()
+{
+    return QLatin1Char('"') + QDir::toNativeSeparators(QCoreApplication::applicationFilePath()) + QStringLiteral("\" --tray");
+}
+#endif
 // The program of an Exec value and how many characters it takes: desktopExecArgument undone.
 std::pair<QString, int> execProgram(const QString &value)
 {
@@ -760,7 +793,12 @@ std::pair<QString, int> execProgram(const QString &value)
 
 void OverlayController::repairAutostart()
 {
-#ifndef Q_OS_WIN
+#ifdef Q_OS_WIN
+    QSettings run(QLatin1String(runKey), QSettings::NativeFormat);
+    const QString command = run.value(runName()).toString();
+    if (startsProgram(command, QCoreApplication::applicationFilePath()) && !command.contains(QLatin1String(" --tray")))
+        run.setValue(runName(), runCommand());
+#else
     QFile f(autostartPath());
     if (!f.open(QIODevice::ReadOnly) || f.size() > 64 * 1024)
         return;
@@ -772,9 +810,12 @@ void OverlayController::repairAutostart()
         const auto [program, length] = execProgram(line.mid(5));
         // A mount still there belongs to a running copy: it vanishes with it all the same.
         const bool mount = !AppInfo::appImage().isEmpty() && program.startsWith(QLatin1String("/tmp/.mount_"));
-        if (!program.startsWith(QLatin1Char('/')) || (!mount && QFile::exists(program)))
+        const bool gone = program.startsWith(QLatin1Char('/')) && (mount || !QFile::exists(program));
+        const QString options = line.mid(5 + length);
+        const bool bare = options.trimmed().isEmpty();
+        if (!gone && !(bare && QFileInfo(program) == QFileInfo(AppInfo::programPath())))
             return;
-        line = QStringLiteral("Exec=") + desktopExecArgument(AppInfo::programPath()) + line.mid(5 + length);
+        line = QStringLiteral("Exec=") + desktopExecArgument(AppInfo::programPath()) + (bare ? QStringLiteral(" --tray") : options);
         QSaveFile out(autostartPath());
         if (out.open(QIODevice::WriteOnly)) {
             out.write(lines.join(QLatin1Char('\n')).toUtf8());
@@ -788,16 +829,18 @@ void OverlayController::repairAutostart()
 bool OverlayController::startsProgram(QString command, const QString &program)
 {
     command = command.trimmed();
-    if (command.size() >= 2 && command.front() == QLatin1Char('"') && command.back() == QLatin1Char('"'))
-        command = command.mid(1, command.size() - 2);
+    if (command.startsWith(QLatin1Char('"'))) {
+        const auto end = command.indexOf(QLatin1Char('"'), 1); // (the options come after it)
+        command = command.mid(1, end < 0 ? -1 : end - 1);
+    }
     return command.replace(QLatin1Char('\\'), QLatin1Char('/')).compare(program, Qt::CaseInsensitive) == 0;
 }
 
 bool OverlayController::autostart() const
 {
 #ifdef Q_OS_WIN
-    QSettings run(QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"), QSettings::NativeFormat);
-    return startsProgram(run.value(QStringLiteral("NecosMiniplayer")).toString(), QCoreApplication::applicationFilePath());
+    const QSettings run(QLatin1String(runKey), QSettings::NativeFormat);
+    return startsProgram(run.value(runName()).toString(), QCoreApplication::applicationFilePath());
 #else
     return QFile::exists(autostartPath());
 #endif
@@ -808,19 +851,18 @@ void OverlayController::setAutostart(bool on)
     if (on == autostart())
         return;
 #ifdef Q_OS_WIN
-    QSettings run(QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"), QSettings::NativeFormat);
+    QSettings run(QLatin1String(runKey), QSettings::NativeFormat);
     if (on)
-        run.setValue(QStringLiteral("NecosMiniplayer"),
-                     QLatin1Char('"') + QDir::toNativeSeparators(QCoreApplication::applicationFilePath()) + QLatin1Char('"'));
+        run.setValue(runName(), runCommand());
     else
-        run.remove(QStringLiteral("NecosMiniplayer"));
+        run.remove(runName());
 #else
     if (on) {
         QDir().mkpath(QFileInfo(autostartPath()).path());
         QFile f(autostartPath());
         if (f.open(QIODevice::WriteOnly)) {
             f.write(QStringLiteral("[Desktop Entry]\nType=Application\nName=Neco's Miniplayer\nIcon=necos-miniplayer\n"
-                                   "Exec=%1\nX-GNOME-Autostart-enabled=true\n")
+                                   "Exec=%1 --tray\nX-GNOME-Autostart-enabled=true\n")
                         .arg(desktopExecArgument(AppInfo::programPath()))
                         .toUtf8());
         }
@@ -957,8 +999,14 @@ void OverlayController::showBehindEverything(QWindow *window)
 
 void OverlayController::initTray()
 {
-    if (m_tray || !QSystemTrayIcon::isSystemTrayAvailable())
+    if (m_tray)
         return;
+    if (!QSystemTrayIcon::isSystemTrayAvailable()) {
+        // Started with the computer, the panel may still be on its way.
+        if (++m_trayTries < 40)
+            QTimer::singleShot(3000, this, &OverlayController::initTray);
+        return;
+    }
     m_tray = new QSystemTrayIcon(QGuiApplication::windowIcon(), this);
     if (!m_menu)
         buildMenu();
@@ -986,7 +1034,7 @@ void OverlayController::updateTrayTooltip()
     QString tip = QStringLiteral("Neco's Miniplayer");
     if (auto *media = MediaController::instance(); media && !media->title().isEmpty())
         tip += QLatin1Char('\n') + media->title() + (media->artist().isEmpty() ? QString() : QStringLiteral(" — ") + media->artist());
-    tip += QLatin1Char('\n') + (m_shown ? tr("Click to hide the player") : tr("Click to show the player"));
+    tip += QLatin1Char('\n') + (inSight() ? tr("Click to hide the player") : tr("Click to show the player"));
     tip.replace(QLatin1Char('<'), QChar(0x2039)); // some desktops read the tooltip as HTML: a title must stay text
     m_tray->setToolTip(tip);
 }
@@ -998,7 +1046,7 @@ void OverlayController::buildMenu()
 
     auto *toggle = m_menu->addAction(tr("Show player"));
     toggle->setCheckable(true);
-    connect(toggle, &QAction::toggled, this, &OverlayController::setShown);
+    connect(toggle, &QAction::triggered, this, &OverlayController::toggleShown);
     auto *bubble = m_menu->addAction(tr("Shrink to a bubble"));
     bubble->setCheckable(true);
     connect(bubble, &QAction::triggered, this, &OverlayController::collapseToggleRequested);
@@ -1075,7 +1123,7 @@ void OverlayController::buildMenu()
 
     connect(m_menu, &QMenu::aboutToShow, this, [=] {
         const QSignalBlocker b1(toggle), b2(lock), b3(through), b4(idle), b5(bubble);
-        toggle->setChecked(m_shown);
+        toggle->setChecked(inSight());
         bubble->setChecked(m_collapsed);
         lock->setChecked(m_locked);
         through->setChecked(m_clickThrough);

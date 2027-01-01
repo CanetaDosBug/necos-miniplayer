@@ -28,6 +28,68 @@ TestCase {
         app.mainWindow.close();
     }
 
+    function test_theWindowComesBackFromTheTaskbar() {
+        const app = createTemporaryObject(mainComp, tc);
+        app.openGallery();
+        const w = app.mainWindow;
+        for (const shape of [Window.Windowed, Window.Maximized]) {
+            w.visibility = shape;
+            tryCompare(w, "visibility", shape);
+            w.showMinimized();
+            tryCompare(w, "visibility", Window.Minimized);
+            app.openLiked();
+            compare(app.mainWindow, w);
+            tryCompare(w, "visibility", shape);
+        }
+        w.close();
+    }
+
+    // Opened with nothing playing, the window shows a sample song, which gives way to a real one:
+    // the bars would go on dancing to the pretend beat. Switched on by hand, it stays.
+    function test_theSampleGivesWayToMusic() {
+        const app = createTemporaryObject(mainComp, tc);
+        for (const byHand of [false, true]) {
+            app.openGallery();
+            verify(Audio.simulate);
+            app.mainWindow.beatPicked = byHand;
+            TestMusic.play("A song");
+            verify(Media.playing);
+            compare(Audio.simulate, byHand);
+            app.mainWindow.close();
+            verify(!Audio.simulate);
+            TestMusic.close();
+            wait(0); // let the old window go
+        }
+    }
+
+    Component {
+        id: recorderComp
+        KeyRecorder {
+            property var got: []
+            onRecorded: (sequence) => got.push(sequence)
+        }
+    }
+    // A key you also type with would show and hide the player while you write somewhere else.
+    function test_shortcutsNeedAHeldKey() {
+        const rec = createTemporaryObject(recorderComp, tc);
+        const press = (key, held) => {
+            rec.got = [];
+            rec.listening = false;
+            rec.click();
+            keyClick(key, held || Qt.NoModifier);
+            return rec.got;
+        };
+        compare(press(Qt.Key_F), []);
+        compare(press(Qt.Key_F, Qt.ShiftModifier), []);
+        verify(rec.listening);
+        compare(press(Qt.Key_Escape), []);
+        verify(!rec.listening);
+        compare(press(Qt.Key_F5), ["F5"]);
+        compare(press(Qt.Key_F, Qt.ControlModifier | Qt.AltModifier), ["Ctrl+Alt+F"]);
+        compare(press(Qt.Key_M, Qt.MetaModifier | Qt.ControlModifier | Qt.ShiftModifier), ["Meta+Ctrl+Shift+M"]);
+        compare(press(Qt.Key_Backspace), [""]);
+    }
+
     // Saving the player in use starts it over once, not again when the file on disk is seen to have changed.
     function test_savedOnce() {
         const id = Skins.saveSkin(playerJson("Saved")), before = Skins.activeSkinId;

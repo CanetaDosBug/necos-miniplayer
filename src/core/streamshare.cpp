@@ -12,6 +12,7 @@
 #include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QThread>
 #include <QUrl>
 
 StreamShare *StreamShare::s_instance = nullptr;
@@ -79,8 +80,11 @@ void StreamShare::clear(const QString &folder)
     m_lastText.clear();
     if (m_passive)
         return;
-    if (QFile::exists(folder + QStringLiteral("/now-playing.json")) || QFile::exists(folder + QStringLiteral("/now-playing.txt")))
-        write(folder, Song{});
+    if (!QFile::exists(folder + QStringLiteral("/now-playing.json")) && !QFile::exists(folder + QStringLiteral("/now-playing.txt")))
+        return;
+    // (Windows won't replace a file while OBS is reading it, which takes a moment; there is no later)
+    for (int i = 0; i < 5 && !write(folder, Song{}); ++i)
+        QThread::msleep(40);
 }
 
 QString StreamShare::defaultFolder()

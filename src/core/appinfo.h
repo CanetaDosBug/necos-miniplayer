@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QSize>
 #include <QString>
 #include <QtQml/qqmlregistration.h>
 
@@ -63,6 +64,9 @@ public:
     Q_INVOKABLE QString licenseText() const;    // LICENSE
     Q_INVOKABLE QString thirdPartyText() const; // THIRD-PARTY.md
     Q_INVOKABLE void openSupport() const;
+
+    // How large a window can open and still be whole on the screen, with its title bar.
+    Q_INVOKABLE QSize roomForWindow() const;
 
     // The window closed, and everything in it is gone: what it took goes back to the system.
     Q_INVOKABLE void releaseMemory();

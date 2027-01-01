@@ -30,7 +30,8 @@ Run `necos-miniplayer` followed by the options or files below. Use the app’s f
 
 | Command line | |
 |---|---|
-| `necos-miniplayer` | Start (or open the gallery if it is already running) |
+| `necos-miniplayer` | Start and open the gallery (if it is already running, only open the gallery) |
+| `--tray` | Start without opening a window, the way it starts with the computer |
 | `--toggle` | Show or hide the player |
 | `--use turntable` or `--use "Record sleeve"` | Switch by ID or name and show the player |
 | `--screen DP-1` | Move it to a monitor. Use a name from `--diagnose` |

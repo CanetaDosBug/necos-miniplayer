@@ -56,8 +56,11 @@ UINT toVirtualKey(int key)
     case Qt::Key_PageUp: return VK_PRIOR;
     case Qt::Key_PageDown: return VK_NEXT;
     case Qt::Key_Pause: return VK_PAUSE;
-    default: return 0;
+    default: break;
     }
+    // Punctuation: each keyboard layout has it somewhere else.
+    const SHORT found = key > Qt::Key_Space && key <= Qt::Key_AsciiTilde ? VkKeyScanW(WCHAR(key)) : SHORT(-1);
+    return found == -1 ? 0 : UINT(LOBYTE(found));
 }
 } // namespace
 #else
@@ -118,16 +121,26 @@ bool GlobalShortcut::isSupported() const
 
 bool GlobalShortcut::setSequence(const QKeySequence &sequence)
 {
-    if (sequence == m_sequence)
+    if (sequence == m_sequence) {
+        if (sequence.isEmpty()) // (the saved ones may only be someone else's right now: they stay off)
+            QSettings().setValue(QStringLiteral("shortcuts/") + m_id, QString());
         return true;
+    }
 #ifdef HAVE_KGLOBALACCEL
     if (!isSupported())
         return false;
-    const bool ok = KGlobalAccel::self()->setShortcut(m_action, {sequence}, KGlobalAccel::NoAutoloading);
-    const auto current = KGlobalAccel::self()->shortcut(m_action);
-    m_sequence = current.isEmpty() ? QKeySequence() : current.first();
+    const auto assign = [this](const QKeySequence &keys) {
+        KGlobalAccel::self()->setShortcut(m_action, {keys}, KGlobalAccel::NoAutoloading);
+        const auto current = KGlobalAccel::self()->shortcut(m_action);
+        return current.isEmpty() ? QKeySequence() : current.first();
+    };
+    const QKeySequence before = m_sequence;
+    m_sequence = assign(sequence);
+    const bool ok = m_sequence == sequence;
+    if (!ok) // another program has those keys: keep the ones that worked
+        m_sequence = assign(before);
     QSettings().setValue(QStringLiteral("shortcuts/") + m_id, m_sequence.toString());
-    return ok && m_sequence == sequence;
+    return ok;
 #else
     if (sequence.isEmpty())
         unregisterNative();
@@ -157,8 +170,7 @@ bool GlobalShortcut::registerNative(const QKeySequence &sequence)
         mods |= MOD_SHIFT;
     if (combo.keyboardModifiers() & Qt::MetaModifier)
         mods |= MOD_WIN;
-    static int nextId = 0xBEEF;
-    const int id = ++nextId;
+    const int id = m_nativeId == 1 ? 2 : 1; // the keys in use stay until the new ones are ours
     if (!RegisterHotKey(nullptr, id, mods, vk))
         return false;
     unregisterNative();

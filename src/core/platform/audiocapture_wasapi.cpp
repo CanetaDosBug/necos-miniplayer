@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <string>
 #include <thread>
 
 namespace {
@@ -41,6 +42,8 @@ public:
             return fail("MMDeviceEnumerator unavailable");
         if (FAILED(m_enumerator->GetDefaultAudioEndpoint(eRender, eConsole, &m_device)))
             return fail("no default output device");
+        m_id = idOf(m_device);
+        m_looked = std::chrono::steady_clock::now();
         if (FAILED(m_device->Activate(__uuidof(IAudioClient), CLSCTX_ALL, nullptr, reinterpret_cast<void **>(&m_client))))
             return fail("IAudioClient unavailable");
         if (FAILED(m_client->GetMixFormat(&m_format)))
@@ -71,6 +74,8 @@ public:
     bool read(std::vector<float> &out, int frames, const std::atomic<bool> &stop) override
     {
         out.clear();
+        if (outputChanged())
+            return false;
         out.reserve(size_t(frames));
         // Loopback delivers nothing while the system is silent: pad with zeros in real time.
         auto started = std::chrono::steady_clock::now();
@@ -128,6 +133,32 @@ public:
     }
 
 private:
+    static std::wstring idOf(IMMDevice *device)
+    {
+        std::wstring id;
+        LPWSTR text = nullptr;
+        if (SUCCEEDED(device->GetId(&text)) && text) {
+            id = text;
+            CoTaskMemFree(text);
+        }
+        return id;
+    }
+
+    // Headphones plugged in, or another output picked: what was open would stay silent from now on.
+    bool outputChanged()
+    {
+        const auto now = std::chrono::steady_clock::now();
+        if (now - m_looked < std::chrono::seconds(1))
+            return false;
+        m_looked = now;
+        IMMDevice *device = nullptr;
+        if (FAILED(m_enumerator->GetDefaultAudioEndpoint(eRender, eConsole, &device)))
+            return false; // (none right now)
+        const std::wstring id = idOf(device);
+        release(device);
+        return !id.empty() && !m_id.empty() && id != m_id;
+    }
+
     float sample(const BYTE *data, UINT32 index) const
     {
         if (m_float && m_bits == 32)
@@ -164,6 +195,8 @@ private:
 
     IMMDeviceEnumerator *m_enumerator = nullptr;
     IMMDevice *m_device = nullptr;
+    std::wstring m_id;
+    std::chrono::steady_clock::time_point m_looked;
     IAudioClient *m_client = nullptr;
     IAudioCaptureClient *m_capture = nullptr;
     WAVEFORMATEX *m_format = nullptr;

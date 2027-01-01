@@ -1,5 +1,6 @@
 #include "mediacontroller.h"
 #include "appvolume.h"
+#include "autoswitch.h"
 #include "browserbridge.h"
 #include "likedsongs.h"
 #include "systemvolume.h"
@@ -109,7 +110,7 @@ void MediaController::connectBackend(MediaBackend *backend)
         if (p.identity.isEmpty())
             p.identity = identity;
         if (!isTab(id)) // "Spotify (Brave)" is a tab: the app's name stays "Brave"
-            m_filter.remember(id, p.identity);
+            remember(id, p.identity);
         emit playersChanged();
         emit sourcesChanged();
         chooseActive();
@@ -133,7 +134,7 @@ void MediaController::connectBackend(MediaBackend *backend)
         if (it == m_players.end() || it->identity == identity)
             return;
         it->identity = identity;
-        m_filter.remember(id, identity);
+        remember(id, identity);
         emit playersChanged();
         emit sourcesChanged();
         if (id == m_active) {
@@ -447,11 +448,12 @@ void MediaController::seek(qint64 ms)
         return;
     Player &p = m_players[m_active];
     ms = p.track.lengthMs > 0 ? qBound<qint64>(0, ms, p.track.lengthMs) : qMax<qint64>(0, ms);
-    const qint64 before = position();
+    b->seek(m_active, ms, position(), p.track.trackId);
+    if (!p.flags.canSeek)
+        return; // it says it can't: if it does all the same, it tells where it is
     p.positionMs = ms;
     p.positionClock.restart();
     p.skewMs = 0;
-    b->seek(m_active, ms, before, p.track.trackId);
     emit positionChanged();
     emit positionJumped();
 }
@@ -487,6 +489,12 @@ void MediaController::raise()
 {
     if (auto *b = cur() ? backendFor(m_active) : nullptr)
         b->raise(m_active);
+}
+
+void MediaController::remember(const QString &id, const QString &name)
+{
+    if (const QString former = m_filter.remember(id, name); !former.isEmpty())
+        AutoSwitch::alsoFor(former, SourceFilter::appKey(id));
 }
 
 bool MediaController::passes(const QString &id, const TrackInfo &track) const

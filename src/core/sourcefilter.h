@@ -25,6 +25,8 @@ public:
     static bool isBrowser(const QString &appKey);
     // Whether a browser's system player and an extension's tab can be the same browser.
     static bool sameBrowser(const QString &app, const QString &tab);
+    // Whether a running program ("TIDALPlayer", without the .exe) is this app, or plays for it.
+    static bool runs(const QString &appKey, const QString &program);
     static bool looksLikeMusic(const TrackInfo &track);
     static QString ruleName(Rule r);
     static Rule ruleFromName(const QString &name, Rule fallback);
@@ -35,7 +37,8 @@ public:
 
     // Apps seen at least once (key → display name), so they can be set up even when closed.
     QHash<QString, QString> seen() const { return m_seen; }
-    void remember(const QString &playerId, const QString &displayName);
+    // The name version 1.4 gave it, when it takes the place of that one (or nothing).
+    QString remember(const QString &playerId, const QString &displayName);
 
 private:
     QHash<QString, Rule> m_rules;

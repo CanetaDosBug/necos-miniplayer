@@ -196,12 +196,20 @@ int diagnose(MediaController &media, SkinManager &skins, OverlayController &over
 }
 
 // Hands the requests over to the player that is already running. false = nobody answered.
-bool sendToRunningPlayer(const QString &socketName, const QStringList &messages)
+bool sendToRunningPlayer(const QString &socketName, QStringList messages)
 {
     QLocalSocket probe;
     probe.connectToServer(socketName);
     if (!probe.waitForConnected(1000))
         return false;
+    // You clicked on this launch, so it is this one that may put a window in front of the others:
+    // it lets the running player do it.
+#ifdef Q_OS_WIN
+    AllowSetForegroundWindow(ASFW_ANY);
+#else
+    if (const QString token = qEnvironmentVariable("XDG_ACTIVATION_TOKEN"); !token.isEmpty())
+        messages.prepend(QStringLiteral("token:") + token);
+#endif
     probe.write(messages.join(QLatin1Char('\n')).toUtf8() + '\n');
     probe.waitForBytesWritten(500);
     probe.disconnectFromServer();
@@ -274,6 +282,7 @@ int main(int argc, char *argv[])
     QCommandLineOption useOpt(QStringLiteral("use"), QStringLiteral("Switch the active player (id or name, e.g. turntable, \"Record sleeve\")."), QStringLiteral("player"));
     QCommandLineOption screenOpt(QStringLiteral("screen"), QStringLiteral("Move the player to a monitor (e.g. DP-1)."), QStringLiteral("name"));
     QCommandLineOption toggleOpt(QStringLiteral("toggle"), QStringLiteral("Show or hide the player."));
+    QCommandLineOption trayOpt(QStringLiteral("tray"), QStringLiteral("Start without opening a window, the way it starts with the computer."));
     QCommandLineOption diagnoseOpt(QStringLiteral("diagnose"), QStringLiteral("Print diagnostics and exit."));
     QCommandLineOption demoDataOpt(QStringLiteral("demo-data"), QStringLiteral("Show sample data instead of the music that is playing (for screenshots)."));
     QCommandLineOption renderOpt(QStringLiteral("render"), QStringLiteral("Render player <file> to a PNG and exit (several: repeat it)."), QStringLiteral("file"));
@@ -291,7 +300,7 @@ int main(int argc, char *argv[])
     QCommandLineOption atOpt(QStringLiteral("at"), QStringLiteral("For --render: how far along the song is (0 to 1)."), QStringLiteral("part"));
     QCommandLineOption volumeOpt(QStringLiteral("volume"), QStringLiteral("For --render: the volume shown (0 to 1)."), QStringLiteral("level"));
     QCommandLineOption snapshotOpt(QStringLiteral("snapshot"), QStringLiteral("Save pictures of the app windows into <folder> and exit."), QStringLiteral("folder"));
-    cli.addOptions({editorOpt, galleryOpt, useOpt, screenOpt, toggleOpt, diagnoseOpt, demoDataOpt, renderOpt, outOpt, bgOpt,
+    cli.addOptions({editorOpt, galleryOpt, useOpt, screenOpt, toggleOpt, trayOpt, diagnoseOpt, demoDataOpt, renderOpt, outOpt, bgOpt,
                     scaleOpt, sizeOpt, framesOpt, fpsOpt, songOpt, artOpt, noArtOpt, pausedOpt, hoverOpt, atOpt, volumeOpt, snapshotOpt});
     cli.addPositionalArgument(QStringLiteral("players"), QStringLiteral(".neco players or .necopack template packs to import."),
                               QStringLiteral("[file.neco|file.necopack...]"));
@@ -458,7 +467,8 @@ int main(int argc, char *argv[])
         messages << QStringLiteral("toggle");
     if (cli.isSet(editorOpt))
         messages << QStringLiteral("editor");
-    if (cli.isSet(galleryOpt) || (messages.isEmpty() && !cli.isSet(snapshotOpt)))
+    // Opened by hand, it always shows something: with no music playing, the player alone wouldn't.
+    if (cli.isSet(galleryOpt) || (messages.isEmpty() && !cli.isSet(snapshotOpt) && !cli.isSet(trayOpt)))
         messages << QStringLiteral("gallery");
 
     const QString socketName = SingleInstance::socketName();
@@ -520,7 +530,15 @@ int main(int argc, char *argv[])
     root->setProperty("ready", true);
 
     auto handle = [root, &skins, &overlay](const QString &msg) {
-        if (msg.startsWith(QStringLiteral("use:"))) {
+        if (msg.startsWith(QStringLiteral("token:"))) {
+            // For the window the next lines open or bring forward; worth nothing a moment later.
+            const QByteArray token = msg.mid(6).toUtf8();
+            qputenv("XDG_ACTIVATION_TOKEN", token);
+            QTimer::singleShot(3000, root, [token] {
+                if (qgetenv("XDG_ACTIVATION_TOKEN") == token)
+                    qunsetenv("XDG_ACTIVATION_TOKEN");
+            });
+        } else if (msg.startsWith(QStringLiteral("use:"))) {
             // Accepts the id ("turntable", "builtin:turntable", "my-player") or the name ("Turntable").
             const QString want = msg.mid(4).trimmed();
             for (const auto &v : skins.listSkins()) {
@@ -576,13 +594,14 @@ int main(int argc, char *argv[])
     const bool firstRun = !settings.value(QStringLiteral("app/welcomed")).toBool();
     if (!cli.isSet(snapshotOpt)) {
         settings.setValue(QStringLiteral("app/welcomed"), true);
-        if (firstRun) // the gallery explains the basics until you close the strip
+        if (firstRun) { // the gallery explains the basics until you close the strip
             info.showWelcomeStrip();
+            if (messages.isEmpty())
+                messages << QStringLiteral("gallery");
+        }
     }
-    const bool explicitRequest = cli.isSet(editorOpt) || cli.isSet(galleryOpt) || cli.isSet(useOpt) || cli.isSet(screenOpt)
-                                 || cli.isSet(toggleOpt) || !cli.positionalArguments().isEmpty();
-    if ((firstRun && !cli.isSet(snapshotOpt)) || explicitRequest) {
-        for (const auto &m : std::as_const(messages))
+    for (const auto &m : std::as_const(messages)) {
+        if (m != QLatin1String("toggle")) // (it wasn't running: starting shows the player)
             handle(m);
     }
 
@@ -641,8 +660,11 @@ int main(int argc, char *argv[])
                     QTimer::singleShot(500, &app, [again = weakGrab.lock(), attempt] { (*again)(attempt + 1); });
                     return;
                 }
-                if (shot.file)
-                    img.save(dir + QLatin1Char('/') + QLatin1String(shot.file));
+                if (shot.file && (notDrawnYet(img) || !img.save(dir + QLatin1Char('/') + QLatin1String(shot.file)))) {
+                    qCritical("Could not take the picture of the %s", shot.step);
+                    QCoreApplication::exit(1);
+                    return;
+                }
                 QTimer::singleShot(200, &app, [self] { (*self)(); });
             };
             QTimer::singleShot(1500, &app, [grab] { (*grab)(0); });

@@ -80,12 +80,19 @@ QString programName(const QString &playerId)
     }
     // Windows AppUserModelIDs: "Spotify.exe", "Company.Player_hash!Player", "C:\\...\\vlc.exe"
     if (k.contains(QLatin1Char('!'))) {
-        const QString program = k.section(QLatin1Char('!'), -1); // (often just "App": then the package says which)
-        return (program.compare(QLatin1String("app"), Qt::CaseInsensitive) == 0 ? k.section(QLatin1Char('_'), 0, 0) : program).section(QLatin1Char('.'), -1);
+        QString program = k.section(QLatin1Char('!'), -1); // (often just "App": then the package says which)
+        if (program.compare(QLatin1String("app"), Qt::CaseInsensitive) == 0)
+            program = k.section(QLatin1Char('_'), 0, 0);
+        else if (program.endsWith(QLatin1String(".Music"), Qt::CaseInsensitive))
+            program.chop(6); // "Deezer.Music"
+        return program.section(QLatin1Char('.'), -1);
     }
     k = k.section(QLatin1Char('\\'), -1);
     if (k.endsWith(QLatin1String(".exe"), Qt::CaseInsensitive))
         return k.chopped(4);
+    // Browsers add the user's or the profile's name to theirs: "Brave.LKJH…", "Chrome.UserData.Profile1".
+    if (const QString first = k.section(QLatin1Char('.'), 0, 0); SourceFilter::isBrowser(first.toLower()))
+        return first;
     const QString app = appAtTheEnd(k); // "com.squirrel.TIDAL.TIDAL"
     return app.isEmpty() ? k : app;
 }
@@ -123,9 +130,15 @@ QString SourceFilter::appKey(const QString &playerId)
     if (playerId.startsWith(tab))
         return playerId.mid(tab.size()).section(QLatin1Char('/'), 0, 0);
     const QString k = programName(playerId).toLower();
+    // Firefox, and the browsers made from it, give Windows a number for a name.
+    static const QRegularExpression number(QStringLiteral("^[0-9a-f]{16}$"));
+    if (number.match(k).hasMatch())
+        return QStringLiteral("firefox");
+    if (k.startsWith(QLatin1String("operasoftware.")))
+        return QStringLiteral("opera");
     static const QHash<QString, QString> aliases = {
-        {QStringLiteral("308046b0af4a39cb"), QStringLiteral("firefox")},
         {QStringLiteral("zunemusic"), QStringLiteral("mediaplayer")},
+        {QStringLiteral("microsoft.media.player"), QStringLiteral("mediaplayer")},
         {QStringLiteral("applemusicwin"), QStringLiteral("applemusic")},
         {QStringLiteral("google-chrome"), QStringLiteral("chrome")},
         {QStringLiteral("microsoft-edge"), QStringLiteral("msedge")},
@@ -143,6 +156,7 @@ QString SourceFilter::displayName(const QString &playerId)
         {QStringLiteral("applemusic"), QStringLiteral("Apple Music")},
         {QStringLiteral("amazonmusic"), QStringLiteral("Amazon Music")},
         {QStringLiteral("firefox"), QStringLiteral("Firefox")},
+        {QStringLiteral("opera"), QStringLiteral("Opera")},
         {QStringLiteral("spotify"), QStringLiteral("Spotify")},
     };
     if (const auto it = known.constFind(appKey(playerId)); it != known.constEnd())
@@ -180,6 +194,18 @@ bool SourceFilter::sameBrowser(const QString &app, const QString &tab)
     // …and some pass for Chrome (Vivaldi). These three say their own name on both sides.
     static const QStringList named = {QStringLiteral("brave"), QStringLiteral("msedge"), QStringLiteral("opera")};
     return tab == QLatin1String("chrome") && !named.contains(app);
+}
+
+bool SourceFilter::runs(const QString &appKey, const QString &program)
+{
+    const QString other = SourceFilter::appKey(program + QStringLiteral(".exe"));
+    if (other == appKey)
+        return !appKey.isEmpty();
+    if (isBrowser(appKey)) // ("firefox" can be one made from it; "msedgewebview2" is other programs', not Edge)
+        return appKey == QLatin1String("firefox") && isBrowser(other) && sameBrowser(appKey, other);
+    static const QRegularExpression signs(QStringLiteral("[^\\p{L}\\p{N}]"));
+    const QString a = QString(appKey).remove(signs), b = QString(other).remove(signs);
+    return qMin(a.size(), b.size()) >= 4 && (a.startsWith(b) || b.startsWith(a));
 }
 
 bool SourceFilter::looksLikeMusic(const TrackInfo &t)
@@ -235,23 +261,32 @@ bool SourceFilter::allows(const QString &playerId, const TrackInfo &track) const
     return true;
 }
 
-void SourceFilter::remember(const QString &playerId, const QString &displayName)
+QString SourceFilter::remember(const QString &playerId, const QString &displayName)
 {
-    const QString key = appKey(playerId), former = nameIn14(playerId);
+    const QString key = appKey(playerId);
     if (key.isEmpty() || displayName.isEmpty())
-        return;
-    // An app that changed its name since version 1.4 takes the rule it had with it.
-    if (former != key && m_seen.contains(former) && (m_seen.value(former) == displayName || former == QLatin1String("app"))) {
+        return {};
+    // An app seen for the first time under another name than in version 1.4 takes the rule it had
+    // with it. "io" belonged to the one it was last seen as; "app" to every app called that.
+    QString former = nameIn14(playerId);
+    const bool everyone = former == QLatin1String("app");
+    const bool known = playerId.startsWith(kMpris) ? m_seen.value(former) == displayName : everyone || m_seen.contains(former);
+    if (former == key || m_seen.contains(key) || !known) {
+        former.clear();
+    } else {
         if (m_rules.contains(former) && !m_rules.contains(key))
             setRule(key, m_rules.value(former));
-        m_rules.remove(former);
-        m_seen.remove(former);
         QSettings s;
-        s.remove(QStringLiteral("sources/rules/") + settingsKey(former));
+        m_seen.remove(former);
         s.remove(QStringLiteral("sources/names/") + settingsKey(former));
+        if (!everyone) {
+            m_rules.remove(former);
+            s.remove(QStringLiteral("sources/rules/") + settingsKey(former));
+        }
     }
-    if (m_seen.value(key) == displayName)
-        return;
-    m_seen.insert(key, displayName);
-    QSettings().setValue(QStringLiteral("sources/names/") + settingsKey(key), displayName);
+    if (m_seen.value(key) != displayName) {
+        m_seen.insert(key, displayName);
+        QSettings().setValue(QStringLiteral("sources/names/") + settingsKey(key), displayName);
+    }
+    return former;
 }

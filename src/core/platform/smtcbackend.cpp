@@ -10,7 +10,10 @@
 #include <winrt/Windows.Storage.Streams.h>
 
 #include "mediacontroller.h"
+#include "programs_win.h"
 #include "smtc.h"
+
+#include <shellapi.h>
 
 #include <QDateTime>
 #include <QDir>
@@ -80,9 +83,18 @@ public:
     void seek(const QString &id, qint64 ms, qint64, const QString &) override
     {
         // In ticks of 100 ns, from where the song starts (see readTimeline).
-        withSession(id, [ms](auto &s) {
+        withSession(id, [ms, id, gui = m_gui](auto &s) {
             const auto t = s.GetTimelineProperties();
-            s.TryChangePlaybackPositionAsync((t ? t.StartTime().count() : 0) + ms * 10000);
+            s.TryChangePlaybackPositionAsync((t ? t.StartTime().count() : 0) + ms * 10000)
+                .Completed([id, gui](wf::IAsyncOperation<bool> const &op, wf::AsyncStatus status) {
+                    bool moved = false;
+                    try {
+                        moved = status == wf::AsyncStatus::Completed && op.GetResults();
+                    } catch (const winrt::hresult_error &) {
+                    }
+                    if (!moved) // it stays where it was: so does what is shown
+                        gui.post([id](SmtcBackend *self) { self->refreshPosition(id); });
+                });
         });
     }
     void setShuffle(const QString &id, bool on) override { withSession(id, [on](auto &s) { s.TryChangeShuffleActiveAsync(on); }); }
@@ -94,12 +106,57 @@ public:
         withSession(id, [m](auto &s) { s.TryChangeAutoRepeatModeAsync(m); });
     }
     void setVolume(const QString &, double) override {} // SMTC has no per-app volume: the app uses the system volume.
-    void raise(const QString &) override {}
+    // Its window comes forward. An app that waits beside the clock without one is started again, and so
+    // is one of the Store (the way the Start menu does it): the copy already running answers.
+    void raise(const QString &id) override
+    {
+        struct Search {
+            QString app, program;
+            HWND window = nullptr;
+        } search{SourceFilter::appKey(id)};
+        const bool fromTheStore = id.contains(QLatin1Char('!'));
+        if (!fromTheStore) {
+            EnumWindows([](HWND window, LPARAM data) -> BOOL { // the ones in front first
+                auto *wanted = reinterpret_cast<Search *>(data);
+                DWORD pid = 0;
+                GetWindowThreadProcessId(window, &pid);
+                const QString file = programFile(pid);
+                if (!SourceFilter::runs(wanted->app, programName(file)))
+                    return TRUE;
+                if (wanted->program.isEmpty())
+                    wanted->program = file;
+                if (!IsWindowVisible(window) || GetWindow(window, GW_OWNER) || GetWindowTextLengthW(window) == 0
+                    || (GetWindowLongPtrW(window, GWL_EXSTYLE) & WS_EX_TOOLWINDOW))
+                    return TRUE;
+                wanted->window = window;
+                return FALSE;
+            }, reinterpret_cast<LPARAM>(&search));
+        }
+        if (search.window) {
+            if (IsIconic(search.window))
+                ShowWindow(search.window, SW_RESTORE);
+            SetForegroundWindow(search.window);
+            return;
+        }
+        const std::wstring file = (search.program.isEmpty() ? QStringLiteral("shell:AppsFolder\\") + id
+                                                            : QDir::toNativeSeparators(search.program)).toStdWString();
+        SHELLEXECUTEINFOW info{};
+        info.cbSize = sizeof(info);
+        info.fMask = SEE_MASK_FLAG_NO_UI; // (an app the Start menu doesn't know: nothing happens)
+        info.lpFile = file.c_str();
+        info.nShow = SW_SHOWNORMAL;
+        ShellExecuteExW(&info);
+    }
     void refreshPosition(const QString &id) override
     {
-        auto it = m_sessions.find(id);
-        if (it != m_sessions.end())
-            readTimeline(id, it.value()->session);
+        const auto entry = m_sessions.value(id);
+        if (!entry)
+            return;
+        readTimeline(id, entry->session);
+        // Asked once a second while it plays. Once a minute the song is asked too, in case the news
+        // of another one got lost.
+        if (++entry->asked % 60 == 0)
+            readProperties(id, entry->session);
     }
 
 private:
@@ -111,6 +168,7 @@ private:
         wmc::GlobalSystemMediaTransportControlsSession::TimelinePropertiesChanged_revoker timeline;
         Smtc::Song song;
         Smtc::Timeline timing;
+        int asked = 0, misses = 0;
     };
 
     template<typename F>
@@ -128,6 +186,7 @@ private:
     void askForManager()
     {
         using Manager = wmc::GlobalSystemMediaTransportControlsSessionManager;
+        m_again.start(30'000); // (if no answer comes at all)
         const auto gui = m_gui;
         try {
             Manager::RequestAsync().Completed([gui](wf::IAsyncOperation<Manager> const &op, wf::AsyncStatus status) {
@@ -141,7 +200,9 @@ private:
             });
         } catch (const winrt::hresult_class_not_registered &) {
             // Windows without its media features (the N editions): the app still works, just without media info.
+            m_again.stop();
         } catch (const winrt::hresult_error &) {
+            m_again.stop();
             askAgainSoon();
         }
     }
@@ -158,6 +219,7 @@ private:
 
     void setManager(wmc::GlobalSystemMediaTransportControlsSessionManager manager)
     {
+        m_again.stop();
         if (!manager) {
             askAgainSoon();
             return;
@@ -169,6 +231,7 @@ private:
                 gui.post([](SmtcBackend *self) { self->syncSessions(); });
             });
         } catch (const winrt::hresult_error &) {
+            askAgainSoon(); // nobody would tell when an app starts or ends
         }
         syncSessions();
     }
@@ -197,6 +260,7 @@ private:
                 try {
                     follow(id, session);
                 } catch (const winrt::hresult_error &) {
+                    askAgainSoon();
                 }
             }
         }
@@ -307,28 +371,48 @@ private:
         try {
             session.TryGetMediaPropertiesAsync().Completed(
                 [gui, id, request](wf::IAsyncOperation<wmc::GlobalSystemMediaTransportControlsSessionMediaProperties> const &op, wf::AsyncStatus status) {
-                    if (status != wf::AsyncStatus::Completed)
-                        return;
-                    const auto props = op.GetResults();
-                    if (!props)
-                        return;
-                    TrackInfo t;
-                    t.title = toQString(props.Title());
-                    t.artist = toQString(props.Artist());
-                    if (t.artist.isEmpty())
-                        t.artist = toQString(props.AlbumArtist());
-                    t.album = toQString(props.AlbumTitle());
-                    const auto thumb = props.Thumbnail();
-                    gui.post([id, request, t](SmtcBackend *self) {
-                        auto e = self->m_sessions.value(id);
-                        if (e && e->song.update(request, t))
+                    const auto again = [gui, id, request] { gui.post([id, request](SmtcBackend *self) { self->missed(id, request); }); };
+                    try {
+                        const auto props = status == wf::AsyncStatus::Completed ? op.GetResults() : nullptr;
+                        if (!props) {
+                            again();
+                            return;
+                        }
+                        TrackInfo t;
+                        t.title = toQString(props.Title());
+                        t.artist = toQString(props.Artist());
+                        if (t.artist.isEmpty())
+                            t.artist = toQString(props.AlbumArtist());
+                        t.album = toQString(props.AlbumTitle());
+                        gui.post([id, request, t](SmtcBackend *self) {
+                            auto e = self->m_sessions.value(id);
+                            if (!e || !e->song.update(request, t))
+                                return;
+                            e->misses = 0;
                             emit self->trackChanged(id, e->song.track);
-                    });
-                    if (thumb)
-                        readThumbnail(gui, id, request, thumb);
+                        });
+                        if (const auto thumb = props.Thumbnail())
+                            readThumbnail(gui, id, request, thumb);
+                    } catch (const winrt::hresult_error &) {
+                        again();
+                    }
                 });
         } catch (const winrt::hresult_error &) {
+            missed(id, request);
         }
+    }
+
+    // An app in the middle of changing songs may not answer: it is asked again a moment later.
+    void missed(const QString &id, quint64 request)
+    {
+        const auto entry = m_sessions.value(id);
+        if (!entry || entry->song.request != request || ++entry->misses > 5)
+            return;
+        QTimer::singleShot(500 * entry->misses, this, [this, id, request] {
+            const auto now = m_sessions.value(id);
+            if (now && now->song.request == request)
+                readProperties(id, now->session);
+        });
     }
 
     // Album art arrives as a stream: save it in the cache and hand out a file:// URL.

@@ -111,7 +111,7 @@ public:
     Q_INVOKABLE void beginDrag(qreal sceneX, qreal sceneY);
     Q_INVOKABLE void updateDrag(qreal sceneX, qreal sceneY);
     Q_INVOKABLE void endDrag(qreal sceneX, qreal sceneY);
-    Q_INVOKABLE void toggleShown() { setShown(!m_shown); }
+    Q_INVOKABLE void toggleShown();
     // "Where is it?": shows the player and makes it pulse for a moment.
     Q_INVOKABLE void flash();
     // Collapse to the bubble (or expand back), keeping the corner nearest to the screen edge put.
@@ -134,7 +134,8 @@ public:
     static bool startsProgram(QString command, const QString &program);
     static QString autostartPath();
     // An autostart entry naming a program that is gone (an AppImage's old mount, a renamed
-    // AppImage) is pointed at this one. Linux only.
+    // AppImage) is pointed at this one (Linux). One without `--tray`, from a version that didn't
+    // need it, would open a window every time the computer starts: it gets it.
     static void repairAutostart();
     static QString desktopExecArgument(const QString &arg); // Linux autostart: one quoted Exec argument
     // Shows a window behind every other window without taking focus (used by --snapshot/--render).
@@ -169,7 +170,9 @@ signals:
     void attentionRequested(); // flash(): QML plays the pulse
 
 private:
+    bool inSight() const;
     QScreen *targetScreen() const;
+    void standOn(const QScreen *screen);
     QScreen *screenFor(const QRect &rect) const;
     QPoint globalTopLeft() const;
     void savePosition();
@@ -190,6 +193,7 @@ private:
 
     QPointer<QWindow> m_window;
     QSystemTrayIcon *m_tray = nullptr;
+    int m_trayTries = 0;
     QMenu *m_menu = nullptr;
     GlobalShortcut *m_shortcut = nullptr;
     QTimer m_saveTimer;

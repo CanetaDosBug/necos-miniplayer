@@ -8,8 +8,9 @@
 param([Parameter(Mandatory)][string]$App)
 $ErrorActionPreference = 'Stop'
 
-$runtime = Get-Item (Join-Path $env:VCToolsRedistDir 'x64\Microsoft.VC*.CRT')
-Copy-Item (Join-Path $runtime.FullName '*.dll') $App
+$runtime = @(Get-Item (Join-Path $env:VCToolsRedistDir 'x64\Microsoft.VC*.CRT'))
+if ($runtime.Count -ne 1) { throw "$($runtime.Count) Visual C++ runtimes in $env:VCToolsRedistDir" }
+Copy-Item (Join-Path $runtime[0].FullName '*.dll') $App
 foreach ($name in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
     if (-not (Test-Path (Join-Path $App $name))) { throw "$name is missing" }
 }

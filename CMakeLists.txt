@@ -350,7 +350,7 @@ if(NECO_BUILD_TESTS)
 
     # The same overlay tests on a virtual two-monitor layout (dragging between monitors).
     if(NOT WIN32) # (the platform's options are split at ":", and so would "D:/" be)
-        add_test(NAME overlay-two-monitors COMMAND ${NECO_TEST_LAUNCHER} $<TARGET_FILE:tst_overlay> dragAcrossMonitors)
+        add_test(NAME overlay-two-monitors COMMAND ${NECO_TEST_LAUNCHER} $<TARGET_FILE:tst_overlay> dragAcrossMonitors movedByTheSystem)
         set_tests_properties(overlay-two-monitors PROPERTIES ENVIRONMENT
             "QT_QPA_PLATFORM=offscreen:configfile=${CMAKE_CURRENT_SOURCE_DIR}/tests/data/two-monitors.json;QT_FORCE_STDERR_LOGGING=1")
     endif()

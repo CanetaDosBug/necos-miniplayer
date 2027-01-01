@@ -4,7 +4,9 @@
 #include <QCoreApplication>
 #include <QDesktopServices>
 #include <QFile>
+#include <QGuiApplication>
 #include <QJSEngine>
+#include <QScreen>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTimer>
@@ -37,6 +39,14 @@ QString AppInfo::appImage()
     if (!mount.isEmpty() && !QCoreApplication::applicationFilePath().startsWith(mount + QLatin1Char('/')))
         return {};
     return path;
+}
+
+QSize AppInfo::roomForWindow() const
+{
+    const QScreen *screen = QGuiApplication::primaryScreen();
+    if (!screen || QGuiApplication::platformName() == QLatin1String("offscreen")) // (pictures and tests)
+        return {10000, 10000};
+    return screen->availableSize() - QSize(16, 40);
 }
 
 QString AppInfo::programPath()

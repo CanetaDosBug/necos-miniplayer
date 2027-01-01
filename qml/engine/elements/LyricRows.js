@@ -22,8 +22,8 @@ function measure(edit, letterWidth) {
         const final = k === rows.length - 1, end = Math.max(row.c0, row.c1 - 1);
         // Which way the row is read. Its letters inside say: the first one of a row that starts with a
         // word of the other direction is given as if it stood at the far edge of the text.
-        const first = k && row.c0 + 1 < end ? row.c0 + 1 : row.c0;
-        const ltr = xs[final ? n : end - 1 > first ? end - 1 : end] >= xs[first];
+        const first = k && row.c0 + 1 < end ? row.c0 + 1 : row.c0, there = final ? n : end - 1 > first ? end - 1 : end;
+        const ltr = there === first ? !fromRight(edit.text.slice(row.c0, row.c1)) : xs[there] >= xs[first];
         if (ltr ? xs[row.c0] > xs[first] : xs[row.c0] < xs[first])
             xs[row.c0] = xs[first];
         row.x0 = row.x1 = xs[row.c0];
@@ -65,9 +65,13 @@ function edge(xs, row, letters) {
 }
 
 // Whether a line is read from the right: its first letter says (or the invisible sign for it). Notes,
-// quotation marks, hearts and the like say nothing.
+// quotation marks, hearts, digits and the like say nothing.
 function fromRight(text) {
     for (const c of text) {
+        if (/[\u0600-\u0605\u060c\u0660-\u066c\u06dd\u06f0-\u06f9]/.test(c))
+            continue;
+        if (c === "\u200e")
+            return false;
         if (/[\u0590-\u08ff\u200f\u202b\u2067\ufb1d-\ufdff\ufe70-\ufeff]/.test(c))
             return true;
         if (c.toLowerCase() !== c.toUpperCase() || c >= "\u0900" && !/[\u2000-\u2bff\u3000-\u303f\ufe00-\ufe0f\ud83c-\ud83e]/.test(c))

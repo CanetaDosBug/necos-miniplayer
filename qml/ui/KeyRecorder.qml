@@ -7,6 +7,10 @@ AbstractButton {
     property string sequence: ""
     signal recorded(string sequence)
     property bool listening: false
+    property bool refused: false // for a moment, after keys that belong to someone else
+    function refuse() { refused = true; calm.restart(); }
+    onListeningChanged: if (listening) refused = false
+    Timer { id: calm; interval: 3000; onTriggered: rec.refused = false }
 
     implicitWidth: Math.max(150, label.implicitWidth + 28)
     implicitHeight: Theme.hit
@@ -29,8 +33,8 @@ AbstractButton {
     }
     contentItem: Label {
         id: label
-        text: rec.listening ? qsTr("Press the keys…") : (rec.sequence || qsTr("(none)"))
-        color: rec.listening ? Theme.accent : Theme.text
+        text: rec.listening ? qsTr("Press the keys…") : rec.refused ? qsTr("Another app uses it") : (rec.sequence || qsTr("(none)"))
+        color: rec.listening ? Theme.accent : rec.refused ? Theme.danger : Theme.text
         font.family: Theme.font
         font.pixelSize: Theme.body
         font.weight: Font.DemiBold
@@ -70,13 +74,14 @@ AbstractButton {
         const name = keyName(e);
         if (!name)
             return; // a modifier alone: keep waiting
-        const mods = [];
+        const mods = []; // in the order Qt writes them
+        if (e.modifiers & Qt.MetaModifier) mods.push("Meta");
         if (e.modifiers & Qt.ControlModifier) mods.push("Ctrl");
         if (e.modifiers & Qt.AltModifier) mods.push("Alt");
-        if (e.modifiers & Qt.ShiftModifier) mods.push("Shift");
-        if (e.modifiers & Qt.MetaModifier) mods.push("Meta");
-        if (!mods.length && !name.startsWith("F")) // a bare letter would fire while you type elsewhere
+        // A letter, alone or with Shift, would fire while you type elsewhere.
+        if (!mods.length && !/^F\d+$/.test(name))
             return;
+        if (e.modifiers & Qt.ShiftModifier) mods.push("Shift");
         listening = false;
         recorded(mods.concat([name]).join("+"));
     }

@@ -32,7 +32,8 @@ Digite `necos-miniplayer` seguido das opções ou arquivos abaixo. Se precisar, 
 
 | Linha de comando | |
 |---|---|
-| `necos-miniplayer` | Abre o app (ou a galeria se o app já estiver aberto) |
+| `necos-miniplayer` | Abre o app com a galeria (se ele já estiver aberto, só a galeria) |
+| `--tray` | Abre sem mostrar nenhuma janela, do jeito que ele abre junto com o computador |
 | `--toggle` | Mostra ou esconde o player |
 | `--use turntable` ou `--use "Disco na capa"` | Troca pelo ID ou pelo nome e mostra o player. O nome em português funciona com o app em português |
 | `--screen DP-1` | Manda pra outro monitor. Use um nome da lista do `--diagnose` |

@@ -1338,6 +1338,10 @@
         <source>(none)</source>
         <translation>(nenhuma)</translation>
     </message>
+    <message>
+        <source>Another app uses it</source>
+        <translation>Outro app já usa</translation>
+    </message>
 </context>
 <context>
     <name>Labels</name>

@@ -104,7 +104,9 @@ jobs:
         shell: pwsh
         run: |
           cmake --install build --prefix dist
+          if ($LASTEXITCODE) { throw "installing ended with $LASTEXITCODE" }
           windeployqt --release --qmldir qml dist/necos-miniplayer.exe
+          if ($LASTEXITCODE) { throw "windeployqt ended with $LASTEXITCODE" }
           packaging/windows/finish.ps1 dist
 
       # What is packaged has to start and draw the players on its own, without the Qt used to build it.
@@ -131,7 +133,9 @@ jobs:
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
           Remove-Item Env:QT_PLUGIN_PATH, Env:QML2_IMPORT_PATH, Env:QT_ROOT_DIR -ErrorAction SilentlyContinue
           $app = Start-Process dist\necos-miniplayer.exe -PassThru -ArgumentList '--demo-data', '--snapshot', 'pictures/app'
+          $null = $app.Handle
           if (-not $app.WaitForExit(120000)) { $app.Kill(); throw 'it did not finish' }
+          if ($app.ExitCode -ne 0) { throw "it ended with $($app.ExitCode)" }
           foreach ($name in 'gallery', 'editor', 'settings') {
             if (-not (Test-Path "pictures\app\$name.png")) { throw "no picture of the $name" }
           }
@@ -144,7 +148,9 @@ jobs:
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
           Remove-Item Env:QT_PLUGIN_PATH, Env:QML2_IMPORT_PATH, Env:QT_ROOT_DIR -ErrorAction SilentlyContinue
           $app = Start-Process dist\necos-miniplayer.exe -PassThru -ArgumentList '--render', 'tests/data/html.neco', '--out', 'pictures/html.png'
+          $null = $app.Handle
           if (-not $app.WaitForExit(60000)) { $app.Kill(); throw 'it did not finish' }
+          if ($app.ExitCode -ne 0) { throw "it ended with $($app.ExitCode)" }
 
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }} # most wanted when the step above failed
@@ -165,6 +171,7 @@ jobs:
             $env:PATH += ";$inno"
           }
           iscc "/DAppVersion=$v" "/DSourceDir=$PWD\dist" "/DOutputDir=$PWD\out" packaging/windows/necos-miniplayer.iss
+          if ($LASTEXITCODE) { throw "the installer wasn't made ($LASTEXITCODE)" }
 
       - uses: actions/upload-artifact@v4
         with:

@@ -555,10 +555,29 @@ TestCase {
         }
     }
     function test_whatALineIsReadFrom() {
-        for (const t of ["أكتب", "♪ أكتب ♪", "“أكتب”", "…אני", "— אני", "❤ أكتب", "🎵 أكتب", "\u200fHey", "12 أكتب"])
+        for (const t of ["أكتب", "♪ أكتب ♪", "“أكتب”", "…אני", "— אני", "❤ أكتب", "🎵 أكتب", "\u200fHey", "12 أكتب", "١٢ أكتب"])
             verify(Rows.fromRight(t), t);
-        for (const t of ["Hey", "♪ Hey أكتب", "“Élan”", "夜に駆ける", "♪ 사랑", "日本 أكتب", "12", "♪", ""])
+        for (const t of ["Hey", "♪ Hey أكتب", "“Élan”", "夜に駆ける", "♪ 사랑", "日本 أكتب", "12", "♪", "", "١٢ Hey", "\u200eأكتب"])
             verify(!Rows.fromRight(t), t);
+    }
+    // A box so narrow that a row holds one letter: nothing in the row but that letter tells its direction.
+    function test_rowsOfOneLetter() {
+        const page = createTemporaryObject(mixedLine, tc), e = page.edit;
+        e.wrapMode = TextEdit.Wrap;
+        e.width = 30;
+        for (const text of ["מ מ מ מ", "W W W W"]) {
+            e.text = text;
+            waitForRendering(page, 200);
+            const rows = Rows.measure(e, 18).rows, img = grabImage(page);
+            compare(rows.length, 4, text);
+            rows.forEach((r, k) => {
+                let left = img.width, right = 0;
+                for (let x = 0; x < img.width; ++x)
+                    if (count(img, x, r.y + 1, x + 1, Math.min(img.height, r.y + r.h - 1), (c) => c.r < 0.5)) { left = Math.min(left, x - e.x); right = x - e.x; }
+                compare(r.rtl, text[0] === "מ", text + ", row " + k);
+                verify(r.x0 <= left + 4 && r.x1 >= right - 4, text + ", row " + k + ": letter from " + left + " to " + right + ", light from " + r.x0 + " to " + r.x1);
+            });
+        }
     }
 
     // Only the line being sung, in a box that has room for more rows: a long line goes on over the

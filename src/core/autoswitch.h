@@ -39,6 +39,8 @@ public:
     Q_INVOKABLE void setRule(const QString &app, const QString &skin); // skin "" removes it
     Q_INVOKABLE void setNight(bool on, const QString &from, const QString &to, const QString &skin);
 
+    // An app that goes by another name since version 1.4 ("io" → "amberol") keeps its player.
+    static void alsoFor(const QString &former, const QString &app);
     // Is `now` inside from..to (a window may go past midnight)?
     static bool inWindow(const QTime &from, const QTime &to, const QTime &now);
     // The player the rules want for this music app at this time ("" = no rule applies). An app

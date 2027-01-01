@@ -83,8 +83,7 @@ QtObject {
         requestedPage = page;
         if (mainWindow) {
             mainWindow.showPage(page);
-            mainWindow.raise();
-            mainWindow.requestActivate();
+            mainWindow.comeForward();
             return;
         }
         if (!windowComponent)

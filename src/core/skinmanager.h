@@ -46,6 +46,7 @@ public:
     // No default argument on purpose: a default-constructible singleton would make QML create a
     // second instance instead of calling create() and using the app's one.
     explicit SkinManager(QObject *parent);
+    ~SkinManager() override;
     static SkinManager *instance() { return s_instance; }
     static SkinManager *create(QQmlEngine *, QJSEngine *);
 

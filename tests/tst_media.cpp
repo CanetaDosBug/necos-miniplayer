@@ -1,5 +1,6 @@
 // Tests media control against FAKE MPRIS players on D-Bus: the same protocol that
 // Spotify, Firefox, Chrome/Brave (YouTube, YT Music…) and VLC speak.
+#include "autoswitch.h"
 #include "mediacontroller.h"
 #include "localization.h"
 #include "lyrics.h"
@@ -783,6 +784,11 @@ private slots:
         QCOMPARE(SourceFilter::appKey("com.github.th-ch.youtube-music"), QStringLiteral("youtube-music"));
         QCOMPARE(SourceFilter::appKey("tv.plex.desktop"), QStringLiteral("plex")); // (any app could be called "desktop")
         QCOMPARE(SourceFilter::appKey("C:\\Apps\\my.own.player.exe"), QStringLiteral("my.own.player"));
+        QCOMPARE(SourceFilter::appKey("Deezer.62021768415AF_q7m17pa7q8kj0!Deezer.Music"), QStringLiteral("deezer"));
+        QCOMPARE(SourceFilter::appKey("Brave.UP4SEOKO3QJS4O4QBZYEEPAUCQ"), QStringLiteral("brave")); // installed for one person
+        QCOMPARE(SourceFilter::appKey("Chrome.UserData.Profile1"), QStringLiteral("chrome"));
+        QCOMPARE(SourceFilter::appKey("OperaSoftware.OperaWebBrowser.1577884187"), QStringLiteral("opera"));
+        QCOMPARE(SourceFilter::appKey("F0DC299D809B9700"), QStringLiteral("firefox")); // made from it
         // Windows only gives the id: this is what the list of apps and {player} show.
         QCOMPARE(SourceFilter::displayName("AppleInc.AppleMusicWin_nzyj5cx40ttqa!App"), QStringLiteral("Apple Music"));
         QCOMPARE(SourceFilter::displayName("VideoLAN.VLC_paz6r1rewnh0a!App"), QStringLiteral("VLC"));
@@ -791,6 +797,7 @@ private slots:
         QCOMPARE(SourceFilter::displayName("chrome"), QStringLiteral("Chrome"));
         QCOMPARE(SourceFilter::displayName("Spotify.exe"), QStringLiteral("Spotify"));
         QCOMPARE(SourceFilter::displayName("C:\\Apps\\foobar2000.exe"), QStringLiteral("Foobar2000"));
+        QCOMPARE(SourceFilter::displayName("Brave.UP4SEOKO3QJS4O4QBZYEEPAUCQ"), QStringLiteral("Brave"));
         QCOMPARE(SourceFilter::defaultRule("spotify"), SourceFilter::Always);
         QCOMPARE(SourceFilter::defaultRule("brave"), SourceFilter::MusicOnly);
         QCOMPARE(SourceFilter::defaultRule("some-new-app"), SourceFilter::MusicOnly);
@@ -838,6 +845,88 @@ private slots:
         QCOMPARE(again.rule("applemusic"), SourceFilter::Never);
         QCOMPARE(again.seen().size(), 3);
         s.remove("sources");
+    }
+
+    // On Windows the names changed more: each app brings what was chosen for it, and all the ones
+    // that were just "app" bring what was chosen for that.
+    void rulesOfVersion14OnWindows()
+    {
+        QSettings s;
+        s.remove("sources");
+        s.remove("autoswitch");
+        s.setValue("sources/rules/com.squirrel.tidal.tidal", "never");
+        s.setValue("sources/names/com.squirrel.tidal.tidal", "Com.squirrel.TIDAL.TIDAL");
+        s.setValue("sources/names/amazonmobilellc.amazonmusic", "AmazonMobileLLC.AmazonMusic");
+        s.setValue("sources/rules/app", "never");
+        s.setValue("sources/names/app", "App");
+        s.setValue("autoswitch/rules", QByteArray(R"([{"app":"com.squirrel.tidal.tidal","skin":"builtin:vu"},{"app":"app","skin":"builtin:sleeve"}])"));
+        auto *backend = new ScriptedBackend(nullptr);
+        {
+            MediaController mc(nullptr, backend);
+            const auto appears = [backend](const QString &id) { emit backend->playerAdded(id, SourceFilter::displayName(id)); };
+            appears("com.squirrel.TIDAL.TIDAL");
+            appears("AmazonMobileLLC.AmazonMusic_kc6t79cpj4tp0!AmazonMobileLLC.AmazonMusic");
+            AutoSwitch sw(nullptr); // (made after the first apps are found, as in the app)
+            QSignalSpy changed(&sw, &AutoSwitch::changed);
+            appears("AppleInc.AppleMusicWin_nzyj5cx40ttqa!App");
+            appears("Company.Radio_abc123!App");
+            QCOMPARE(changed.count(), 2);
+            QStringList apps;
+            for (const auto &v : sw.rules())
+                apps << v.toMap().value("app").toString();
+            QCOMPARE(apps, (QStringList{"com.squirrel.tidal.tidal", "app", "tidal", "applemusic", "radio"}));
+        }
+        SourceFilter again;
+        QCOMPARE(again.rule("tidal"), SourceFilter::Never);
+        QCOMPARE(again.rule("applemusic"), SourceFilter::Never);
+        QCOMPARE(again.rule("radio"), SourceFilter::Never);
+        QCOMPARE(again.rule("amazonmusic"), SourceFilter::Always); // (nothing was chosen)
+        QCOMPARE(QSet<QString>(again.seen().keyBegin(), again.seen().keyEnd()), (QSet<QString>{"tidal", "amazonmusic", "applemusic", "radio"}));
+        // What is chosen from now on stays.
+        again.setRule("radio", SourceFilter::Always);
+        again.remember("Company.Radio_abc123!App", "Radio");
+        QCOMPARE(again.rule("radio"), SourceFilter::Always);
+        s.remove("sources");
+        s.remove("autoswitch");
+    }
+
+    // Which running program an app is: its volume and its window are looked for that way on Windows.
+    void programsOfAnApp()
+    {
+        for (const auto &[app, program] : std::initializer_list<std::pair<const char *, const char *>>{
+                 {"spotify", "Spotify"}, {"msedge", "msedge"}, {"tidal", "TIDALPlayer"}, {"tidal", "TIDAL"}, {"amazonmusic", "Amazon Music"},
+                 {"mediaplayer", "Microsoft.Media.Player"}, {"deezer-desktop", "Deezer"}, {"youtube-music", "YouTube Music"}, {"firefox", "zen"}})
+            QVERIFY2(SourceFilter::runs(app, program), program);
+        for (const auto &[app, program] : std::initializer_list<std::pair<const char *, const char *>>{
+                 {"msedge", "msedgewebview2"}, {"vivaldi", "chrome"}, {"chrome", "brave"}, {"firefox", "chrome"}, {"app", "appcenter"},
+                 {"spotify", "explorer"}, {"vlc", "vlcstreamer"}, {"spotify", ""}, {"", ""}, {"", "spotify"}})
+            QVERIFY2(!SourceFilter::runs(app, program), program);
+    }
+
+    // A player that says it can't jump is asked all the same (some can), but the time shown only
+    // moves when it tells that it did.
+    void seekingWhereItCant()
+    {
+        auto *backend = new ScriptedBackend(nullptr);
+        MediaController mc(nullptr, backend);
+        emit backend->playerAdded("vlc", "VLC");
+        TrackInfo song;
+        song.title = "One";
+        song.lengthMs = 100000;
+        emit backend->trackChanged("vlc", song);
+        emit backend->statusChanged("vlc", "Paused");
+        emit backend->positionReported("vlc", 20000, 0);
+        QSignalSpy jumped(&mc, &MediaController::positionJumped);
+        mc.seek(70000);
+        QCOMPARE(mc.position(), 20000);
+        QVERIFY(jumped.isEmpty());
+        emit backend->positionChanged("vlc", 70000); // it did
+        QCOMPARE(mc.position(), 70000);
+        PlayerFlags flags;
+        flags.canSeek = true;
+        emit backend->flagsChanged("vlc", flags);
+        mc.seekBy(-10000);
+        QCOMPARE(mc.position(), 60000);
     }
 
     // The scenario that motivated it: your song is paused in Spotify, then a video starts in the

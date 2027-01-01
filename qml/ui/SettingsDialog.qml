@@ -339,7 +339,11 @@ Dialog {
                             visible: Floating.shortcutSupported
                             Layout.fillWidth: true
                             sequence: Floating.toggleShortcut
-                            onRecorded: (seq) => Floating.toggleShortcut = seq
+                            onRecorded: (seq) => {
+                                Floating.toggleShortcut = seq;
+                                if (Floating.toggleShortcut !== seq)
+                                    refuse();
+                            }
                         }
                         Label {
                             visible: !Floating.shortcutSupported
