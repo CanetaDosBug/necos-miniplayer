@@ -137,9 +137,9 @@ private:
     QHash<QString, QUrl> m_assetCache;
     // listSkins() reads a file again only when it changed (the gallery asks on every change).
     struct Listed {
-        QDateTime modified, changed;
+        QDateTime modified;
         QString stamp;
-        qint64 size = -1;
+        qint64 size = -1, changed = 0;
         QJsonObject meta; // {} = not a valid player
         double width = 0, height = 0;
         QRectF reach; // the part of it its layers can get to

@@ -252,7 +252,8 @@ AudioAnalyzer::~AudioAnalyzer()
     const auto run = m_capture;
     stopCapture();
     // The app is closing: let the device be put away, but don't wait for one that hangs.
-    for (int i = 0; run && !run->done && i < 30; ++i)
+    const auto limit = std::chrono::steady_clock::now() + std::chrono::milliseconds(150);
+    while (run && !run->done && std::chrono::steady_clock::now() < limit)
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
     if (s_instance == this)
         s_instance = nullptr;

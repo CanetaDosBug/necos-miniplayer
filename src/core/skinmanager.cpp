@@ -23,6 +23,9 @@
 #include <QXmlStreamReader>
 #include <algorithm>
 #include <cmath>
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
 
 namespace {
 const QString kBuiltinPrefix = QStringLiteral("builtin:");
@@ -571,6 +574,26 @@ double num(QStringView s)
 
 QString n2(double v) { return QString::number(std::round(v * 100) / 100, 'g', 10); }
 
+// When the file at this place last became another one: a copy put over it can keep both its size and
+// its date.
+qint64 changeOf(const QFileInfo &fi)
+{
+#ifdef Q_OS_WIN
+    // (Qt answers with the date of the contents here)
+    FILE_BASIC_INFO info{};
+    const HANDLE file = CreateFileW(reinterpret_cast<LPCWSTR>(QDir::toNativeSeparators(fi.absoluteFilePath()).utf16()), FILE_READ_ATTRIBUTES,
+                                    FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (file != INVALID_HANDLE_VALUE) {
+        if (!GetFileInformationByHandleEx(file, FileBasicInfo, &info, sizeof info))
+            info = {};
+        CloseHandle(file);
+    }
+    return info.ChangeTime.QuadPart;
+#else
+    return fi.metadataChangeTime().toMSecsSinceEpoch();
+#endif
+}
+
 // All or nothing: the old file stays as it was until the new one is complete (a full disk or a
 // crash halfway never leaves a truncated player behind).
 bool writeAtomically(const QString &path, const QByteArray &data)
@@ -770,9 +793,9 @@ static QRectF reachOf(const QJsonObject &skin)
             const QString type = anim.value(QStringLiteral("type")).toString();
             const double usual = type == QLatin1String("sway") ? 1 : type == QLatin1String("swing") ? 0 : 0.5;
             const double px = number(follow, "originX", 0.5), py = number(follow, "originY", usual);
-            const double far = size * std::hypot(box.width() * std::max(std::abs(px), std::abs(1 - px)), box.height() * std::max(std::abs(py), std::abs(1 - py)));
+            const double around = size * std::hypot(box.width() * std::max(std::abs(px), std::abs(1 - px)), box.height() * std::max(std::abs(py), std::abs(1 - py)));
             const QPointF pivot(box.x() + box.width() * px, box.y() + box.height() * py);
-            box = QRectF(pivot.x() - far, pivot.y() - far, 2 * far, 2 * far);
+            box = QRectF(pivot.x() - around, pivot.y() - around, 2 * around, 2 * around);
         }
         all |= box | box.translated(number(follow, "x"), number(follow, "y"));
     }
@@ -790,8 +813,7 @@ QVariantList SkinManager::listSkins() const
         const QString path = fi.filePath();
         seen.insert(path);
         Listed &cached = m_listed[path];
-        // A replacement can keep both the length and the date of the original.
-        const auto changed = fi.metadataChangeTime().isValid() ? fi.metadataChangeTime() : fi.birthTime();
+        const qint64 changed = builtin ? 0 : changeOf(fi);
         if (cached.size != fi.size() || cached.modified != fi.lastModified() || cached.changed != changed) {
             cached = {};
             cached.modified = fi.lastModified();
