@@ -138,6 +138,43 @@
    }
   },
   {
+   "type": "text",
+   "name": "Paused",
+   "x": 8,
+   "y": 8,
+   "w": 372,
+   "h": 22,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "spacing": 2,
+    "font": "Libre Franklin",
+    "size": 18,
+    "weight": "600",
+    "color": "#ffffee98",
+    "align": "center",
+    "transition": "none",
+    "text": "II"
+   },
+   "fx": {
+    "outlineWidth": 2,
+    "glowColor": "#ff000000",
+    "shadowX": 0,
+    "shadowY": 1,
+    "blur": 4,
+    "glow": 0.5
+   },
+   "react": {},
+   "anim": {},
+   "show": "pausedrest",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "center"
+   }
+  },
+  {
    "type": "frame",
    "name": "Control plate",
    "x": 82,

@@ -15,12 +15,12 @@ def along(make, name, y, length, thick, *what, x=MID, **p):
 
 
 def block(name, x, y, w, h, fill=INK, **p):
-    return frame(name, x, y, w, h, shape="rect", radius=0, fillType="solid", fill=fill, strokeType="none", **p)
+    return frame(name, x, y, w, h, **dict(dict(shape="rect", radius=0, fillType="solid", fill=fill, strokeType="none"), **p))
 
 
-def mark(name, y, show):
-    """A short stroke across the line, where the song is."""
-    return block(name, LINE - 5, START + y, 10, 3, show=show, follow=dict(source="position", y=LONG))
+def mark(name, x, y, w, h, show, **p):
+    """Something on the line, where the song is."""
+    return block(name, LINE + x, START + y, w, h, **dict(p, show=show, follow=dict(source="position", y=LONG)))
 
 
 def key(name, y, action, icon=.5):
@@ -45,7 +45,8 @@ PLAYER = player(
         block("Line", LINE - .5, 0, 1, H, FAINT),
         along(progress, "Line so far", START, LONG, 3, x=LINE, thickness=3, ends="square", knob=False, interactive=False, color=INK, color2=INK, track="#00000000"),
         along(progress, "Seek, invisible", START, LONG, 8, x=W - 4, thickness=3, ends="square", knob=False, color="#00000000", color2="#00000000", track="#00000000"),
-        mark("Handle", -3, "hover"),
+        mark("Paused", -4.5, 2, 9, 3, "pausedrest"), mark("Paused, second bar", -4.5, 7, 9, 3, "pausedrest"),
+        mark("Handle", -3.5, -3.5, 7, 7, "hover", shape="rounded", radius=3.5),
         words("Artist", 14, 88, 36, "{artist}", 18, minSize=13, show="nothover"),
         words("Title", 119, 176, 36, "{title}", 28, minSize=15),
         number("Length", MID - 17, 34, "{duration}", align="center", show="nothover"),

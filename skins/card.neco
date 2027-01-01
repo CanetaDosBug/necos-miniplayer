@@ -4,7 +4,7 @@
  "meta": {
   "name": "Card",
   "author": "Neco's Miniplayer",
-  "description": "The album cover melts into its own dark color, with the title and the buttons beside it.",
+  "description": "The album cover, with the title and the buttons beside it on the cover's own dark color.",
   "tags": [
    "everyday"
   ]
@@ -14,7 +14,7 @@
   "height": 144
  },
  "assets": {
-  "no-cover": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PHBhdGggZmlsbD0iIzUwNTY1YiIgZD0iTTAgMGgxMjB2MTIwSDB6Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNDMiIGZpbGw9IiMxNzE5MWIiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMDkiIHN0cm9rZS13aWR0aD0iLjciPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM3Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMzEiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSIyNSIvPjwvZz48Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSIxNiIgZmlsbD0iI2M3Y2NkMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjIuMiIgZmlsbD0iIzE3MTkxYiIvPjwvc3ZnPgo="
+  "sleeve": "data:image/webp;base64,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"
  },
  "elements": [
   {
@@ -28,7 +28,7 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "radius": 10,
+    "radius": 8,
     "fill": "auto:dark",
     "shape": "rect",
     "fillType": "solid",
@@ -49,81 +49,21 @@
    "name": "Cover",
    "x": 0,
    "y": 0,
-   "w": 188,
+   "w": 144,
    "h": 144,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "corners": [
-     10,
+     8,
      0,
      0,
-     10
+     8
     ],
     "radius": 0,
-    "placeholderImage": "asset:no-cover",
+    "placeholderImage": "asset:sleeve",
     "transition": "fade"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
-  },
-  {
-   "type": "frame",
-   "name": "Melt",
-   "x": 68,
-   "y": 0,
-   "w": 121,
-   "h": 144,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "shape": "rect",
-    "radius": 0,
-    "fillType": "linear",
-    "angle": 90,
-    "strokeType": "none",
-    "fill": "auto:dark/0",
-    "fill2": "auto:dark/25",
-    "fill3": "auto:dark"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "center"
-   }
-  },
-  {
-   "type": "frame",
-   "name": "Melt, second half",
-   "x": 92,
-   "y": 0,
-   "w": 97,
-   "h": 144,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "shape": "rect",
-    "radius": 0,
-    "fillType": "linear",
-    "angle": 90,
-    "strokeType": "none",
-    "fill": "auto:dark/0",
-    "fill2": "auto:dark/40",
-    "fill3": "auto:dark"
    },
    "fx": {},
    "react": {},
@@ -146,8 +86,8 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "radius": 10,
-    "fill": "auto:dark/45",
+    "radius": 8,
+    "fill": "auto:dark/40",
     "shape": "rect",
     "fillType": "solid",
     "strokeType": "none"
@@ -174,7 +114,7 @@
    "visible": true,
    "props": {
     "shape": "rect",
-    "radius": 10,
+    "radius": 8,
     "fillType": "none",
     "strokeType": "solid",
     "stroke": "#578c8c8c",
@@ -193,16 +133,16 @@
   {
    "type": "text",
    "name": "Title",
-   "x": 172,
-   "y": 10,
-   "w": 198,
-   "h": 44,
+   "x": 162,
+   "y": 9,
+   "w": 208,
+   "h": 46,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "font": "Libre Franklin",
-    "size": 22,
+    "size": 23,
     "weight": 600,
     "color": "auto:light",
     "overflow": "fit",
@@ -225,16 +165,16 @@
   {
    "type": "text",
    "name": "Artist",
-   "x": 172,
-   "y": 55,
-   "w": 198,
-   "h": 17,
+   "x": 162,
+   "y": 56,
+   "w": 208,
+   "h": 18,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "font": "Libre Franklin",
-    "size": 13,
+    "size": 14,
     "weight": 400,
     "color": "auto:light/85",
     "overflow": "elide",
@@ -254,16 +194,16 @@
   {
    "type": "text",
    "name": "Times, mouse over",
-   "x": 172,
-   "y": 55,
-   "w": 198,
-   "h": 17,
+   "x": 162,
+   "y": 56,
+   "w": 208,
+   "h": 18,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "font": "Libre Franklin",
-    "size": 13,
+    "size": 14,
     "weight": 400,
     "color": "auto:light/85",
     "tabular": true,
@@ -282,9 +222,9 @@
   {
    "type": "progress",
    "name": "Progress",
-   "x": 172,
-   "y": 74,
-   "w": 198,
+   "x": 162,
+   "y": 76,
+   "w": 208,
    "h": 14,
    "rotation": 0,
    "opacity": 1,
@@ -310,9 +250,9 @@
   {
    "type": "progress",
    "name": "Seek handle",
-   "x": 166.5,
-   "y": 74,
-   "w": 209,
+   "x": 156.5,
+   "y": 76,
+   "w": 219,
    "h": 14,
    "rotation": 0,
    "opacity": 1,
@@ -339,17 +279,17 @@
   {
    "type": "button",
    "name": "Previous",
-   "x": 159,
+   "x": 148.6,
    "y": 93,
-   "w": 34,
-   "h": 34,
+   "w": 36,
+   "h": 36,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "style": "plain",
     "color": "auto:light",
-    "iconScale": 0.5,
+    "iconScale": 0.52,
     "action": "previous"
    },
    "fx": {},
@@ -365,18 +305,17 @@
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 204,
+   "x": 191.6,
    "y": 91,
-   "w": 38,
-   "h": 38,
+   "w": 40,
+   "h": 40,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
-    "style": "circle",
-    "color": "auto:dark",
-    "bg": "auto:light",
-    "iconScale": 0.5,
+    "style": "plain",
+    "color": "auto:light",
+    "iconScale": 0.66,
     "action": "playpause"
    },
    "fx": {},
@@ -392,17 +331,17 @@
   {
    "type": "button",
    "name": "Next",
-   "x": 250,
+   "x": 238.6,
    "y": 93,
-   "w": 34,
-   "h": 34,
+   "w": 36,
+   "h": 36,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "style": "plain",
     "color": "auto:light",
-    "iconScale": 0.5,
+    "iconScale": 0.52,
     "action": "next"
    },
    "fx": {},
@@ -419,7 +358,7 @@
    "type": "button",
    "name": "Like",
    "x": 314,
-   "y": 95,
+   "y": 96,
    "w": 30,
    "h": 30,
    "rotation": 0,
@@ -428,8 +367,8 @@
    "props": {
     "style": "plain",
     "color": "auto:light",
+    "iconScale": 0.58,
     "activeColor": "auto:light",
-    "iconScale": 0.55,
     "action": "like"
    },
    "fx": {},
@@ -446,8 +385,8 @@
   {
    "type": "volume",
    "name": "Volume",
-   "x": 348,
-   "y": 95,
+   "x": 347,
+   "y": 96,
    "w": 30,
    "h": 30,
    "rotation": 0,
@@ -476,7 +415,7 @@
  ],
  "window": {
   "resize": "free",
-  "minWidth": 320,
+  "minWidth": 300,
   "minHeight": 144,
   "maxWidth": 640,
   "maxHeight": 144,

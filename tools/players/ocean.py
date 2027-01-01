@@ -29,6 +29,7 @@ PLAYER = player(
         strip("water", 164, 52, 3),
         text("Title", 18, 10, W - 36, 32, "{title}", font="Departure Mono", size=22, color=WHITE, align="center", click="playpause"),
         text("Artist", 18, 37, W - 36, 30, "{artist}", font="Departure Mono", size=22, color="#ffcae7ff", align="center", show="nothover"),
+        picture("Paused", 174, 66, 36, 36, "pause", pixelated=True, show="pausedrest"),
         key("Previous", 134, "previous", "previous"),
         key("Play / pause", 174, "play", "playpause"),
         key("Next", 214, "next", "next"),

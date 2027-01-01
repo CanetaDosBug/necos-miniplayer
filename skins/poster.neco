@@ -116,6 +116,114 @@
    "click": "none"
   },
   {
+   "type": "frame",
+   "name": "Gap",
+   "x": 4,
+   "y": 151,
+   "w": 24,
+   "h": 5,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "auto:main",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "paused",
+   "click": "none",
+   "follow": {
+    "source": "position",
+    "x": 348
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Gap, light ink",
+   "x": 4,
+   "y": 151,
+   "w": 24,
+   "h": 5,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "auto:light/64",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "paused",
+   "click": "none",
+   "follow": {
+    "source": "position",
+    "x": 348
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Paused",
+   "x": 10,
+   "y": 146,
+   "w": 4,
+   "h": 15,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "auto:dark",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "paused",
+   "click": "none",
+   "follow": {
+    "source": "position",
+    "x": 348
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Paused, second bar",
+   "x": 18,
+   "y": 146,
+   "w": 4,
+   "h": 15,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "auto:dark",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "paused",
+   "click": "none",
+   "follow": {
+    "source": "position",
+    "x": 348
+   }
+  },
+  {
    "type": "text",
    "name": "Artist",
    "x": 16,
@@ -197,7 +305,7 @@
   {
    "type": "button",
    "name": "Previous",
-   "x": 263,
+   "x": 274.5,
    "y": 161,
    "w": 34,
    "h": 34,
@@ -220,7 +328,7 @@
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 297,
+   "x": 308.5,
    "y": 161,
    "w": 34,
    "h": 34,
@@ -243,7 +351,7 @@
   {
    "type": "button",
    "name": "Next",
-   "x": 331,
+   "x": 342.5,
    "y": 161,
    "w": 34,
    "h": 34,

@@ -7,6 +7,7 @@ W, H = 8 * U, 3 * U + SEEK
 PAPER, INK, GREY, RULE, ON = "#fff1efea", "#ff1d1c1a", "#a61d1c1a", "#2e1d1c1a", "#ffd2301c"
 FLAT = dict(shape="rect", radius=0, fillType="solid", strokeType="none")
 ROW = 2 * U + SEEK                   # where the row of buttons starts
+LOUD = 6 * U + 38                    # the volume starts beside its speaker
 TOP_STRETCH, TOP_LEFT = {"h": "stretch", "v": "top"}, {"h": "left", "v": "top"}
 
 
@@ -30,20 +31,23 @@ def amount(name, x, y, w, h, source):
             progress(name, x, y, w, h, color="#1f1d1c1a", color2="#1f1d1c1a", **p)]
 
 
+def mark(name, x, y, w, h, source):
+    """The line an amount ends with. The layer is as wide as the amount, and only its left end is drawn: that way it stretches with it."""
+    return frame(name, x, y, w, h, shape="custom", viewBox="0 0 %d %d" % (w, h), keepAspect=False, path="M0 0h1.5v%dH0z" % h,
+                 fill=INK, fillType="solid", strokeType="none", follow={"source": source, "x": w}, pin=TOP_STRETCH)
+
+
 PLAYER = player(
     "controls", "Controls", "Every control on one grid: time and volume are squares that fill up.",
     ["everyday"], W, H, [
         frame("Paper", 0, 0, W, H, fill=PAPER, pin=TOP_STRETCH, **FLAT),
-        cover("Cover", 0, 0, 2 * U, 2 * U, radius=0, placeholderImage="asset:no-cover", transition="slideleft", pin=TOP_LEFT),
-        amount("Time", 0, 2 * U, W, SEEK, "position"),
-        # (The layer is as wide as the row, and only its left end is drawn: that way it stretches with the row.)
-        frame("Time mark", 0, 2 * U, W, SEEK, shape="custom", viewBox="0 0 %d %d" % (W, SEEK), keepAspect=False, path="M0 0h1.5v%dH0z" % SEEK,
-              fill=INK, fillType="solid", strokeType="none", follow={"source": "position", "x": W}, pin=TOP_STRETCH),
-        amount("Volume", 6 * U, ROW, 2 * U, U, "appVolume"),
+        cover("Cover", 0, 0, 2 * U, 2 * U, radius=0, placeholderImage="asset:record", transition="slideleft", pin=TOP_LEFT),
+        amount("Time", 0, 2 * U, W, SEEK, "position"), mark("Time mark", 0, 2 * U, W, SEEK, "position"),
+        amount("Volume", LOUD, ROW, W - LOUD, U, "appVolume"), mark("Volume mark", LOUD, ROW, W - LOUD, U, "volume"),
 
         rule("Line beside the cover", 2 * U, 0, 1, 2 * U, TOP_LEFT),
         rule("Line above the time", 0, 2 * U, W, 1, TOP_STRETCH), rule("Line below the time", 0, ROW, W, 1, TOP_STRETCH),
-        rule("Line beside the volume", 6 * U, ROW, 1, U, TOP_LEFT),
+        rule("Line beside the like button", 6 * U, ROW, 1, U, TOP_LEFT), rule("Line beside the speaker", LOUD, ROW, 1, U, TOP_LEFT),
 
         words("Title", 2 * U + 14, 9, W - 2 * U - 28, 50, "{title}", 20, 600, overflow="fit", minSize=15, valign="bottom", lineHeight=.98),
         words("Artist", 2 * U + 14, 2 * U - 27, W - 2 * U - 28, 18, "{artist}", 13, 500, GREY, overflow="fit", minSize=13),

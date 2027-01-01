@@ -1342,6 +1342,10 @@
         <translation>Tocar</translation>
     </message>
     <message>
+        <source>II</source>
+        <translation>II</translation>
+    </message>
+    <message>
         <source>Pause</source>
         <translation>Pausa</translation>
     </message>
@@ -1492,6 +1496,14 @@
         <translation>Tecla de curtir</translation>
     </message>
     <message>
+        <source>Line beside the like button</source>
+        <translation>Linha ao lado do botão de curtir</translation>
+    </message>
+    <message>
+        <source>Line beside the speaker</source>
+        <translation>Linha ao lado do alto-falante</translation>
+    </message>
+    <message>
         <source>Lyrics</source>
         <translation>Letra</translation>
     </message>
@@ -1520,6 +1532,14 @@
         <translation>Pausa</translation>
     </message>
     <message>
+        <source>Paused, second bar</source>
+        <translation>Pausado, segunda barra</translation>
+    </message>
+    <message>
+        <source>Position, mouse over</source>
+        <translation>Posição, com o mouse</translation>
+    </message>
+    <message>
         <source>Previous key</source>
         <translation>Tecla de anterior</translation>
     </message>
@@ -1528,8 +1548,16 @@
         <translation>Sulco</translation>
     </message>
     <message>
+        <source>Seal, while paused</source>
+        <translation>Selo, na pausa</translation>
+    </message>
+    <message>
         <source>Subtitle</source>
         <translation>Legenda</translation>
+    </message>
+    <message>
+        <source>Without a cover</source>
+        <translation>Sem capa</translation>
     </message>
     <message>
         <source>Words</source>
@@ -1546,10 +1574,6 @@
     <message>
         <source>Play / pause</source>
         <translation>Tocar / pausar</translation>
-    </message>
-    <message>
-        <source>Played</source>
-        <translation>Tocado</translation>
     </message>
     <message>
         <source>Previous</source>
@@ -1606,6 +1630,10 @@
     <message>
         <source>Artist, without a cover</source>
         <translation>Artista, sem capa</translation>
+    </message>
+    <message>
+        <source>Asleep</source>
+        <translation>Dormindo</translation>
     </message>
     <message>
         <source>Asleep while paused</source>
@@ -1692,6 +1720,14 @@
         <translation>Moldura</translation>
     </message>
     <message>
+        <source>Gap</source>
+        <translation>Intervalo</translation>
+    </message>
+    <message>
+        <source>Gap, light ink</source>
+        <translation>Intervalo, tinta clara</translation>
+    </message>
+    <message>
         <source>Geese</source>
         <translation>Gansos</translation>
     </message>
@@ -1736,6 +1772,10 @@
         <translation>Horas</translation>
     </message>
     <message>
+        <source>Inlaid line</source>
+        <translation>Linha embutida</translation>
+    </message>
+    <message>
         <source>Knob cap</source>
         <translation>Tampa do botão</translation>
     </message>
@@ -1776,6 +1816,10 @@
         <translation>Sombra do ponteiro esquerdo</translation>
     </message>
     <message>
+        <source>Length, mouse over</source>
+        <translation>Duração, com o mouse</translation>
+    </message>
+    <message>
         <source>Light</source>
         <translation>Luz</translation>
     </message>
@@ -1804,20 +1848,8 @@
         <translation>Linha ao lado da capa</translation>
     </message>
     <message>
-        <source>Line beside the volume</source>
-        <translation>Linha ao lado do volume</translation>
-    </message>
-    <message>
         <source>Line so far</source>
         <translation>Linha até agora</translation>
-    </message>
-    <message>
-        <source>Melt</source>
-        <translation>Transição</translation>
-    </message>
-    <message>
-        <source>Melt, second half</source>
-        <translation>Transição, segunda metade</translation>
     </message>
     <message>
         <source>Minutes</source>
@@ -1842,10 +1874,6 @@
     <message>
         <source>Name of the paper</source>
         <translation>Nome do jornal</translation>
-    </message>
-    <message>
-        <source>Needle</source>
-        <translation>Agulha</translation>
     </message>
     <message>
         <source>Night clouds</source>
@@ -1882,10 +1910,6 @@
     <message>
         <source>Play, while paused</source>
         <translation>Tocar, na pausa</translation>
-    </message>
-    <message>
-        <source>Played, round end</source>
-        <translation>Tocado, ponta redonda</translation>
     </message>
     <message>
         <source>Playing</source>
@@ -1964,14 +1988,6 @@
         <translation>Tela</translation>
     </message>
     <message>
-        <source>Signal lamp</source>
-        <translation>Luz de sinal</translation>
-    </message>
-    <message>
-        <source>Signal lamp, off</source>
-        <translation>Luz de sinal apagada</translation>
-    </message>
-    <message>
         <source>Sleeve&apos;s shadow</source>
         <translation>Sombra da capa</translation>
     </message>
@@ -1980,8 +1996,24 @@
         <translation>Cursor</translation>
     </message>
     <message>
+        <source>Stamp, its border</source>
+        <translation>Carimbo, a borda</translation>
+    </message>
+    <message>
+        <source>Stamp, paused</source>
+        <translation>Carimbo, pausado</translation>
+    </message>
+    <message>
         <source>Stand</source>
         <translation>Suporte</translation>
+    </message>
+    <message>
+        <source>Stereo lamp</source>
+        <translation>Luz de estéreo</translation>
+    </message>
+    <message>
+        <source>Stereo lamp, off</source>
+        <translation>Luz de estéreo apagada</translation>
     </message>
     <message>
         <source>Strip</source>
@@ -2032,6 +2064,10 @@
         <translation>Tempo, cor</translation>
     </message>
     <message>
+        <source>Time, mouse over</source>
+        <translation>Tempo, com o mouse</translation>
+    </message>
+    <message>
         <source>Times</source>
         <translation>Tempos</translation>
     </message>
@@ -2062,14 +2098,6 @@
     <message>
         <source>Trackbar</source>
         <translation>Régua</translation>
-    </message>
-    <message>
-        <source>Tuned lamp</source>
-        <translation>Luz de sintonia</translation>
-    </message>
-    <message>
-        <source>Tuned lamp, off</source>
-        <translation>Luz de sintonia apagada</translation>
     </message>
     <message>
         <source>Turntable</source>
@@ -4274,6 +4302,10 @@
         <translation>Contorno (px)</translation>
     </message>
     <message>
+        <source>Only while paused, hides on mouse hover</source>
+        <translation>Só pausado, some com o mouse em cima</translation>
+    </message>
+    <message>
         <source>For a moment when the song changes (and on hover)</source>
         <translation>Por um instante quando a música muda (e com o mouse em cima)</translation>
     </message>
@@ -5348,16 +5380,8 @@
         <translation>Cartão</translation>
     </message>
     <message>
-        <source>The album cover melts into its own dark color, with the title and the buttons beside it.</source>
-        <translation>A capa do álbum se dissolve na própria cor escura, com o título e os botões ao lado.</translation>
-    </message>
-    <message>
         <source>Bar</source>
         <translation>Barra</translation>
-    </message>
-    <message>
-        <source>A thin strip that fills up with the album&apos;s color as the song plays.</source>
-        <translation>Uma faixa fina que se enche com a cor do álbum enquanto a música toca.</translation>
     </message>
     <message>
         <source>Cover</source>
@@ -5400,10 +5424,6 @@
         <translation>O título ocupa um cartaz de show inteiro, nas cores do álbum.</translation>
     </message>
     <message>
-        <source>The tape winds from one reel to the other as the song plays.</source>
-        <translation>A fita passa de um carretel para o outro enquanto a música toca.</translation>
-    </message>
-    <message>
         <source>FM tuner</source>
         <translation>Rádio FM</translation>
     </message>
@@ -5440,16 +5460,28 @@
         <translation>Disco na capa</translation>
     </message>
     <message>
-        <source>The album stands in a wooden stand, with the record half out and turning while music plays; on pause it slides back in.</source>
-        <translation>O álbum fica num suporte de madeira, com o disco meio para fora e girando enquanto a música toca; na pausa, ele volta para dentro.</translation>
-    </message>
-    <message>
         <source>Chat Noir</source>
         <translation>Chat Noir</translation>
     </message>
     <message>
-        <source>The line under the cat gets longer as the song plays.</source>
-        <translation>A linha embaixo do gato cresce enquanto a música toca.</translation>
+        <source>The album cover, with the title and the buttons beside it on the cover&apos;s own dark color.</source>
+        <translation>A capa do álbum, com o título e os botões ao lado, na cor escura da própria capa.</translation>
+    </message>
+    <message>
+        <source>A thin strip for the edge of the screen; the line along its foot is the time.</source>
+        <translation>Uma faixa fina para a borda da tela; a linha no pé dela é o tempo.</translation>
+    </message>
+    <message>
+        <source>The song is written on the label by hand, and the tape winds from one reel to the other as it plays.</source>
+        <translation>A música vem escrita à mão na etiqueta, e a fita passa de um carretel para o outro enquanto toca.</translation>
+    </message>
+    <message>
+        <source>The album on a walnut stand, with the record half out and turning while music plays; on pause it slides back in.</source>
+        <translation>O álbum num suporte de nogueira, com o disco meio para fora, girando enquanto a música toca; na pausa ele volta para dentro.</translation>
+    </message>
+    <message>
+        <source>The line under the cat gets longer as the song plays; when it stops, the cat closes its eyes.</source>
+        <translation>A linha debaixo do gato cresce enquanto a música toca; quando ela para, o gato fecha os olhos.</translation>
     </message>
     <message>
         <source>Cat at the window</source>

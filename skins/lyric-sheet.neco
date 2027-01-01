@@ -288,6 +288,58 @@
    "click": "none"
   },
   {
+   "type": "frame",
+   "name": "Stamp, its border",
+   "x": 284,
+   "y": 20,
+   "w": 76,
+   "h": 27,
+   "rotation": -5,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 3,
+    "fillType": "none",
+    "strokeType": "solid",
+    "stroke": "#d9b8342c",
+    "strokeWidth": 2
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "paused",
+   "click": "none"
+  },
+  {
+   "type": "text",
+   "name": "Stamp, paused",
+   "x": 287,
+   "y": 21,
+   "w": 70,
+   "h": 25,
+   "rotation": -5,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "font": "Libre Franklin",
+    "size": 15,
+    "weight": 800,
+    "spacing": 1.5,
+    "uppercase": true,
+    "color": "#d9b8342c",
+    "align": "center",
+    "overflow": "fit",
+    "minSize": 9,
+    "text": "{status}"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "paused",
+   "click": "none"
+  },
+  {
    "type": "sticker",
    "name": "Ribbon",
    "x": 40,

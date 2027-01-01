@@ -15,7 +15,7 @@
   "height": 162
  },
  "assets": {
-  "no-cover": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PHBhdGggZmlsbD0iIzUwNTY1YiIgZD0iTTAgMGgxMjB2MTIwSDB6Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNDMiIGZpbGw9IiMxNzE5MWIiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMDkiIHN0cm9rZS13aWR0aD0iLjciPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM3Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMzEiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSIyNSIvPjwvZz48Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSIxNiIgZmlsbD0iI2M3Y2NkMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjIuMiIgZmlsbD0iIzE3MTkxYiIvPjwvc3ZnPgo="
+  "record": "data:image/webp;base64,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"
  },
  "elements": [
   {
@@ -57,7 +57,7 @@
    "visible": true,
    "props": {
     "radius": 0,
-    "placeholderImage": "asset:no-cover",
+    "placeholderImage": "asset:record",
     "transition": "slideleft"
    },
    "fx": {},
@@ -165,9 +165,9 @@
   {
    "type": "progress",
    "name": "Volume, color",
-   "x": 264,
+   "x": 302,
    "y": 118,
-   "w": 88,
+   "w": 50,
    "h": 44,
    "rotation": 0,
    "opacity": 1,
@@ -195,9 +195,9 @@
   {
    "type": "progress",
    "name": "Volume",
-   "x": 264,
+   "x": 302,
    "y": 118,
-   "w": 88,
+   "w": 50,
    "h": 44,
    "rotation": 0,
    "opacity": 1,
@@ -216,6 +216,39 @@
    "anim": {},
    "show": "always",
    "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "top"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Volume mark",
+   "x": 302,
+   "y": 118,
+   "w": 50,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "custom",
+    "viewBox": "0 0 50 44",
+    "keepAspect": false,
+    "path": "M0 0h1.5v44H0z",
+    "fill": "#ff1d1c1a",
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "follow": {
+    "source": "volume",
+    "x": 50
+   },
    "pin": {
     "h": "stretch",
     "v": "top"
@@ -304,8 +337,35 @@
   },
   {
    "type": "frame",
-   "name": "Line beside the volume",
+   "name": "Line beside the like button",
    "x": 264,
+   "y": 118,
+   "w": 1,
+   "h": 44,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "#2e1d1c1a",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "left",
+    "v": "top"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Line beside the speaker",
+   "x": 302,
    "y": 118,
    "w": 1,
    "h": 44,

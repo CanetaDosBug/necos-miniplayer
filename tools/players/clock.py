@@ -1,5 +1,5 @@
 """The clock keeps time even with the player stopped."""
-from .kit import WHOLE, picture, player, progress, text, transport
+from .kit import WHOLE, frame, picture, player, progress, text, transport
 
 W, H = 300, 184
 INK = "#ff242320"
@@ -12,12 +12,16 @@ def digits(name, x, token):
 
 def plate(over):
     label = ", mouse over" if over else ""
-    p = dict(font="Libre Franklin", transition="none", show="hover" if over else "nothover", align="left" if over else "center")
+    p = dict(font="Libre Franklin", transition="none", show="hover" if over else "nothover")
     w = 155 if over else 260
     return [
         text("Title" + label, 20, 135, w, 20, "{title}", size=15, weight="600", color=INK, **p),
         text("Artist" + label, 20, 154, w, 16, "{artist}", size=12, weight="500", color="#ff514f47", overflow="elide", **p),
     ]
+
+
+def bar(name, x):
+    return frame(name, x, 21, 3, 9, shape="rect", radius=0, fillType="solid", fill="#fffaf9f2", strokeType="none", show="paused")
 
 
 PLAYER = player(
@@ -26,6 +30,7 @@ PLAYER = player(
         digits("Hours", 82, "{hour}"),
         text("AM or PM", 24, 19, 16, 14, "{ampm}", font="Libre Franklin", size=11, weight="600",
              color="#fffaf9f2", overflow="shrink", transition="none"),
+        bar("Paused", 267), bar("Paused, second bar", 273),
         digits("Minutes", 218, "{minute}"),
         picture("Hinges", 0, 0, W, H, "hinges", fit="stretch"),
         plate(False), plate(True),

@@ -15,6 +15,7 @@
 | [Departure Mono](https://github.com/rektdeckard/departure-mono) (Helena Zhang) | SIL OFL 1.1 | `fonts/`, its dots measured anew by `tools/dot_font.py` (they are sharp at every size that is a multiple of 11). License: `fonts/LICENSE-DepartureMono.txt`. |
 | [Bedstead](https://bjh21.me.uk/bedstead/) (Ben Harris) | CC0 | `fonts/`, its dots measured anew by `tools/dot_font.py`. License: `fonts/LICENSE-Bedstead.txt`. |
 | [Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font) (TakWolf, from Ark Pixel, Cubic 11, the M+ bitmap fonts, JF Dot and Galmuri by Lee Minseo) | SIL OFL 1.1 | `fonts/NecoPixel.ttf`: its usual Japanese, Korean and Chinese letters with larger dots, made by `tools/cjk_font.py`. License: `fonts/LICENSE-NecoPixel.txt`. |
+| [Reenie Beanie](https://fonts.google.com/specimen/Reenie+Beanie) (James Grieshaber, Typeco), with the Cyrillic of [Caveat](https://github.com/googlefonts/caveat) (Caveat Project Authors, Pablo Impallari) | SIL OFL 1.1 | `fonts/NecoHand.ttf`: larger letters, a thicker line and the accents it lacked, made by `tools/hand_font.py`. Reserved Font Name "Reenie Beanie". License: `fonts/LICENSE-NecoHand.txt`. |
 | [Selawik](https://github.com/microsoft/Selawik) (Microsoft, Aaron Bell) | SIL OFL 1.1 | `fonts/`, release 1.01. Reserved Font Name "Selawik". License: `fonts/LICENSE-Selawik.txt`. |
 | [DSEG7 Classic](https://github.com/keshikan/DSEG) (keshikan) | SIL OFL 1.1 | `fonts/`, version 0.46. Reserved Font Name "DSEG". License: `fonts/LICENSE-DSEG.txt`. |
 | [VT323](https://fonts.google.com/specimen/VT323) (VT323 Project Authors, Peter Hull) | SIL OFL 1.1 | `fonts/`. License: `fonts/LICENSE-VT323.txt`. |
@@ -34,9 +35,9 @@ letters drawn to match, and they are CC0 like the poster.
 
 - The app's icon and the drawn cat that some players made with older versions use
   (`qml/engine/elements/CatSticker.qml`) were made for this project and are under its MIT license.
-- Made for this project too, and CC0 1.0: the plain sleeve in Bar, Card, Controls and Cover, the
-  case and hinges of the Flip clock, the LCD player and its keys, the color bars of Lower third, the
-  canvas in Museum, the record and the seek strip of Teletext, and the controls and disc of Window.
+- Made for this project too, and CC0 1.0: the case and hinges of the Flip clock, the LCD player, its
+  keys and its cassette, the color bars of Lower third, the canvas in Museum, the record and the seek
+  strip of Teletext, and the controls and disc of Window.
 - The sample lyrics in `qml/engine/Samples.js` are from Paul Verlaine's “Clair de lune”
   (1869, public domain). The sample songs are only names and times: there is no recording in the app.
 - The AppStream metadata in `data/necos-miniplayer.metainfo.xml` is by CanetaDosBug, CC0 1.0.
@@ -45,7 +46,7 @@ letters drawn to match, and they are CC0 like the poster.
 
 These drawings, photos and prints appear in the players and on the sample covers.
 The `credits.json` files in `tools/players/art/` and `qml/engine/samples/` describe the edits.
-The Metropolitan Museum of Art supplied the photos of the Ogee frame, Grand Piano and
+The Metropolitan Museum of Art supplied the photos of the Ogee frame, the violin and the
 Hiroshige print. The Chat Noir scan is from the Rijksmuseum.
 
 <!-- pictures: written by tools/templates.py -->
@@ -53,9 +54,10 @@ Hiroshige print. The Chat Noir scan is from the Rijksmuseum.
 |---|---|---|---|
 | [Mountain at dusk](https://opengameart.org/content/mountain-at-dusk-background) | Luis Zuno (ansimuz), 2015 | CC0-1.0 | Dusk |
 | [Warped ocean view](https://opengameart.org/content/warped-ocean-view) | Luis Zuno (ansimuz), 2021 | CC0-1.0 | Ocean |
+| [Violin](https://www.metmuseum.org/art/collection/search/503057) | Nicolò Amati, 1669 | CC0 | The Review |
 | [Scolopendrium Vulgare (cyanotype)](https://clevelandart.org/art/1995.26) | Anna Atkins, 1852-54 | CC0 1.0 | cover of the sample song The Blue Danube |
 | [Palais de Glace](https://www.artic.edu/artworks/218856) | Jules Chéret, 1891 | CC0 1.0 | cover of the sample song The Entertainer |
-| [A&M Records 12" LP (Side 1)](https://commons.wikimedia.org/wiki/File:A%26M_Records_12%22_LP_(Side_1).jpg) | DiscoA340, 2023 | CC0 1.0 | Cover; Turntable; Record sleeve |
+| [A&M Records 12" LP (Side 1)](https://commons.wikimedia.org/wiki/File:A%26M_Records_12%22_LP_(Side_1).jpg) | DiscoA340, 2023 | CC0 1.0 | Card; Bar; Cover; Controls; Turntable; Record sleeve |
 | [walnut_veneer](https://polyhaven.com/a/walnut_veneer) | Jenelle van Heerden / Poly Haven, 2026 | CC0 1.0 | Record sleeve |
 | [Pilgrimage to the Torinomachi Festival across the Ricefields of Asakusa (Asakusa tanbo Torinomachi mōde), from the series One Hundred Famous Views of Edo (Meisho Edo hyakkei)](https://www.metmuseum.org/art/collection/search/36539) | Utagawa Hiroshige, 1857 | CC0 | Cat at the window |
 | [Mitsukuni Defying the Skeleton Spectre Invoked by Princess Takiyasha](https://commons.wikimedia.org/wiki/File:Mitsukuni_defying_the_skeleton_spectre_invoked_by_princess_Takiyasha.jpg) | Utagawa Kuniyoshi, c. 1844 | Public domain | cover of the sample song Danse macabre |
@@ -63,10 +65,9 @@ Hiroshige print. The Chat Noir scan is from the Rijksmuseum.
 | [Still Life with Flowers](https://www.artic.edu/artworks/110982) | Odilon Redon, 1905 | CC0 1.0 | cover of the sample song Maple Leaf Rag |
 | [Flowers of a Hundred Worlds (Momoyogusa): Dancing (Odori)](https://clevelandart.org/art/1989.85.4) | Kamisaka Sekka, 1909 | CC0 1.0 | cover of the sample song Odeon |
 | [Flowers of a Hundred Worlds (Momoyogusa): Flower-draped Carts](https://clevelandart.org/art/1989.85.2) | Kamisaka Sekka, 1909 | CC0 1.0 | cover of the sample song Corta-Jaca |
-| [Grand Piano](https://www.metmuseum.org/art/collection/search/503056) | John Broadwood & Sons, 1827 | CC0 | The Review |
 | [Tournée du Chat noir avec Rodolphe Salis](https://commons.wikimedia.org/wiki/File:Tourn%C3%A9e_du_Chat_noir_avec_Rodolphe_Salis,_RP-P-1969-78.jpg) | Théophile-Alexandre Steinlen, 1896 | CC0 | Chat Noir (poster and lettering for Chat Noir Initials and Chat Noir Letters) |
 | [Fujiwara no Yasumasa Playing His Flute in the Moonlight](https://www.artic.edu/artworks/102619) | Tsukioka Yoshitoshi, about 1883 | CC0 1.0 | cover of the sample song Clair de lune |
-| [Paper002](https://ambientcg.com/view?id=Paper002) | ambientCG, 2018 | CC0 1.0 | Spine; Record sleeve; Cat at the window; Museum; The Review; Lyric sheet |
+| [Paper002](https://ambientcg.com/view?id=Paper002) | ambientCG, 2018 | CC0 1.0 | Spine; Cassette; Record sleeve; Cat at the window; Museum; The Review; Lyric sheet |
 | [Paper005](https://ambientcg.com/view?id=Paper005) | ambientCG | CC0 | Lyric sheet |
 | [Paper006 (brown kraft)](https://ambientcg.com/view?id=Paper006) | ambientCG, 2023 | CC0 1.0 | Spine; Record sleeve |
 | [AGFA HR-S-90 Compact Cassette (1989)](https://commons.wikimedia.org/wiki/File:AGFA_HR-S-90_Compact_Cassette_(1989).svg) | Retired electrician, 2023 | CC0 1.0 | Cassette |

@@ -183,10 +183,10 @@
   },
   {
    "type": "frame",
-   "name": "Handle",
-   "x": 33,
-   "y": 8,
-   "w": 10,
+   "name": "Paused",
+   "x": 33.5,
+   "y": 13,
+   "w": 9,
    "h": 3,
    "rotation": 0,
    "opacity": 1,
@@ -194,6 +194,60 @@
    "props": {
     "shape": "rect",
     "radius": 0,
+    "fillType": "solid",
+    "fill": "auto:text",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "pausedrest",
+   "click": "none",
+   "follow": {
+    "source": "position",
+    "y": 326
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Paused, second bar",
+   "x": 33.5,
+   "y": 18,
+   "w": 9,
+   "h": 3,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "fill": "auto:text",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "pausedrest",
+   "click": "none",
+   "follow": {
+    "source": "position",
+    "y": 326
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Handle",
+   "x": 34.5,
+   "y": 7.5,
+   "w": 7,
+   "h": 7,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rounded",
+    "radius": 3.5,
     "fillType": "solid",
     "fill": "auto:text",
     "strokeType": "none"

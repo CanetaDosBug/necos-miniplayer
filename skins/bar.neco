@@ -4,7 +4,7 @@
  "meta": {
   "name": "Bar",
   "author": "Neco's Miniplayer",
-  "description": "A thin strip that fills up with the album's color as the song plays.",
+  "description": "A thin strip for the edge of the screen; the line along its foot is the time.",
   "tags": [
    "everyday"
   ],
@@ -15,7 +15,7 @@
   "height": 52
  },
  "assets": {
-  "no-cover": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PHBhdGggZmlsbD0iIzUwNTY1YiIgZD0iTTAgMGgxMjB2MTIwSDB6Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNDMiIGZpbGw9IiMxNzE5MWIiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMDkiIHN0cm9rZS13aWR0aD0iLjciPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM3Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMzEiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSIyNSIvPjwvZz48Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSIxNiIgZmlsbD0iI2M3Y2NkMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjIuMiIgZmlsbD0iIzE3MTkxYiIvPjwvc3ZnPgo="
+  "record": "data:image/webp;base64,UklGRooFAABXRUJQVlA4IH4FAADQGwCdASpoAGgAPjEWiUQiIQjUztAQAYJaQDRKWxLRuB9v/ak76g9qsqtIVuB6zd4VP8vx1dsrx/fjnQl/8XmJ+gf+b/kPgF/kv9H/2nYw9GT9rivP8K+0MfBfT11uiDOM+nQe3F/6ahm84LL/EJPmTsZcz1uzeBSJPrNAVLjQ9zZh99NQpG63987MFEjEY2Jvn1iU2tFqblZt3hfkciZ/iQ8VyhEtn0zu71c/M5doZB6+ZW5RQAtReSMIgnelUsrqJ1dROJzxpQE5aD9Dq6guKQ4830dnV6j0OoR+a+zx5gU/vLbKEZAA/v0xKYgT1ZaiHI+5PwtFoZ+9Z0OH/s8M66icZBk0ZPZ8If7S8nwh/MS57PHtjOQNyV8S2oxWy3ja06fHOjfuCjMU1A2EDHTdOpx3RkfavA/zMRsmSG+BMHV7LmFP1rNQMgUOCxIIaTRXe5l3G155Xerhl3HUPgkGFDUr4R01uPK6864PmYXvtZqb4K4r41/sOGyLyLJdu7lI9aQ9ooa+JRjEcIxmg8RUvg8ysD5xKn3tLW9ikma9flOGkZDTxDE2JPCqLcMZfbtllHDm5NzycosYyQBpW/PhBddQ25wonk6yjba4zz8sfCn9aryrgLC44lAR71RwiDt2C/df3H6PTUy2LAYqpicOwq3fM2auamq6U62/++p4zQYBL7UK3C87vU83hFeNawFBs6dEfhtmiqPkJYpKbYwQscbZ9qKKJqqtO9p1DN2+X5NxKE7TrZkY+XYc+PTBX67f9xOq9Ick3QZELC3sBO3Zqk7HqkdRf5tr/LI26wY2K2/bH9IPrE7eFAYNIAz2J4rQm3g871Wtjd89YR7iyRUgSwy0MO7wVkkMZzRfwgL8wI72UmqwPCiWX0dUrJNRUpOvKoZK0/CASgYybGKblyhUsj3Hclc7hUCSe3o3TdcKeF8pHa+uCIIkCllsq2I106m+YTLneDAiEh5/HwPoT7XkkfmhTUEpY7ORuDzZbiIAxlVp5FIcAlNXXzUy84dm9vinugmOGDNcYGCkRqzYPrYhcAoHwLK0eIlbem8JSX9T88ybR5RKKRkFl9uYTUG0Av8RjNVH7TP8kKQLA1x9Gf7yhHNiWdb1h8X9ewWw/v5HR1MK349+I5+Tn0hxh+r07FOz5j2LSNXtFUVLCQYvYRwDGPj4B9o/zvulsKMZIC6K93DNHkaJuV9H5//Dx6IevsC62UvrUAWA3Om3n+ZBHbpxpcqbwWU+G5bEQ1EyfWmEpVfOUCfeinhzmgQSL1d+Kx/3Q/Eb1z9FWnNLyt56Koo/WUZqEEFpC6azqTRpWqLu/OP+0OdxgY+7RzEo6MpvCIA03w8rP/5bA9V+nP+huBXhGhCXEBiEn8Xhk2EIrg89lD585wuRKFWV+X/IgToyYjxbh01/4DrbbvGIdl/Li0prRrOs7xZ59sR0AMvdEA20SjTJQlbkKVQhQoQeMXlN/bpba3lJf/Bniz1X64NzM6E7DUV/yjgdkLJQ4LtXB61jxYFkdyrAjZ8PkFPgllVTIQYbapprKK/PDKNY5nw3oUkkcCrb4r73FLW5dOSqSprvOB9AvZAyi8/bHlhOs5GLEqpGI71gCjCFvtVQErAukYRKkn0oqP+SiqqL32iUTGVZHtGhgi0DEkkccl23QBrjzCW32ZLUzr/gGf6qhtmjSMQe2utcje6QM+jVHGf8psjWBf1lK9AdH/jw15ky4bX7hbet8wkLUBsgcUvtCZt1YgJQNta+NEkDsUXdNrxig703pApsaWtJK+ESPaRhA4iI0IOJf0pfMmrKu3eDINdkWDWEYtp65a3GKd+ea/zN5+PYyh39M4+1PuhNqYH/SMLGnFiZV1YbYJl3NgAAAAAAAA=="
  },
  "elements": [
   {
@@ -29,7 +29,7 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "radius": 6,
+    "radius": 0,
     "fill": "auto:dark",
     "shape": "rect",
     "fillType": "solid",
@@ -46,73 +46,6 @@
    }
   },
   {
-   "type": "progress",
-   "name": "Played",
-   "x": 52,
-   "y": 0,
-   "w": 278,
-   "h": 52,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "thickness": 52,
-    "ends": "square",
-    "knob": false,
-    "interactive": false,
-    "color": "auto:main/30",
-    "color2": "auto:main/30",
-    "track": "#00000000"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "stretch",
-    "v": "stretch"
-   }
-  },
-  {
-   "type": "frame",
-   "name": "Played, round end",
-   "x": 330,
-   "y": 0,
-   "w": 6,
-   "h": 52,
-   "rotation": 0,
-   "opacity": 0,
-   "visible": true,
-   "props": {
-    "corners": [
-     0,
-     6,
-     6,
-     0
-    ],
-    "radius": 0,
-    "fill": "auto:main/30",
-    "shape": "rect",
-    "fillType": "solid",
-    "strokeType": "none"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "follow": {
-    "source": "position",
-    "opacity": 1,
-    "from": 0.975
-   },
-   "pin": {
-    "h": "right",
-    "v": "stretch"
-   }
-  },
-  {
    "type": "cover",
    "name": "Cover",
    "x": 0,
@@ -123,14 +56,8 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "corners": [
-     6,
-     0,
-     0,
-     6
-    ],
     "radius": 0,
-    "placeholderImage": "asset:no-cover",
+    "placeholderImage": "asset:record",
     "transition": "slideup"
    },
    "fx": {},
@@ -155,7 +82,7 @@
    "visible": true,
    "props": {
     "shape": "rect",
-    "radius": 6,
+    "radius": 0,
     "fillType": "none",
     "strokeType": "solid",
     "stroke": "#578c8c8c",
@@ -175,7 +102,7 @@
    "type": "text",
    "name": "Title",
    "x": 66,
-   "y": 8,
+   "y": 7,
    "w": 186,
    "h": 20,
    "rotation": 0,
@@ -203,7 +130,7 @@
    "type": "text",
    "name": "Artist",
    "x": 66,
-   "y": 27,
+   "y": 26,
    "w": 186,
    "h": 17,
    "rotation": 0,
@@ -231,7 +158,7 @@
    "type": "text",
    "name": "Title, mouse over",
    "x": 66,
-   "y": 8,
+   "y": 7,
    "w": 152,
    "h": 20,
    "rotation": 0,
@@ -258,7 +185,7 @@
    "type": "text",
    "name": "Times, mouse over",
    "x": 66,
-   "y": 27,
+   "y": 26,
    "w": 152,
    "h": 17,
    "rotation": 0,
@@ -284,16 +211,45 @@
   },
   {
    "type": "progress",
-   "name": "Seek",
+   "name": "Time",
    "x": 52,
    "y": 43,
-   "w": 278,
+   "w": 284,
    "h": 9,
    "rotation": 0,
    "opacity": 1,
    "visible": true,
    "props": {
     "thickness": 3,
+    "ends": "square",
+    "edge": "bottom",
+    "knob": false,
+    "color": "auto:light",
+    "color2": "auto:light",
+    "track": "auto:light/22"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "always",
+   "click": "none",
+   "pin": {
+    "h": "stretch",
+    "v": "bottom"
+   }
+  },
+  {
+   "type": "progress",
+   "name": "Time, mouse over",
+   "x": 52,
+   "y": 43,
+   "w": 284,
+   "h": 9,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "thickness": 6,
     "ends": "square",
     "edge": "bottom",
     "knob": false,
@@ -315,7 +271,7 @@
    "type": "button",
    "name": "Previous",
    "x": 227,
-   "y": 9,
+   "y": 8,
    "w": 34,
    "h": 34,
    "rotation": 0,
@@ -341,7 +297,7 @@
    "type": "button",
    "name": "Play / pause",
    "x": 261,
-   "y": 9,
+   "y": 8,
    "w": 34,
    "h": 34,
    "rotation": 0,
@@ -367,7 +323,7 @@
    "type": "button",
    "name": "Next",
    "x": 295,
-   "y": 9,
+   "y": 8,
    "w": 34,
    "h": 34,
    "rotation": 0,

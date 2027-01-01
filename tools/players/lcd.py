@@ -16,9 +16,9 @@ def key(name, x, w, action):
 PLAYER = player(
     "lcd", "LCD", "The cover and the time on the gray-green glass of a pocket organizer from the nineties.", ["screens"], W, H, [
         picture("Case and glass", 0, 0, W, H, "case", fit="stretch"),
-        cover("Cover", 19, 19, 76, 76, radius=0, placeholder="#ffffffff", placeholderImage="asset:disc", look="dither",
-              cell=1, ink=INK, paper="#00000000", contrast=1.25, transition="none", fx=SHADOW,
-              borderWidth=1, borderColor=INK),  # a white cover still has its edges
+        cover("Cover", 19, 19, 76, 76, radius=0, placeholder="#ffffffff", look="dither", cell=1, ink=INK, paper="#00000000", contrast=1.25,
+              transition="none", fx=SHADOW, borderWidth=1, borderColor=INK, show="art"),  # (a white cover still has its edges)
+        picture("Without a cover", 19, 19, 76, 76, "cassette", pixelated=True, show="noart", fx=SHADOW),
         text("Title", 105, 14, 192, 28, "{title}", font=MONO, size=22, **TYPE),
         text("Artist", 106, 40, 191, 16, "{artist}", font=MONO, size=11, overflow="elide", **TYPE),
         picture("Playing", 107, 65, 12, 12, "playing", show="playing", pixelated=True, fx=SHADOW),

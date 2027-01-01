@@ -242,11 +242,31 @@
    "click": "playpause"
   },
   {
+   "type": "sticker",
+   "name": "Paused",
+   "x": 302,
+   "y": 178,
+   "w": 36,
+   "h": 36,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "pixelated": true,
+    "src": "asset:pause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "pausedrest",
+   "click": "none"
+  },
+  {
    "type": "text",
    "name": "Artist",
    "x": 18,
    "y": 180,
-   "w": 348,
+   "w": 272,
    "h": 30,
    "rotation": 0,
    "opacity": 1,

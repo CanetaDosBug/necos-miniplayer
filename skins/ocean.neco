@@ -329,6 +329,26 @@
    "click": "none"
   },
   {
+   "type": "sticker",
+   "name": "Paused",
+   "x": 174,
+   "y": 66,
+   "w": 36,
+   "h": 36,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "pixelated": true,
+    "src": "asset:pause"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "pausedrest",
+   "click": "none"
+  },
+  {
    "type": "button",
    "name": "Previous",
    "x": 134,

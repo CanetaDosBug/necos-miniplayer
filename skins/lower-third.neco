@@ -160,7 +160,7 @@
    "name": "Artist",
    "x": 98,
    "y": 50,
-   "w": 276,
+   "w": 252,
    "h": 34,
    "rotation": 0,
    "opacity": 1,
@@ -168,7 +168,7 @@
    "props": {
     "overflow": "elide",
     "font": "Libre Franklin",
-    "size": 18,
+    "size": 16,
     "weight": "600",
     "color": "#ffffffff",
     "transition": "none",
@@ -185,6 +185,60 @@
    }
   },
   {
+   "type": "frame",
+   "name": "Paused",
+   "x": 362,
+   "y": 61,
+   "w": 4,
+   "h": 12,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "#ffffffff",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "pausedrest",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
+  },
+  {
+   "type": "frame",
+   "name": "Paused, second bar",
+   "x": 370,
+   "y": 61,
+   "w": 4,
+   "h": 12,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "fill": "#ffffffff",
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "pausedrest",
+   "click": "none",
+   "pin": {
+    "h": "right",
+    "v": "center"
+   }
+  },
+  {
    "type": "text",
    "name": "Artist, mouse over",
    "x": 98,
@@ -196,7 +250,7 @@
    "visible": true,
    "props": {
     "font": "Libre Franklin",
-    "size": 18,
+    "size": 16,
     "weight": "600",
     "color": "#ffffffff",
     "transition": "none",
@@ -244,7 +298,7 @@
   {
    "type": "button",
    "name": "Previous",
-   "x": 280,
+   "x": 284.5,
    "y": 50,
    "w": 34,
    "h": 34,
@@ -271,7 +325,7 @@
   {
    "type": "button",
    "name": "Play / pause",
-   "x": 314,
+   "x": 318.5,
    "y": 50,
    "w": 34,
    "h": 34,
@@ -298,7 +352,7 @@
   {
    "type": "button",
    "name": "Next",
-   "x": 348,
+   "x": 352.5,
    "y": 50,
    "w": 34,
    "h": 34,

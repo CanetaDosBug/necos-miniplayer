@@ -93,6 +93,52 @@
    "click": "none"
   },
   {
+   "type": "frame",
+   "name": "Paused",
+   "x": 267,
+   "y": 21,
+   "w": 3,
+   "h": 9,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "fill": "#fffaf9f2",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "paused",
+   "click": "none"
+  },
+  {
+   "type": "frame",
+   "name": "Paused, second bar",
+   "x": 273,
+   "y": 21,
+   "w": 3,
+   "h": 9,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "shape": "rect",
+    "radius": 0,
+    "fillType": "solid",
+    "fill": "#fffaf9f2",
+    "strokeType": "none"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "paused",
+   "click": "none"
+  },
+  {
    "type": "text",
    "name": "Minutes",
    "x": 158,
@@ -156,7 +202,6 @@
     "color": "#ff242320",
     "font": "Libre Franklin",
     "transition": "none",
-    "align": "center",
     "text": "{title}"
    },
    "fx": {},
@@ -182,7 +227,6 @@
     "overflow": "elide",
     "font": "Libre Franklin",
     "transition": "none",
-    "align": "center",
     "text": "{artist}"
    },
    "fx": {},
@@ -207,7 +251,6 @@
     "color": "#ff242320",
     "font": "Libre Franklin",
     "transition": "none",
-    "align": "left",
     "text": "{title}"
    },
    "fx": {},
@@ -233,7 +276,6 @@
     "overflow": "elide",
     "font": "Libre Franklin",
     "transition": "none",
-    "align": "left",
     "text": "{artist}"
    },
    "fx": {},

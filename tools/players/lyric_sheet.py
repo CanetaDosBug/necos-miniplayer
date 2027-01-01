@@ -7,7 +7,7 @@ W, H = 390, 264
 X, PITCH, CHARS = 50, 9.0, 34             # the left margin, and how wide a typed letter is
 WIDE = CHARS * PITCH
 TYPE = dict(font="Courier Prime", size=15)
-INK, YELLOW, CLEAR = "#ff1c1a18", "#e6ffe535", "#00000000"
+INK, YELLOW, RED, CLEAR = "#ff1c1a18", "#e6ffe535", "#d9b8342c", "#00000000"
 FOOT, DASHES = 226, 22                    # the last line: the dashes, then the time
 RUN = DASHES * PITCH
 
@@ -42,6 +42,10 @@ PLAYER = player(
         text("Dashes", X, FOOT, RUN + 4, 18, "-" * DASHES, weight=400, color=INK, overflow="clip", **TYPE),
         text("Time", X + WIDE - 100, FOOT, 100, 18, "{position} / {duration}", weight=400, color=INK, align="right", overflow="fit",
              minSize=9, **TYPE),
+        frame("Stamp, its border", 284, 20, 76, 27, shape="rounded", radius=3, fillType="none", strokeType="solid", stroke=RED, strokeWidth=2,
+              rotation=-5, show="paused"),
+        text("Stamp, paused", 287, 21, 70, 25, "{status}", font="Libre Franklin", size=15, weight=800, spacing=1.5, uppercase=True, color=RED,
+             align="center", overflow="fit", minSize=9, rotation=-5, show="paused"),
         picture("Ribbon", 40, 14, 326, 236, "ribbon", fit="tile", tileHeight=128),
         key("Previous", 97, 32, "previous", "previous"),
         key("Play / pause", 129, 32, "playpause", "play"),

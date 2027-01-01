@@ -29,7 +29,7 @@ MIN_CLICK, MIN_CLICK_SMALLEST = 26, 19 # a button at normal size, and at the pla
 MIN_TEXT = 11
 # Adwaita comes with the app's own interface, and players people made use the last four.
 FONTS = {"", "Adwaita Sans", "Adwaita Mono", "Libre Franklin", "League Gothic", "Libre Caslon Text", "Noto Serif Display", "Chomsky",
-         "Courier Prime", "Departure Mono", "Bedstead", "Glass Antiqua", "Sue Ellen Francisco", "DSEG7 Classic", "Selawik", "Manrope",
+         "Courier Prime", "Neco Hand", "Departure Mono", "Bedstead", "Glass Antiqua", "Sue Ellen Francisco", "DSEG7 Classic", "Selawik", "Manrope",
          "VT323", "Comic Neue"}
 CONTROLS = {"button", "volume", "progress"}
 SOLID = CONTROLS | {"text", "lyrics"}
@@ -106,7 +106,7 @@ def never_together(a, b):
     if a["type"] in CONTROLS and b["type"] in CONTROLS and (action(a) == action(b) or not action(a) or not action(b)):
         return True
     pair = {a.get("show", "always"), b.get("show", "always")}
-    return pair in ({"hover", "nothover"}, {"playing", "paused"}, {"lyrics", "nolyrics"}, {"art", "noart"})
+    return pair in ({"hover", "nothover"}, {"hover", "pausedrest"}, {"playing", "paused"}, {"playing", "pausedrest"}, {"lyrics", "nolyrics"}, {"art", "noart"})
 
 
 def seen_text(e):

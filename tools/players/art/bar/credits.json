@@ -1,11 +1,11 @@
 [
   {
-    "title": "A record in a plain sleeve, shown when a song has no cover",
-    "author": "Neco's Miniplayer",
-    "year": 2026,
+    "title": "A&M Records 12\" LP (Side 1)",
+    "author": "DiscoA340",
+    "year": "2023",
+    "source_url": "https://commons.wikimedia.org/wiki/File:A%26M_Records_12%22_LP_(Side_1).jpg",
     "licence": "CC0 1.0",
     "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-    "changes": "Drawn for this player",
-    "source_url": "tools/players/art/bar/"
+    "changes": "Straightened, cut out and turned, less colour in the reflections; the original label is not used, only the grooves and the light on them"
   }
 ]

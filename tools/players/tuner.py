@@ -14,21 +14,18 @@ def key(name, action, x):
                   iconScale=0.52, press="none", hover="none", ripple=False)
 
 
-def lamp(name, x, color, **p):
-    return frame(name, CX + x - 3.5, 9.5, 7, 7, shape="circle", fillType="solid", fill=color, strokeType="none", gloss=.25, bevel=.45, bevelSize=1, **p)
+def lamp(name, color, **p):
+    return frame(name, 369.6, 14.4, 7, 7, shape="circle", fillType="solid", fill=color, strokeType="none", gloss=.25, bevel=.45, bevelSize=1, **p)
 
 
 PLAYER = player(
     "tuner", "FM tuner", "The dial turns as the song plays, and the album cover sits in the middle of it.", ["hifi"], W, H, [
         picture("Front", 0, 0, W, H, "front", fit="stretch"),
         picture("Dial", CX - R, CY - R, 2 * R, 2 * R, "scale", fit="stretch", rotation=SWEEP, follow={"source": "position", "turn": -2 * SWEEP}),
-        frame("Needle", CX - 0.75, 22, 1.5, 23, shape="rect", radius=0, fillType="solid", fill="#ffe5522f"),
         cover("Album cover", CX - 47, CY - 47, 94, 94, shape="circle", placeholder="#ff3a3734", placeholderImage="asset:hub", click="playpause"),
         picture("Ring", CX - 50.25, CY - 50.25, 100.5, 100.5, "ring", fit="stretch"),
-        lamp("Tuned lamp, off", 0, "#ff102012", show="paused"),
-        lamp("Signal lamp, off", 46, "#ff2a100b", show="paused"),
-        lamp("Tuned lamp", 0, "#ff7ee06a", show="playing"),
-        lamp("Signal lamp", 46, "#ffe5522f", show="playing", react={"source": "level", "opacity": 1}),
+        lamp("Stereo lamp, off", "#ff102012", show="paused"),
+        lamp("Stereo lamp", "#ff7ee06a", show="playing"),
         text("Title", 22, 18, 154, 24, "{title}", font=FRANKLIN, size=17, weight="600", color=INK),
         text("Artist", 22, 41, 154, 18, "{artist}", font=FRANKLIN, size=13, weight="500", color=DIM, overflow="fit", minSize=13),
         *[key(*k) for k in KEYS],
