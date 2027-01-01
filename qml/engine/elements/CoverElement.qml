@@ -154,6 +154,8 @@ ElementBase {
             contrast: root.v("contrast")
             levels: root.v("levels")
             texels: root.texScale
+            // A cover in middle tones would print as one blot. (Big pixels and teletext keep its colors.)
+            tones: root.now && img.ready && ["pixels", "mosaic"].indexOf(look) < 0 ? root.now.tones : Qt.point(0, 1)
         }
     }
 

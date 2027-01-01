@@ -13,6 +13,7 @@ ShaderEffect {
     property real contrast: 1
     property real levels: 6
     property real texels: 1 // texture pixels in one of the element's
+    property point tones: Qt.point(0, 1) // how light is black, how light is white
     readonly property size size: Qt.size(width, height)
     readonly property real mode: Schema.looks.indexOf(look) + 1
     readonly property real angle: degrees * Math.PI / 180

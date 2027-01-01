@@ -397,6 +397,9 @@ ElementBase {
         return out;
     }
 
+    // How much the fading edges of the box leave of what is at this height.
+    function leftByTheFade(y) { return view.fade > 0 ? Math.max(0, Math.min(1, Math.min(y, height - y) / view.fade)) : 1; }
+
     // ---- the scrolling view ----
     Item {
         id: view
@@ -414,6 +417,7 @@ ElementBase {
             readonly property var maskSource: edgeMask.layer.enabled ? edgeMask : null
             fragmentShader: "qrc:/shaders/alphamask.frag.qsb"
         }
+        readonly property real fade: faded ? Math.max(1, Math.min(height * 0.2, root.mainSize * 1.1)) : 0
         Item {
             id: content
             width: parent.width
@@ -440,7 +444,7 @@ ElementBase {
         visible: false
         width: view.width
         height: view.height
-        readonly property real fade: Math.min(height * 0.2, root.mainSize * 1.1) / Math.max(1, height)
+        readonly property real fade: view.fade / Math.max(1, height)
         layer.enabled: view.layer.enabled
         layer.textureSize: Qt.size(2, Math.max(16, Math.ceil(height * root.texScale)))
         gradient: Gradient {

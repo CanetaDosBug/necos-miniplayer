@@ -8,6 +8,7 @@
 #include <QHash>
 #include <QImage>
 #include <QObject>
+#include <QPointF>
 #include <QPointer>
 #include <QStringList>
 #include <QTimer>
@@ -72,6 +73,8 @@ class MediaController : public QObject
     Q_PROPERTY(QColor coverDark READ coverDark NOTIFY paletteChanged)
     Q_PROPERTY(QColor coverLight READ coverLight NOTIFY paletteChanged)
     Q_PROPERTY(QColor coverText READ coverText NOTIFY paletteChanged)
+    // How dark its darkest parts are and how light its lightest (0..1): what a print calls black and white.
+    Q_PROPERTY(QPointF coverTones READ coverTones NOTIFY paletteChanged)
 
     Q_PROPERTY(double systemVolume READ systemVolume NOTIFY systemVolumeChanged)
     Q_PROPERTY(bool systemMuted READ systemMuted NOTIFY systemVolumeChanged)
@@ -145,6 +148,7 @@ public:
     QColor coverDark() const { return m_palette.dark; }
     QColor coverLight() const { return m_palette.light; }
     QColor coverText() const { return m_palette.text; }
+    QPointF coverTones() const { return m_palette.tones; }
 
     double systemVolume() const;
     bool systemMuted() const;
@@ -188,10 +192,11 @@ public:
 
     struct Palette {
         QColor main, second, dark, light, text;
+        QPointF tones{0, 1};
     };
     static Palette defaultPalette();
     static Palette paletteFromImage(const QImage &image);
-    // The colors a cover gives a player (main, second, dark, light, text), for the sample songs:
+    // The colors a cover gives a player (main, second, dark, light, text, and its tones), for the sample songs:
     // a file or a picture of the app's. No picture = the colors of a song without a cover.
     Q_INVOKABLE static QVariantMap colorsOf(const QUrl &picture);
 

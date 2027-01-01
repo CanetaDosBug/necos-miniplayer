@@ -130,6 +130,9 @@ Item {
                 height: rowH * 0.66
                 radius: Math.min(3, height / 4)
                 color: line.lyr.litColor
+                // (half a yellow is still yellow where half an ink is gray: near the edges of the
+                // box the mark goes before its words)
+                opacity: line.lyr.leftByTheFade(line.y + (y + height / 2) * line.scale)
             }
         }
     }

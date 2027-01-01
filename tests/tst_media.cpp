@@ -1055,6 +1055,38 @@ private slots:
         gray.fill(QColor(128, 128, 128));
         p = MediaController::paletteFromImage(gray);
         QVERIFY(p.main.hsvSaturationF() < 0.15);
+
+        // What a print of it calls black and white: its own darkest and lightest parts, but a plain
+        // cover stays plain (black black, white white, and gray gray).
+        const auto near = [](const QPointF &t, double low, double high) { return qAbs(t.x() - low) < 0.03 && qAbs(t.y() - high) < 0.03; };
+        QVERIFY(near(p.tones, 0.25, 0.75));
+        QVERIFY(near(MediaController::defaultPalette().tones, 0, 1));
+        QImage ramp(40, 40, QImage::Format_ARGB32);
+        for (int y = 0; y < 40; ++y)
+            for (int x = 0; x < 40; ++x)
+                ramp.setPixelColor(x, y, QColor(40 + x * 4, 40 + x * 4, 40 + x * 4));
+        QVERIFY(near(MediaController::paletteFromImage(ramp).tones, 0.16, 0.77));
+        gray.fill(QColor(4, 4, 4));
+        QVERIFY(near(MediaController::paletteFromImage(gray).tones, 0, 0.5));
+        gray.fill(QColor(252, 252, 252));
+        QVERIFY(near(MediaController::paletteFromImage(gray).tones, 0.5, 1));
+
+        // A black cover is never quite #000000: what little color is in it is noise, and stays unseen.
+        QImage black(40, 40, QImage::Format_ARGB32);
+        black.fill(QColor(6, 6, 7));
+        p = MediaController::paletteFromImage(black);
+        for (const QColor &c : {p.main, p.second, p.dark, p.light})
+            QVERIFY2(c.hsvSaturationF() < 0.05, qPrintable(c.name()));
+        // A dark blue one is blue, and a small red mark on black is what the player takes its color from.
+        black.fill(QColor(10, 16, 48));
+        QVERIFY(qAbs(MediaController::paletteFromImage(black).main.hsvHue() - 231) < 12);
+        QVERIFY(MediaController::paletteFromImage(black).main.hsvSaturationF() > 0.7);
+        black.fill(QColor(6, 6, 7));
+        for (int y = 14; y < 26; ++y)
+            for (int x = 14; x < 26; ++x)
+                black.setPixelColor(x, y, QColor(210, 30, 36));
+        p = MediaController::paletteFromImage(black);
+        QVERIFY(p.main.hsvHue() > 345 || p.main.hsvHue() < 15);
         QCOMPARE(MediaController::paletteFromImage(QImage()).main, MediaController::defaultPalette().main);
     }
 };

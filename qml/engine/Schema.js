@@ -50,7 +50,7 @@ var retiredImages = [
 
 // Fonts bundled with the app (they look the same on every computer).
 var bundledFonts = ["Libre Franklin", "Adwaita Sans", "Manrope", "Selawik", "League Gothic", "Libre Caslon Text", "Noto Serif Display",
-                    "Chomsky", "Comic Neue", "Adwaita Mono", "Courier Prime", "Departure Mono", "Bedstead", "VT323", "DSEG7 Classic"];
+                    "Chomsky", "Neco Hand", "Comic Neue", "Adwaita Mono", "Courier Prime", "Departure Mono", "Bedstead", "VT323", "DSEG7 Classic"];
 
 function shapeUses(p, list) { return isOneOf(p.shape, list); }
 
@@ -615,6 +615,7 @@ var reactFields = [
 ];
 
 var showOptions = [["always", QT_TR_NOOP("Always")], ["playing", QT_TR_NOOP("Only while playing")], ["paused", QT_TR_NOOP("Only while paused")],
+                   ["pausedrest", QT_TR_NOOP("Only while paused, hides on mouse hover")],
                    ["hover", QT_TR_NOOP("Only on mouse hover")], ["nothover", QT_TR_NOOP("Hides on mouse hover")],
                    ["songchange", QT_TR_NOOP("For a moment when the song changes (and on hover)")],
                    ["lyrics", QT_TR_NOOP("Only when the song has lyrics")], ["nolyrics", QT_TR_NOOP("Only when it has none")],

@@ -19,6 +19,7 @@ layout(std140, binding = 0) uniform buf {
     float contrast;
     float levels;   // of each color, for the pixels
     float texels;   // texture pixels in one of the element's pixels
+    vec2 tones;     // how light the picture's black and its white are
 };
 
 layout(binding = 1) uniform sampler2D source;
@@ -28,7 +29,7 @@ vec4 average(vec2 p)
     return textureLod(source, clamp(p / size, 0.0, 1.0), max(0.0, log2(cell * texels) - 0.5));
 }
 
-vec3 stronger(vec3 c) { return clamp((c - 0.5) * contrast + 0.5, 0.0, 1.0); }
+vec3 stronger(vec3 c) { return clamp(((c - tones.x) / max(0.1, tones.y - tones.x) - 0.5) * contrast + 0.5, 0.0, 1.0); }
 
 // (where the picture is transparent there is nothing to print: as light as paper)
 vec3 plain(vec4 c) { return c.a > 0.004 ? stronger(c.rgb / c.a) : vec3(1.0); }

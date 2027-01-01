@@ -40,7 +40,7 @@ Item {
     // The stage shows the player with the mouse away or over it: layers that swap places then
     // would otherwise be drawn on top of each other.
     property bool mouseOver: false
-    readonly property bool mouseMatters: { rev; return !!skin && skin.elements.some(e => ["hover", "nothover", "songchange"].includes(e.show)); }
+    readonly property bool mouseMatters: { rev; return !!skin && skin.elements.some(e => ["hover", "nothover", "pausedrest", "songchange"].includes(e.show)); }
     Binding {
         target: stageRenderer.now
         property: "demoPlaying"

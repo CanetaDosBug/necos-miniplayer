@@ -15,6 +15,7 @@
 #include <QThreadPool>
 #include <QUrl>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <utility>
 
@@ -567,7 +568,7 @@ void MediaController::chooseActive()
 
 MediaController::Palette MediaController::defaultPalette()
 {
-    return {QColor(0x8fa1b0), QColor(0x5f7182), QColor(0x1f262c), QColor(0xe4eaee), QColor(0x15131b)}; // no cover: a quiet slate
+    return {QColor(0x8fa1b0), QColor(0x5f7182), QColor(0x1f262c), QColor(0xe4eaee), QColor(0x15131b), {0, 1}}; // no cover: a quiet slate
 }
 
 MediaController::Palette MediaController::paletteFromImage(const QImage &source)
@@ -575,6 +576,13 @@ MediaController::Palette MediaController::paletteFromImage(const QImage &source)
     if (source.isNull())
         return defaultPalette();
     const QImage img = source.scaled(48, 48, Qt::IgnoreAspectRatio, Qt::SmoothTransformation).convertToFormat(QImage::Format_ARGB32);
+
+    // The saturation that can be seen: next to black it is only the noise of the picture file, and a
+    // black cover would come out lilac.
+    auto saturation = [](const QColor &c) {
+        const double s = c.hsvSaturationF();
+        return s * std::clamp((s * c.valueF() - 0.02) / 0.06, 0.0, 1.0);
+    };
 
     // Bucket pixels by hue/saturation/value and score them: frequent AND vivid colors win.
     struct Bucket {
@@ -584,6 +592,7 @@ MediaController::Palette MediaController::paletteFromImage(const QImage &source)
     QHash<int, Bucket> buckets;
     double sumR = 0, sumG = 0, sumB = 0, maxSat = 0;
     int counted = 0;
+    std::array<int, 256> grays{};
     for (int y = 0; y < img.height(); ++y) {
         const QRgb *line = reinterpret_cast<const QRgb *>(img.constScanLine(y));
         for (int x = 0; x < img.width(); ++x) {
@@ -591,7 +600,7 @@ MediaController::Palette MediaController::paletteFromImage(const QImage &source)
             if (qAlpha(px) < 128)
                 continue;
             const QColor c(px);
-            const double h = std::max(0.0, double(c.hsvHueF())), s = c.hsvSaturationF(), v = c.valueF();
+            const double s = saturation(c), h = s > 0 ? std::max(0.0, double(c.hsvHueF())) : 0, v = c.valueF();
             const int key = int(h * 18) * 100 + int(s * 3.999) * 10 + int(v * 3.999);
             Bucket &b = buckets[key];
             b.r += c.redF();
@@ -604,6 +613,7 @@ MediaController::Palette MediaController::paletteFromImage(const QImage &source)
             sumG += c.greenF();
             sumB += c.blueF();
             maxSat = std::max(maxSat, s);
+            ++grays[size_t((299 * qRed(px) + 587 * qGreen(px) + 114 * qBlue(px)) / 1000)];
             ++counted;
         }
     }
@@ -623,6 +633,17 @@ MediaController::Palette MediaController::paletteFromImage(const QImage &source)
     std::sort(cands.begin(), cands.end(), [](const Candidate &a, const Candidate &b) { return a.score > b.score; });
 
     Palette p;
+    // A print has one ink: a cover that is all middle tones would be one gray blot. What is darker
+    // than all but a few of its pixels counts as black, what is lighter as white. Half of the range
+    // stays, or the noise of a plain cover would become the picture.
+    int low = 0, high = 255;
+    for (int n = grays[0]; n < counted * 0.02 && low < 255; n += grays[size_t(++low)]) { }
+    for (int n = grays[255]; n < counted * 0.02 && high > 0; n += grays[size_t(--high)]) { }
+    if (const int lacks = 128 - (high - low); lacks > 0) {
+        low = std::clamp(low - lacks * low / std::max(1, low + 255 - high), 0, 127);
+        high = low + 128;
+    }
+    p.tones = {low / 255.0, high / 255.0};
     if (maxSat < 0.12) { // black & white cover: neutral tones
         p.main = QColor::fromRgbF(float(sumR / counted), float(sumG / counted), float(sumB / counted));
         p.second = p.main.lighter(140);
@@ -633,7 +654,7 @@ MediaController::Palette MediaController::paletteFromImage(const QImage &source)
             const QColor &c = cands[i].color;
             double dh = std::abs(double(c.hsvHueF()) - h0);
             dh = std::min(dh, 1.0 - dh);
-            if (dh > 0.11 && c.hsvSaturationF() > 0.15) {
+            if (dh > 0.11 && saturation(c) > 0.15) {
                 p.second = c;
                 break;
             }
@@ -641,9 +662,9 @@ MediaController::Palette MediaController::paletteFromImage(const QImage &source)
         if (!p.second.isValid())
             p.second = QColor::fromHsvF(float(std::fmod(h0 + 0.08, 1.0)), p.main.hsvSaturationF(), std::min(1.0f, p.main.valueF() * 1.15f));
     }
-    auto lift = [](QColor c) { // accent colors must stand out on dark backgrounds
+    auto lift = [&saturation](QColor c) { // accent colors must stand out on dark backgrounds
         if (c.valueF() < 0.45f)
-            c = QColor::fromHsvF(std::max(0.0f, c.hsvHueF()), c.hsvSaturationF(), 0.62f);
+            c = QColor::fromHsvF(std::max(0.0f, c.hsvHueF()), float(saturation(c)), 0.62f);
         return c;
     };
     p.main = lift(p.main);
@@ -668,7 +689,7 @@ QVariantMap MediaController::colorsOf(const QUrl &picture)
     if (it == known.constEnd()) {
         const Palette p = path.isEmpty() ? defaultPalette() : paletteFromImage(QImage(path));
         const QVariantMap colors{{QStringLiteral("main"), p.main}, {QStringLiteral("second"), p.second}, {QStringLiteral("dark"), p.dark},
-                                 {QStringLiteral("light"), p.light}, {QStringLiteral("text"), p.text}};
+                                 {QStringLiteral("light"), p.light}, {QStringLiteral("text"), p.text}, {QStringLiteral("tones"), p.tones}};
         if (!path.startsWith(QLatin1String(":/samples/")) || !QFile::exists(path))
             return colors;
         it = known.insert(path, colors);
@@ -678,7 +699,7 @@ QVariantMap MediaController::colorsOf(const QUrl &picture)
 
 void MediaController::setPalette(const Palette &p)
 {
-    if (p.main == m_palette.main && p.second == m_palette.second && p.dark == m_palette.dark)
+    if (p.main == m_palette.main && p.second == m_palette.second && p.dark == m_palette.dark && p.tones == m_palette.tones)
         return;
     m_palette = p;
     emit paletteChanged();

@@ -82,6 +82,7 @@ QtObject {
     property color dark: useDemo ? demoColors.dark : Media.coverDark
     property color light: useDemo ? demoColors.light : Media.coverLight
     property color textColor: useDemo ? demoColors.text : Media.coverText
+    readonly property point tones: useDemo ? demoColors.tones : Media.coverTones // (what a print of it calls black and white)
     Behavior on main { enabled: !now.frozen; ColorAnimation { duration: 700 } }
     Behavior on second { enabled: !now.frozen; ColorAnimation { duration: 700 } }
     Behavior on dark { enabled: !now.frozen; ColorAnimation { duration: 700 } }

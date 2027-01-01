@@ -176,6 +176,7 @@ Item {
     readonly property bool shownNow: fitsView && (picked || showMode === "always"
         || (showMode === "playing" && !!now && now.playing)
         || (showMode === "paused" && !!now && !now.playing)
+        || (showMode === "pausedrest" && !!now && !now.playing && !hovered)
         || (showMode === "hover" && hovered)
         || (showMode === "nothover" && !hovered)
         || (showMode === "lyrics" && hasLyrics) || (showMode === "nolyrics" && !hasLyrics)

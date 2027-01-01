@@ -48,9 +48,9 @@ TestCase {
     // Sets the player up so that layer e is on screen.
     function bringUp(r, e, i) {
         const show = e.show || "always";
-        r.now.demoPlaying = show !== "paused";
+        r.now.demoPlaying = !show.startsWith("paused");
         r.now.demoPos = r.now.demoLength * 0.4;
-        r.hovered = show !== "nothover";
+        r.hovered = !["nothover", "pausedrest"].includes(show);
         const h = r.hostAt(i);
         tryVerify(() => h.showFactor === 1, 10000, "'" + e.name + "' appears (" + show + ")");
     }

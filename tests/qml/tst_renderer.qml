@@ -922,6 +922,16 @@ TestCase {
         compare([r.hostAt(0).shownNow, r.hostAt(1).shownNow], [false, true]);
     }
 
+    // "Only while paused, hides on mouse hover": the sign that the music is paused makes room for the buttons.
+    function test_showsOnlyWhilePausedAndAtRest() {
+        const r = createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 0, y: 0, w: 90, h: 30, show: "pausedrest", props: { text: "II" } }), forceDemo: true });
+        for (const [playing, over, there] of [[true, false, false], [true, true, false], [false, false, true], [false, true, false]]) {
+            r.now.demoPlaying = playing;
+            r.hovered = over;
+            compare(r.hostAt(0).shownNow, there, (playing ? "playing" : "paused") + (over ? ", under the mouse" : ""));
+        }
+    }
+
     // A text with a clock in it just switches (it changes every second).
     function test_clockTextsDontAnimate() {
         const skin = skinWith({ type: "text", x: 10, y: 10, w: 180, h: 30, props: { text: "{position} {title}", transition: "slide" } });
@@ -1166,6 +1176,33 @@ TestCase {
         let ink = 0, n = 0;
         eachPixel(r, el, c => { ink += 1 - c.g; ++n; });
         fuzzyCompare(ink / n, data.dark, 0.05);
+    }
+
+    // A cover in middle tones would print as one gray blot: its darkest part counts as black and its
+    // lightest as white. What stands in for a missing cover is printed as it was drawn.
+    function test_aPaleCoverPrintsWithMoreContrast() {
+        needsShaders();
+        const pale = String(Qt.resolvedUrl("../data/pale-cover.png"));
+        const el = { type: "cover", x: 0, y: 0, w: 80, h: 60, props: { shape: "rect", radius: 0, look: "duotone", contrast: 1, transition: "none",
+                                                                     ink: "#ff000000", paper: "#ffffffff", placeholderImage: "asset:p" } };
+        const sides = (r) => {
+            const sum = [0, 0], n = [0, 0], img = grabImage(r), k = img.width / r.width;
+            for (let y = 10; y < 50; ++y)
+                for (let x = 6; x < 74; ++x)
+                    if (x < 34 || x > 46) {
+                        const s = x < 40 ? 0 : 1;
+                        sum[s] += img.pixel(Math.floor((el.x + x) * k), Math.floor((el.y + y) * k)).g;
+                        ++n[s];
+                    }
+            return [sum[0] / n[0], sum[1] / n[1]];
+        };
+        const r = show(el, { p: Skins.fileToAsset(pale).data });
+        r.now.demoSays = { art: pale };
+        tryVerify(() => { const [dark, light] = sides(r); return Math.abs(dark - 0.25) < 0.03 && Math.abs(light - 0.75) < 0.03; }, 10000,
+                  "stretched: " + sides(r));
+        r.now.demoSays = { art: "" };
+        tryVerify(() => { const [dark, light] = sides(r); return Math.abs(dark - 0.376) < 0.03 && Math.abs(light - 0.627) < 0.03; }, 10000,
+                  "as drawn: " + sides(r));
     }
 
     function test_everyLookPrints_data() {
