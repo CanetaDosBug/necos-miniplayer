@@ -87,6 +87,32 @@ TestCase {
         win.close();
     }
 
+    function test_homeAfterScrollingAway() {
+        const [win, gallery] = openGallery();
+        gallery.goToId("builtin:deck");
+        tryVerify(() => gallery.focused && gallery.focused.activeFocus, 10000);
+        const list = all(win.contentItem, i => !!i.positionViewAtEnd)[0];
+        list.positionViewAtEnd();
+        tryVerify(() => win.activeFocusItem?.waiting, 10000);
+        keyClick(Qt.Key_Home);
+        compare(gallery.focusedId, gallery.rows.find(r => r.items).items[0].id);
+        win.close();
+    }
+
+    function test_tabWithTheMouseElsewhere() {
+        const [win, gallery] = openGallery();
+        gallery.goToId("builtin:card");
+        const card = gallery.focused, other = gallery.cardAt(card.shelfRow.index, 1);
+        const at = other.mapToItem(win.contentItem, other.place.w / 2, other.line - other.place.h / 2);
+        mouseMove(win.contentItem, at.x, at.y);
+        mouseMove(win.contentItem, at.x + 2, at.y);
+        tryCompare(gallery, "chosen", other, 10000);
+        keyClick(Qt.Key_Tab);
+        verify(card.focusInside && !card.activeFocus);
+        compare(gallery.chosen, card);
+        win.close();
+    }
+
     // The mouse points at one player, the keyboard stands on another: the menu key is for that one.
     function test_menuKeyWithTheMouseElsewhere() {
         const [win, gallery] = openGallery();
@@ -118,6 +144,20 @@ TestCase {
         verify(field.activeFocus);
         keyClick(Qt.Key_Escape);
         tryVerify(() => gallery.focused && gallery.focused.activeFocus, 10000);
+        win.close();
+    }
+
+    // With no matches the shelf has nowhere to send Tab.
+    function test_tabPastAnEmptyShelf() {
+        const [win, gallery] = openGallery();
+        gallery.search = "unmatchedxyz";
+        compare(gallery.found, 0);
+        const button = text => all(gallery, i => i.text === text && !!i.clicked)[0];
+        button("New player").forceActiveFocus();
+        keyClick(Qt.Key_Tab);
+        verify(button("Show all players").activeFocus);
+        keyClick(Qt.Key_Return);
+        compare(gallery.search, "");
         win.close();
     }
 

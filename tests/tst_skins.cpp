@@ -7,6 +7,7 @@
 #include <QImage>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QSaveFile>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -771,6 +772,37 @@ private slots:
         QCOMPARE(nameOf(), QStringLiteral("After a while"));
         QVERIFY(m.deleteSkin(id));
         QCOMPARE(nameOf(), QString());
+    }
+
+    // A file copied in with the original time and size can hold a different player.
+    void replacedWithSameTimeAndSize()
+    {
+        SkinManager m(nullptr);
+        const QString path = m.skinsFolder() + "/replacement.neco";
+        const QDateTime when = QDateTime::currentDateTimeUtc().addDays(-1);
+        auto replace = [&](const QString &name) {
+            QSaveFile f(path);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            QVERIFY(f.write(json(minimalSkin(name)).toUtf8()) > 0);
+            QVERIFY(f.flush());
+            QVERIFY(f.setFileTime(when, QFileDevice::FileModificationTime));
+            QVERIFY(f.commit());
+        };
+        auto listed = [&] {
+            for (const auto &v : m.listSkins())
+                if (v.toMap().value("id") == "replacement")
+                    return v.toMap();
+            return QVariantMap();
+        };
+        replace("First");
+        const auto first = listed();
+        QCOMPARE(first.value("name").toString(), "First");
+        QTest::qWait(30);
+        replace("Other");
+        const auto other = listed();
+        QCOMPARE(other.value("name").toString(), "Other");
+        QVERIFY(other.value("stamp") != first.value("stamp"));
+        QVERIFY(m.deleteSkin("replacement"));
     }
 
     void animatedGifsBecomeAssets()

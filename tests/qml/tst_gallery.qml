@@ -169,6 +169,10 @@ TestCase {
         const big = save("Big canvas", { width: 537, height: 475 }, box("#ff336699", 30, 10, 368, 216));
         const small = save("Small", { width: 120, height: 60 }, box("#ff993333", 0, 0, 120, 60));
         const g = shelf();
+        // The big one in front: its empty margin reaches into the smaller one's picture.
+        g.skins = [big, small].map(id => g.skins.find(s => s.id === id));
+        tryVerify(() => pictured(g), 10000);
+        g.choose(cards(g)[0]);
         const found = {}, img = grabImage(g); // what one sees of each
         for (let y = 0; y < 500; ++y)
             for (let x = 0; x < 700; ++x) {
@@ -182,6 +186,7 @@ TestCase {
             }
         const a = found["#336699"], b = found["#993333"], all = cards(g), first = all[0].skinId === big ? a : b, second = first === a ? b : a;
         compare([a.right - a.left + 1, a.foot - a.top + 1], [368, 216]); // at its real size
+        compare(b.right - b.left + 1, 120);
         compare(first.left, Theme.margin);
         compare(second.left - first.right - 1, g.gap);
         compare(a.foot, b.foot);
@@ -292,7 +297,8 @@ TestCase {
     // At 125 % some versions of Qt make a picture bigger than it was asked for: it is taken again.
     Component {
         id: paintedComp
-        Item {
+        Rectangle {
+            color: GraphicsInfo.api === GraphicsInfo.Software ? Theme.bg : "transparent" // as on the shelf
             width: 100
             height: 50
             Rectangle { x: 10; y: 5; width: 60; height: 30; color: "#336699" }
@@ -312,7 +318,7 @@ TestCase {
         compare(Skins.grabSize(size, ratio), Qt.size(100, 50));
         const still = take(ratio);
         verify(!!still.url && !still.again);
-        compare([still.left, still.top, still.right, still.foot], [10, 5, 30, 15]);
+        compare([still.left, still.top, still.right, still.foot], item.color.a ? [0, 0, 0, 0] : [10, 5, 30, 15]);
     }
     // Taken once: the next time they are read from the disk. What you change gets a new one.
     function test_picturesAreKept() {
@@ -330,12 +336,39 @@ TestCase {
         verify(cards(g)[0].picture !== before);
     }
 
+    // A queued card still describes the old file until the directory watcher catches up.
+    function test_replacedBeforePicture() {
+        const id = Skins.saveSkin(playerJson("Queued"));
+        const g = createTemporaryObject(galleryComp, tc, { search: "Queued", onScreen: false });
+        const m = maker(g);
+        tryVerify(() => m.waiting.length > 0);
+        verify(TestFiles.write(Skins.skinsFolder + "/" + id + ".neco", playerJson("Replacement")));
+        g.onScreen = true;
+        tryVerify(() => pictured(g) || !g.found, 10000);
+        compare(m.taken, 0);
+    }
+
+    // A sync tool replaces the file after the player was loaded, before its picture is kept.
+    function test_replacedDuringPicture() {
+        const id = Skins.saveSkin(playerJson("Changing"));
+        const g = createTemporaryObject(galleryComp, tc, { search: "Changing" }), m = maker(g);
+        let replaced = false;
+        m.playerChanged.connect(() => {
+            if (m.player && !replaced)
+                replaced = TestFiles.write(Skins.skinsFolder + "/" + id + ".neco", playerJson("Changing again"));
+        });
+        tryVerify(() => replaced && pictured(g), 10000);
+        tryVerify(() => cards(g)[0]?.name === "Changing again" && pictured(g), 10000);
+        compare(m.taken, 2);
+    }
+
     // On a screen with another scale, others are taken: these would be blurred there.
     function test_picturesOfAnotherScreen() {
         const g = shelf(), before = cards(g).map(c => String(c.picture));
-        g.ratio = 2;
+        const original = g.ratio;
+        g.ratio = original === 2 ? 1 : 2;
         tryVerify(() => pictured(g) && cards(g).every((c, i) => String(c.picture) !== before[i]), 10000);
-        g.ratio = 1;
+        g.ratio = original;
         tryVerify(() => pictured(g), 10000);
     }
 

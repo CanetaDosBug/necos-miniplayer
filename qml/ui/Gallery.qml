@@ -505,7 +505,7 @@ Item {
                 text: qsTr("New player")
                 iconName: "plus"
                 primary: true
-                KeyNavigation.tab: entry // (said here too, or every player below would put itself there)
+                KeyNavigation.tab: gallery.found ? entry : showAll // (said here too, or every player below would put itself there)
                 onClicked: gallery.newRequested("")
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
@@ -530,6 +530,14 @@ Item {
                 function go() { gallery.goToId(gallery.focusedId || Skins.activeSkinId); }
                 onActiveFocusChanged: if (!activeFocus) waiting = false; else if (!waiting) go()
                 Keys.onPressed: (e) => {
+                    if (!gallery.found)
+                        return;
+                    if (e.key === Qt.Key_Home || e.key === Qt.Key_End) {
+                        const first = gallery.rows.findIndex(r => !!r.items);
+                        gallery.move(first, 0, e.key);
+                        e.accepted = true;
+                        return;
+                    }
                     if ([Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down, Qt.Key_Tab, Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].indexOf(e.key) < 0)
                         return;
                     go();
@@ -602,6 +610,7 @@ Item {
                             areaWidth: modelData.areaW
                             areaHeight: modelData.areaH
                             skinId: modelData.id
+                            readonly property string stamp: modelData.stamp
                             name: modelData.name
                             author: modelData.author
                             description: modelData.description
@@ -694,6 +703,7 @@ Item {
                 ThemeButton {
                     Layout.alignment: Qt.AlignHCenter
                     onLight: gallery.light
+                    id: showAll
                     text: qsTr("Show all players")
                     onClicked: gallery.clearSearch()
                 }

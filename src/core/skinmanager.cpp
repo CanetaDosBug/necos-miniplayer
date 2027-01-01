@@ -623,6 +623,26 @@ SkinManager::SkinManager(QObject *parent)
     m_watchDebounce.setInterval(300);
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, &m_watchDebounce, qOverload<>(&QTimer::start));
     connect(&m_watchDebounce, &QTimer::timeout, this, &SkinManager::notifyChanged);
+    // Watch the chosen file itself: an in-place edit needn't change the folder. An
+    // atomic replacement drops the watch, so put it back after the folder settles.
+    auto watchActive = [this] {
+        const QString path = pathFor(m_active);
+        for (const auto &old : m_watcher.files())
+            if (old != path)
+                m_watcher.removePath(old);
+        if (!isBuiltin(m_active) && !m_watcher.files().contains(path) && QFile::exists(path))
+            m_watcher.addPath(path);
+    };
+    connect(this, &SkinManager::activeSkinIdChanged, this, watchActive);
+    connect(&m_watchDebounce, &QTimer::timeout, this, watchActive);
+    connect(&m_watcher, &QFileSystemWatcher::fileChanged, this, [this](const QString &path) {
+        if (path != pathFor(m_active))
+            return;
+        m_watchDebounce.start();
+        connect(&m_watchDebounce, &QTimer::timeout, this, &SkinManager::activeFileChanged,
+                Qt::ConnectionType(Qt::UniqueConnection | Qt::SingleShotConnection));
+    });
+    watchActive();
     normalizeFolder();
     cleanAssetCache();
 }
@@ -761,14 +781,22 @@ QVariantList SkinManager::listSkins() const
         const QString path = fi.filePath();
         seen.insert(path);
         Listed &cached = m_listed[path];
-        if (cached.size != fi.size() || cached.modified != fi.lastModified()) {
-            cached = Listed{fi.lastModified(), fi.size(), {}, 0, 0, {}};
+        // A replacement can keep both the length and the date of the original.
+        const auto changed = fi.metadataChangeTime().isValid() ? fi.metadataChangeTime() : fi.birthTime();
+        if (cached.size != fi.size() || cached.modified != fi.lastModified() || cached.changed != changed) {
+            cached = {};
+            cached.modified = fi.lastModified();
+            cached.changed = changed;
+            cached.size = fi.size();
             QFile f(path);
             if (!f.open(QIODevice::ReadOnly) || f.size() > kMaxSkinBytes)
                 return;
-            auto obj = QJsonDocument::fromJson(f.readAll()).object();
+            const auto bytes = f.readAll();
+            auto obj = QJsonDocument::fromJson(bytes).object();
             if (!validate(obj).isEmpty())
                 return;
+            if (!builtin)
+                cached.stamp = QString::fromLatin1(QCryptographicHash::hash(bytes, QCryptographicHash::Sha1).toHex());
             cached.meta = obj.value(QStringLiteral("meta")).toObject();
             cached.width = obj.value(QStringLiteral("canvas")).toObject().value(QStringLiteral("width")).toDouble();
             cached.height = obj.value(QStringLiteral("canvas")).toObject().value(QStringLiteral("height")).toDouble();
@@ -794,7 +822,7 @@ QVariantList SkinManager::listSkins() const
             {QStringLiteral("builtin"), builtin},
             {QStringLiteral("favorite"), m_favorites.contains(id)},
             {QStringLiteral("active"), id == m_active},
-            {QStringLiteral("stamp"), builtin ? 0 : cached.modified.toMSecsSinceEpoch()}, // another one = it was changed
+            {QStringLiteral("stamp"), cached.stamp}, // another one = it was changed
         };
     };
     for (const auto &fi : QDir(QStringLiteral(":/skins")).entryInfoList({QStringLiteral("*.neco")}, QDir::Files))
@@ -812,12 +840,16 @@ QVariantList SkinManager::listSkins() const
     return user + builtins; // yours first, the templates after
 }
 
-QString SkinManager::loadSkin(const QString &id) const
+QString SkinManager::loadSkin(const QString &id, const QString &stamp) const
 {
     QFile f(pathFor(id));
     if (pathFor(id).isEmpty() || !f.open(QIODevice::ReadOnly) || f.size() > kMaxSkinBytes)
         return {};
-    auto obj = QJsonDocument::fromJson(f.readAll()).object();
+    const auto bytes = f.readAll();
+    // The gallery may still be asking for the previous file while a refresh is pending.
+    if (!stamp.isEmpty() && QCryptographicHash::hash(bytes, QCryptographicHash::Sha1).toHex() != stamp.toLatin1())
+        return {};
+    auto obj = QJsonDocument::fromJson(bytes).object();
     if (!validate(obj).isEmpty())
         return {};
     obj.insert(QStringLiteral("id"), id);
@@ -874,7 +906,10 @@ QString SkinManager::writeSkin(QJsonObject obj, bool *isNew)
     obj.remove(QStringLiteral("id"));
 
     *isNew = !QFile::exists(pathFor(id));
-    return writePlayer(pathFor(id), obj, &m_saveError) ? id : QString();
+    if (!writePlayer(pathFor(id), obj, &m_saveError))
+        return {};
+    m_listed.remove(pathFor(id)); // two saves in the same millisecond
+    return id;
 }
 
 QString SkinManager::duplicateSkin(const QString &id)
@@ -1487,23 +1522,22 @@ QUrl SkinManager::assetUrl(const QString &dataUri)
 
 // ---- still pictures for the gallery ----
 
-QString SkinManager::stillPath(const QString &id, const QString &look, const QSizeF &size, qreal ratio) const
+QString SkinManager::stillPath(const QString &id, const QString &look, const QSizeF &size, qreal ratio, const QString &stamp) const
 {
     // A new version of the app may draw the same player another way.
     static const QString app = [] {
         const QFileInfo fi(QCoreApplication::applicationFilePath());
         return QStringLiteral("%1/%2/%3").arg(QCoreApplication::applicationVersion()).arg(fi.size()).arg(fi.lastModified().toMSecsSinceEpoch());
     }();
-    const QFileInfo fi(pathFor(id));
-    const QString what = QStringLiteral("%1|%2|%3|%4|%5|%6x%7@%8").arg(app, id, QString::number(fi.size()),
-        QString::number(isBuiltin(id) ? 0 : fi.lastModified().toMSecsSinceEpoch()), look).arg(size.width()).arg(size.height()).arg(ratio);
+    // Keep the version that sat for the picture, even if the file has changed since.
+    const QString what = QStringLiteral("%1|%2|%3|%4|%5x%6@%7").arg(app, id, stamp, look).arg(size.width()).arg(size.height()).arg(ratio);
     return m_cacheDir + QStringLiteral("/still-") + QString::fromLatin1(QCryptographicHash::hash(what.toUtf8(), QCryptographicHash::Sha1).toHex())
         + QStringLiteral(".png");
 }
 
 QVariantMap SkinManager::still(const QString &id, const QString &look, const QSizeF &size, qreal ratio) const
 {
-    const QString path = stillPath(id, look, size, ratio);
+    const QString path = stillPath(id, look, size, ratio, m_listed.value(pathFor(id)).stamp);
     QImageReader reader(path);
     const QStringList edges = reader.text(QStringLiteral("edges")).split(QLatin1Char(' '));
     if (edges.size() != 4)
@@ -1521,7 +1555,7 @@ QSize SkinManager::grabSize(const QSizeF &size, qreal ratio) const
     return QSize(std::max(1, qRound(size.width() * k)), std::max(1, qRound(size.height() * k)));
 }
 
-QVariantMap SkinManager::keepStill(const QString &id, const QString &look, const QSizeF &size, qreal ratio, QObject *grab)
+QVariantMap SkinManager::keepStill(const QString &id, const QString &look, const QSizeF &size, qreal ratio, QObject *grab, const QString &stamp)
 {
     const auto *shot = qobject_cast<QQuickItemGrabResult *>(grab);
     QImage img = shot ? shot->image().convertToFormat(QImage::Format_ARGB32_Premultiplied) : QImage();
@@ -1555,7 +1589,7 @@ QVariantMap SkinManager::keepStill(const QString &id, const QString &look, const
                             {QStringLiteral("right"), edges[2].toDouble()}, {QStringLiteral("foot"), edges[3].toDouble()}};
     img.setText(QStringLiteral("edges"), edges.join(QLatin1Char(' ')));
     // Writing it can wait: this time the picture is shown from memory.
-    QThreadPool::globalInstance()->start([img, path = stillPath(id, look, size, ratio)] {
+    QThreadPool::globalInstance()->start([img, path = stillPath(id, look, size, ratio, stamp)] {
         QDir().mkpath(QFileInfo(path).path());
         QByteArray png;
         QBuffer buffer(&png);

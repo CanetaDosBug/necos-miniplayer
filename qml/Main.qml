@@ -54,10 +54,13 @@ QtObject {
     // The active player can't be read (half-written by a sync tool, mid-edit in a text editor…):
     // the default one is shown meanwhile, but your choice stays, and comes back once it loads.
     property bool showingFallback: false
+    property string loaded: "" // what was read: a save of ours changes the file too, and the player doesn't start over twice
     function loadActive() {
-        const txt = Skins.loadSkin(Skins.activeSkinId);
+        const txt = Skins.loadSkin(Skins.activeSkinId), now = txt ? Qt.md5(txt) : "";
         if (txt) {
-            skin = JSON.parse(txt);
+            if (now !== loaded)
+                skin = JSON.parse(txt);
+            loaded = now;
             showingFallback = false;
         } else if (Skins.activeSkinId === Skins.defaultSkinId) {
             showingFallback = false;
@@ -65,6 +68,7 @@ QtObject {
             const fallback = Skins.loadSkin(Skins.defaultSkinId);
             if (fallback)
                 skin = JSON.parse(fallback);
+            loaded = "";
             showingFallback = true;
         } else {
             showingFallback = false;
@@ -90,7 +94,7 @@ QtObject {
             return;
         }
         mainWindow = windowComponent.createObject(app, { host: app, initialPage: page });
-        mainWindow.closed.connect(() => Qt.callLater(closeWindow));
+        mainWindow.closed.connect(closeWindow); // destroy() already waits until control returns to Qt
     }
     function openGallery() { openWindow("gallery"); }
     function openEditor() { openWindow("editor"); }
@@ -241,6 +245,7 @@ QtObject {
             app.peek();
         }
         function onSkinSaved(id) { if (id === Skins.activeSkinId) app.loadActive(); }
+        function onActiveFileChanged() { app.loadActive(); }
         function onSkinsChanged() { if (app.showingFallback) app.loadActive(); } // fixed (or deleted) meanwhile
     }
     property Connections trayWatch: Connections {

@@ -68,6 +68,8 @@ ApplicationWindow {
         } else if (p === "liked") {
             likedLoader.active = true;
         }
+        if (p !== "editor" && editor)
+            editor.livePreview = false; // a player picked in the gallery must be the one shown
         page = p;
         if (p === "editor")
             editor.takeFocus();
@@ -146,6 +148,7 @@ ApplicationWindow {
             settings.open();
     }
     function requestQuit() { // from the keyboard, or from the menu of the player or the tray
+        editor?.finishField();
         if (!editor?.dirty) {
             Qt.quit();
             return;
@@ -157,6 +160,7 @@ ApplicationWindow {
         editor.guard(() => Qt.quit());
     }
     onClosing: (close) => {
+        editor?.finishField();
         if (editor?.dirty) {
             close.accepted = false;
             confirm.ask(qsTr("Save the changes to “%1” before closing?").arg(editor.skin.meta.name),
