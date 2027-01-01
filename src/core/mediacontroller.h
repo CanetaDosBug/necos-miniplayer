@@ -268,6 +268,7 @@ private:
     SourceFilter m_filter;
     bool m_filterSources = true;
     QHash<QString, Player> m_players;
+    qint64 m_playOrder = 0; // counts up with every start: who played last
     QString m_active;
     QString m_preferred;
     QString m_preferredTab;   // the browser and site of a picked tab

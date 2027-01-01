@@ -99,10 +99,17 @@ ElementBase {
             }
             onStatusChanged: {
                 if (status === Image.Ready) {
+                    const animate = shown !== source && root.visible && root.now && !root.now.frozen && !root.now.reduceMotion;
                     shown = source;
                     ready = true;
-                    root.swapT = 0;
-                    swap.restart();
+                    if (animate) {
+                        root.swapT = 0;
+                        swap.restart();
+                    } else {
+                        swap.stop();
+                        root.swapT = 1;
+                        previous.source = "";
+                    }
                 } else if (status === Image.Null || status === Image.Error) {
                     previous.source = "";
                     shown = "";
@@ -197,10 +204,16 @@ ElementBase {
             // The picture an Image item above holds, painted to fill the box (cropping what sticks out,
             // like the GPU path). The canvas paints it from its own copy too, asked for by address:
             // depending on when each arrives, one or the other is there first.
+            property url loadedCover: ""
             function cover(ctx, item) {
                 const iw = Math.max(1, item.implicitWidth), ih = Math.max(1, item.implicitHeight);
                 const f = Math.max(w / iw, h / ih), dw = iw * f, dh = ih * f;
                 const src = item.source;
+                if (item === img && loadedCover !== src) {
+                    if (loadedCover.toString() && loadedCover !== fallback)
+                        unloadImage(loadedCover);
+                    loadedCover = src;
+                }
                 if (isImageLoaded(src))
                     ctx.drawImage(src, (w - dw) / 2, (h - dh) / 2, dw, dh);
                 else if (!isImageLoading(src) && !isImageError(src))

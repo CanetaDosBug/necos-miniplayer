@@ -287,6 +287,33 @@ TestCase {
         }
     }
 
+    function test_coverReload() {
+        const skin = skinWith({ type: "cover", x: 0, y: 0, w: 60, h: 60, props: { transition: "fade", transitionTime: 2000 } });
+        const r = createTemporaryObject(rendererComp, tc, { skin, forceDemo: true, reduceMotion: true });
+        const cover = r.hostAt(0).content;
+        const find = x => x.ready !== undefined && x.shown !== undefined ? x : x.children.map(find).find(c => !!c);
+        const img = find(cover);
+        tryVerify(() => img.ready);
+        verify(!cover.swapping);
+        r.reduceMotion = false;
+        r.pixelScale = 2;
+        tryCompare(img, "status", Image.Ready);
+        verify(!cover.swapping);
+    }
+
+    function test_softwareCoverReleasesOldImage() {
+        const skin = skinWith({ type: "cover", x: 0, y: 0, w: 60, h: 60, props: {} });
+        const r = createTemporaryObject(rendererComp, tc, { skin, forceDemo: true });
+        const find = x => x.isImageLoaded ? x : x.children.map(find).find(c => !!c);
+        const canvas = find(r.hostAt(0).content);
+        canvas.visible = true;
+        const first = r.now.artUrl;
+        tryVerify(() => canvas.isImageLoaded(first));
+        r.now.act("next");
+        tryVerify(() => canvas.isImageLoaded(r.now.artUrl));
+        verify(!canvas.isImageLoaded(first));
+    }
+
     // "Reduce motion": decorations keep still (nothing floats, spins, drifts or waves, the music
     // doesn't move or grow anything), while the music can still fade things and breathing stays.
     function test_reduceMotionKeepsDecorationsStill() {

@@ -182,6 +182,7 @@ private:
     QTimer m_codeTimer;
     // Wrong codes from every connection together: reconnecting doesn't start over.
     int m_failedGuesses = 0;
+    QElapsedTimer m_clock;
     QElapsedTimer m_lockClock;
     qint64 m_lockMs = 0;
     quint64 m_connections = 0;

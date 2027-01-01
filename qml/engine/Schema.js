@@ -621,7 +621,7 @@ var clickOptions = [["none", QT_TR_NOOP("Nothing")]].concat(actions);
 // The time of day or the date, somewhere in the player.
 function usesClock(skin) {
     return !!skin && !!skin.elements && skin.elements.some(function (e) {
-        return e.type === "text" && /\{(time|hour|minute|weekday|date)\}/.test(String(e.props && e.props.text || ""));
+        return e.visible !== false && e.type === "text" && /\{(time|hour|ampm|minute|weekday|date)\}/.test(String(e.props && e.props.text || ""));
     });
 }
 function clockText(text) { return /\{(position|duration|remaining|time|hour|minute)\}/.test(String(text || "")); }

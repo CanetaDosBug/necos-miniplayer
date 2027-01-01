@@ -338,6 +338,60 @@ private slots:
         QTRY_VERIFY(QFile::exists(tool.fileName() + ".out"));
     }
 
+    void artworkDoesNotTakeOverPlayback()
+    {
+        auto *backend = new ScriptedBackend(nullptr);
+        MediaController mc(nullptr, backend);
+        mc.setPreferredPlayer({});
+        TrackInfo song;
+        song.title = "One";
+        for (const QString &id : {QStringLiteral("spotify"), QStringLiteral("vlc")}) {
+            emit backend->playerAdded(id, id);
+            emit backend->trackChanged(id, song);
+            emit backend->statusChanged(id, "Playing");
+            QTest::qWait(5);
+        }
+        QCOMPARE(mc.activePlayer(), QStringLiteral("vlc"));
+        song.artUrl = "file:///cover.jpg";
+        emit backend->trackChanged("spotify", song);
+        QCOMPARE(mc.activePlayer(), QStringLiteral("vlc"));
+        song.title = "Two";
+        emit backend->trackChanged("spotify", song);
+        QCOMPARE(mc.activePlayer(), QStringLiteral("spotify"));
+    }
+
+    void albumMakesAPlayingTabEligible()
+    {
+        auto *backend = new ScriptedBackend(nullptr);
+        MediaController mc(nullptr, backend);
+        mc.setPreferredPlayer({});
+        mc.setFilterSources(true);
+        mc.setSourceRule("brave", "music");
+        TrackInfo song;
+        song.title = "One";
+        for (const QString &id : {QStringLiteral("brave"), QStringLiteral("spotify")}) {
+            emit backend->playerAdded(id, id);
+            emit backend->trackChanged(id, song);
+            emit backend->statusChanged(id, "Playing");
+        }
+        QCOMPARE(mc.activePlayer(), QStringLiteral("spotify"));
+        song.album = "Album";
+        emit backend->trackChanged("brave", song);
+        QCOMPARE(mc.activePlayer(), QStringLiteral("brave"));
+    }
+
+    void whitespaceTitleIsEmpty()
+    {
+        auto *backend = new ScriptedBackend(nullptr);
+        MediaController mc(nullptr, backend);
+        emit backend->playerAdded("spotify", "Spotify");
+        TrackInfo song;
+        song.title = "   ";
+        emit backend->trackChanged("spotify", song);
+        QVERIFY(mc.available());
+        QVERIFY(mc.title().isEmpty());
+    }
+
     void lateTimeline()
     {
         auto *backend = new ScriptedBackend(nullptr);

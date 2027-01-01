@@ -7,7 +7,6 @@
 #include <QColor>
 #include <QCoreApplication>
 #include <QCryptographicHash>
-#include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
 #include <QDirIterator>
@@ -216,6 +215,7 @@ BrowserBridge::BrowserBridge(QObject *parent, int port)
     : QObject(parent)
 {
     s_instance = this;
+    m_clock.start();
     QSettings s;
     m_enabled = s.value(QStringLiteral("bridge/enabled"), true).toBool();
     m_themeSites = s.value(QStringLiteral("bridge/themeSites"), true).toBool();
@@ -475,7 +475,7 @@ void BrowserBridge::command(const QString &playerId, const QString &action, cons
     static const QStringList shownAtOnce = {QStringLiteral("like"), QStringLiteral("shuffle"), QStringLiteral("repeat"),
                                             QStringLiteral("volume"), QStringLiteral("mute")};
     if (shownAtOnce.contains(action)) {
-        it->resyncAt = QDateTime::currentMSecsSinceEpoch() + kSettleMs;
+        it->resyncAt = m_clock.elapsed() + kSettleMs;
         auto &timer = m_reports[playerId];
         if (!timer) {
             timer = new QTimer(this);
@@ -935,7 +935,7 @@ void BrowserBridge::updateTab(QWebSocket *socket, const QJsonObject &msg)
         t.positionMs = ms(QStringLiteral("position"));
     t.lengthMs = ms(QStringLiteral("length"));
     t.canSeek = msg.value(QStringLiteral("canSeek")).toBool();
-    t.updatedAt = QDateTime::currentMSecsSinceEpoch();
+    t.updatedAt = m_clock.elapsed();
     if (msg.value(QStringLiteral("shuffle")).isBool())
         t.shuffle = msg.value(QStringLiteral("shuffle")).toBool();
     const QString repeat = msg.value(QStringLiteral("repeat")).toString();
@@ -947,7 +947,7 @@ void BrowserBridge::updateTab(QWebSocket *socket, const QJsonObject &msg)
         t.volume = std::clamp(msg.value(QStringLiteral("volume")).toDouble(), 0.0, 1.0);
     t.muted = msg.value(QStringLiteral("muted")).toBool();
     t.rate = std::clamp(msg.value(QStringLiteral("rate")).toDouble(1), 0.0, 16.0);
-    if (t.title.isEmpty()) {
+    if (t.title.trimmed().isEmpty()) {
         removeTab(t.key);
         return;
     }

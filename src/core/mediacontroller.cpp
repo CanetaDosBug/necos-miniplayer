@@ -4,12 +4,13 @@
 #include "likedsongs.h"
 #include "systemvolume.h"
 
-#include <QDateTime>
 #include <QDesktopServices>
 #include <QFile>
+#include <QFuture>
 #include <QJSEngine>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <QPromise>
 #include <QSettings>
 #include <QThreadPool>
 #include <QUrl>
@@ -143,9 +144,11 @@ void MediaController::connectBackend(MediaBackend *backend)
             return;
         const bool wasPlaying = playing(), couldSeek = canSeek();
         const bool newTrack = it->track.trackId != track.trackId || it->track.title != track.title || it->track.artist != track.artist;
-        if (passes(id, track)) {
+        const bool wasAllowed = passes(id, it->track);
+        const bool allowedNow = passes(id, track);
+        if (allowedNow) {
             it->holding = false;
-        } else if (!it->holding && !it->track.title.isEmpty() && passes(id, it->track)
+        } else if (!it->holding && !it->track.title.isEmpty() && wasAllowed
                    && m_filter.rule(SourceFilter::appKey(id)) == SourceFilter::MusicOnly) {
             // The source moved on from a song to something filtered: keep the song, paused where it was.
             const qint64 ms = it->extrapolated();
@@ -156,8 +159,8 @@ void MediaController::connectBackend(MediaBackend *backend)
         it->track = track;
         // Music that plays counts as "played last", even when the status didn't change (a browser
         // going back from a video to the song it was playing).
-        if (!it->holding && it->status == QLatin1String("Playing") && passes(id, track))
-            it->lastPlayingAt = QDateTime::currentMSecsSinceEpoch();
+        if ((newTrack || !wasAllowed) && allowedNow && it->status == QLatin1String("Playing"))
+            it->lastPlayingAt = ++m_playOrder;
         if (newTrack) {
             keepLike(*it);
             // A new song: the old position is meaningless until the player tells us otherwise.
@@ -188,7 +191,7 @@ void MediaController::connectBackend(MediaBackend *backend)
         it->settle();
         it->status = status;
         if (status == QLatin1String("Playing") && !it->holding)
-            it->lastPlayingAt = QDateTime::currentMSecsSinceEpoch();
+            it->lastPlayingAt = ++m_playOrder;
         const QString before = m_active;
         chooseActive();
         if (id == m_active && before == m_active && !m_demoMode) {
@@ -338,7 +341,11 @@ void MediaController::setDemoMode(bool on)
     emit positionChanged();
 }
 
-QString MediaController::title() const { return cur() ? cur()->shownTrack().title : QString(); }
+QString MediaController::title() const
+{
+    const QString t = cur() ? cur()->shownTrack().title : QString();
+    return t.trimmed().isEmpty() ? QString() : t;
+}
 QString MediaController::artist() const { return cur() ? cur()->shownTrack().artist : QString(); }
 QString MediaController::album() const { return cur() ? cur()->shownTrack().album : QString(); }
 QString MediaController::artUrl() const { return cur() ? cur()->shownTrack().artUrl : QString(); }
@@ -714,20 +721,20 @@ void MediaController::updatePalette()
 
 void MediaController::computePaletteAsync(const QString &url, const QByteArray &data, const QString &path)
 {
-    QPointer<MediaController> self(this);
-    QThreadPool::globalInstance()->start([self, url, data, path] {
+    QPromise<Palette> result;
+    result.start();
+    result.future().then(this, [this, url](const Palette &p) {
+        if (url == m_paletteUrl)
+            setPalette(p);
+    });
+    QThreadPool::globalInstance()->start([result = std::move(result), data, path]() mutable {
         QImage img;
         if (!path.isEmpty())
             img.load(path);
         else
             img.loadFromData(data);
-        const Palette p = paletteFromImage(img);
-        if (!self)
-            return;
-        QMetaObject::invokeMethod(self.data(), [self, url, p] {
-            if (self && url == self->m_paletteUrl)
-                self->setPalette(p);
-        }, Qt::QueuedConnection);
+        result.addResult(paletteFromImage(img));
+        result.finish();
     });
 }
 
