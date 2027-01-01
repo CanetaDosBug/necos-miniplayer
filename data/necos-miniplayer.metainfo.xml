@@ -33,21 +33,19 @@
   <url type="vcs-browser">https://github.com/CanetaDosBug/necos-miniplayer</url>
   <!-- TODO(owner): add <url type="donation"> once a support page exists (the same link as the
        NECO_SUPPORT_URL build option). -->
-  <!-- TODO(owner): the screenshots point at the main branch of the repository above; pin them to
-       a release tag (…/necos-miniplayer/v1.5.0/docs/…) when tagging, so stores keep showing the
-       pictures of the version they ship. -->
+  <!-- The pictures of the version this file ships with: write its tag in them at every release. -->
   <screenshots>
     <screenshot type="default">
       <caption>Pick a look for the floating player, or make your own</caption>
-      <image>https://raw.githubusercontent.com/CanetaDosBug/necos-miniplayer/main/docs/gallery.png</image>
+      <image>https://raw.githubusercontent.com/CanetaDosBug/necos-miniplayer/v1.5.0/docs/gallery.png</image>
     </screenshot>
     <screenshot>
       <caption>The visual editor: layers, properties and a live stage</caption>
-      <image>https://raw.githubusercontent.com/CanetaDosBug/necos-miniplayer/main/docs/editor.png</image>
+      <image>https://raw.githubusercontent.com/CanetaDosBug/necos-miniplayer/v1.5.0/docs/editor.png</image>
     </screenshot>
     <screenshot>
       <caption>All 25 built-in players</caption>
-      <image>https://raw.githubusercontent.com/CanetaDosBug/necos-miniplayer/main/docs/templates.jpg</image>
+      <image>https://raw.githubusercontent.com/CanetaDosBug/necos-miniplayer/v1.5.0/docs/templates.jpg</image>
     </screenshot>
   </screenshots>
   <provides>
@@ -80,6 +78,7 @@
           <li>The gallery is a shelf: every player at its real size, on a light or a dark surface</li>
           <li>Far less work for your computer: almost nothing runs while a player is hidden, paused or minimized</li>
           <li>Long titles shrink to fit, and can be read in full under the mouse</li>
+          <li>Japanese, Korean and Chinese titles are made of dots on the pixel players, and lyrics in Arabic and Hebrew light up from the right</li>
           <li>New in the editor: layers that move with the song, meters with needles, covers printed like a newspaper, and outlines for text</li>
           <li>Many fixes: lyrics don't flash between songs, pasted pictures don't replace others, and on Windows the player follows a tab that was closed and opened again</li>
         </ul>
