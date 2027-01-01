@@ -30,5 +30,5 @@ PLAYER = player(
         text("Position", 18, 14, 46, 18, "{position}", size=13, weight="600", color=INK, tabular=True),
         text("Length", 322, 14, 46, 18, "{duration}", size=13, weight="600", color=INK, align="right", tabular=True),
         progress("Tape path", 92, 180, 202, 12, style="line", color=INK, color2=INK, track="#40e9c987", thickness=2, knob=False),
-        *transport(145, 200, INK, size=32, icon=.62),
+        *transport(135, 198, INK, size=36, gap=4, icon=.56),
     ], window=WHOLE, sample=3)

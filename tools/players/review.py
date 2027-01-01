@@ -65,4 +65,4 @@ PLAYER = player(
                pastColor=CLEAR, otherScale=1, align="left", linesBefore=1, linesAfter=3, focus="upper", highlight="none",
                lineSpacing=0.15, distanceDim=0, fadeEdges=True, overflow="wrap"),
         picture("Worn ink", X, Y + 2, 372, 236, "wear", fit="tile", tileHeight=128),
-    ], window=dict(WHOLE, songChange="none", clickEffect="none"), sample=6)
+    ], window=dict(WHOLE, songChange="none", clickEffect="none"), sample=1)

@@ -209,60 +209,6 @@
    }
   },
   {
-   "type": "frame",
-   "name": "Paused, first stroke",
-   "x": 33,
-   "y": 8,
-   "w": 10,
-   "h": 3,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "shape": "rect",
-    "radius": 0,
-    "fillType": "solid",
-    "fill": "auto:text",
-    "strokeType": "none"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "paused",
-   "click": "none",
-   "follow": {
-    "source": "position",
-    "y": 326
-   }
-  },
-  {
-   "type": "frame",
-   "name": "Paused, second stroke",
-   "x": 33,
-   "y": 14,
-   "w": 10,
-   "h": 3,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "shape": "rect",
-    "radius": 0,
-    "fillType": "solid",
-    "fill": "auto:text",
-    "strokeType": "none"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "paused",
-   "click": "none",
-   "follow": {
-    "source": "position",
-    "y": 326
-   }
-  },
-  {
    "type": "text",
    "name": "Artist",
    "x": -25,

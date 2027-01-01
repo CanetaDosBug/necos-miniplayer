@@ -54,7 +54,7 @@ Hiroshige print. The Chat Noir scan is from the Rijksmuseum.
 | [Warped ocean view](https://opengameart.org/content/warped-ocean-view) | Luis Zuno (ansimuz), 2021 | CC0-1.0 | Ocean |
 | [Scolopendrium Vulgare (cyanotype)](https://clevelandart.org/art/1995.26) | Anna Atkins, 1852-54 | CC0 1.0 | cover of the sample song The Blue Danube |
 | [Palais de Glace](https://www.artic.edu/artworks/218856) | Jules Chéret, 1891 | CC0 1.0 | cover of the sample song The Entertainer |
-| [A&M Records 12" LP (Side 1)](https://commons.wikimedia.org/wiki/File:A%26M_Records_12%22_LP_(Side_1).jpg) | DiscoA340, 2023 | CC0 1.0 | Turntable; Record sleeve |
+| [A&M Records 12" LP (Side 1)](https://commons.wikimedia.org/wiki/File:A%26M_Records_12%22_LP_(Side_1).jpg) | DiscoA340, 2023 | CC0 1.0 | Cover; Turntable; Record sleeve |
 | [walnut_veneer](https://polyhaven.com/a/walnut_veneer) | Jenelle van Heerden / Poly Haven, 2026 | CC0 1.0 | Record sleeve |
 | [Pilgrimage to the Torinomachi Festival across the Ricefields of Asakusa (Asakusa tanbo Torinomachi mōde), from the series One Hundred Famous Views of Edo (Meisho Edo hyakkei)](https://www.metmuseum.org/art/collection/search/36539) | Utagawa Hiroshige, 1857 | CC0 | Cat at the window |
 | [Mitsukuni Defying the Skeleton Spectre Invoked by Princess Takiyasha](https://commons.wikimedia.org/wiki/File:Mitsukuni_defying_the_skeleton_spectre_invoked_by_princess_Takiyasha.jpg) | Utagawa Kuniyoshi, c. 1844 | Public domain | cover of the sample song Danse macabre |
@@ -71,7 +71,7 @@ Hiroshige print. The Chat Noir scan is from the Rijksmuseum.
 | [AGFA HR-S-90 Compact Cassette (1989)](https://commons.wikimedia.org/wiki/File:AGFA_HR-S-90_Compact_Cassette_(1989).svg) | Retired electrician, 2023 | CC0 1.0 | Cassette |
 | [Epos 001 drawing](https://commons.wikimedia.org/wiki/File:Epos_001_drawing.svg) | Retired electrician, 2023 | CC0 1.0 | Turntable |
 | [Nakamichi 630 (matte black) drawing](https://commons.wikimedia.org/wiki/File:Nakamichi_630_(matte_black)_drawing.svg) | Retired electrician, 2023 | CC0 1.0 | FM tuner; VU meters |
-| [Nakamichi 700 (1973-1977, alt-1) drawing](https://commons.wikimedia.org/wiki/File:Nakamichi_700_(1973-1977,_alt-1)_drawing.svg) | Retired electrician, 2023 | CC0 1.0 | Cassette deck |
+| [Nakamichi 700 (1973-1977, alt-1) drawing](https://commons.wikimedia.org/wiki/File:Nakamichi_700_(1973-1977,_alt-1)_drawing.svg) | Retired electrician, 2023 | CC0 1.0 | FM tuner; Cassette deck |
 | [Noname compact cassette, black shell](https://commons.wikimedia.org/wiki/File:Noname_compact_cassette,_black_shell.svg) | Retired electrician, 2023 | CC0 1.0 | Cassette deck |
 | [Uher CG330 VU meter dial (warm)](https://commons.wikimedia.org/wiki/File:Uher_CG330_VU_meter_dial_(warm).svg) | Retired electrician, 2023 | CC0 1.0 | VU meters |
 | [Ogee frame](https://www.metmuseum.org/art/collection/search/461660) | Unknown maker, late 19th or early 20th century | CC0 | Museum |

@@ -304,142 +304,7 @@
   },
   {
    "type": "frame",
-   "name": "Line 1",
-   "x": 44,
-   "y": 118,
-   "w": 1,
-   "h": 44,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "fill": "#2e1d1c1a",
-    "shape": "rect",
-    "radius": 0,
-    "fillType": "solid",
-    "strokeType": "none"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "top"
-   }
-  },
-  {
-   "type": "frame",
-   "name": "Line 2",
-   "x": 88,
-   "y": 118,
-   "w": 1,
-   "h": 44,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "fill": "#2e1d1c1a",
-    "shape": "rect",
-    "radius": 0,
-    "fillType": "solid",
-    "strokeType": "none"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "top"
-   }
-  },
-  {
-   "type": "frame",
-   "name": "Line 3",
-   "x": 132,
-   "y": 118,
-   "w": 1,
-   "h": 44,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "fill": "#2e1d1c1a",
-    "shape": "rect",
-    "radius": 0,
-    "fillType": "solid",
-    "strokeType": "none"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "top"
-   }
-  },
-  {
-   "type": "frame",
-   "name": "Line 4",
-   "x": 176,
-   "y": 118,
-   "w": 1,
-   "h": 44,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "fill": "#2e1d1c1a",
-    "shape": "rect",
-    "radius": 0,
-    "fillType": "solid",
-    "strokeType": "none"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "top"
-   }
-  },
-  {
-   "type": "frame",
-   "name": "Line 5",
-   "x": 220,
-   "y": 118,
-   "w": 1,
-   "h": 44,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "fill": "#2e1d1c1a",
-    "shape": "rect",
-    "radius": 0,
-    "fillType": "solid",
-    "strokeType": "none"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "always",
-   "click": "none",
-   "pin": {
-    "h": "left",
-    "v": "top"
-   }
-  },
-  {
-   "type": "frame",
-   "name": "Line 6",
+   "name": "Line beside the volume",
    "x": 264,
    "y": 118,
    "w": 1,
@@ -481,7 +346,7 @@
     "color": "#ff1d1c1a",
     "overflow": "fit",
     "minSize": 15,
-    "valign": "top",
+    "valign": "bottom",
     "lineHeight": 0.98,
     "text": "{title}"
    },
@@ -756,7 +621,7 @@
   {
    "type": "frame",
    "name": "Speaker",
-   "x": 299,
+   "x": 276,
    "y": 131,
    "w": 18,
    "h": 18,
@@ -777,7 +642,7 @@
    "show": "always",
    "click": "none",
    "pin": {
-    "h": "center",
+    "h": "left",
     "v": "top"
    }
   },

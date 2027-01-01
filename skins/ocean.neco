@@ -407,6 +407,31 @@
    "click": "none"
   },
   {
+   "type": "progress",
+   "name": "Horizon line",
+   "x": 0,
+   "y": 158,
+   "w": 384,
+   "h": 12,
+   "rotation": 0,
+   "opacity": 1,
+   "visible": true,
+   "props": {
+    "thickness": 2,
+    "ends": "square",
+    "knob": false,
+    "interactive": false,
+    "color": "#ffffffff",
+    "color2": "#ffffffff",
+    "track": "#66ffffff"
+   },
+   "fx": {},
+   "react": {},
+   "anim": {},
+   "show": "hover",
+   "click": "none"
+  },
+  {
    "type": "frame",
    "name": "Horizon mark",
    "x": 0,

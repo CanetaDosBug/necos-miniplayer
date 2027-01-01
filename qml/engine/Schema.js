@@ -617,7 +617,8 @@ var reactFields = [
 var showOptions = [["always", QT_TR_NOOP("Always")], ["playing", QT_TR_NOOP("Only while playing")], ["paused", QT_TR_NOOP("Only while paused")],
                    ["hover", QT_TR_NOOP("Only on mouse hover")], ["nothover", QT_TR_NOOP("Hides on mouse hover")],
                    ["songchange", QT_TR_NOOP("For a moment when the song changes (and on hover)")],
-                   ["lyrics", QT_TR_NOOP("Only when the song has lyrics")], ["nolyrics", QT_TR_NOOP("Only when it has none")]];
+                   ["lyrics", QT_TR_NOOP("Only when the song has lyrics")], ["nolyrics", QT_TR_NOOP("Only when it has none")],
+                   ["art", QT_TR_NOOP("Only when the song has a cover")], ["noart", QT_TR_NOOP("Only when it has no cover")]];
 var clickOptions = [["none", QT_TR_NOOP("Nothing")]].concat(actions);
 
 // A text that shows a time that counts: its digits are all the same width unless told otherwise,

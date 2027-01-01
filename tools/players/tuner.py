@@ -23,7 +23,7 @@ PLAYER = player(
         picture("Front", 0, 0, W, H, "front", fit="stretch"),
         picture("Dial", CX - R, CY - R, 2 * R, 2 * R, "scale", fit="stretch", rotation=SWEEP, follow={"source": "position", "turn": -2 * SWEEP}),
         frame("Needle", CX - 0.75, 22, 1.5, 23, shape="rect", radius=0, fillType="solid", fill="#ffe5522f"),
-        cover("Album cover", CX - 47, CY - 47, 94, 94, shape="circle", placeholder="#ff3a3734", click="playpause"),
+        cover("Album cover", CX - 47, CY - 47, 94, 94, shape="circle", placeholder="#ff3a3734", placeholderImage="asset:hub", click="playpause"),
         picture("Ring", CX - 50.25, CY - 50.25, 100.5, 100.5, "ring", fit="stretch"),
         lamp("Tuned lamp, off", 0, "#ff102012", show="paused"),
         lamp("Signal lamp, off", 46, "#ff2a100b", show="paused"),
@@ -36,4 +36,4 @@ PLAYER = player(
         picture("Volume mark", 39, 159, 50, 50, "pointer", fit="stretch", rotation=-150, follow={"source": "volume", "turn": 300}),
         text("Position", 112, 164, 64, 26, "{position}", font=FRANKLIN, size=22, weight="500", color=INK, align="right", tabular=True),
         text("Length", 112, 188, 64, 18, "{duration}", font=FRANKLIN, size=13, weight="500", color=DIM, align="right", tabular=True),
-    ], window=WHOLE)
+    ], window=WHOLE, sample=6)

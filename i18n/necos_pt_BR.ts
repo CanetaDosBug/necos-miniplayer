@@ -1604,6 +1604,10 @@
         <translation>Artista, com o mouse</translation>
     </message>
     <message>
+        <source>Artist, without a cover</source>
+        <translation>Artista, sem capa</translation>
+    </message>
+    <message>
         <source>Asleep while paused</source>
         <translation>Apagado na pausa</translation>
     </message>
@@ -1718,6 +1722,10 @@
     <message>
         <source>Hinges</source>
         <translation>Dobradiças</translation>
+    </message>
+    <message>
+        <source>Horizon line</source>
+        <translation>Linha do horizonte</translation>
     </message>
     <message>
         <source>Horizon mark</source>
@@ -1880,14 +1888,6 @@
         <translation>Pausado</translation>
     </message>
     <message>
-        <source>Paused, first stroke</source>
-        <translation>Pausado, primeiro traço</translation>
-    </message>
-    <message>
-        <source>Paused, second stroke</source>
-        <translation>Pausado, segundo traço</translation>
-    </message>
-    <message>
         <source>Photograph</source>
         <translation>Fotografia</translation>
     </message>
@@ -1958,10 +1958,6 @@
     <message>
         <source>Row gap</source>
         <translation>Espaço entre linhas</translation>
-    </message>
-    <message>
-        <source>Rule</source>
-        <translation>Linha</translation>
     </message>
     <message>
         <source>Rule and handle</source>
@@ -2078,6 +2074,10 @@
     <message>
         <source>Title, mouse over</source>
         <translation>Título, com o mouse</translation>
+    </message>
+    <message>
+        <source>Title, without a cover</source>
+        <translation>Título, sem capa</translation>
     </message>
     <message>
         <source>Trackbar</source>
@@ -4304,6 +4304,14 @@
     <message>
         <source>Only when it has none</source>
         <translation>Só quando não tem letra</translation>
+    </message>
+    <message>
+        <source>Only when the song has a cover</source>
+        <translation>Só quando a música tem capa</translation>
+    </message>
+    <message>
+        <source>Only when it has no cover</source>
+        <translation>Só quando não tem capa</translation>
     </message>
     <message>
         <source>Bounce</source>

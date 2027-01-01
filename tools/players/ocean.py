@@ -32,6 +32,7 @@ PLAYER = player(
         key("Previous", 134, "previous", "previous"),
         key("Play / pause", 174, "play", "playpause"),
         key("Next", 214, "next", "next"),
+        progress("Horizon line", 0, 158, W, 12, thickness=2, ends="square", knob=False, interactive=False, color=WHITE, color2=WHITE, track="#66ffffff", show="hover"),
         frame("Horizon mark", 0, 160, 4, 8, shape="rect", radius=0, fillType="solid", fill=WHITE, strokeType="none",
               show="hover", follow={"source": "position", "x": W - 4}),
         progress("Horizon", 0, 146, W, 36, color=CLEAR, color2=CLEAR, track=CLEAR, knob=False),

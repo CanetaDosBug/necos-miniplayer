@@ -235,8 +235,8 @@ piscar ou brilhar com os graves, médios, agudos, volume geral, batidas ou medid
 pôr brilho, sombra ou contorno de até 8 px, escolher o que o clique faz e quando a camada aparece.
 Experimente mostrar o título por seis segundos na troca de música e de novo quando o mouse passar
 por cima. Também dá pra mostrar só ao tocar ou pausar, com o mouse em cima ou fora, com ou sem
-letra. Nos players de tamanho livre, escolha como a camada se move, estica, muda de tamanho ou
-some quando falta espaço.
+letra, com ou sem capa. Nos players de tamanho livre, escolha como a camada se move, estica, muda
+de tamanho ou some quando falta espaço.
 
 **Acompanha a música** faz a camada andar, girar, mudar de tamanho ou aparecer e sumir aos poucos
 conforme a música avança ou o volume do app muda. No Rádio FM, o mostrador gira e o ponteiro

@@ -48,4 +48,4 @@ PLAYER = player(
         # (opened, its slider ends just before the "next" button, so the mouse never finds one in place of the other)
         volume("Volume", RIGHT_EDGE - 22, ROW - 15, 30, 30, style="pill", direction="left", length=62, color=INK, bg="auto:dark", fillColor=INK,
                track="auto:light/24", show="hover", pin=RIGHT, hideBelowW=386),
-    ], window=dict(free(320, H, 640, H), songChange="none", clickEffect="none"), sample=1)
+    ], window=dict(free(320, H, 640, H), songChange="none", clickEffect="none"), sample=0)

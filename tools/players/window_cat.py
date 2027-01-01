@@ -23,7 +23,7 @@ PLAYER = player(
         picture("Window bars", 46, 53, 129, 52, "bars"),
         text("Artist", X, CAPTION - 17, WIDE, 17, "{artist}", font=SERIF, italic=True, size=13, color=FADED,
              overflow="elide", show="nothover", transition="fade"),
-        text("Title", X, CAPTION, WIDE, 44, "{title}", font=SERIF, size=16, minSize=13, lineHeight=0.9, color=INK,
+        text("Title", X, CAPTION, WIDE, 34, "{title}", font=SERIF, size=16, minSize=13, lineHeight=0.9, color=INK,
              overflow="fit", valign="top", show="nothover", transition="fade"),
         # The buttons and time take the second row on hover.
         text("Title on one line", X, CAPTION, WIDE, 20, "{title}", font=SERIF, size=16, lineHeight=0.9, color=INK, overflow="fit", minSize=16,
@@ -35,4 +35,4 @@ PLAYER = player(
         key("Next", X + 78, 32, "next", 0.54),
         text("Time", X + WIDE - 78, 323, 78, 17, "{position} / {duration}", font=SERIF, size=12, minSize=9, color=FADED, align="right",
              overflow="fit", tabular=False, show="hover"),
-    ], window=dict(WHOLE, songChange="none", clickEffect="none"), sample=1)
+    ], window=dict(WHOLE, songChange="none", clickEffect="none"), sample=3)

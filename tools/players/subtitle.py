@@ -16,7 +16,7 @@ PLAYER = player(
                fadeEdges=False, plainLyrics="static", otherColor=YELLOW, lineSpacing=0, **CAPTION),
         text("Title", 8, 32, 372, 22, "{title}", overflow="elide", show="nolyrics", **CAPTION),
         text("Artist", 8, 54, 372, 22, "{artist}", overflow="elide", show="nolyrics", **CAPTION),
-        frame("Control plate", 82, 0, 224, 30, radius=0, fillType="solid", fill="#ff191919", strokeType="none", **OVER),
+        frame("Control plate", 82, 0, 224, 30, radius=4, fillType="solid", fill="#e0191919", strokeType="none", **OVER),
         transport(86, 0, YELLOW, size=32, play_icon=.57, ripple=False, **OVER),
         progress("Seek", 190, 0, 104, 32, thickness=3, ends="square", knob=False,
                  color=YELLOW, color2=YELLOW, track="#ff77756c", **OVER),

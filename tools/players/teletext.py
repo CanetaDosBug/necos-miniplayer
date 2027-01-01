@@ -47,4 +47,4 @@ PLAYER = player(
         row("Pause", 10, 7, 236, "Pause", BLACK, height=36, align="center", click="playpause", show="playing"),
         fast("Next", 17, 6, YELLOW, "next"),
         fast("Like", 23, 8, CYAN, "like"),
-    ], window=WHOLE, sample=7)
+    ], window=WHOLE, sample=1)

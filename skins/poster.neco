@@ -90,29 +90,6 @@
    "click": "none"
   },
   {
-   "type": "frame",
-   "name": "Rule",
-   "x": 16,
-   "y": 151,
-   "w": 348,
-   "h": 5,
-   "rotation": 0,
-   "opacity": 1,
-   "visible": true,
-   "props": {
-    "fill": "auto:dark",
-    "shape": "rect",
-    "radius": 0,
-    "fillType": "solid",
-    "strokeType": "none"
-   },
-   "fx": {},
-   "react": {},
-   "anim": {},
-   "show": "nothover",
-   "click": "none"
-  },
-  {
    "type": "progress",
    "name": "Seek",
    "x": 16,
@@ -134,7 +111,7 @@
    "fx": {},
    "react": {},
    "anim": {},
-   "show": "hover",
+   "show": "always",
    "click": "none"
   },
   {

@@ -148,9 +148,9 @@
    "opacity": 1,
    "visible": true,
    "props": {
-    "radius": 0,
+    "radius": 4,
     "fillType": "solid",
-    "fill": "#ff191919",
+    "fill": "#e0191919",
     "strokeType": "none"
    },
    "fx": {},

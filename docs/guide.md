@@ -227,8 +227,8 @@ Any layer can float, bounce, spin or pulse. It can grow, jump, turn, flash or gl
 bass, mids, treble, overall volume, beats or a VU meter. You can add a glow, shadow or outline
 (up to 8 px), set a click action and choose when it appears. Try showing a title for six seconds
 at each song change and again on hover. Other options include playing, paused, mouse over or
-away, and with or without lyrics. For freely resizable players, choose how a layer moves,
-stretches, scales or hides when space runs out.
+away, with or without lyrics, and with or without a cover. For freely resizable players, choose
+how a layer moves, stretches, scales or hides when space runs out.
 
 **Follows the song** moves, turns, scales or fades a layer as the song plays or the app volume
 changes. In FM tuner, the dial turns under a fixed needle. **From this point on (0 to 1)** and

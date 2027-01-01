@@ -415,6 +415,33 @@ TestCase {
         compare(line.scrollPosition, 0);
     }
 
+    // A display shows whole letters: a long title goes by letter after letter, without a soft edge.
+    FontLoader { id: pixelFont; source: "qrc:/fonts/DepartureMono-Regular.otf" }
+    function test_displaysScrollByTheLetter() {
+        failOnWarning(/.*/);
+        tryCompare(pixelFont, "status", FontLoader.Ready);
+        const line = (props) => createTemporaryObject(rendererComp, tc, { running: false, skin: skinWith({ type: "text", x: 10, y: 10, w: 103, h: 24,
+            props: Object.assign({ text: "A title far too long for it", font: pixelFont.font.family, size: 11 }, props) }) }).hostAt(0).content;
+        const t = line({});
+        verify(t.steps);
+        compare(t.cell, 7);
+        compare(t.laneWidth, 98);
+        compare(t.fadeRight, 0);
+        for (let at = 0; at <= 1; at += 0.04) {
+            t.scrollPosition = at;
+            fuzzyCompare(t.offset / t.cell, Math.round(t.offset / t.cell), 0.001);
+        }
+        t.scrollPosition = 1;
+        fuzzyCompare(t.naturalWidth + t.offset, t.laneWidth, 0.01); // it ends with its last letter
+        // Letters of another width (here two that make one) move as in any other face.
+        const mixed = line({ text: "Un cafe\u0301 far too long for it" });
+        verify(mixed.scrolling && !mixed.steps);
+        const other = line({ font: "" });
+        verify(other.scrolling && !other.steps);
+        compare(other.laneWidth, 103);
+        compare(other.fadeRight, other.fadeSize);
+    }
+
     // Sharp text: hinted native glyphs when nothing transforms it, curves when zoomed or moving.
     function test_textPicksCrispRendering() {
         const el = { type: "text", x: 10, y: 10, w: 150, h: 30, props: { text: "Sharp" } };
@@ -794,6 +821,16 @@ TestCase {
         compare(shown(made({ demo: false, preview: true })), [true, false]);
         compare(shown(made({ demo: false, editMode: true })), [false, true]);
         compare(shown(made({ demo: false, editMode: true, picked: 0 })), [true, true]);
+    }
+
+    // The same for a cover: what stands in for it, and what is only there beside it.
+    function test_showsWithOrWithoutACover() {
+        const skin = skinWith({ type: "text", x: 0, y: 0, w: 90, h: 30, show: "art", props: { text: "cover" } });
+        skin.elements.push({ type: "text", x: 0, y: 40, w: 90, h: 30, show: "noart", props: { text: "no cover" } });
+        const r = createTemporaryObject(rendererComp, tc, { skin: skin, forceDemo: true });
+        compare([r.hostAt(0).shownNow, r.hostAt(1).shownNow], [true, false]);
+        r.now.demoSays = { art: "" };
+        compare([r.hostAt(0).shownNow, r.hostAt(1).shownNow], [false, true]);
     }
 
     // A text with a clock in it just switches (it changes every second).

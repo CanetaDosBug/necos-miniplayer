@@ -31,16 +31,28 @@ ElementBase {
     // How wide the text really is (lyrics light up exactly that much).
     readonly property real textWidth: Math.min(label.contentWidth, scrolling ? naturalWidth : width)
     // A scrolling title fades out where the box cuts it, instead of slicing a letter in half.
-    readonly property real fadeSize: Math.min(12, width / 6)
+    readonly property real fadeSize: steps ? 0 : Math.min(12, width / 6)
     readonly property real fadeLeft: scrolling ? Math.min(fadeSize, Math.max(0, -label.x)) : 0
     readonly property real fadeRight: scrolling ? Math.min(fadeSize, Math.max(0, label.x + naturalWidth - width)) : 0
     // Keep a fraction, so resizing a frozen marquee can't strand it beyond the end.
     // An unset horizontal alignment lets Qt pick the leading edge from the text itself.
     property real scrollPosition: 0
-    readonly property real travelWidth: scrolling ? Math.max(0, naturalWidth - width) : 0
-    readonly property real offset: travelWidth * (label.horizontalAlignment === Text.AlignRight ? scrollPosition - 1 : -scrollPosition)
+    readonly property real travelWidth: scrolling ? Math.max(0, naturalWidth - laneWidth) : 0
+    readonly property real offset: {
+        const at = travelWidth * (label.horizontalAlignment === Text.AlignRight ? scrollPosition - 1 : -scrollPosition);
+        return steps ? Math.round(at / cell) * cell : at;
+    }
+    // A display has no half letters: in a face made like one, a long title goes by letter after
+    // letter, and is cut between two of them (as long as all its letters are of that width: those
+    // of another alphabet may not be).
+    readonly property bool display: /vt323|press start|pixel|bedstead|departure/i.test(String(label.font.family))
+    readonly property real cell: display && letters.font ? letters.advanceWidth("0") : 0
+    readonly property bool steps: scrolling && cell > 1 && width > cell * 2
+                                  && Math.abs(naturalWidth - cell * label.text.length) < cell / 2
+    readonly property real laneWidth: steps ? Math.floor(width / cell + 0.01) * cell : width
+    FontMetrics { id: letters; font: label.font }
     // Monospaced, pixel and segment faces keep one letter per cell: no "fi" ligature in "lofi".
-    readonly property bool fixedPitch: /mono|vt323|press start|dseg|pixel/i.test(String(label.font.family))
+    readonly property bool fixedPitch: /mono|vt323|press start|dseg|pixel|bedstead/i.test(String(label.font.family))
 
     // ---- song change: the old line leaves first, then the new one comes in ----
     // (two lines never sit on top of each other: the new one starts once the old one is gone)
@@ -207,8 +219,9 @@ ElementBase {
     // Scrolling titles are clipped at the sides only: tall glyphs never get cut at the top/bottom.
     Item {
         id: lane
+        x: !root.steps || root.v("align") === "left" ? 0 : Math.round((root.width - width) / (root.v("align") === "center" ? 2 : 1))
         y: -root.height
-        width: root.width
+        width: root.laneWidth
         height: root.height * 3
         clip: root.scrolling
         opacity: root.inOpacity
@@ -221,7 +234,7 @@ ElementBase {
         // Layers only while needed: blurring in, or scrolling (the faded edges). Textures as sharp as
         // the screen shows them.
         // (not with the software renderer: it can't run the effects, and the text would vanish)
-        layer.enabled: (root.inBlur > 0.01 || root.scrolling) && root.canShade
+        layer.enabled: (root.inBlur > 0.01 || root.scrolling && !root.steps) && root.canShade
         layer.textureSize: Qt.size(Math.ceil(lane.width * root.texScale), Math.ceil(lane.height * root.texScale))
         layer.effect: root.inBlur > 0.01 ? blurEffect : fadeEffect
     Text {
@@ -375,10 +388,10 @@ ElementBase {
         NumberAnimation {
             target: root; property: "scrollPosition"
             to: 1
-            duration: Math.max(800, root.travelWidth * 32)
-            easing.type: Easing.InOutSine
+            duration: Math.max(800, root.steps ? root.travelWidth / root.cell * 200 : root.travelWidth * 32)
+            easing.type: root.steps ? Easing.Linear : Easing.InOutSine
         }
         PauseAnimation { duration: 1600 }
-        NumberAnimation { target: root; property: "scrollPosition"; to: 0; duration: 500; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: root; property: "scrollPosition"; to: 0; duration: root.steps ? 0 : 500; easing.type: Easing.InOutQuad }
     }
 }

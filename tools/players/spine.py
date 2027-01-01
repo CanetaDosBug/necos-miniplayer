@@ -45,7 +45,7 @@ PLAYER = player(
         block("Line", LINE - .5, 0, 1, H, FAINT),
         along(progress, "Line so far", START, LONG, 3, x=LINE, thickness=3, ends="square", knob=False, interactive=False, color=INK, color2=INK, track="#00000000"),
         along(progress, "Seek, invisible", START, LONG, 8, x=W - 4, thickness=3, ends="square", knob=False, color="#00000000", color2="#00000000", track="#00000000"),
-        mark("Handle", -3, "hover"), mark("Paused, first stroke", -3, "paused"), mark("Paused, second stroke", 3, "paused"),
+        mark("Handle", -3, "hover"),
         words("Artist", 14, 88, 36, "{artist}", 18, minSize=13, show="nothover"),
         words("Title", 119, 176, 36, "{title}", 28, minSize=15),
         number("Length", MID - 17, 34, "{duration}", align="center", show="nothover"),

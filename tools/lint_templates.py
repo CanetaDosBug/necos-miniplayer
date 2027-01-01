@@ -106,7 +106,7 @@ def never_together(a, b):
     if a["type"] in CONTROLS and b["type"] in CONTROLS and (action(a) == action(b) or not action(a) or not action(b)):
         return True
     pair = {a.get("show", "always"), b.get("show", "always")}
-    return pair in ({"hover", "nothover"}, {"playing", "paused"}, {"lyrics", "nolyrics"})
+    return pair in ({"hover", "nothover"}, {"playing", "paused"}, {"lyrics", "nolyrics"}, {"art", "noart"})
 
 
 def seen_text(e):
