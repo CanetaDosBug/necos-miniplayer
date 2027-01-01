@@ -30,6 +30,7 @@ TestCase {
         for (const s of Skins.listSkins().filter(s => !s.builtin))
             Skins.deleteSkin(s.id);
     }
+    function cleanup() { AppInfo.dismissWelcomeStrip(); } // (kept from one run to the next)
     function all(item, pick, out = []) {
         if (pick(item))
             out.push(item);
@@ -44,6 +45,9 @@ TestCase {
         tryVerify(() => win.active, 10000);
         const gallery = all(win.contentItem, i => i.arranged !== undefined)[0];
         tryVerify(() => gallery.found > 0, 10000);
+        // The shelf is built again once the window has its size: not before it was drawn.
+        win.update();
+        verify(waitForRendering(gallery, 10000));
         return [win, gallery];
     }
 
