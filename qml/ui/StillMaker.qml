@@ -11,6 +11,7 @@ Item {
     property var waiting: []   // the cards without a picture yet, in the order they asked
     property Item card: null   // the one in front of the camera
     property Item player: null
+    property int settle: 3     // pictures of it drawn with everything in place, before it is taken
     property int taken: 0      // how many so far
     opacity: 0
     enabled: false
@@ -43,14 +44,17 @@ Item {
             frame.width = c.areaWidth;
             frame.height = c.areaHeight;
             watch.pictures = watch.ready = 0;
-            maker.player = sitter.createObject(frame, { skin: Shelf.atOnce(JSON.parse(text)), pixelScale: c.k, scale: c.k });
+            maker.player = sitter.createObject(frame, { skin: Shelf.atOnce(JSON.parse(text), true), pixelScale: c.k, scale: c.k });
         }
     }
-    function done() {
+    function done(still, shot) {
         if (player)
             player.destroy();
         player = null;
+        const c = card;
         card = null;
+        if (c) // (nothing came out of it: its place stays empty)
+            c.pictureTaken(still && still.url ? still : { left: 0, right: 0, foot: 0 }, shot || null);
         if (waiting.length)
             next.start();
         else
@@ -80,18 +84,13 @@ Item {
         property int ready: 0    // …and since nothing is missing in it
         running: !!maker.player
         onTriggered: {
-            if (!maker.active || ready > 2 || ++pictures < 300 && Shelf.loading(maker.player) || ++ready < 3)
+            if (!maker.active || ready === maker.settle || ++pictures < 300 && Shelf.loading(maker.player) || ++ready < maker.settle)
                 return;
-            const w = frame.width, h = frame.height, ratio = maker.ratio, look = maker.look;
+            const size = Qt.size(frame.width, frame.height), ratio = maker.ratio, look = maker.look;
             const ok = frame.grabToImage(shot => {
-                const c = maker.card;
-                if (c) {
-                    c.shot = shot; // (its picture lives as long as this)
-                    c.still = Skins.keepStill(c.skinId, look, Qt.size(w, h), ratio, shot);
-                    ++maker.taken;
-                }
-                maker.done();
-            }, Qt.size(Math.round(w * ratio), Math.round(h * ratio)));
+                ++maker.taken;
+                maker.done(maker.card ? Skins.keepStill(maker.card.skinId, look, size, ratio, shot) : null, shot);
+            }, Qt.size(Math.round(size.width * ratio), Math.round(size.height * ratio)));
             if (!ok)
                 maker.done();
         }

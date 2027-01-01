@@ -18,13 +18,17 @@ void WindowWatch::setWindow(QQuickWindow *window)
 bool WindowWatch::eventFilter(QObject *o, QEvent *e)
 {
     // (by the time the window hears about it, isExposed() is up to date)
-    if (e->type() == QEvent::Expose || e->type() == QEvent::Hide)
+    if (e->type() == QEvent::Expose || e->type() == QEvent::Hide || e->type() == QEvent::DevicePixelRatioChange)
         update();
     return QObject::eventFilter(o, e);
 }
 
 void WindowWatch::update()
 {
+    if (const qreal ratio = m_window ? m_window->effectiveDevicePixelRatio() : 1; ratio != m_ratio) {
+        m_ratio = ratio;
+        emit ratioChanged();
+    }
     const bool exposed = m_window && m_window->isExposed();
     if (exposed == m_exposed)
         return;

@@ -17,8 +17,9 @@ Item {
     property real areaWidth: 0      // the picture, on whole pixels of the screen
     property real areaHeight: 0
     property var still: ({})        // {url, left, right, foot}: see Skins.still
-    property var shot: null         // the picture itself, when it was only just taken
-    property real line: 0           // where the row stands: everything of it touches this y
+    property var shot: null         // the picture itself, while it isn't read from the disk
+    property real ratio: 1          // pixels of the screen per pixel
+    property real line: 0           // where the row stands: everything in it touches this y
     property real nameWidth: width  // how far the name may reach (past a thin player)
     property real rightEdge: 1e6    // …and the buttons
     property bool light: false      // the surface is the light one
@@ -31,6 +32,7 @@ Item {
     signal remove()
     signal star()
     signal move(int key)
+    signal pictured(var still)
 
     readonly property bool active: skinId === Skins.activeSkinId
     readonly property bool pointed: zoneHover.hovered || placeHover.hovered || actionsHover.hovered
@@ -45,6 +47,10 @@ Item {
     function take(reason) {
         byKeyboard = reason !== Qt.MouseFocusReason;
         forceActiveFocus(reason);
+    }
+    function pictureTaken(still, shot) {
+        card.shot = shot;
+        pictured(still);
     }
     function openMenu() { if (actions.item) actions.item.openMenu(); }
     onChosenChanged: if (!chosen) live.wanted = false
@@ -75,7 +81,7 @@ Item {
     Item {
         id: place
         x: -(card.still.left || 0)
-        y: card.line - height + (card.still.foot || 0)
+        y: Math.round((card.line - height + (card.still.foot || 0)) * card.ratio) / card.ratio
         width: card.areaWidth
         height: card.areaHeight
         // The software renderer draws shapes past any clip: there, the live one goes through a
@@ -117,11 +123,12 @@ Item {
                 scale: card.k
                 transformOrigin: Item.TopLeft
             }
-            FrameAnimation {
-                property int pictures: 0
+            FrameAnimation { // (lyrics glide into their places first)
+                property real ready: 0
+                readonly property real patience: card.liveSkin && card.liveSkin.elements.some(e => e.type === "lyrics") ? 0.6 : 0.03
                 running: !!live.item && !live.shown
-                onRunningChanged: pictures = 0
-                onTriggered: if (++pictures > 1 && !Shelf.loading(live.item)) live.shown = true
+                onRunningChanged: ready = 0
+                onTriggered: if (!Shelf.loading(live.item) && (ready += frameTime) > patience) live.shown = true
             }
         }
         HoverHandler {
@@ -213,7 +220,11 @@ Item {
             id: bar
             readonly property bool focusInside: useButton.activeFocus || editButton.activeFocus || starButton.activeFocus || moreButton.activeFocus
             readonly property bool menuOpen: menu.visible
-            function openMenu() { menu.popup(moreButton, 0, moreButton.height - 4); }
+            function pictureTaken(still, shot) {
+        card.shot = shot;
+        pictured(still);
+    }
+    function openMenu() { menu.popup(moreButton, 0, moreButton.height - 4); }
             implicitWidth: buttons.implicitWidth
             implicitHeight: buttons.implicitHeight
             Row {
@@ -267,6 +278,8 @@ Item {
             // What it is, for whoever stays a moment (and the whole name, if it was cut).
             ToolTip {
                 id: about
+                padding: 10
+                background: Surface {}
                 readonly property string what: [title.truncated ? card.name : "", card.description || (card.author ? qsTr("by %1").arg(card.author) : "")].filter(Boolean).join("\n")
                 x: 0
                 y: bar.height + 2

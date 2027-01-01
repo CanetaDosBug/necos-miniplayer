@@ -15,6 +15,7 @@ Item {
     property var toast
     property var confirm
     property bool onScreen: true
+    property real ratio: Screen.devicePixelRatio // pixels of the screen per pixel
     property var skins: []
     property string search: ""
     property bool forceWelcome: false // `--snapshot` shows the first-run welcome
@@ -40,27 +41,20 @@ Item {
     // ---- who stands where ----
     readonly property int gap: 40 // between what one sees of two neighbours
     readonly property real column: Math.max(200, list.width - 2 * Theme.margin)
-    readonly property real ratio: Screen.devicePixelRatio
     readonly property string look: Lang.language + (gallery.GraphicsInfo.api === GraphicsInfo.Software ? "/software" : "")
-    property var rows: []       // [{title} or {items: [{id, x, w, k, …}], line}], top to bottom
-    property var stills: ({})   // the pictures found so far
+    property var rows: [] // [{title} or {items: [{id, name, …, k, w, h}]}], top to bottom
     property string arranged: ""
     readonly property int found: rows.reduce((n, r) => n + (r.items ? r.items.length : 0), 0)
     onColumnChanged: arrange()
-    onRatioChanged: arrange()
     onLookChanged: arrange()
+    onRatioChanged: arrange()
     onSearchChanged: { arrange(); list.positionViewAtBeginning(); }
     onSkinsChanged: arrange()
 
     function item(s) {
         const k = Math.min(1, column / (s.width || 200));
-        const w = Shelf.whole((s.width || 200) * k), h = Shelf.whole((s.height || 100) * k);
-        const key = [s.id, s.stamp, look, w, h, ratio].join("|");
-        const still = stills[key] || (stills[key] = Skins.still(s.id, look, Qt.size(w, h), ratio));
-        if (!still.url)
-            delete stills[key]; // (ask again next time)
-        return { id: s.id, name: s.displayName, author: s.author, description: s.displayDescription, builtin: s.builtin,
-                 stamp: s.stamp, k: k, areaW: w, areaH: h, still: still, w: w - (still.left || 0) - (still.right || 0), h: h - (still.foot || 0) };
+        return { id: s.id, name: s.displayName, author: s.author, description: s.displayDescription, builtin: s.builtin, stamp: s.stamp,
+                 k: k, w: Shelf.whole((s.width || 200) * k), h: Shelf.whole((s.height || 100) * k) };
     }
     // Only what really changed builds the shelf again.
     function arrange() {
@@ -70,14 +64,8 @@ Item {
         const put = (title, rows) => {
             if (title && rows.length)
                 next.push({ title: title });
-            for (const row of rows) {
-                let x = 0;
-                for (const it of row) {
-                    it.x = x;
-                    x += it.w + gap;
-                }
-                next.push({ items: row, line: Math.max(...row.map(it => it.h)) });
-            }
+            for (const row of rows)
+                next.push({ items: row });
         };
         const all = skins.map(s => item(s));
         const family = s => s.builtin ? (s.tags && s.tags[0]) || "" : "own";
@@ -95,10 +83,19 @@ Item {
         }
         if (q)
             put("", Shelf.flow(results, column, gap));
-        const key = JSON.stringify(next);
-        if (key !== arranged) {
-            arranged = key;
-            rows = next;
+        const key = [look, ratio, JSON.stringify(next)].join(); // (pictures taken for another screen aren't sharp on this one)
+        if (key === arranged)
+            return;
+        // Whoever was at the top of the window stays there.
+        const top = list.indexAt(1, list.contentY + 1), down = top < 0 ? 0 : list.contentY - list.itemAtIndex(top).y;
+        const first = top >= 0 && rows[top] ? (rows[top].items || [rows[top]])[0] : null;
+        arranged = key;
+        rows = next;
+        const now = first ? next.findIndex(r => r.items ? r.items.some(it => it.id === first.id) : r.title === first.title) : -1;
+        if (now > 0 || down > 0 && now === 0) {
+            list.positionViewAtIndex(now, ListView.Beginning);
+            list.contentY += down;
+            list.returnToBounds();
         }
     }
     function refresh() { skins = Skins.listSkins(); }
@@ -176,14 +173,7 @@ Item {
             } else if (key === Qt.Key_Left) {
                 goTo(r, rows[r].items.length - 1);
             } else { // up and down: whoever stands closest
-                const middle = items[n].x + items[n].w / 2;
-                let best = 0;
-                rows[r].items.forEach((it, i) => {
-                    const away = t => Math.max(0, t.x - middle, middle - t.x - t.w);
-                    if (away(it) < away(rows[r].items[best]))
-                        best = i;
-                });
-                goTo(r, best);
+                goTo(r, Shelf.nearest(items, n, rows[r].items, gap));
             }
         }
     }
@@ -455,6 +445,8 @@ Item {
                 model: gallery.rows
                 boundsBehavior: Flickable.StopAtBounds
                 pixelAligned: true
+                // At rest, pictures fall on whole pixels of the screen at 125 and 150 % too.
+                onMovingChanged: if (!moving && gallery.ratio % 1) contentY = originY + Math.round((contentY - originY) / 4) * 4
                 cacheBuffer: 320
                 keyNavigationEnabled: false
                 ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
@@ -464,10 +456,16 @@ Item {
                     required property var modelData
                     required property int index
                     readonly property var items: modelData.items || []
+                    // A row shows up whole, once it has the pictures of all its players: only they
+                    // tell how much of each is empty at its edges.
+                    property var stills: items.map(it => Skins.still(it.id, gallery.look, Qt.size(it.w, it.h), gallery.ratio))
+                    readonly property bool complete: stills.every(s => s.foot !== undefined)
+                    readonly property var places: Shelf.places(items, stills, gallery.gap, gallery.ratio)
+                    readonly property real line: Shelf.whole(Math.max(0, ...places.map(p => p.h)))
                     function cardAt(n) { return cards.itemAt(n); }
                     width: list.width
-                    height: modelData.title ? (index ? 72 : 52) : modelData.line + 64
-                    // The buttons of a thin player reach over its neighbours, the next row over their room.
+                    height: modelData.title ? (index ? 72 : 52) : line + 64
+                    // The buttons of a thin player reach over its neighbours.
                     z: gallery.chosen && gallery.chosen.shelfRow === row ? 1 : 0
                     Label {
                         visible: !!row.modelData.title
@@ -488,16 +486,20 @@ Item {
                             required property var modelData
                             required property int index
                             readonly property Item shelfRow: row
-                            x: Theme.margin + modelData.x
+                            readonly property var place: row.places[index]
+                            x: Theme.margin + place.x
                             z: chosen ? 1 : 0
-                            width: modelData.w
+                            width: place.w
                             height: row.height
-                            line: row.modelData.line
-                            nameWidth: index + 1 < row.items.length ? modelData.w + gallery.gap / 2 : gallery.column - modelData.x
-                            rightEdge: gallery.column - modelData.x
+                            opacity: row.complete ? 1 : 0
+                            line: row.line
+                            still: row.stills[index]
+                            ratio: gallery.ratio
+                            nameWidth: index + 1 < row.items.length ? place.w + gallery.gap / 2 : gallery.column - place.x
+                            rightEdge: gallery.column - place.x
                             k: modelData.k
-                            areaWidth: modelData.areaW
-                            areaHeight: modelData.areaH
+                            areaWidth: modelData.w
+                            areaHeight: modelData.h
                             skinId: modelData.id
                             name: modelData.name
                             author: modelData.author
@@ -506,9 +508,9 @@ Item {
                             favorite: { Skins.favorites; return Skins.isFavorite(modelData.id); }
                             light: gallery.light
                             settled: !list.moving
+                            onPictured: (still) => row.stills = row.stills.map((s, i) => i === index ? still : s)
                             Component.onCompleted: {
-                                still = modelData.still;
-                                if (!still.url)
+                                if (still.foot === undefined)
                                     stillMaker.want(card);
                                 if (modelData.id === gallery.showActionsOf)
                                     gallery.choose(card);
