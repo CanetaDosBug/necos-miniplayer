@@ -180,6 +180,9 @@ Item {
         if (at[0] >= 0)
             goTo(at[0], at[1]);
     }
+    // Nobody has the keyboard when the window opens: the first arrow key goes to the shelf.
+    readonly property bool inFront: visible && Window.active
+    onInFrontChanged: if (inFront) Qt.callLater(keepKeyboard)
     // The player with the keyboard is gone: the shelf was built again (a wider window), or its row
     // was scrolled away. It gets it back where it stands now; out of sight, the shelf waits for a
     // key, so that nobody is pulled back to it.
@@ -299,6 +302,7 @@ Item {
         Qt.callLater(goToId, id);
     }
     function clearSearch() { search = ""; searchField.text = ""; }
+    function find() { searchField.forceActiveFocus(Qt.ShortcutFocusReason); searchField.selectAll(); }
 
     FileDialog {
         id: importDialog

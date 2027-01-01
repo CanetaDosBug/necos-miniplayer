@@ -425,6 +425,8 @@ ApplicationWindow {
             { keys: ["Ctrl+1"], label: qsTr("Players"), run: () => win.showPage("gallery") },
             { keys: ["Ctrl+2"], label: qsTr("Editor"), run: () => win.showPage("editor") },
             { keys: ["Ctrl+3"], label: qsTr("Liked songs"), run: () => win.showPage("liked") },
+            { keys: ["Ctrl+F"], label: qsTr("Search the players or the liked songs"), run: () => (win.page === "liked" ? likedLoader.item : gallery).find(),
+              when: () => !win.anyPopupOpen && win.page !== "editor" },
             { keys: ["Ctrl+,"], label: qsTr("Settings"), run: () => settings.open() },
             { keys: ["Ctrl+N"], label: qsTr("New player from scratch"), run: () => win.newFrom(""), when: () => !win.anyPopupOpen },
             { keys: ["Ctrl+O"], label: qsTr("Import .neco players"), run: () => gallery.openImport(), when: () => !win.anyPopupOpen },

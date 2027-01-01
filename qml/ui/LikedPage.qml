@@ -16,6 +16,7 @@ Item {
         return Media.likedSongs.filter(s => !q || Shelf.plain([s.title, s.artist, s.album, s.app].join(" ")).indexOf(q) >= 0);
     }
     readonly property bool none: Media.likedSongs.length === 0
+    function find() { if (!none) { searchField.forceActiveFocus(Qt.ShortcutFocusReason); searchField.selectAll(); } }
     onNoneChanged: if (none) search = ""
     // The player in use already has a like button: there is none to offer.
     readonly property bool canLike: {

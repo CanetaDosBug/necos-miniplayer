@@ -54,6 +54,23 @@ TestCase {
         win.close();
     }
 
+    // The keys work from the moment the window opens: an arrow goes to the player in use, Ctrl+F to
+    // the search.
+    function test_keysFromTheStart() {
+        const [win, gallery] = openGallery();
+        tryVerify(() => !!win.activeFocusItem && win.activeFocusItem.wait !== undefined, 10000);
+        keyClick(Qt.Key_Right);
+        tryVerify(() => gallery.focusedId === Skins.activeSkinId && gallery.focused.activeFocus, 10000);
+        keyClick(Qt.Key_F, Qt.ControlModifier);
+        tryVerify(() => win.typing, 10000);
+        for (const c of "cassette")
+            keyClick(c);
+        tryVerify(() => gallery.found > 0 && gallery.found < 5, 10000);
+        keyClick(Qt.Key_Return);
+        tryCompare(gallery, "focusedId", "builtin:cassette", 10000);
+        win.close();
+    }
+
     // A wider window builds the shelf again: the player with the keyboard keeps it, as long as it is
     // still in sight (the first one is).
     function test_keyboardInAWiderWindow() {
