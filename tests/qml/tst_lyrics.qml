@@ -490,8 +490,8 @@ TestCase {
     }
     function test_lightComesFromWhereTheLineIsRead(data) {
         const fromRight = data.text[0] !== "W";
-        const long = data.wraps ? data.text + " " + data.text : data.text; // (two rows: the first lights up first)
-        const r = make(data.props, [entry(10000, 14000, long)]);
+        const words = data.wraps ? data.text + " " + data.text : data.text; // (two rows: the first lights up first)
+        const r = make(data.props, [entry(10000, 14000, words)]);
         for (const [at, done] of [[0.25, 0.25], [1.2, 1]]) {
             seek(10000 + 4000 * at);
             eventually(() => {

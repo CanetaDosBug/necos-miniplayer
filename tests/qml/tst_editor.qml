@@ -178,10 +178,10 @@ TestCase {
         const red = "data:image/png;base64,UkVE", blue = "data:image/png;base64,QkxVRQ==";
         const ed = makeEditor();
         ed.startFrom("");
-        const long = "a holiday picture ".repeat(12), a = ed.storeAsset(long + "1.png", red), b = ed.storeAsset(long + "2.png", blue);
+        const lengthy = "a holiday picture ".repeat(12), a = ed.storeAsset(lengthy + "1.png", red), b = ed.storeAsset(lengthy + "2.png", blue);
         verify(a !== b && a.length <= 120 && b.length <= 120);
         verify(a.endsWith(".png") && b.endsWith(".png"));
-        compare(ed.storeAsset(long + "1.png", red), a);
+        compare(ed.storeAsset(lengthy + "1.png", red), a);
         for (const name of [a, b]) {
             ed.addElement("sticker");
             ed.mutate(e => e.props.src = "asset:" + name, "p.src");

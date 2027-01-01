@@ -839,11 +839,11 @@ TestCase {
     function test_wrappedTextStaysInItsBox() {
         const make = (h, text) => createTemporaryObject(rendererComp, tc, { skin: skinWith({ type: "text", x: 10, y: 10, w: 150, h: h,
             props: { text: text, size: 14, color: "#000000", overflow: "wrap", valign: "top" } }) });
-        const long = make(44, "HOLD THE LINE ".repeat(12));
-        waitForRendering(long);
-        const rows = inkRows(long);
+        const wrapped = make(44, "HOLD THE LINE ".repeat(12));
+        waitForRendering(wrapped);
+        const rows = inkRows(wrapped);
         verify(rows[1] > 28 && rows[1] < 56, "two rows " + rows);
-        long.visible = false;
+        wrapped.visible = false;
         const low = make(13, "HOLD");
         waitForRendering(low);
         verify(inkRows(low)[0] >= 0, "one row is always shown");

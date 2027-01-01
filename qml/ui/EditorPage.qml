@@ -460,9 +460,9 @@ Item {
         for (const k in skin.assets)
             if (skin.assets[k] === data) return k;
         const dot = name.lastIndexOf("."), ending = dot > 0 && name.length - dot <= 10 ? name.slice(dot) : "";
-        const short = name.length <= 100 ? name : name.slice(0, 100 - ending.length).replace(/[\ud800-\udbff]$/, "") + ending;
-        let free = short, n = 2;
-        while (skin.assets[free]) free = (n++) + "-" + short;
+        const brief = name.length <= 100 ? name : name.slice(0, 100 - ending.length).replace(/[\ud800-\udbff]$/, "") + ending;
+        let free = brief, n = 2;
+        while (skin.assets[free]) free = (n++) + "-" + brief;
         skin.assets[free] = data;
         return free;
     }
