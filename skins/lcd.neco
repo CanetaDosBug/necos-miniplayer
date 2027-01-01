@@ -70,7 +70,9 @@
     "ink": "#ff293125",
     "paper": "#00000000",
     "contrast": 1.25,
-    "transition": "none"
+    "transition": "none",
+    "borderWidth": 1,
+    "borderColor": "#ff293125"
    },
    "fx": {
     "shadowX": 1,

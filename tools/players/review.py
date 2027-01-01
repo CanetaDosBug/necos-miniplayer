@@ -49,7 +49,7 @@ PLAYER = player(
         text("Time", RIGHT - 110, Y + 50, 110, 17, "{position} / {duration}", font=SERIF, size=12, color=INK, align="right", tabular=False),
         rule("Rule under the date", LEFT, Y + 69, WIDE, 0.8),
         cover("Photograph", LEFT, TOP, PHOTO, PHOTO, radius=0, look="halftone", ink=INK, paper=CLEAR, cell=2.5, angle=45,
-              contrast=1.25, placeholderImage="asset:piano", transition="fade"),
+              contrast=1.25, placeholderImage="asset:piano", transition="fade", borderWidth=0.8, borderColor=FADED),
         rule("Column rule", LEFT + PHOTO + 10, TOP, 0.8, H - 18 - TOP, FADED),
         text("Album", LEFT, FOOT, PHOTO, 29, "{album}", font=SERIF, size=12, italic=True, color=INK, overflow="wrap",
              valign="top", lineHeight=0.95, show="nothover"),

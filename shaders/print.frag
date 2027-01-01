@@ -81,7 +81,8 @@ float bayer(vec2 i)
 }
 
 // Teletext: 2 × 3 blocks share two of eight pure colors, one for the lighter ones and one for the
-// darker ones.
+// darker ones. What counts as light is measured on the whole picture (its smallest copy): a pale
+// cover isn't one white square, nor a dark one a black one.
 vec3 mosaic(vec2 i)
 {
     vec2 corner = floor(i / vec2(2.0, 3.0)) * vec2(2.0, 3.0);
@@ -102,7 +103,8 @@ vec3 mosaic(vec2 i)
     bright /= max(1.0, brights);
     deep = brights > 5.5 ? bright : deep / (6.0 - brights);
     float mine = step(middle, dot(plain(average((i + 0.5) * cell)), eye));
-    return mix(step(vec3(0.5), deep), step(vec3(0.5), bright), mine);
+    vec3 halfway = vec3(mix(0.5, light(textureLod(source, vec2(0.5), 16.0)), 0.8));
+    return mix(step(halfway, deep), step(halfway, bright), mine);
 }
 
 vec4 block(vec2 i)

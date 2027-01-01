@@ -247,7 +247,9 @@
     "angle": 45,
     "contrast": 1.25,
     "placeholderImage": "asset:piano",
-    "transition": "fade"
+    "transition": "fade",
+    "borderWidth": 0.8,
+    "borderColor": "#8c25221e"
    },
    "fx": {},
    "react": {},
