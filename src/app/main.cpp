@@ -154,6 +154,29 @@ void pickPlatform()
 #endif
 }
 
+// The AppImage carries no dialogs of KDE's or GNOME's, and Qt's own one for files is a bare list of
+// names: the desktop shows its own (with its places and previews) where it has a service for that.
+void pickDialogs()
+{
+#ifdef Q_OS_LINUX
+    const QString mount = qEnvironmentVariable("APPDIR"), theme = qEnvironmentVariable("QT_QPA_PLATFORMTHEME");
+    if (mount.isEmpty() || !QFile::symLinkTarget(QStringLiteral("/proc/self/exe")).startsWith(mount + QLatin1Char('/')))
+        return;
+    if (!theme.isEmpty() && theme != QLatin1String("gtk2")) // (its start script says gtk2 on GNOME, which isn't in it)
+        return;
+    const QStringList folders = QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("xdg-desktop-portal/portals"), QStandardPaths::LocateDirectory);
+    for (const QString &folder : folders) {
+        for (const QFileInfo &fi : QDir(folder).entryInfoList({QStringLiteral("*.portal")}, QDir::Files)) {
+            QFile f(fi.filePath());
+            if (f.open(QIODevice::ReadOnly) && f.readAll().contains("org.freedesktop.impl.portal.FileChooser")) {
+                qputenv("QT_QPA_PLATFORMTHEME", "xdgdesktopportal");
+                return;
+            }
+        }
+    }
+#endif
+}
+
 void print(const QString &s) { std::fputs(qPrintable(s + QLatin1Char('\n')), stdout); }
 
 int diagnose(MediaController &media, SkinManager &skins, OverlayController &overlay)
@@ -245,6 +268,7 @@ int main(int argc, char *argv[])
     }
 #endif
     pickPlatform();
+    pickDialogs();
     // The HTML/CSS element uses Qt WebEngine (loaded only if a player uses it); it needs shared contexts.
     QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
     QQuickWindow::setDefaultAlphaBuffer(true);
