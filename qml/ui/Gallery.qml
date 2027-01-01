@@ -139,9 +139,14 @@ Item {
     // The keyboard may scroll another player under a mouse that lies still: nobody points at that
     // one until the mouse moves.
     property bool mouseLies: false
-    readonly property point mouseAt: mouse.point.position
-    onMouseAtChanged: mouseLies = false
-    HoverHandler { id: mouse }
+    property point mouseAt // in the window
+    function mouseIsAt(at) {
+        if (at.x === mouseAt.x && at.y === mouseAt.y)
+            return;
+        mouseAt = at;
+        mouseLies = false;
+    }
+    HoverHandler { onPointChanged: if (hovered) gallery.mouseIsAt(point.scenePosition) } // (a player keeps it to itself, and says it)
     property Item focused: null     // the last one that had the keyboard
     property string focusedId: ""   // (its row may be gone by now)
     function cardAt(row, n) { const r = list.itemAtIndex(row); return r ? r.cardAt(n) : null; }
@@ -595,6 +600,7 @@ Item {
                             }
                             onMenuOpenChanged: if (!menuOpen) gallery.leave(card)
                             onMove: (key) => gallery.move(row.index, index, key)
+                            onMouseIsAt: (at) => gallery.mouseIsAt(at)
                             onUse: gallery.useSkin(skinId, name)
                             onEdit: gallery.editRequested(skinId)
                             onStar: Skins.setFavorite(skinId, !favorite)

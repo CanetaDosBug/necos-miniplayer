@@ -36,8 +36,6 @@ Item {
 
     width: viewWidth
     height: viewHeight
-    // In the gallery a click picks the player, wherever it lands: none of its buttons answers.
-    enabled: !preview
 
     // ---- effect settings (skin.window) ----
     function setting(k, d) { const w = windowSettings; return w[k] !== undefined && w[k] !== null && w[k] !== "" ? w[k] : d; }

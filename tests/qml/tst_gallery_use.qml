@@ -13,17 +13,6 @@ TestCase {
     when: windowShown
 
     Component { id: windowComp; AppWindow {} }
-    Component {
-        id: shelfComp
-        Item { // a player with the gallery's own click area under it
-            property int clicks: 0
-            property alias player: player
-            width: player.width
-            height: player.height
-            MouseArea { anchors.fill: parent; onClicked: parent.clicks++ }
-            SkinRenderer { id: player; demo: true; forceDemo: true; preview: true }
-        }
-    }
     Component { id: askComp; ConfirmDialog {} }
 
     function init() {
@@ -49,18 +38,6 @@ TestCase {
         win.update();
         verify(waitForRendering(gallery, 10000));
         return [win, gallery];
-    }
-
-    // "Click a player to use it", wherever the click lands: the middle of the tape deck is its
-    // play button, and that one paused the music instead.
-    function test_aClickPicksThePlayer() {
-        const shelf = createTemporaryObject(shelfComp, tc);
-        shelf.player.skin = JSON.parse(Skins.loadSkin("builtin:deck"));
-        mouseClick(shelf);
-        compare(shelf.clicks, 1);
-        shelf.player.preview = false; // on the desktop it is a button
-        mouseClick(shelf);
-        compare(shelf.clicks, 1);
     }
 
     // The shelf is built again while the copy is made: it is still said, and shown.

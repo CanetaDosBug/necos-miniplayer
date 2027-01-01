@@ -29,6 +29,7 @@ Item {
     property bool chosen: false     // the one pointed at, or with the keyboard (the gallery says so)
     property bool settled: true     // the shelf stands still
     property int tiresAfter: 20000  // ms with the mouse left on it
+    signal mouseIsAt(point at) // in the window
     signal use()
     signal edit()
     signal duplicate()
@@ -149,6 +150,8 @@ Item {
             blocking: true // (the player's own buttons don't light up: they do nothing here)
             cursorShape: card.active ? Qt.ArrowCursor : Qt.PointingHandCursor
             readonly property point at: point.position // ("point" changes with every picture drawn, too)
+            readonly property point inWindow: point.scenePosition
+            onInWindowChanged: if (hovered) card.mouseIsAt(inWindow) // (not as it enters: the point is still an old one then)
             onAtChanged: { // (moving the mouse wakes it up again)
                 live.awake = true;
                 if (live.active)
