@@ -110,6 +110,7 @@ ColumnLayout {
                 horizontalAlignment: Text.AlignHCenter
                 tabular: true
                 text: AutoSwitch.night.from || "22:00"
+                onActiveFocusChanged: if (!activeFocus) text = Qt.binding(() => AutoSwitch.night.from || "22:00") // (half an hour isn't one)
                 validator: RegularExpressionValidator { regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/ }
                 Accessible.name: qsTr("Night starts at")
                 onEditingFinished: editor.saveNight()
@@ -122,6 +123,7 @@ ColumnLayout {
                 horizontalAlignment: Text.AlignHCenter
                 tabular: true
                 text: AutoSwitch.night.to || "07:00"
+                onActiveFocusChanged: if (!activeFocus) text = Qt.binding(() => AutoSwitch.night.to || "07:00")
                 validator: RegularExpressionValidator { regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/ }
                 Accessible.name: qsTr("Night ends at")
                 onEditingFinished: editor.saveNight()

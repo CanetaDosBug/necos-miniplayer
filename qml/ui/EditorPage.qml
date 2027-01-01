@@ -19,6 +19,7 @@ Item {
     property int rev: 0
     property int sel: -1
     property bool dirty: false
+    property string saved: "" // the player as its file has it ("" = it has none yet)
     // The stage shows a lyrics element right now (the song's real lyrics, while music plays).
     readonly property bool showsLyrics: { rev; return active && Schema.usesLyrics(skin); }
     // …and something that dances to the sound, or shows the volume.
@@ -95,7 +96,8 @@ Item {
     }
 
     // Live preview on the floating player.
-    Binding { target: page.host || null; property: "previewSkin"; value: page.skin; when: !!page.host && page.livePreview }
+    // (Off says null itself: a Binding that only ends leaves the last player there.)
+    Binding { target: page.host || null; property: "previewSkin"; value: page.livePreview ? page.skin : null; when: !!page.host }
     Binding { target: page.host || null; property: "previewRev"; value: page.rev; when: !!page.host && page.livePreview }
 
     // ------------------------------------------------------------- history
@@ -124,6 +126,7 @@ Item {
         if (sel >= skin.elements.length) sel = skin.elements.length - 1;
         lastTag = "";
         touch();
+        dirty = json !== saved;
     }
     function undo() { if (undoStack.length) { redoStack.push(snapshot()); restore(undoStack.pop()); historyRev++; } }
     function redo() { if (redoStack.length) { undoStack.push(snapshot()); restore(redoStack.pop()); historyRev++; } }
@@ -242,6 +245,20 @@ Item {
         onActiveFocusChanged: if (!activeFocus) page.spacePan = false
     }
     readonly property bool keyFocus: keyCatcher.activeFocus
+    // A field let go of (Enter, Esc), or gone, leaves the keyboard with the Loader around it, where
+    // it does nothing: back to the stage, so that Del and the arrows act on the element again.
+    Connections {
+        target: page.Window.window
+        function onActiveFocusItemChanged() {
+            let at = page.Window.activeFocusItem;
+            if (!page.visible || !(at instanceof Loader))
+                return;
+            while (at && at !== page)
+                at = at.parent;
+            if (at)
+                page.takeFocus();
+        }
+    }
     readonly property bool popupOpen: addPopup.opened || stageMenu.opened
     function align(where) {
         if (!selEl) return;
@@ -304,6 +321,7 @@ Item {
         sel = -1;
         mouseOver = false;
         resetHistory();
+        saved = snapshot();
         dirty = false;
         rev++;
         Qt.callLater(fitZoom);
@@ -321,6 +339,7 @@ Item {
         sel = -1;
         mouseOver = false;
         resetHistory();
+        saved = "";
         dirty = true;
         rev++;
         Qt.callLater(fitZoom);
@@ -351,6 +370,7 @@ Item {
             AppInfo.notePlayerCreated();
         skin.id = id;
         lastTag = "";
+        saved = snapshot();
         dirty = false;
         toast.show(qsTr("Saved"));
         return id;

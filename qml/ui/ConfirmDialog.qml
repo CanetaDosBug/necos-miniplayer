@@ -33,6 +33,8 @@ Dialog {
     header: null
     enter: DialogEnter {}
     exit: DialogExit {}
+    // Enter is the answer most people want; where something would be lost, it is Cancel.
+    onOpened: (danger ? cancelButton : yesButton).forceActiveFocus()
     contentItem: ColumnLayout {
         spacing: 20
         Label {
@@ -46,13 +48,14 @@ Dialog {
         RowLayout {
             Layout.alignment: Qt.AlignRight
             spacing: 8
-            ThemeButton { quiet: true; text: qsTr("Cancel"); onClicked: dlg.close() }
+            ThemeButton { id: cancelButton; quiet: true; text: qsTr("Cancel"); onClicked: dlg.close() }
             ThemeButton {
                 visible: dlg.noText !== ""
                 text: dlg.noText
                 onClicked: { dlg.close(); if (dlg.onNo) dlg.onNo(); }
             }
             ThemeButton {
+                id: yesButton
                 text: dlg.yesText
                 primary: !dlg.danger
                 danger: dlg.danger

@@ -99,6 +99,8 @@ RowLayout {
         }
         onEditingFinished: if (acceptableInput && field.stored(text) !== field.value && text !== field.shown(field.value)
                                    && (text !== "" || field.optional)) field.edited(field.stored(text))
+        // Half a code, and away: the box says the color there is again.
+        onActiveFocusChanged: if (!activeFocus) text = Qt.binding(() => field.shown(field.value))
         onAccepted: focus = false
         Keys.onEscapePressed: focus = false
     }
