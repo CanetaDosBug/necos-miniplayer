@@ -220,6 +220,16 @@ TestCase {
         tryVerify(() => all(field, i => i.item && i.item.choose !== undefined).length === 0, 10000);
         ed.undo();
         verify(ed.selEl.props.fill !== "#80204060");
+
+        // Among the player's colors, the one there is has a mark.
+        ed.mutate(e => e.props.fill = "#123456", "p.fill");
+        field.pick();
+        const again = all(field, i => i.item && i.item.choose !== undefined)[0].item;
+        tryVerify(() => again.opened, 10000);
+        const marked = all(again.contentItem, i => i.modelData !== undefined && i.background.marked);
+        compare(marked.length, 1);
+        compare(marked[0].modelData, "#ff123456");
+        again.close();
         ed.dirty = false;
         win.close();
     }

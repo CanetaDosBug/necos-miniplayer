@@ -110,8 +110,13 @@ private slots:
         QVERIFY(QTest::qWaitForWindowExposed(pane()));
         QCOMPARE(pane()->geometry(), there.geometry());
         screen.pick(); // (once more meanwhile: nothing new)
+        QTest::mouseRelease(pane(), Qt::LeftButton, {}, {100, 100}); // (of a click that began elsewhere)
         QTest::mouseMove(pane(), {90, 90});
-        QTest::mouseClick(pane(), Qt::LeftButton, {}, {100, 100});
+        QTest::mousePress(pane(), Qt::LeftButton, {}, {90, 90});
+        QTest::qWait(50);
+        QVERIFY(pane()); // (the windows behind never see half a click)
+        QCOMPARE(picked.count() + ended.count(), 0);
+        QTest::mouseRelease(pane(), Qt::LeftButton, {}, {100, 100});
         QTRY_COMPARE(picked.count(), 1);
         QCOMPARE(picked.takeFirst().first().value<QColor>().name(), QStringLiteral("#ff8000"));
         QVERIFY(!pane());

@@ -9,6 +9,7 @@
 #include <QRasterWindow>
 #include <QScreen>
 #include <functional>
+#include <utility>
 #ifdef HAVE_DBUS
 #include <QDBusArgument>
 #include <QDBusConnection>
@@ -70,6 +71,14 @@ protected:
     void mouseMoveEvent(QMouseEvent *e) override { look(e->position().toPoint()); }
     void mousePressEvent(QMouseEvent *e) override
     {
+        m_pressed = true;
+        look(e->position().toPoint());
+    }
+    // (Not as it is pressed: the window behind would get the release, and Windows opens menus with it.)
+    void mouseReleaseEvent(QMouseEvent *e) override
+    {
+        if (!std::exchange(m_pressed, false))
+            return;
         m_at = e->position().toPoint();
         m_done(e->button() == Qt::LeftButton ? m_picture.pixelColor(pixel()) : QColor());
     }
@@ -109,6 +118,7 @@ private:
     qreal m_ratio;
     std::function<void(const QColor &)> m_done;
     QPoint m_at;
+    bool m_pressed = false;
 };
 
 #ifdef HAVE_DBUS

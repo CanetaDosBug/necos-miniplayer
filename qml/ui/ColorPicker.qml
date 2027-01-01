@@ -27,8 +27,12 @@ Popup {
         brightness = c.hsvValue;
         alpha = c.a;
     }
-    function choose(value) { code = value; take(Qt.color(value)); edited(value); }
-    function tell() { code = Qt.hsva(hue, saturation, brightness, alpha).toString(); edited(code); }
+    function stored(c) { // (a color, or its code)
+        const s = c.toString();
+        return s.length === 7 ? "#ff" + s.slice(1) : s;
+    }
+    function choose(c) { code = stored(c); take(Qt.color(code)); edited(code); }
+    function tell() { code = stored(Qt.hsva(hue, saturation, brightness, alpha)); edited(code); }
 
     y: room >= height + 12 ? (parent ? parent.height : 0) + 4 : -height - 4
     width: 256
@@ -43,7 +47,7 @@ Popup {
     exit: DialogExit {}
     onAboutToShow: {
         take(from);
-        code = from.toString();
+        code = stored(from);
         if (alpha === 0) // no color so far: what you choose can be seen
             alpha = 1;
     }
@@ -189,7 +193,7 @@ Popup {
                 id: typed
                 Layout.fillWidth: true
                 value: pop.code
-                onEdited: (v) => { if (v.startsWith("#")) pop.choose(v.length === 7 ? "#ff" + v.slice(1) : v); }
+                onEdited: (v) => { if (v.startsWith("#")) pop.choose(v); }
                 onDone: pop.close()
             }
             IconButton {
@@ -200,7 +204,7 @@ Popup {
                 onClicked: screenColor.pick()
                 ScreenColor {
                     id: screenColor
-                    onPicked: (c) => pop.choose(Qt.rgba(c.r, c.g, c.b, pop.alpha).toString())
+                    onPicked: (c) => pop.choose(Qt.rgba(c.r, c.g, c.b, pop.alpha))
                 }
             }
         }

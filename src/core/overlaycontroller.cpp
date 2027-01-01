@@ -686,6 +686,9 @@ void OverlayController::setAboveFullscreen(bool on)
 void OverlayController::pollFullscreen()
 {
 #ifdef Q_OS_WIN
+    const QWindow *front = QGuiApplication::focusWindow();
+    if (front && front->objectName() == QLatin1String("ScreenPane"))
+        return; // ours: a color is being taken from the screen
     QUERY_USER_NOTIFICATION_STATE state{};
     bool full = false;
     if (SUCCEEDED(SHQueryUserNotificationState(&state)))
