@@ -65,7 +65,7 @@ Item {
                  k: k, areaW: areaW, areaH: areaH, // the picture, and the room at its edges that always stays empty
                  left: Math.floor(s.reach.left * k), top: Math.floor(s.reach.top * k),
                  right: Math.floor(areaW - s.reach.right * k), foot: Math.floor(areaH - s.reach.bottom * k),
-                 w: Math.ceil(s.reach.width * k) + 2 };
+                 w: Math.ceil(s.reach.width * k) + 2, h: Math.ceil(s.reach.height * k) };
     }
     // Only what really changed builds the shelf again.
     function arrange() {

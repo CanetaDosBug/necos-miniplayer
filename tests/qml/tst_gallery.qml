@@ -132,12 +132,17 @@ TestCase {
             { tag: "two full rows", column: 1332, widths: [380, 388, 200, 300, 44, 260, 380], rows: [[0, 1, 4, 6], [2, 3, 5]] },
             { tag: "nobody alone at the end", column: 1332, widths: [400, 400, 400, 400], rows: [[0, 1], [2, 3]] },
             { tag: "unless there is no other way", column: 852, widths: [400, 400, 400], rows: [[0, 1], [2]] },
-            { tag: "wider than the window", column: 300, widths: [100, 500, 100], rows: [[1], [0, 2]] },
+            { tag: "wider than the window", column: 300, widths: [100, 500, 100], rows: [[0, 2], [1]] },
+            { tag: "the tall ones together", column: 1332, widths: [388, 336, 240, 352, 44, 300, 380], heights: [144, 52, 240, 162, 348, 184, 200],
+              rows: [[0, 1, 3], [2, 4, 5, 6]] },
+            { tag: "a short row comes last", column: 1000, widths: [480, 300, 200, 480, 480, 480], rows: [[0, 3], [4, 5], [1, 2]] },
+            { tag: "unless the first one is in it", column: 1000, widths: [200, 480, 480], rows: [[0], [1, 2]] },
             { tag: "nobody", column: 300, widths: [], rows: [] },
         ];
     }
     function test_fullRows(data) {
-        compare(Shelf.fill(data.widths.map((w, i) => ({ i: i, w: w })), data.column, 40).map(r => r.map(it => it.i)), data.rows);
+        const items = data.widths.map((w, i) => ({ i: i, w: w, h: data.heights ? data.heights[i] : 100 }));
+        compare(Shelf.fill(items, data.column, 40).map(r => r.map(it => it.i)), data.rows);
     }
 
     function test_roomNoLayerReaches_data() {
@@ -231,8 +236,9 @@ TestCase {
 
     function test_onlyOneIsAlive() {
         const g = shelf();
-        tryVerify(() => players(g) === 0, 10000); // none is needed once its picture is there
-        const [a, b] = cards(g), where = () => cards(g).map(c => [c.skinId, c.mapToItem(g, 0, 0), c.width, c.height].join());
+        tryVerify(() => pictured(g) && players(g) === 0, 10000); // none is needed once its picture is there
+        const [a, b] = cards(g), some = cards(g).slice(0, 7); // (rows further down may come later)
+        const where = () => some.map(c => [c.skinId, c.mapToItem(g, 0, 0), c.width, c.height].join());
         const before = where();
         g.choose(a);
         tryVerify(() => !!a.liveSkin, 10000);
