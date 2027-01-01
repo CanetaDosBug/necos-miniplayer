@@ -420,6 +420,19 @@ private slots:
         QVERIFY(left->tryAcquire(2, 1000));
     }
 
+    void probeLosesDevice()
+    {
+        struct Gone : FakeCapture {
+            bool open(QString *) override { return true; }
+            bool read(std::vector<float> &, int, const std::atomic<bool> &) override { return false; }
+        };
+        AudioAnalyzer::setCaptureFactory([] { return std::make_unique<Gone>(); });
+        const auto reset = qScopeGuard([] { AudioAnalyzer::setCaptureFactory({}); });
+        const auto result = AudioAnalyzer::probe(100);
+        QVERIFY(!result["ok"].toBool());
+        QVERIFY(!result["error"].toString().isEmpty());
+    }
+
     void realCaptureProbe()
     {
         const auto r = AudioAnalyzer::probe(300);

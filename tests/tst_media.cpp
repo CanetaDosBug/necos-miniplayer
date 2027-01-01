@@ -14,6 +14,9 @@
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QDBusObjectPath>
+#include <QDBusPendingCallWatcher>
+#include <QDBusVariant>
+#include <QDBusVirtualObject>
 #include <QImage>
 #include <QQmlComponent>
 #include <QQmlEngine>
@@ -530,6 +533,48 @@ private slots:
         QCOMPARE(lyrics.status(), QStringLiteral("idle"));
         QVERIFY(f.exists());
         lyrics.setOnline(false);
+    }
+
+    void staleMprisReplies()
+    {
+        struct SlowPlayer : QDBusVirtualObject {
+            QList<QDBusMessage> pending;
+            QString introspect(const QString &) const override { return {}; }
+            bool handleMessage(const QDBusMessage &msg, const QDBusConnection &) override
+            {
+                msg.setDelayedReply(true);
+                pending << msg;
+                return true;
+            }
+        } player;
+        auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, "slow");
+        auto cleanup = qScopeGuard([&] { QDBusConnection::disconnectFromBus(bus.name()); });
+        const QString path = "/org/mpris/MediaPlayer2", name = "org.mpris.MediaPlayer2.slow";
+        QVERIFY(bus.registerVirtualObject(path, &player));
+        QVERIFY(bus.registerService(name));
+        QScopedPointer<MediaBackend> backend(createMediaBackend(nullptr));
+        QSignalSpy positions(backend.data(), &MediaBackend::positionReported);
+        QSignalSpy jumps(backend.data(), &MediaBackend::positionChanged);
+        QSignalSpy removed(backend.data(), &MediaBackend::playerRemoved);
+        QTRY_COMPARE(player.pending.size(), 2); // initial GetAll calls
+        backend->refreshPosition(name);
+        QTRY_COMPARE(player.pending.size(), 3);
+        auto seeked = QDBusMessage::createSignal(path, "org.mpris.MediaPlayer2.Player", "Seeked");
+        seeked << qlonglong(9000000);
+        QVERIFY(bus.send(seeked));
+        QTRY_COMPARE(jumps.size(), 1);
+        QVERIFY(bus.send(player.pending.takeLast().createReply(QVariant::fromValue(QDBusVariant(qlonglong(1000000))))));
+        QVERIFY(bus.unregisterService(name));
+        QTRY_COMPARE(removed.size(), 1);
+        QVERIFY(positions.isEmpty()); // the earlier position must not undo the seek
+
+        FakeMpris replacement("slow", "New");
+        QTRY_VERIFY(!positions.isEmpty());
+        for (const auto &msg : std::as_const(player.pending))
+            QVERIFY(bus.send(msg.createReply(QVariantMap{{"Position", qlonglong(1000000)}})));
+        QTRY_VERIFY(backend->findChildren<QDBusPendingCallWatcher *>().isEmpty());
+        for (const auto &args : positions)
+            QCOMPARE(args.at(1).toLongLong(), 30000);
     }
 
     void discoversAndReadsMetadata()

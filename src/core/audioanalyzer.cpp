@@ -386,6 +386,7 @@ void AudioAnalyzer::startCapture()
 
 void AudioAnalyzer::stopCapture()
 {
+    m_startAgain.stop();
     if (auto run = std::move(m_capture)) {
         std::lock_guard lock(run->mutex);
         run->stop = true;
@@ -494,7 +495,12 @@ QVariantMap AudioAnalyzer::probe(int ms)
     size_t count = 0;
     QElapsedTimer t;
     t.start();
-    while (t.elapsed() < ms && capture->read(buf, capture->sampleRate() / 20, stop)) {
+    while (t.elapsed() < ms) {
+        if (!capture->read(buf, capture->sampleRate() / 20, stop)) {
+            out.insert(QStringLiteral("ok"), false);
+            out.insert(QStringLiteral("error"), QStringLiteral("audio capture interrupted"));
+            return out;
+        }
         for (float s : buf) {
             peak = std::max(peak, std::abs(s));
             sum += double(s) * s;

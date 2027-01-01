@@ -564,6 +564,24 @@ private slots:
         QVERIFY(!QFile::exists("/tmp/pwned.neco"));
     }
 
+#ifdef Q_OS_UNIX
+    void importSkipsDanglingLink()
+    {
+        SkinManager m(nullptr);
+        QTemporaryDir dir;
+        const QString link = m.skinsFolder() + "/linked.neco";
+        const QString target = dir.filePath("outside");
+        QVERIFY(QFile::link(target, link));
+        const auto file = QUrl::fromLocalFile(dir.filePath("source.neco"));
+        QCOMPARE(m.exportSkin(json(minimalSkin("Linked")), file), QString());
+        const auto result = m.importSkin(file);
+        QVERIFY(result["ok"].toBool());
+        QVERIFY(!QFile::exists(target));
+        QVERIFY(QFile::remove(link));
+        QVERIFY(m.deleteSkin(result["id"].toString()));
+    }
+#endif
+
     void importExport()
     {
         SkinManager m(nullptr);
@@ -711,12 +729,15 @@ private slots:
             f.flush(); // (or closing it would date it today again)
             QVERIFY(f.setFileTime(QDateTime::currentDateTime().addDays(-daysOld), QFileDevice::FileModificationTime));
         };
-        make("old.png", 40);
+        const QString old = QString(40, 'a') + ".png";
+        make(old, 40);
+        make("notes.png", 40);
         make("recent.png", 3);
         QString inUse;
         {
             SkinManager m(nullptr);
-            QVERIFY(!QFile::exists(cache + "/old.png"));
+            QVERIFY(!QFile::exists(cache + "/" + old));
+            QVERIFY(QFile::exists(cache + "/notes.png"));
             QVERIFY(QFile::exists(cache + "/recent.png"));
             inUse = m.assetUrl("data:image/png;base64,iVBORw0KGgo=").toLocalFile();
             QVERIFY(QFile::exists(inUse));

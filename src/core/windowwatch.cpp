@@ -6,11 +6,19 @@ void WindowWatch::setWindow(QQuickWindow *window)
 {
     if (window == m_window)
         return;
-    if (m_window)
+    if (m_window) {
         m_window->removeEventFilter(this);
+        disconnect(m_window, &QObject::destroyed, this, nullptr);
+    }
     m_window = window;
-    if (window)
+    if (window) {
         window->installEventFilter(this);
+        connect(window, &QObject::destroyed, this, [this] {
+            // QPointer has cleared itself, but the bindings still need to hear about it.
+            emit windowChanged();
+            update();
+        });
+    }
     emit windowChanged();
     update();
 }

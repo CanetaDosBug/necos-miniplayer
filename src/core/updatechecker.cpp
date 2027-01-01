@@ -85,7 +85,8 @@ void UpdateChecker::maybeCheck()
     if (!supported() || !m_enabled)
         return;
     const QDateTime last = QSettings().value(QStringLiteral("updates/lastCheck")).toDateTime();
-    if (last.isValid() && last.secsTo(QDateTime::currentDateTimeUtc()) < 24 * 60 * 60)
+    const auto now = QDateTime::currentDateTimeUtc();
+    if (last.isValid() && last <= now && last.secsTo(now) < 24 * 60 * 60)
         return;
     checkNow();
 }
@@ -101,17 +102,22 @@ void UpdateChecker::checkNow()
     req.setRawHeader("Accept", "application/vnd.github+json");
     req.setTransferTimeout(15000);
     m_reply = m_nam->get(req);
-    m_reply->setReadBufferSize(1024 * 1024);
+    constexpr qint64 limit = 1024 * 1024;
+    m_reply->setReadBufferSize(limit + 1);
+    connect(m_reply, &QNetworkReply::readyRead, this, [reply = m_reply.data()] {
+        if (reply->bytesAvailable() > limit)
+            reply->abort(); // otherwise a full buffer waits for a read that waits for finished()
+    });
     connect(m_reply, &QNetworkReply::finished, this, [this, reply = m_reply.data()] {
         reply->deleteLater();
         m_reply = nullptr;
         if (reply->error() != QNetworkReply::NoError)
             return; // offline: try again later
-        QSettings s;
-        s.setValue(QStringLiteral("updates/lastCheck"), QDateTime::currentDateTimeUtc());
-        const auto [version, url] = parseRelease(reply->read(1024 * 1024));
+        const auto [version, url] = parseRelease(reply->read(limit));
         if (version.isEmpty())
             return;
+        QSettings s;
+        s.setValue(QStringLiteral("updates/lastCheck"), QDateTime::currentDateTimeUtc());
         m_latest = version;
         m_url = url;
         s.setValue(QStringLiteral("updates/latest"), m_latest);

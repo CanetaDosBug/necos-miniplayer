@@ -258,6 +258,8 @@ void MediaController::connectBackend(MediaBackend *backend)
                 keepLike(*it);
             else if (it->asked->since.elapsed() >= kLikeAnswerMs) // it said no
                 it->asked.reset();
+            else // an intermediate report, possibly for the first of two clicks
+                it->flags.liked = int(it->asked->on);
         }
         if (id == m_active && !m_demoMode) {
             emit statusChanged();
@@ -333,6 +335,8 @@ void MediaController::setDemoMode(bool on)
     if (on == m_demoMode)
         return;
     m_demoMode = on;
+    retargetAppVolume();
+    chooseActive(); // stop the position timers, or restart them on leaving demo mode
     emit demoModeChanged();
     emit playersChanged();
     emit activePlayerChanged();
@@ -396,7 +400,7 @@ bool MediaController::needsExtension() const
     return cur() && !isTab(m_active) && SourceFilter::isBrowser(SourceFilter::appKey(m_active));
 }
 
-bool MediaController::likesInApp() const { return cur() && cur()->flags.liked >= 0; }
+bool MediaController::likesInApp() const { return cur() && !cur()->holding && cur()->flags.liked >= 0; }
 
 void MediaController::setBridge(BrowserBridge *bridge)
 {
@@ -436,14 +440,15 @@ void MediaController::previous()
 void MediaController::seek(qint64 ms)
 {
     auto *b = cur() ? backendFor(m_active) : nullptr;
-    if (!b)
+    if (!b || cur()->holding)
         return;
     Player &p = m_players[m_active];
     ms = p.track.lengthMs > 0 ? qBound<qint64>(0, ms, p.track.lengthMs) : qMax<qint64>(0, ms);
-    b->seek(m_active, ms, position(), p.track.trackId);
+    const qint64 before = position();
     p.positionMs = ms;
     p.positionClock.restart();
     p.skewMs = 0;
+    b->seek(m_active, ms, before, p.track.trackId);
     emit positionChanged();
     emit positionJumped();
 }
@@ -869,10 +874,10 @@ void MediaController::setAppVolume(double v)
 {
     if (auto *b = cur() && cur()->flags.canVolume ? backendFor(m_active) : nullptr) {
         v = qBound(0.0, v, 1.0);
-        b->setVolume(m_active, v);
         PlayerFlags &f = m_players[m_active].flags;
         f.volume = v; // shown right away; the tab's report follows
         f.muted = false;
+        b->setVolume(m_active, v);
         emit appVolumeChanged();
         return;
     }
@@ -967,7 +972,7 @@ bool MediaController::liked() const
     if (!p || m_demoMode)
         return false;
     // The site's own ♥ when the extension reads it: what the account really has.
-    if (p->flags.liked >= 0)
+    if (likesInApp())
         return p->flags.liked == 1;
     return m_liked->contains(p->shownTrack().title, p->shownTrack().artist);
 }
@@ -988,16 +993,16 @@ void MediaController::toggleLike()
     if (!p || m_demoMode)
         return;
     const TrackInfo track = p->shownTrack();
-    if (auto *b = p->flags.liked >= 0 ? backendFor(m_active) : nullptr) {
+    if (auto *b = likesInApp() ? backendFor(m_active) : nullptr) {
         // Liked on the site, with the account already signed in there; the list here follows,
         // so Liked songs keeps every song liked from the player, wherever it played.
         const bool want = p->flags.liked != 1;
         Player &player = m_players[m_active];
         player.asked = Player::Like{track, want, {}};
         player.asked->since.start();
-        b->setLiked(m_active, want);
         // Shown right away; the tab's next report confirms it (or takes it back).
         player.flags.liked = want ? 1 : 0;
+        b->setLiked(m_active, want);
         emit likedChanged();
         return;
     }

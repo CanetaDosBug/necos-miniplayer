@@ -32,7 +32,9 @@ public:
     void setLoop(const QString &, const QString &) override { ++loopCalls; }
     void setVolume(const QString &, double) override {}
     void raise(const QString &) override {}
-    void refreshPosition(const QString &) override {}
+    void refreshPosition(const QString &) override { ++reports; }
+    void setLiked(const QString &, bool) override { ++likes; }
+    int reports = 0, likes = 0;
     int shuffleCalls = 0, loopCalls = 0;
 
     void play(const QString &id, const QString &title, const QString &artist, bool canShuffle = false)
@@ -151,6 +153,8 @@ private slots:
         QVERIFY(!page.open(bridge.port()));
         Client noOrigin(QString{});
         QVERIFY(!noOrigin.open(bridge.port()));
+        Client malformed(QStringLiteral("chrome-extension:///missing-host"));
+        QVERIFY(!malformed.open(bridge.port()));
         Client ext(QStringLiteral("chrome-extension://abcdefghijklmnop"));
         QVERIFY(ext.open(bridge.port()));
     }
@@ -480,6 +484,76 @@ private slots:
         media.setPreferredPlayer({});
     }
 
+    void sourceGoneDuringVolumeChange()
+    {
+        struct Gone : FakeBackend {
+            using FakeBackend::FakeBackend;
+            void setVolume(const QString &id, double) override { emit playerRemoved(id); }
+        };
+        auto *backend = new Gone(nullptr);
+        MediaController media(nullptr, backend);
+        backend->play("spotify", "Song", "Artist");
+        PlayerFlags flags;
+        flags.canVolume = true;
+        emit backend->flagsChanged("spotify", flags);
+        media.setAppVolume(0.5);
+        QVERIFY(media.players().isEmpty());
+    }
+
+    void rapidLikesKeepTheLastClick()
+    {
+        auto *backend = new FakeBackend(nullptr);
+        MediaController media(nullptr, backend);
+        backend->play("spotify", "Rapid", "Artist");
+        PlayerFlags flags;
+        flags.liked = 0;
+        emit backend->flagsChanged("spotify", flags);
+        media.toggleLike();
+        media.toggleLike();
+        flags.liked = 1;
+        emit backend->flagsChanged("spotify", flags);
+        QVERIFY(!media.liked());
+        flags.liked = 0;
+        emit backend->flagsChanged("spotify", flags);
+        QVERIFY(!media.liked());
+    }
+
+    void heldSongDoesNotLikeTheVideo()
+    {
+        auto *backend = new FakeBackend(nullptr);
+        MediaController media(nullptr, backend);
+        const QString id = "neco-tab:brave/1/2";
+        backend->play(id, "Held", "Artist");
+        TrackInfo clip;
+        clip.title = "Video";
+        clip.url = "https://www.youtube.com/watch";
+        emit backend->trackChanged(id, clip);
+        PlayerFlags flags;
+        flags.liked = 0;
+        emit backend->flagsChanged(id, flags);
+        QCOMPARE(media.title(), "Held");
+        QVERIFY(!media.likesInApp());
+        media.toggleLike();
+        QCOMPARE(backend->likes, 0);
+        QVERIFY(media.liked());
+        media.toggleLike();
+    }
+
+    void demoStopsAndRestartsTheClock()
+    {
+        auto *backend = new FakeBackend(nullptr);
+        MediaController media(nullptr, backend);
+        backend->play("spotify", "Song", "Artist");
+        media.setDemoMode(true);
+        const int before = backend->reports;
+        QTest::qWait(1200);
+        QCOMPARE(backend->reports, before);
+        emit backend->statusChanged("spotify", "Paused");
+        emit backend->statusChanged("spotify", "Playing");
+        media.setDemoMode(false);
+        QTRY_VERIFY(backend->reports > before);
+    }
+
     // The ♥ is shown right away; a site that doesn't take it is believed a moment later.
     void refusedLikeIsTakenBack()
     {
@@ -519,6 +593,12 @@ private slots:
         c.send(tab(QStringLiteral("Next song"), QStringLiteral("Artist"), false, QStringLiteral("None"), false));
         QTRY_COMPARE(media.title(), QStringLiteral("Next song"));
         QCOMPARE(media.likedSongs().size(), before);
+        media.toggleLike(); // the old and the new song both reported false
+        c.send(tab("Third song", "Artist", false, "None", false));
+        QTRY_COMPARE(media.title(), "Third song");
+        QVERIFY(!media.liked());
+        QCOMPARE(media.likedSongs().size(), before + 1);
+        media.removeLiked(media.likedSongs().first().toMap().value("index").toInt());
     }
 
     // A paused tab in one browser doesn't hide the same song playing in another.

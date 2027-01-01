@@ -20,6 +20,7 @@ const QString kPath = QStringLiteral("/org/mpris/MediaPlayer2");
 const QString kRootIface = QStringLiteral("org.mpris.MediaPlayer2");
 const QString kPlayerIface = QStringLiteral("org.mpris.MediaPlayer2.Player");
 const QString kPropsIface = QStringLiteral("org.freedesktop.DBus.Properties");
+const QString kPosition = QStringLiteral("Position");
 
 // D-Bus hands nested dictionaries over as QDBusArgument; unwrap them recursively.
 QVariant unwrap(const QVariant &v)
@@ -78,6 +79,7 @@ public:
     void previous(const QString &id) override { call(id, QStringLiteral("Previous")); }
     void seek(const QString &id, qint64 ms, qint64 currentMs, const QString &trackId) override
     {
+        m_updates[id][kPosition] = ++m_order;
         // SetPosition needs a real track id; without one (or with the spec's "NoTrack") seek relatively.
         if (!trackId.isEmpty() && !trackId.endsWith(QLatin1String("/NoTrack")))
             call(id, QStringLiteral("SetPosition"), {QVariant::fromValue(QDBusObjectPath(trackId)), qint64(ms * 1000)});
@@ -98,16 +100,21 @@ public:
     void refreshPosition(const QString &id) override
     {
         auto msg = QDBusMessage::createMethodCall(id, kPath, kPropsIface, QStringLiteral("Get"));
-        msg.setArguments({kPlayerIface, QStringLiteral("Position")});
+        msg.setArguments({kPlayerIface, kPosition});
+        const auto order = ++m_order;
         QElapsedTimer asked;
         asked.start();
         auto *w = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(msg), this);
-        connect(w, &QDBusPendingCallWatcher::finished, this, [this, id, asked](QDBusPendingCallWatcher *w) {
+        // (an answer counts while the name still belongs to whoever had it when asked)
+        connect(w, &QDBusPendingCallWatcher::finished, this, [this, id, asked, order, owner = m_owners.value(id)](QDBusPendingCallWatcher *w) {
             w->deleteLater();
             const QDBusMessage reply = w->reply();
             // The player read its position about halfway through the round trip.
-            if (reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty() && m_owners.contains(id))
+            if (reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty()
+                && m_owners.contains(id) && m_owners.value(id) == owner && m_updates.value(id).value(kPosition) < order) {
+                m_updates[id][kPosition] = order;
                 emit positionReported(id, unwrap(reply.arguments().first()).toLongLong() / 1000, asked.elapsed() / 2);
+            }
         });
     }
 
@@ -118,6 +125,7 @@ private slots:
             return;
         if (!oldOwner.isEmpty() && m_owners.remove(name)) {
             m_flags.remove(name);
+            m_updates.remove(name);
             if (std::find(m_owners.cbegin(), m_owners.cend(), oldOwner) == m_owners.cend())
                 m_pids.remove(oldOwner);
             emit playerRemoved(name);
@@ -137,7 +145,7 @@ private slots:
         const QString service = serviceFor(msg.service());
         if (service.isEmpty())
             return;
-        apply(service, unwrap(args.at(1)).toMap());
+        apply(service, unwrap(args.at(1)).toMap(), ++m_order);
         if (args.size() > 2 && !args.at(2).toStringList().isEmpty())
             fetchAll(service);
     }
@@ -145,8 +153,10 @@ private slots:
     void onSeeked(const QDBusMessage &msg)
     {
         const QString service = serviceFor(msg.service());
-        if (!service.isEmpty() && !msg.arguments().isEmpty())
+        if (!service.isEmpty() && !msg.arguments().isEmpty()) {
+            m_updates[service][kPosition] = ++m_order;
             emit positionChanged(service, msg.arguments().first().toLongLong() / 1000);
+        }
     }
 
 private:
@@ -161,6 +171,8 @@ private:
 
     void add(const QString &service, const QString &owner)
     {
+        if (owner.isEmpty() || m_owners.value(service) == owner)
+            return;
         m_owners.insert(service, owner);
         emit playerAdded(service, service.mid(kPrefix.size()).section(QLatin1Char('.'), 0, 0));
         fetchAll(service);
@@ -195,24 +207,31 @@ private:
         for (const auto &iface : {kPlayerIface, kRootIface}) {
             auto msg = QDBusMessage::createMethodCall(service, kPath, kPropsIface, QStringLiteral("GetAll"));
             msg.setArguments({iface});
+            const auto order = ++m_order;
             auto *w = new QDBusPendingCallWatcher(bus.asyncCall(msg), this);
-            connect(w, &QDBusPendingCallWatcher::finished, this, [this, service](QDBusPendingCallWatcher *w) {
+            connect(w, &QDBusPendingCallWatcher::finished, this, [this, service, order, owner = m_owners.value(service)](QDBusPendingCallWatcher *w) {
                 w->deleteLater();
                 const QDBusMessage reply = w->reply();
-                if (reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty() && m_owners.contains(service))
-                    apply(service, unwrap(reply.arguments().first()).toMap());
+                if (reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty()
+                    && m_owners.contains(service) && m_owners.value(service) == owner)
+                    apply(service, unwrap(reply.arguments().first()).toMap(), order);
             });
         }
     }
 
-    void apply(const QString &service, const QVariantMap &props)
+    void apply(const QString &service, const QVariantMap &props, quint64 order)
     {
         PlayerFlags &flags = m_flags[service];
         bool flagsTouched = false;
         for (auto it = props.cbegin(); it != props.cend(); ++it) {
             const QString &k = it.key();
+            // A signal may beat GetAll. Keep the other properties from that answer.
+            auto &updates = m_updates[service];
+            if (updates.value(k) > order)
+                continue;
             const QVariant v = unwrap(it.value());
             if (k == QLatin1String("Metadata")) {
+                updates[kPosition] = std::max(updates.value(kPosition), order);
                 const auto m = v.toMap();
                 TrackInfo t;
                 t.title = m.value(QStringLiteral("xesam:title")).toString();
@@ -249,7 +268,9 @@ private:
                 flagsTouched = true;
             } else if (k == QLatin1String("Identity")) {
                 emit identityChanged(service, v.toString());
-            }
+            } else
+                continue;
+            updates[k] = order;
         }
         if (flagsTouched)
             emit flagsChanged(service, flags);
@@ -270,6 +291,8 @@ private:
     }
 
     QHash<QString, QString> m_owners; // service → unique bus name (":1.42")
+    quint64 m_order = 0;
+    QHash<QString, QHash<QString, quint64>> m_updates;
     QHash<QString, PlayerFlags> m_flags;
     QHash<QString, qint64> m_pids; // unique bus name → process id
 };

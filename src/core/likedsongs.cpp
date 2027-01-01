@@ -9,6 +9,7 @@
 #include <QImageReader>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QStandardPaths>
 
@@ -26,6 +27,10 @@ LikedSongs::LikedSongs(QObject *parent)
         return;
     }
     const QByteArray data = f.readAll();
+    if (f.error() != QFileDevice::NoError) {
+        m_readOnly = true; // a short read doesn't mean a damaged list
+        return;
+    }
     f.close();
     if (data.trimmed().isEmpty())
         return;
@@ -104,7 +109,9 @@ QString LikedSongs::keepArt(const QString &artUrl) const
 void LikedSongs::dropArtIfUnused(const QString &artUrl) const
 {
     const QUrl url(artUrl);
-    if (!url.isLocalFile() || QFileInfo(url.toLocalFile()).absolutePath() != QFileInfo(m_artDir).absoluteFilePath())
+    const QFileInfo file(url.toLocalFile());
+    static const QRegularExpression ours(QStringLiteral("^[a-f0-9]{40}\\.img$"));
+    if (!url.isLocalFile() || file.absolutePath() != QFileInfo(m_artDir).absoluteFilePath() || !ours.match(file.fileName()).hasMatch())
         return; // not one of our copies
     for (const auto &v : m_items) {
         if (v.toObject().value(QStringLiteral("art")).toString() == artUrl)

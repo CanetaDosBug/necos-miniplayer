@@ -1,6 +1,7 @@
 #include "appinfo.h"
 #include "globalshortcut.h"
 #include "overlaycontroller.h"
+#include "windowwatch.h"
 
 #include <QFile>
 #include <QImage>
@@ -23,6 +24,20 @@ private slots:
         QStandardPaths::setTestModeEnabled(true);
         QCoreApplication::setOrganizationName(QStringLiteral("necos-test"));
         QCoreApplication::setApplicationName(QStringLiteral("necos-test"));
+    }
+
+    void watchedWindowGone()
+    {
+        WindowWatch watch;
+        QSignalSpy changed(&watch, &WindowWatch::windowChanged);
+        {
+            QQuickWindow window;
+            watch.setWindow(&window);
+        }
+        QVERIFY(!watch.window());
+        QCOMPARE(changed.size(), 2);
+        QVERIFY(!watch.exposed());
+        QCOMPARE(watch.ratio(), 1.0);
     }
 
     void settingsClampAndPersist()

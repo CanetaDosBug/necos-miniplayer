@@ -80,13 +80,8 @@ QString norm(const QString &s)
 
 bool allowedOrigin(const QString &origin)
 {
-    static const QStringList schemes = {QStringLiteral("chrome-extension://"), QStringLiteral("moz-extension://"),
-                                        QStringLiteral("safari-web-extension://"), QStringLiteral("extension://")};
-    for (const auto &s : schemes) {
-        if (origin.startsWith(s) && origin.size() > s.size())
-            return true;
-    }
-    return false;
+    static const QRegularExpression extension(QStringLiteral("^(?:chrome-extension|moz-extension|safari-web-extension|extension)://[a-zA-Z0-9_-]+(?:\\.[a-zA-Z0-9_-]+)*\\z"));
+    return extension.match(origin).hasMatch();
 }
 
 QColor parseColor(const QString &value, const QHash<QString, QString> &autoColors)
@@ -961,7 +956,9 @@ void BrowserBridge::updateTab(QWebSocket *socket, const QJsonObject &msg)
     const bool settled = !isNew && old->resyncAt > 0 && t.updatedAt >= old->resyncAt;
     if (!isNew && !settled)
         t.resyncAt = old->resyncAt;
-    const bool flagsSame = !isNew && !settled && old->shuffle == t.shuffle && old->repeat == t.repeat && old->liked == t.liked
+    // The previous song may still have an optimistic like in the controller.
+    const bool flagsSame = !isNew && old->title == t.title && old->artist == t.artist
+                           && !settled && old->shuffle == t.shuffle && old->repeat == t.repeat && old->liked == t.liked
                            && old->canSeek == t.canSeek && old->volume == t.volume && old->muted == t.muted
                            && old->rate == t.rate;
     const bool playingSame = !isNew && old->playing == t.playing;
