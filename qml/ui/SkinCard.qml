@@ -181,38 +181,40 @@ Item {
         height: 64
         HoverHandler { id: zoneHover }
     }
-    Row {
-        id: caption
+    Label {
+        id: title
         y: card.line + 10
+        width: Math.min(implicitWidth, Math.max(24, card.nameWidth - (marks.beside ? marks.width : 0)))
+        text: card.name
+        textFormat: Text.PlainText
+        color: card.ink
+        elide: Text.ElideRight
+    }
+    Row {
+        id: marks
+        // Under the name where there is no room beside it: the buttons take its place there.
+        readonly property bool beside: title.implicitWidth + width <= card.nameWidth
+        x: beside ? title.width : -6
+        y: title.y + (beside ? 0 : 20)
+        visible: beside || !card.chosen
+        leftPadding: 6
         spacing: 6
-        readonly property real marks: (star.visible ? star.width + spacing : 0) + (check.visible ? check.width + spacing : 0)
-        Label {
-            id: title
-            width: Math.min(implicitWidth, Math.max(24, card.nameWidth - caption.marks - (inUse.visible ? inUse.width + 4 : 0)))
-            text: card.name
-            textFormat: Text.PlainText
-            color: card.ink
-            elide: Text.ElideRight
-        }
         Icon {
-            id: star
             visible: card.favorite
-            anchors.verticalCenter: title.verticalCenter
+            anchors.verticalCenter: parent.verticalCenter
             width: 14; height: 14
             name: "star"
             color: card.accent
         }
         Icon {
-            id: check
             visible: card.active
-            anchors.verticalCenter: title.verticalCenter
+            anchors.verticalCenter: parent.verticalCenter
             width: 14; height: 14
             name: "check"
             color: card.accent
         }
         Label {
-            id: inUse
-            visible: card.active && title.implicitWidth + caption.marks + implicitWidth + 4 <= card.nameWidth
+            visible: card.active
             leftPadding: -2
             text: qsTr("In use")
             color: card.accent

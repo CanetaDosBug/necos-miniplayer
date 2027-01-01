@@ -189,6 +189,20 @@ TestCase {
         verify([big, small].indexOf(all[1].skinId) >= 0);
     }
 
+    // Under a thin player the name is whole and the marks go below it, until the buttons need the place.
+    function test_marksOfAThinPlayer() {
+        const used = Skins.activeSkinId;
+        Skins.activeSkinId = "builtin:spine";
+        const g = shelf({ width: 1380 }), card = cards(g).find(c => c.skinId === "builtin:spine");
+        const text = t => findAll(card, i => i.text === t && i.truncated !== undefined)[0];
+        const name = text("Spine"), mark = text("In use");
+        verify(!name.truncated && mark.visible);
+        verify(mark.mapToItem(card, 0, 0).y >= name.y + name.height);
+        g.choose(card);
+        verify(!mark.visible && findButton(card, "Customize").visible);
+        Skins.activeSkinId = used;
+    }
+
     // ---- searching ----
     function test_search() {
         const mine = Skins.saveSkin(playerJson("Café com Música"));
@@ -229,6 +243,31 @@ TestCase {
         g.choose(null);
         tryVerify(() => players(g) === 0, 10000);
     }
+    // At 125 % some versions of Qt make a picture bigger than it was asked for: it is taken again.
+    Component {
+        id: paintedComp
+        Item {
+            width: 100
+            height: 50
+            Rectangle { x: 10; y: 5; width: 60; height: 30; color: "#336699" }
+        }
+    }
+    function test_picturesFitTheScreen() {
+        const item = createTemporaryObject(paintedComp, tc), size = Qt.size(100, 50), ratio = 1.3;
+        const take = times => { // a Qt that makes them `times` bigger
+            const asked = Skins.grabSize(size, ratio);
+            let shot = null;
+            verify(item.grabToImage(r => shot = r, Qt.size(Math.round(asked.width * times), Math.round(asked.height * times))));
+            tryVerify(() => !!shot, 10000);
+            return Skins.keepStill("builtin:card", "test", size, ratio, shot);
+        };
+        compare(Skins.grabSize(size, ratio), Qt.size(130, 65));
+        verify(take(ratio).again);
+        compare(Skins.grabSize(size, ratio), Qt.size(100, 50));
+        const still = take(ratio);
+        verify(!!still.url && !still.again);
+        compare([still.left, still.top, still.right, still.foot], [10, 5, 30, 15]);
+    }
     // Taken once: the next time they are read from the disk. What you change gets a new one.
     function test_picturesAreKept() {
         const skin = JSON.parse(playerJson("Mine"));
@@ -243,6 +282,15 @@ TestCase {
         tryVerify(() => maker(g).taken === 1 && pictured(g), 10000);
         compare(cards(g)[0].skinId, skin.id);
         verify(cards(g)[0].picture !== before);
+    }
+
+    // On a screen with another scale, others are taken: these would be blurred there.
+    function test_picturesOfAnotherScreen() {
+        const g = shelf(), before = cards(g).map(c => String(c.picture));
+        g.ratio = 2;
+        tryVerify(() => pictured(g) && cards(g).every((c, i) => String(c.picture) !== before[i]), 10000);
+        g.ratio = 1;
+        tryVerify(() => pictured(g), 10000);
     }
 
     // ---- by the keyboard ----

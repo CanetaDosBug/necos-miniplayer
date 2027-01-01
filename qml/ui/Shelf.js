@@ -60,9 +60,9 @@ function flow(items, column, gap) {
 // one line. stills: what is empty at the edges of each picture (see Skins.still). [{x, w, h, left,
 // top}]: where it starts in the row, how big what one sees is, and where that starts in the picture.
 function places(items, stills, gap, ratio) {
-    // Room no layer gets to (empty at any moment) doesn't count, however much. Inside the rest, more
-    // than a shadow's width of nothing belongs to the player: a subtitle's line is longer later on.
-    var edge = function (empty, room) { return empty === undefined ? room : Math.min(room + 20, empty); };
+    // Room no layer gets to doesn't count, however much (a shadow may fall on it). Inside the rest,
+    // more than a shadow's width of nothing belongs to the player: a subtitle's line is longer later.
+    var edge = function (empty, room) { return Math.max(room, Math.min(room + 20, empty || 0)); };
     var x = 0;
     return items.map(function (item, i) {
         var still = stills[i] || {}, left = edge(still.left, item.left), top = edge(still.top, item.top);

@@ -46,8 +46,11 @@ Item {
     // ---- who stands where ----
     readonly property int gap: 40 // between what one sees of two neighbours
     readonly property real column: Math.max(200, list.width - 2 * Theme.margin)
-    readonly property string look: Lang.language + (gallery.GraphicsInfo.api === GraphicsInfo.Software ? "/software" : "")
-    property var rows: [] // [{title} or {items: [{id, name, …}]}], top to bottom
+    readonly property color surface: light ? Theme.desk : Theme.bg
+    // Without a graphics card pictures have no transparency: there, the surface is part of them.
+    readonly property color behind: gallery.GraphicsInfo.api === GraphicsInfo.Software ? surface : "transparent"
+    readonly property string look: Lang.language + (behind.a ? behind : "")
+    property var rows: [] // [{title} or {items: [{id, name, …}], pictures}], top to bottom
     property string arranged: ""
     readonly property int found: rows.reduce((n, r) => n + (r.items ? r.items.length : 0), 0)
     onColumnChanged: arrange()
@@ -72,8 +75,8 @@ Item {
         const put = (title, rows) => {
             if (title && rows.length)
                 next.push({ title: title });
-            for (const row of rows)
-                next.push({ items: row });
+            for (const row of rows) // (pictures taken for another screen aren't sharp on this one)
+                next.push({ items: row, pictures: look + "@" + ratio });
         };
         const all = skins.map(s => item(s));
         const family = s => s.builtin ? (s.tags && s.tags[0]) || "" : "own";
@@ -91,7 +94,7 @@ Item {
         }
         if (q)
             put("", Shelf.flow(results, column, gap));
-        const key = [look, ratio, JSON.stringify(next)].join(); // (pictures taken for another screen aren't sharp on this one)
+        const key = JSON.stringify(next);
         if (key === arranged)
             return;
         // Whoever was at the top of the window stays there.
@@ -446,7 +449,7 @@ Item {
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            color: gallery.light ? Theme.desk : Theme.bg
+            color: gallery.surface
 
             // The shelf is one stop for Tab: it leads to the player you were on (or the one in
             // use), the arrow keys go on from there. Its order is set by hand, since a list keeps
@@ -621,6 +624,7 @@ Item {
                 active: gallery.visible && gallery.onScreen && !list.moving
                 look: gallery.look
                 ratio: gallery.ratio
+                behind: gallery.behind
             }
         }
     }

@@ -1507,12 +1507,22 @@ QVariantMap SkinManager::still(const QString &id, const QString &look, const QSi
             {QStringLiteral("right"), edges[2].toDouble()}, {QStringLiteral("foot"), edges[3].toDouble()}};
 }
 
+QSize SkinManager::grabSize(const QSizeF &size, qreal ratio) const
+{
+    const qreal k = ratio / m_grabExcess.value(ratio, 1);
+    return QSize(std::max(1, qRound(size.width() * k)), std::max(1, qRound(size.height() * k)));
+}
+
 QVariantMap SkinManager::keepStill(const QString &id, const QString &look, const QSizeF &size, qreal ratio, QObject *grab)
 {
     const auto *shot = qobject_cast<QQuickItemGrabResult *>(grab);
     QImage img = shot ? shot->image().convertToFormat(QImage::Format_ARGB32_Premultiplied) : QImage();
-    if (img.isNull() || ratio <= 0)
+    if (img.isNull() || ratio <= 0 || size.isEmpty())
         return {};
+    if (std::abs(img.width() - size.width() * ratio) > 1 && !m_grabExcess.contains(ratio)) {
+        m_grabExcess.insert(ratio, img.width() / (size.width() * ratio));
+        return {{QStringLiteral("again"), true}};
+    }
     int left = img.width(), top = img.height(), right = img.width(), foot = img.height();
     for (int y = 0; y < img.height(); ++y) {
         const auto *line = reinterpret_cast<const QRgb *>(img.constScanLine(y));

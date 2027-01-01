@@ -88,6 +88,9 @@ public:
     // faint shadow) at its edges, so that players line up by what one sees. {} = not taken yet.
     // `look` is whatever else changes it (the language, the renderer).
     Q_INVOKABLE QVariantMap still(const QString &id, const QString &look, const QSizeF &size, qreal ratio) const;
+    // Some versions of Qt count the size of a grab in pixels of the screen, others don't: ask for
+    // grabSize(); {again: true} = it came out at another size, ask once more.
+    Q_INVOKABLE QSize grabSize(const QSizeF &size, qreal ratio) const;
     Q_INVOKABLE QVariantMap keepStill(const QString &id, const QString &look, const QSizeF &size, qreal ratio, QObject *grab);
 
     // Sanitizes a player that came from outside. "" = ok, else an error message.
@@ -137,6 +140,7 @@ private:
         QRectF reach; // the part of it its layers can get to
     };
     mutable QHash<QString, Listed> m_listed;
+    QHash<qreal, qreal> m_grabExcess; // how many times bigger than asked they come, by the screen's ratio
     QFileSystemWatcher m_watcher;
     QTimer m_watchDebounce;
 };

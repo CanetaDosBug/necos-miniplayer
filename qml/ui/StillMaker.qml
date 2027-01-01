@@ -8,6 +8,7 @@ Item {
     property bool active: true // the gallery is on screen and isn't being scrolled
     property string look       // what else changes a picture (see Skins.still)
     property real ratio: 1     // pixels of the screen per pixel
+    property color behind: "transparent"
     property var waiting: []   // the cards without a picture yet, in the order they asked
     property Item card: null   // the one in front of the camera
     property Item player: null
@@ -61,7 +62,7 @@ Item {
             gc(); // what those players were made of is no longer needed
     }
 
-    Item { id: frame }
+    Rectangle { id: frame; color: maker.behind }
     Component {
         id: sitter
         SkinRenderer {
@@ -88,9 +89,14 @@ Item {
                 return;
             const size = Qt.size(frame.width, frame.height), ratio = maker.ratio, look = maker.look;
             const ok = frame.grabToImage(shot => {
+                const still = maker.card ? Skins.keepStill(maker.card.skinId, look, size, ratio, shot) : null;
+                if (still && still.again) {
+                    ready = 0;
+                    return;
+                }
                 ++maker.taken;
-                maker.done(maker.card ? Skins.keepStill(maker.card.skinId, look, size, ratio, shot) : null, shot);
-            }, Qt.size(Math.round(size.width * ratio), Math.round(size.height * ratio)));
+                maker.done(still, shot);
+            }, Skins.grabSize(size, ratio));
             if (!ok)
                 maker.done();
         }
