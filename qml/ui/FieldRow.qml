@@ -148,7 +148,9 @@ GridLayout {
             })
             textRole: "text"
             valueRole: "value"
-            currentIndex: row.field.opts.findIndex(o => o[0] === row.value)
+            // Players keep a weight as 600 or as "600"; one that isn't on the list is said as it is.
+            currentIndex: row.field.opts.findIndex(o => String(o[0]) === String(row.value))
+            displayText: currentIndex < 0 ? String(row.value ?? "") : currentText
             onActivated: row.edited(currentValue)
         }
     }
