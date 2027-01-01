@@ -55,10 +55,50 @@ bool hostIn(const QString &host, const QStringList &list)
     return false;
 }
 
-// Names that start like a web address read backwards ("io.bassi.Amberol") end with the app's own.
-bool appAtTheEnd(const QString &name)
+const QString kMpris = QStringLiteral("org.mpris.MediaPlayer2.");
+
+// Names that start like a web address read backwards ("io.bassi.Amberol") end with the app's own,
+// or with a word for any app and its own before that ("tv.plex.desktop"). Other names: nothing.
+QString appAtTheEnd(const QString &name)
 {
-    return name.count(QLatin1Char('.')) > 1 && name.indexOf(QLatin1Char('.')) <= 4;
+    static const QStringList anyApp = {QStringLiteral("app"), QStringLiteral("desktop"), QStringLiteral("client"), QStringLiteral("player")};
+    const QStringList parts = name.split(QLatin1Char('.'));
+    if (parts.size() < 3 || parts.first().size() > 4)
+        return {};
+    return parts.at(parts.size() - (anyApp.contains(parts.last(), Qt::CaseInsensitive) ? 2 : 1));
+}
+
+// The part of a player's name that says which program it is, as it is written there.
+QString programName(const QString &playerId)
+{
+    QString k = playerId;
+    if (k.startsWith(kMpris)) {
+        static const QRegularExpression instance(QStringLiteral("\\.instance.*$"));
+        k = k.mid(kMpris.size()).remove(instance);
+        const QString app = appAtTheEnd(k);
+        return app.isEmpty() ? k.section(QLatin1Char('.'), 0, 0) : app; // ("kdeconnect.mpris_01")
+    }
+    // Windows AppUserModelIDs: "Spotify.exe", "Company.Player_hash!Player", "C:\\...\\vlc.exe"
+    if (k.contains(QLatin1Char('!'))) {
+        const QString program = k.section(QLatin1Char('!'), -1); // (often just "App": then the package says which)
+        return (program.compare(QLatin1String("app"), Qt::CaseInsensitive) == 0 ? k.section(QLatin1Char('_'), 0, 0) : program).section(QLatin1Char('.'), -1);
+    }
+    k = k.section(QLatin1Char('\\'), -1);
+    if (k.endsWith(QLatin1String(".exe"), Qt::CaseInsensitive))
+        return k.chopped(4);
+    const QString app = appAtTheEnd(k); // "com.squirrel.TIDAL.TIDAL"
+    return app.isEmpty() ? k : app;
+}
+
+// What version 1.4 called it: names in several parts went by their first ("io"), and the apps of the
+// Store that don't say theirs were all "app".
+QString nameIn14(const QString &playerId)
+{
+    QString k = playerId;
+    if (k.startsWith(kMpris))
+        return k.mid(kMpris.size()).section(QLatin1Char('.'), 0, 0).toLower();
+    k = k.section(QLatin1Char('!'), -1).section(QLatin1Char('\\'), -1).toLower();
+    return k.endsWith(QLatin1String(".exe")) ? k.chopped(4) : k;
 }
 
 QString settingsKey(const QString &appKey) { return QString(appKey).replace(QLatin1Char('/'), QLatin1Char('_')); }
@@ -79,37 +119,39 @@ SourceFilter::SourceFilter()
 
 QString SourceFilter::appKey(const QString &playerId)
 {
-    QString k = playerId;
-    static const QString mpris = QStringLiteral("org.mpris.MediaPlayer2.");
     static const QString tab = QStringLiteral("neco-tab:"); // a browser tab, through the extension
-    if (k.startsWith(tab))
-        return k.mid(tab.size()).section(QLatin1Char('/'), 0, 0);
-    if (k.startsWith(mpris)) {
-        static const QRegularExpression instance(QStringLiteral("\\.instance.*$"));
-        k = k.mid(mpris.size()).remove(instance);
-        k = appAtTheEnd(k) ? k.section(QLatin1Char('.'), -1) : k.section(QLatin1Char('.'), 0, 0); // ("kdeconnect.mpris_01")
-    } else {
-        // Windows AppUserModelIDs: "Spotify.exe", "Company.Player_hash!Player", "C:\\...\\vlc.exe"
-        if (k.contains(QLatin1Char('!'))) {
-            const QString program = k.section(QLatin1Char('!'), -1); // (often just "App": then the package says which)
-            k = program.compare(QLatin1String("app"), Qt::CaseInsensitive) == 0 ? k.section(QLatin1Char('_'), 0, 0) : program;
-        }
-        k = k.section(QLatin1Char('\\'), -1);
-        if (k.endsWith(QLatin1String(".exe"), Qt::CaseInsensitive))
-            k.chop(4);
-        else if (appAtTheEnd(k))
-            k = k.section(QLatin1Char('.'), -1); // "com.squirrel.TIDAL.TIDAL"
-    }
-    k = k.toLower();
+    if (playerId.startsWith(tab))
+        return playerId.mid(tab.size()).section(QLatin1Char('/'), 0, 0);
+    const QString k = programName(playerId).toLower();
     static const QHash<QString, QString> aliases = {
         {QStringLiteral("308046b0af4a39cb"), QStringLiteral("firefox")},
-        {QStringLiteral("microsoft.zunemusic"), QStringLiteral("mediaplayer")},
-        {QStringLiteral("appleinc.applemusicwin"), QStringLiteral("applemusic")},
+        {QStringLiteral("zunemusic"), QStringLiteral("mediaplayer")},
+        {QStringLiteral("applemusicwin"), QStringLiteral("applemusic")},
         {QStringLiteral("google-chrome"), QStringLiteral("chrome")},
         {QStringLiteral("microsoft-edge"), QStringLiteral("msedge")},
         {QStringLiteral("spotifyab.spotifymusic_zpdnekdrzrea0"), QStringLiteral("spotify")},
     };
     return aliases.value(k, k);
+}
+
+QString SourceFilter::displayName(const QString &playerId)
+{
+    static const QHash<QString, QString> known = {
+        {QStringLiteral("msedge"), QStringLiteral("Edge")},
+        {QStringLiteral("vlc"), QStringLiteral("VLC")},
+        {QStringLiteral("mediaplayer"), QStringLiteral("Media Player")},
+        {QStringLiteral("applemusic"), QStringLiteral("Apple Music")},
+        {QStringLiteral("amazonmusic"), QStringLiteral("Amazon Music")},
+        {QStringLiteral("firefox"), QStringLiteral("Firefox")},
+        {QStringLiteral("spotify"), QStringLiteral("Spotify")},
+    };
+    if (const auto it = known.constFind(appKey(playerId)); it != known.constEnd())
+        return it.value();
+    QString name = programName(playerId);
+    if (name.isEmpty())
+        return QStringLiteral("Media");
+    name[0] = name[0].toUpper();
+    return name;
 }
 
 SourceFilter::Rule SourceFilter::defaultRule(const QString &appKey)
@@ -193,10 +235,23 @@ bool SourceFilter::allows(const QString &playerId, const TrackInfo &track) const
     return true;
 }
 
-void SourceFilter::remember(const QString &appKey, const QString &displayName)
+void SourceFilter::remember(const QString &playerId, const QString &displayName)
 {
-    if (appKey.isEmpty() || displayName.isEmpty() || m_seen.value(appKey) == displayName)
+    const QString key = appKey(playerId), former = nameIn14(playerId);
+    if (key.isEmpty() || displayName.isEmpty())
         return;
-    m_seen.insert(appKey, displayName);
-    QSettings().setValue(QStringLiteral("sources/names/") + settingsKey(appKey), displayName);
+    // An app that changed its name since version 1.4 takes the rule it had with it.
+    if (former != key && m_seen.contains(former) && (m_seen.value(former) == displayName || former == QLatin1String("app"))) {
+        if (m_rules.contains(former) && !m_rules.contains(key))
+            setRule(key, m_rules.value(former));
+        m_rules.remove(former);
+        m_seen.remove(former);
+        QSettings s;
+        s.remove(QStringLiteral("sources/rules/") + settingsKey(former));
+        s.remove(QStringLiteral("sources/names/") + settingsKey(former));
+    }
+    if (m_seen.value(key) == displayName)
+        return;
+    m_seen.insert(key, displayName);
+    QSettings().setValue(QStringLiteral("sources/names/") + settingsKey(key), displayName);
 }

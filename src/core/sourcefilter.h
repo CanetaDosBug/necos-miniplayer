@@ -18,6 +18,8 @@ public:
 
     // "org.mpris.MediaPlayer2.brave.instance2" → "brave"; Windows "Spotify.exe" → "spotify".
     static QString appKey(const QString &playerId);
+    // What to call a Windows app, which only has an id: "com.squirrel.TIDAL.TIDAL" → "TIDAL".
+    static QString displayName(const QString &playerId);
     static Rule defaultRule(const QString &appKey);
     // Chrome, Firefox, Brave, Edge…: one media player for every tab.
     static bool isBrowser(const QString &appKey);
@@ -33,7 +35,7 @@ public:
 
     // Apps seen at least once (key → display name), so they can be set up even when closed.
     QHash<QString, QString> seen() const { return m_seen; }
-    void remember(const QString &appKey, const QString &displayName);
+    void remember(const QString &playerId, const QString &displayName);
 
 private:
     QHash<QString, Rule> m_rules;

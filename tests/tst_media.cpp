@@ -776,10 +776,21 @@ private slots:
         QCOMPARE(SourceFilter::appKey("308046B0AF4A39CB"), QStringLiteral("firefox"));          // Windows Firefox
         QCOMPARE(SourceFilter::appKey("Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic"), QStringLiteral("mediaplayer"));
         QCOMPARE(SourceFilter::appKey("AppleInc.AppleMusicWin_nzyj5cx40ttqa!App"), QStringLiteral("applemusic"));
-        QCOMPARE(SourceFilter::appKey("Company.Radio_abc123!App"), QStringLiteral("company.radio"));
+        QCOMPARE(SourceFilter::appKey("Company.Radio_abc123!App"), QStringLiteral("radio"));
+        QCOMPARE(SourceFilter::appKey("AmazonMobileLLC.AmazonMusic_kc6t79cpj4tp0!AmazonMobileLLC.AmazonMusic"), QStringLiteral("amazonmusic"));
+        QCOMPARE(SourceFilter::appKey("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"), QStringLiteral("spotify"));
         QCOMPARE(SourceFilter::appKey("com.squirrel.TIDAL.TIDAL"), QStringLiteral("tidal"));
         QCOMPARE(SourceFilter::appKey("com.github.th-ch.youtube-music"), QStringLiteral("youtube-music"));
+        QCOMPARE(SourceFilter::appKey("tv.plex.desktop"), QStringLiteral("plex")); // (any app could be called "desktop")
         QCOMPARE(SourceFilter::appKey("C:\\Apps\\my.own.player.exe"), QStringLiteral("my.own.player"));
+        // Windows only gives the id: this is what the list of apps and {player} show.
+        QCOMPARE(SourceFilter::displayName("AppleInc.AppleMusicWin_nzyj5cx40ttqa!App"), QStringLiteral("Apple Music"));
+        QCOMPARE(SourceFilter::displayName("VideoLAN.VLC_paz6r1rewnh0a!App"), QStringLiteral("VLC"));
+        QCOMPARE(SourceFilter::displayName("com.squirrel.TIDAL.TIDAL"), QStringLiteral("TIDAL"));
+        QCOMPARE(SourceFilter::displayName("308046B0AF4A39CB"), QStringLiteral("Firefox"));
+        QCOMPARE(SourceFilter::displayName("chrome"), QStringLiteral("Chrome"));
+        QCOMPARE(SourceFilter::displayName("Spotify.exe"), QStringLiteral("Spotify"));
+        QCOMPARE(SourceFilter::displayName("C:\\Apps\\foobar2000.exe"), QStringLiteral("Foobar2000"));
         QCOMPARE(SourceFilter::defaultRule("spotify"), SourceFilter::Always);
         QCOMPARE(SourceFilter::defaultRule("brave"), SourceFilter::MusicOnly);
         QCOMPARE(SourceFilter::defaultRule("some-new-app"), SourceFilter::MusicOnly);
@@ -794,6 +805,39 @@ private slots:
         QVERIFY(SourceFilter::looksLikeMusic(topic));
         QVERIFY(SourceFilter::looksLikeMusic(ytMusic));  // music site, even without an album
         QVERIFY(!SourceFilter::looksLikeMusic(youtube)); // video site, even with an album
+    }
+
+    // Version 1.4 called io.bassi.Amberol "io", and Apple Music on Windows "app": what was chosen for
+    // them goes on, under the name they have now, and the old row leaves the list.
+    void rulesOfVersion14()
+    {
+        QSettings s;
+        s.remove("sources");
+        s.setValue("sources/rules/io", "never");
+        s.setValue("sources/names/io", "Amberol");
+        s.setValue("sources/rules/app", "never");
+        s.setValue("sources/names/app", "App");
+        SourceFilter filter;
+        const QString amberol = "org.mpris.MediaPlayer2.io.bassi.Amberol", other = "org.mpris.MediaPlayer2.io.github.other.Player2";
+        filter.remember(other, "Another one"); // (it was "io" too, but the row was Amberol's)
+        QVERIFY(!filter.seen().value("player2").isEmpty());
+        QCOMPARE(filter.rule("player2"), SourceFilter::MusicOnly);
+        QCOMPARE(filter.seen().value("io"), QStringLiteral("Amberol"));
+        filter.remember(amberol, "Amberol");
+        QCOMPARE(filter.rule("amberol"), SourceFilter::Never);
+        QVERIFY(!filter.allows(amberol, {"Song", "Artist", "Album", {}, {}, {}, 0}));
+        QVERIFY(!filter.seen().contains("io"));
+        filter.remember("AppleInc.AppleMusicWin_nzyj5cx40ttqa!App", "Apple Music");
+        QCOMPARE(filter.rule("applemusic"), SourceFilter::Never);
+        QVERIFY(!filter.seen().contains("app"));
+        // It is saved that way, and a choice made since then isn't undone.
+        filter.setRule("amberol", SourceFilter::Always);
+        SourceFilter again;
+        again.remember(amberol, "Amberol");
+        QCOMPARE(again.rule("amberol"), SourceFilter::Always);
+        QCOMPARE(again.rule("applemusic"), SourceFilter::Never);
+        QCOMPARE(again.seen().size(), 3);
+        s.remove("sources");
     }
 
     // The scenario that motivated it: your song is paused in Spotify, then a video starts in the

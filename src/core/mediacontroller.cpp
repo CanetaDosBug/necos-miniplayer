@@ -108,7 +108,7 @@ void MediaController::connectBackend(MediaBackend *backend)
         if (p.identity.isEmpty())
             p.identity = identity;
         if (!isTab(id)) // "Spotify (Brave)" is a tab: the app's name stays "Brave"
-            m_filter.remember(SourceFilter::appKey(id), p.identity);
+            m_filter.remember(id, p.identity);
         emit playersChanged();
         emit sourcesChanged();
         chooseActive();
@@ -132,7 +132,7 @@ void MediaController::connectBackend(MediaBackend *backend)
         if (it == m_players.end() || it->identity == identity)
             return;
         it->identity = identity;
-        m_filter.remember(SourceFilter::appKey(id), identity);
+        m_filter.remember(id, identity);
         emit playersChanged();
         emit sourcesChanged();
         if (id == m_active) {

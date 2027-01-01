@@ -36,30 +36,6 @@ QString toQString(const winrt::hstring &s)
     return QString::fromWCharArray(s.c_str(), int(s.size()));
 }
 
-// "Spotify.exe" → "Spotify", "SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify" → "Spotify", "chrome" → "Chrome".
-QString prettyName(const QString &aumid)
-{
-    static const QHash<QString, QString> known = {
-        {QStringLiteral("chrome"), QStringLiteral("Chrome")},
-        {QStringLiteral("msedge"), QStringLiteral("Edge")},
-        {QStringLiteral("308046b0af4a39cb"), QStringLiteral("Firefox")},
-        {QStringLiteral("firefox"), QStringLiteral("Firefox")},
-        {QStringLiteral("brave"), QStringLiteral("Brave")},
-        {QStringLiteral("opera"), QStringLiteral("Opera")},
-        {QStringLiteral("vlc"), QStringLiteral("VLC")},
-    };
-    QString name = aumid.section(QLatin1Char('!'), -1);
-    name = name.section(QLatin1Char('\\'), -1);
-    if (name.endsWith(QLatin1String(".exe"), Qt::CaseInsensitive))
-        name.chop(4);
-    const auto it = known.constFind(name.toLower());
-    if (it != known.constEnd())
-        return it.value();
-    if (!name.isEmpty())
-        name[0] = name[0].toUpper();
-    return name.isEmpty() ? QStringLiteral("Media") : name;
-}
-
 qint64 toMs(wf::TimeSpan span)
 {
     return std::chrono::duration_cast<std::chrono::milliseconds>(span).count();
@@ -232,7 +208,7 @@ private:
         const bool added = !m_sessions.contains(id);
         m_sessions.insert(id, entry);
         if (added)
-            emit playerAdded(id, prettyName(id));
+            emit playerAdded(id, SourceFilter::displayName(id));
         readProperties(id, session);
         readPlayback(id, session);
         readTimeline(id, session);
