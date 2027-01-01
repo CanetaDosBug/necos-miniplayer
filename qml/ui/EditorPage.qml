@@ -125,12 +125,12 @@ Item {
         skin.elements = s.elements;
         if (sel >= skin.elements.length) sel = skin.elements.length - 1;
         lastTag = "";
-        touch();
+        rev++;
         dirty = json !== saved;
     }
     function undo() { if (undoStack.length) { redoStack.push(snapshot()); restore(undoStack.pop()); historyRev++; } }
     function redo() { if (redoStack.length) { undoStack.push(snapshot()); restore(redoStack.pop()); historyRev++; } }
-    function touch() { rev++; dirty = true; }
+    function touch() { rev++; dirty = snapshot() !== saved; }
     function resetHistory() { undoStack = []; redoStack = []; lastTag = ""; historyRev++; }
 
     // --------------------------------------------------------------- editing
@@ -357,8 +357,19 @@ Item {
             if (used[name]) assets[name] = skin.assets[name];
         return Object.assign({}, skin, { assets: assets });
     }
+    // Color codes and numbers are handed in when their box loses the keyboard. Saving takes it away
+    // for a moment only: with it gone for good, the next Backspace would remove a layer.
+    function finishField(stay = false) {
+        const box = visible ? Window.activeFocusItem : null;
+        if (box?.cursorPosition === undefined)
+            return;
+        takeFocus();
+        if (stay)
+            box.forceActiveFocus();
+    }
     function save() {
         if (!skin) return "";
+        finishField(true);
         if (Skins.isBuiltin(skin.id || "")) skin.id = "";
         const isNew = !skin.id;
         const id = Skins.saveSkin(JSON.stringify(fileCopy()));
@@ -385,6 +396,7 @@ Item {
     }
     // With unsaved changes, asks before switching players.
     function guard(action) {
+        finishField();
         if (!dirty) {
             action();
             return;
@@ -552,6 +564,7 @@ Item {
         }
     }
     function exportCurrent() {
+        finishField(true);
         exportDialog.selectedFile = Skins.suggestedFileName(JSON.stringify(skin));
         exportDialog.open();
     }

@@ -18,6 +18,48 @@ TestCase {
                                 assets: {}, elements: [{ type: "text", x: 10, y: 10, w: 150, h: 30, props: { text: "hi" } }] });
     }
 
+    function test_reopenAsTheWindowCloses() {
+        const app = createTemporaryObject(mainComp, tc);
+        app.openGallery();
+        app.mainWindow.close();
+        app.openEditor();
+        wait(0); // let the old window go
+        verify(app.mainWindow && app.mainWindow.visible && app.mainWindow.editor);
+        app.mainWindow.close();
+    }
+
+    // Saving the player in use starts it over once, not again when the file on disk is seen to have changed.
+    function test_savedOnce() {
+        const id = Skins.saveSkin(playerJson("Saved")), before = Skins.activeSkinId;
+        Skins.activeSkinId = id;
+        const app = createTemporaryObject(mainComp, tc);
+        let times = 0, seen = 0;
+        const count = () => ++times, see = () => ++seen;
+        app.skinChanged.connect(count);
+        Skins.activeFileChanged.connect(see);
+        const skin = JSON.parse(playerJson("Saved again"));
+        skin.id = id;
+        Skins.saveSkin(JSON.stringify(skin));
+        compare(app.skin.meta.name, "Saved again");
+        tryVerify(() => seen > 0, 3000);
+        compare(times, 1);
+        Skins.activeFileChanged.disconnect(see);
+        Skins.activeSkinId = before;
+        Skins.deleteSkin(id);
+    }
+
+    function test_activeFileReplaced() {
+        const id = Skins.saveSkin(playerJson("Before"));
+        Skins.activeSkinId = id;
+        const app = createTemporaryObject(mainComp, tc);
+        const path = Skins.skinsFolder + "/" + id + ".neco";
+        verify(TestFiles.write(path, playerJson("After")));
+        tryVerify(() => app.skin.meta.name === "After", 3000);
+        verify(TestFiles.remove(path));
+        tryCompare(Skins, "activeSkinId", Skins.defaultSkinId, 3000);
+        Skins.setFavorite(id, false);
+    }
+
     // Broken for a moment (a sync tool, a text editor): the default player is shown, but the one
     // you picked stays picked and comes back once it can be read. Only a player that is gone for
     // good is replaced for real.

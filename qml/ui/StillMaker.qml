@@ -37,7 +37,7 @@ Item {
             if (maker.player || !maker.active || !maker.waiting.length)
                 return;
             const c = maker.card = maker.waiting.shift();
-            const text = Skins.loadSkin(c.skinId);
+            const text = Skins.loadSkin(c.skinId, c.stamp);
             if (!text) {
                 maker.done();
                 return;
@@ -89,7 +89,7 @@ Item {
                 return;
             const size = Qt.size(frame.width, frame.height), ratio = maker.ratio, look = maker.look;
             const ok = frame.grabToImage(shot => {
-                const still = maker.card ? Skins.keepStill(maker.card.skinId, look, size, ratio, shot) : null;
+                const still = maker.card ? Skins.keepStill(maker.card.skinId, look, size, ratio, shot, maker.card.stamp) : null;
                 if (still && still.again) {
                     ready = 0;
                     return;

@@ -103,6 +103,64 @@ TestCase {
         win.close();
     }
 
+    function test_backToTheOriginalName() {
+        const win = openEditor(), ed = win.editor;
+        ed.startFrom("builtin:card");
+        const name = ed.skin.meta.name;
+        ed.setMeta("name", "New name");
+        verify(ed.dirty);
+        ed.setMeta("name", name);
+        verify(!ed.dirty);
+        win.close();
+    }
+
+    function test_colorStillBeingEdited_data() {
+        return ["save", "close", "quit", "another"].map(tag => ({ tag: tag, action: tag }));
+    }
+    function test_colorStillBeingEdited(data) {
+        const win = openEditor(), ed = win.editor;
+        ed.startFrom("");
+        ed.sel = 0;
+        const box = all(win.contentItem, i => i.visible && i.cursorPosition !== undefined && i.text === "auto:dark")[0];
+        verify(box);
+        typeOver(box, "#112233");
+        if (data.action === "save") {
+            keyClick(Qt.Key_S, Qt.ControlModifier);
+            compare(JSON.parse(Skins.loadSkin(ed.skin.id)).elements[0].props.fill, "#112233");
+            verify(box.activeFocus); // on with the typing: Backspace removes a letter, not the layer
+            const layers = ed.skin.elements.length;
+            keyClick(Qt.Key_Backspace);
+            compare(box.text, "#11223");
+            compare(ed.skin.elements.length, layers);
+        } else {
+            if (data.action === "close")
+                win.close();
+            else if (data.action === "quit")
+                win.requestQuit();
+            else
+                win.editSkin("builtin:deck");
+            tryVerify(() => ed.confirm.opened, 3000);
+            compare(ed.selEl.props.fill, "#112233");
+            ed.confirm.close();
+            ed.dirty = false;
+        }
+        win.close();
+    }
+
+    function test_useAnotherPlayerDuringPreview() {
+        const win = openEditor();
+        win.editor.livePreview = true;
+        win.showPage("gallery");
+        const gallery = all(win.contentItem, i => !!i.useSkin)[0];
+        const before = Skins.activeSkinId, shown = Floating.shown;
+        gallery.useSkin(before === "builtin:vu" ? "builtin:card" : "builtin:vu", "Another");
+        const preview = app.previewSkin;
+        Skins.activeSkinId = before;
+        Floating.shown = shown;
+        win.close();
+        verify(preview === null);
+    }
+
     // Half a code, and away: the box says the color there is, not what was typed.
     function test_halfAColorCode() {
         const field = createTemporaryObject(colorComp, tc), box = all(field, i => i.cursorPosition !== undefined)[0];
@@ -120,6 +178,15 @@ TestCase {
         tryCompare(box, "text", "22:00", 10000);
         AutoSwitch.setNight(false, "22:00", "07:00", "");
         AutoSwitch.enabled = false;
+    }
+
+    // A font from 1.4 that isn't installed still has its own name in the file.
+    function test_missingFontKeepsItsName() {
+        const row = createTemporaryObject(weightComp, tc, { field: { k: "font", l: "Font", t: "font" }, value: "Fredoka" });
+        const box = all(row, i => i.valueRole === "value")[0];
+        compare(box.displayText, "Fredoka");
+        row.value = "";
+        compare(box.currentIndex, 0);
     }
 
     // Players keep a weight as 600 or as "600": both have a name; any other is said as it is.

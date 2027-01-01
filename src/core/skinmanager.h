@@ -58,7 +58,7 @@ public:
     bool webEnabled() const { return !qEnvironmentVariableIsSet("NECO_NO_WEB"); }
 
     Q_INVOKABLE QVariantList listSkins() const;
-    Q_INVOKABLE QString loadSkin(const QString &id) const;   // JSON text ("" if missing)
+    Q_INVOKABLE QString loadSkin(const QString &id, const QString &stamp = {}) const;   // JSON text ("" if missing)
     Q_INVOKABLE QString saveSkin(const QString &json);      // returns the saved id ("" = error)
     Q_INVOKABLE QString saveError() const { return m_saveError; }
     Q_INVOKABLE QString duplicateSkin(const QString &id);
@@ -92,7 +92,7 @@ public:
     // Some versions of Qt count the size of a grab in pixels of the screen, others don't: ask for
     // grabSize(); {again: true} = it came out at another size, ask once more.
     Q_INVOKABLE QSize grabSize(const QSizeF &size, qreal ratio) const;
-    Q_INVOKABLE QVariantMap keepStill(const QString &id, const QString &look, const QSizeF &size, qreal ratio, QObject *grab);
+    Q_INVOKABLE QVariantMap keepStill(const QString &id, const QString &look, const QSizeF &size, qreal ratio, QObject *grab, const QString &stamp = {});
 
     // Sanitizes a player that came from outside. "" = ok, else an error message.
     static QString validate(QJsonObject &skin);
@@ -108,6 +108,7 @@ public:
 signals:
     void favoritesChanged();
     void activeSkinIdChanged();
+    void activeFileChanged();
     void skinSaved(const QString &id);
     void skinsChanged();
 
@@ -118,7 +119,7 @@ private:
     void notifyChanged();
     void normalizeFolder();
     void cleanAssetCache() const;
-    QString stillPath(const QString &id, const QString &look, const QSizeF &size, qreal ratio) const;
+    QString stillPath(const QString &id, const QString &look, const QSizeF &size, qreal ratio, const QString &stamp) const;
     QVariantMap importPack(QFile &file);
     QString writeSkin(QJsonObject skin, bool *isNew);
     void forget(const QString &id); // a deleted player: not active, not a favorite
@@ -135,7 +136,8 @@ private:
     QHash<QString, QUrl> m_assetCache;
     // listSkins() reads a file again only when it changed (the gallery asks on every change).
     struct Listed {
-        QDateTime modified;
+        QDateTime modified, changed;
+        QString stamp;
         qint64 size = -1;
         QJsonObject meta; // {} = not a valid player
         double width = 0, height = 0;

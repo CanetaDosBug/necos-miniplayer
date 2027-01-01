@@ -168,7 +168,9 @@ GridLayout {
                     .concat(Qt.fontFamilies().filter(f => Schema.bundledFonts.indexOf(f) < 0).map(f => ({ value: f, text: f })))
                 textRole: "text"
                 valueRole: "value"
-                currentIndex: Math.max(0, model.findIndex(o => o.value === (row.value || "")))
+                currentIndex: model.findIndex(o => o.value === (row.value || ""))
+                // Another computer may have the font even when this one doesn't.
+                displayText: currentIndex < 0 ? String(row.value || "") : currentText
                 onActivated: row.edited(currentValue)
             }
             ThemeButton { Layout.fillWidth: true; compact: true; quiet: true; iconName: "download"; text: qsTr("Import a font…"); onClicked: row.pickFile(row.field) }

@@ -116,6 +116,8 @@ Item {
     readonly property int hostCount: hosts.count
 
     // ---- song change ----
+    // An unsupported shader would hide the player for the whole effect.
+    readonly property bool canShade: renderer.GraphicsInfo.api !== GraphicsInfo.Software
     readonly property var shaderModes: ({ glitch: 1, pixelate: 2, zoomblur: 3, flash: 4, colorwave: 5, shine: 6, wave: 7, split: 8, flicker: 9 })
     readonly property var burstIcons: ({ sparkles: "sparkle", hearts: "heart", stars: "star", notes: "note" })
     function songFx(effect) {
@@ -127,6 +129,8 @@ Item {
         if (effect === "ripple") {
             ripple(renderer.mapToItem(null, width / 2, height / 2), tint, 0.75 * k, ms(750));
         } else if (shaderModes[effect] !== undefined) {
+            if (!canShade)
+                return;
             playerFx.mode = shaderModes[effect];
             playerFx.strength = k;
             playerFx.tint = Qt.vector4d(tint.r, tint.g, tint.b, 1);
@@ -157,7 +161,7 @@ Item {
             ringComp.createObject(fxLayer, { x: p.x, y: p.y, color: c, reach: 34 * k });
         else if (clickEffect === "glow")
             glowComp.createObject(fxLayer, { x: p.x, y: p.y, color: c, reach: 30 * k });
-        else if (clickEffect === "shine") {
+        else if (clickEffect === "shine" && canShade) {
             playerFx.mode = shaderModes.shine;
             playerFx.strength = 0.8 * k;
             fxAnim.duration = 700;
@@ -172,7 +176,7 @@ Item {
 
     // ---- ripple across the whole player (refraction ring) ----
     function ripple(scenePos, tint, strength, duration) {
-        if (editMode || preview || !visible)
+        if (editMode || preview || !visible || !canShade)
             return;
         const p = renderer.mapFromItem(null, scenePos.x, scenePos.y);
         rippleFx.center = Qt.point(p.x / Math.max(1, width), p.y / Math.max(1, height));

@@ -533,6 +533,25 @@ TestCase {
         verify(mid.a > 0.95 && mid.b > 0.5 && mid.r < 0.4, data.tag + ": the middle is " + mid);
     }
 
+    // Without shaders the player itself stays on screen through a click or a song change.
+    function test_softwarePlayerStaysVisible_data() {
+        return [{ tag: "song", song: true }, { tag: "click", song: false }];
+    }
+    function test_softwarePlayerStaysVisible(data) {
+        if (tc.GraphicsInfo.api !== GraphicsInfo.Software)
+            skip("software renderer only");
+        const skin = JSON.parse(Skins.loadSkin("builtin:card"));
+        skin.window = { songChange: "none", clickEffect: "ripple" };
+        const r = createTemporaryObject(rendererComp, tc, { skin: skin });
+        tryVerify(() => colorsIn(r) > 3, 5000);
+        if (data.song)
+            r.songFx("flash");
+        else
+            r.clickFx(r.mapToItem(null, 40, 20), "#ff8fc7");
+        wait(60);
+        verify(colorsIn(r) > 3);
+    }
+
     // Every song-change and click effect runs without a single QML warning.
     function test_everyPlayerEffectRuns() {
         failOnWarning(/.*/);

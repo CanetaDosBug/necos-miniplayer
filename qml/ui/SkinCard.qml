@@ -75,6 +75,11 @@ Item {
     Keys.onReturnPressed: if (!card.active) card.use()
     Keys.onEnterPressed: if (!card.active) card.use()
     Keys.onSpacePressed: card.edit()
+    Keys.onTabPressed: (e) => {
+        if (!chosen)
+            keyed(); // bring back this card's buttons before Tab looks for one
+        e.accepted = false;
+    }
     Keys.onMenuPressed: card.openMenu()
     Keys.onPressed: (e) => {
         if (e.key === Qt.Key_F10 && (e.modifiers & Qt.ShiftModifier))
@@ -100,10 +105,21 @@ Item {
         // texture, so it never paints over the toolbar when the gallery scrolls.
         layer.enabled: live.active && scene.GraphicsInfo.api === GraphicsInfo.Software
 
-        Image {
-            anchors.fill: parent
+        Item {
+            // In software even the empty margins are opaque. Keep them off the neighbours.
+            clip: scene.GraphicsInfo.api === GraphicsInfo.Software
+            x: card.place.left
+            y: scene.inY
+            width: body.width
+            height: body.height
             visible: !live.shown
-            source: card.picture
+            Image {
+                x: -parent.x
+                y: -parent.y
+                width: scene.width
+                height: scene.height
+                source: card.picture
+            }
         }
         // Passing over it on the way to another one doesn't count.
         Timer { id: rest; interval: 120; running: card.chosen && card.settled && !live.wanted; onTriggered: live.wanted = true }
