@@ -49,6 +49,7 @@ ElementBase {
     readonly property real letterSpacing: numSetting("spacing", -50, 200)
     readonly property bool italic: !!raw("italic")
     readonly property int fontWeight: Number(raw("weight"))
+    readonly property var fontAxes: axes(fontWeight, italic)
     readonly property int outlineStyle: raw("outline") === "outline" ? Text.Outline : raw("outline") === "raised" ? Text.Raised
                                       : raw("outline") === "sunken" ? Text.Sunken : Text.Normal
     readonly property color outlineColor: v("outlineColor")
@@ -554,6 +555,7 @@ ElementBase {
         font.italic: root.italic
         font.letterSpacing: root.letterSpacing
         font.features: root.fontFeatures
+        font.variableAxes: root.fontAxes
         wrapMode: TextEdit.WordWrap
         horizontalAlignment: root.align === "left" ? TextEdit.AlignLeft : root.align === "right" ? TextEdit.AlignRight : TextEdit.AlignHCenter
         renderType: current.renderType // (measured as the line is drawn)

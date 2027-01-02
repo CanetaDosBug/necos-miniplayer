@@ -341,7 +341,7 @@ if(NECO_BUILD_TESTS)
     if(DBUS_RUN_SESSION)
         set(NECO_TEST_LAUNCHER ${DBUS_RUN_SESSION} --)
     endif()
-    set(NECO_TESTS skins audio overlay liked features fuzz screencolor)
+    set(NECO_TESTS skins audio overlay liked features fuzz screencolor fonts)
     if(Qt6WebSockets_FOUND)
         list(APPEND NECO_TESTS bridge) # the browser extension's WebSocket
     endif()
@@ -354,6 +354,10 @@ if(NECO_BUILD_TESTS)
         add_test(NAME ${_t} COMMAND ${NECO_TEST_LAUNCHER} $<TARGET_FILE:tst_${_t}>)
         set_tests_properties(${_t} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1;NECO_TEST_DATA=${CMAKE_CURRENT_SOURCE_DIR}/tests/data")
     endforeach()
+
+    if(WIN32) # the letters as people see them: off screen, Qt draws them another way
+        set_tests_properties(fonts PROPERTIES ENVIRONMENT "QT_FORCE_STDERR_LOGGING=1")
+    endif()
 
     # The same overlay tests on a virtual two-monitor layout (dragging between monitors).
     if(NOT WIN32) # (the platform's options are split at ":", and so would "D:/" be)

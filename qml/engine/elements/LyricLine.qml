@@ -151,6 +151,7 @@ Item {
         font.letterSpacing: line.lyr.letterSpacing
         font.capitalization: line.lyr.uppercase ? Font.AllUppercase : Font.MixedCase
         font.features: line.lyr.fontFeatures
+        font.variableAxes: line.lyr.fontAxes
         wrapMode: line.overflow === "wrap" ? Text.Wrap : Text.NoWrap
         elide: line.overflow === "elide" ? Text.ElideRight : Text.ElideNone
         maximumLineCount: line.overflow === "wrap" ? 100 : 1

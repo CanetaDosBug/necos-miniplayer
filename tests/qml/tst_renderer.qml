@@ -164,7 +164,7 @@ TestCase {
         // In the editor it is there as long as it is the layer being edited.
         const ed = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(JSON.stringify(skin)), editMode: true, picked: 0 });
         ed.hostAt(0).songMomentMs = 1;
-        wait(50);
+        tryVerify(() => !ed.hostAt(0).songMoment, 10000, "its moment is over");
         verify(ed.hostAt(0).shownNow);
         ed.picked = -1;
         verify(!ed.hostAt(0).shownNow);
@@ -253,8 +253,7 @@ TestCase {
 
     function test_blurHostsFound() {
         const r = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(TestFiles.oldPlayer("frosted-glass")) });
-        wait(50);
-        compare(r.blurHosts().length, 1);
+        tryVerify(() => r.blurHosts().length === 1, 10000);
         const r2 = createTemporaryObject(rendererComp, tc, { skin: JSON.parse(Skins.loadSkin("builtin:card")) });
         compare(r2.blurHosts().length, 0);
     }
@@ -494,6 +493,31 @@ TestCase {
         }
     }
 
+    // A font without italics of its own is slanted, and stays as heavy as it was.
+    FontLoader { id: uprightFont; source: "qrc:/fonts/Manrope.ttf" }
+    function test_slantedLettersKeepTheirWeight() {
+        tryCompare(uprightFont, "status", FontLoader.Ready);
+        const ink = (weight, italic) => {
+            const page = createTemporaryObject(blackPage, tc, { skin: skinWith({ type: "text", x: 0, y: 10, w: 200, h: 50,
+                props: { text: "Hillbilly", font: "Manrope", size: 40, weight: weight, italic: italic, color: "#ffffffff", transition: "none" } }) });
+            let sum = 0;
+            tryVerify(() => {
+                const img = grabImage(page);
+                sum = 0;
+                for (let y = 0; y < img.height; ++y)
+                    for (let x = 0; x < img.width; ++x)
+                        sum += img.pixel(x, y).r;
+                return sum > 200;
+            }, 5000);
+            page.visible = false; // (they are all in the same place)
+            return sum;
+        };
+        const normal = ink(400, false), heavy = ink(800, false);
+        verify(heavy > normal * 1.3, normal + " and " + heavy);
+        fuzzyCompare(ink(400, true) / normal, 1, 0.12);
+        fuzzyCompare(ink(800, true) / heavy, 1, 0.12);
+    }
+
     // Sharp text: hinted native glyphs when nothing transforms it, curves when zoomed or moving.
     function test_textPicksCrispRendering() {
         const el = { type: "text", x: 10, y: 10, w: 150, h: 30, props: { text: "Sharp" } };
@@ -514,10 +538,8 @@ TestCase {
         const host = r.hostAt(0);
         verify(host.wantsGlow);
         verify(!host.layer.enabled);
-        wait(100);
-        const img = grabImage(r);
         // Magenta halo just outside the text box, where the element itself draws nothing.
-        verify(img.pixel(15, 35).a > 0.02, "glow visible outside the element");
+        tryVerify(() => grabImage(r).pixel(15, 35).a > 0.02, 10000, "glow visible outside the element");
     }
 
     // Album art always fits its element, whatever the zoom (it used to come out too big or too
@@ -545,17 +567,19 @@ TestCase {
         const box = createTemporaryObject(zoomedComp, tc, { zoom: data.zoom });
         box.renderer.now.demoSays = { art: "" }; // a song without a cover
         box.renderer.skin = skin;
-        wait(150);
-        // Grab the whole stage: the zoom is part of what ends up on screen.
-        const img = grabImage(tc);
-        const k = data.zoom * img.width / tc.width;
-        // The red border must be at all four edges: the whole picture is visible, not zoomed in or out.
-        for (const [x, y] of [[40, 3], [77, 40], [40, 77], [3, 40]]) {
-            const c = img.pixel(Math.floor(x * k), Math.floor(y * k));
-            verify(c.r > 0.7 && c.b < 0.4, data.tag + ": border at " + x + "," + y + " is " + c);
-        }
-        const mid = img.pixel(Math.floor(40 * k), Math.floor(40 * k));
-        verify(mid.b > 0.6 && mid.r < 0.4, data.tag + ": inside is " + mid);
+        eventually(() => {
+            // Grab the whole stage: the zoom is part of what ends up on screen.
+            const img = grabImage(tc);
+            const k = data.zoom * img.width / tc.width;
+            // The red border must be at all four edges: the whole picture is visible, not zoomed in or out.
+            for (const [x, y] of [[40, 3], [77, 40], [40, 77], [3, 40]]) {
+                const c = img.pixel(Math.floor(x * k), Math.floor(y * k));
+                if (!(c.r > 0.7 && c.b < 0.4))
+                    return data.tag + ": border at " + x + "," + y + " is " + c;
+            }
+            const mid = img.pixel(Math.floor(40 * k), Math.floor(40 * k));
+            return mid.b > 0.6 && mid.r < 0.4 ? "" : data.tag + ": inside is " + mid;
+        });
     }
 
     // A picture fill (image or blurred album art) keeps filling its frame when the player is
@@ -579,10 +603,20 @@ TestCase {
         r.viewWidth = data.w;
         r.viewHeight = data.h;
         wait(250);
-        const img = grabImage(tc);
-        const k = img.width / tc.width;
-        const mid = img.pixel(Math.floor(data.w / 2 * k), Math.floor(data.h / 2 * k));
-        verify(mid.a > 0.95 && mid.b > 0.5 && mid.r < 0.4, data.tag + ": the middle is " + mid);
+        eventually(() => {
+            const img = grabImage(tc);
+            const k = img.width / tc.width;
+            const mid = img.pixel(Math.floor(data.w / 2 * k), Math.floor(data.h / 2 * k));
+            return mid.a > 0.95 && mid.b > 0.5 && mid.r < 0.4 ? "" : data.tag + ": the middle is " + mid;
+        });
+    }
+    // Pictures come from the disk and effects a frame later: `check` returns "" once it holds, or
+    // what is still wrong.
+    function eventually(check) {
+        let why = check();
+        for (const t0 = Date.now(); why !== "" && Date.now() - t0 < 10000; why = check())
+            wait(30);
+        verify(why === "", why);
     }
 
     // Without shaders the player itself stays on screen through a click or a song change.
@@ -1089,9 +1123,10 @@ TestCase {
     function test_progressAtRestIsDrawnNowAndThen(data) {
         const r = createTemporaryObject(rendererComp, tc, { skin: progressSkin({ style: data.style, thickness: 3 }), forceDemo: true });
         const bar = r.hostAt(0).content;
-        wait(1000); // (the colors of the sample cover have come in)
-        const before = bar.shown;
         frames.target = tc.Window.window;
+        wait(600); // (the colors of the sample cover come in)
+        tryVerify(() => { frames.clear(); wait(400); return frames.count <= 8; }, 10000, "it comes to rest");
+        const before = bar.shown;
         frames.clear();
         wait(1200);
         verify(frames.count <= 24, frames.count + " frames in 1.2 seconds");
@@ -1173,9 +1208,11 @@ TestCase {
         const el = { type: "sticker", x: 0, y: 0, w: 80, h: 80, props: { src: "asset:g", fit: "stretch", look: data.look, cell: 4, contrast: 1,
                                                                          ink: "#ff000000", paper: "#ffffffff" } };
         const r = show(el, { g: grays[data.dark] });
-        let ink = 0, n = 0;
-        eachPixel(r, el, c => { ink += 1 - c.g; ++n; });
-        fuzzyCompare(ink / n, data.dark, 0.05);
+        eventually(() => {
+            let ink = 0, n = 0;
+            eachPixel(r, el, c => { ink += 1 - c.g; ++n; });
+            return Math.abs(ink / n - data.dark) < 0.05 ? "" : "as dark as " + ink / n;
+        });
     }
 
     // A cover in middle tones would print as one gray blot: its darkest part counts as black and its
@@ -1220,16 +1257,18 @@ TestCase {
             const r = show(e, { p: stripes });
             r.now.demoSays = { art: "" };
             wait(50);
-            let wrong = 0, n = 0;
-            eachPixel(r, e, c => {
-                ++n;
-                // Greys have no color; inks and paper here have no blue; teletext has only pure colors.
-                const bad = data.look === "mono" ? Math.abs(c.r - c.b) > 0.02 || Math.abs(c.r - c.g) > 0.02 : inks[data.look] ? c.b > 0.02
-                    : data.look === "mosaic" ? [c.r, c.g, c.b].some(v => v > 0.02 && v < 0.98) : c.g > 0.02;
-                if (bad) ++wrong;
+            eventually(() => {
+                let wrong = 0, n = 0;
+                eachPixel(r, e, c => {
+                    ++n;
+                    // Greys have no color; inks and paper here have no blue; teletext has only pure colors.
+                    const bad = data.look === "mono" ? Math.abs(c.r - c.b) > 0.02 || Math.abs(c.r - c.g) > 0.02 : inks[data.look] ? c.b > 0.02
+                        : data.look === "mosaic" ? [c.r, c.g, c.b].some(v => v > 0.02 && v < 0.98) : c.g > 0.02;
+                    if (bad) ++wrong;
+                });
+                // (where two blocks meet a pixel may hold some of both)
+                return wrong <= (data.look === "mosaic" || data.look === "pixels" ? n * 0.05 : 0) ? "" : e.type + ": " + wrong + " of " + n;
             });
-            // (where two blocks meet a pixel may hold some of both)
-            verify(wrong <= (data.look === "mosaic" || data.look === "pixels" ? n * 0.05 : 0), e.type + ": " + wrong + " of " + n);
             r.destroy();
         }
     }
@@ -1375,12 +1414,14 @@ TestCase {
         const v = r.hostAt(0).content;
         compare(v.look, data.look);
         wait(350); // (never sets the level: that would change the real system volume)
-        const img = grabImage(r);
-        let drawn = 0;
-        for (let y = 20; y < 20 + el.h; y += 3)
-            for (let x = 40; x < 40 + el.w; x += 3)
-                if (img.pixel(x, y).a > 0.1) drawn++;
-        verify(drawn > 5, data.tag + " drew something (" + drawn + ")");
+        eventually(() => {
+            const img = grabImage(r);
+            let drawn = 0;
+            for (let y = 20; y < 20 + el.h; y += 3)
+                for (let x = 40; x < 40 + el.w; x += 3)
+                    if (img.pixel(x, y).a > 0.1) drawn++;
+            return drawn > 5 ? "" : data.tag + " drew only " + drawn;
+        });
     }
 
     // A list that lets its particle cards go (the gallery, refreshed) must stop their particle

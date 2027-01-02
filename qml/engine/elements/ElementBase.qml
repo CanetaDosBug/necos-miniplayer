@@ -45,6 +45,12 @@ Item {
         return x;
     }
 
+    // A font without italics of its own is slanted. Windows slants its thinnest weight then, unless
+    // the weight is asked for by this name too.
+    function axes(weight, italic) {
+        return italic && Qt.platform.os === "windows" ? { "wght": Number(weight) } : ({});
+    }
+
     function assetUrl(ref) {
         if (!ref || !String(ref).startsWith("asset:") || !assets)
             return "";

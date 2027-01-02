@@ -16,6 +16,7 @@ ElementBase {
     onFontFileChanged: if (String(fontFile)) fontLoader.source = fontFile // (emptied, it would look for a font with no name)
     readonly property var fontFeatures: fixedPitch ? (tabularDigits ? { "tnum": 1, "liga": 0, "calt": 0 } : { "liga": 0, "calt": 0 })
                                                    : tabularDigits ? { "tnum": 1 } : ({})
+    readonly property var fontAxes: axes(v("weight"), v("italic"))
     readonly property string str: {
         const s = root.now ? root.now.format(raw("text")) : raw("text");
         return v("uppercase") ? s.toUpperCase() : s;
@@ -198,6 +199,7 @@ ElementBase {
             font.italic: root.v("italic")
             font.letterSpacing: root.v("spacing")
             font.features: root.fontFeatures
+            font.variableAxes: root.fontAxes
             lineHeight: root.v("lineHeight")
             fontSizeMode: Text.Fit
             minimumPixelSize: root.minSize
@@ -216,6 +218,7 @@ ElementBase {
                 font.italic: root.v("italic")
                 font.letterSpacing: root.v("spacing")
                 font.features: root.fontFeatures
+                font.variableAxes: root.fontAxes
                 wrapMode: Text.WordWrap
             }
         }
@@ -266,6 +269,7 @@ ElementBase {
         font.italic: root.v("italic")
         font.letterSpacing: root.v("spacing")
         font.features: root.fontFeatures
+        font.variableAxes: root.fontAxes
         style: root.v("outline") === "outline" ? Text.Outline : root.v("outline") === "raised" ? Text.Raised
              : root.v("outline") === "sunken" ? Text.Sunken : Text.Normal
         styleColor: root.v("outlineColor")
