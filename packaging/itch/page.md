@@ -41,7 +41,7 @@ buttons to control it.
 It doesn't play music itself and has no accounts, ads or tracking.
 
 **Paying is optional.** The app is free and open source, and nothing is held back. If it makes your desktop
-nicer, whatever you pay goes to the person who makes it.
+nicer, whatever you pay helps to improve the project.
 
 **Installing.** Windows: run the setup, or unzip the portable version. Windows may warn about an unknown
 publisher, because the app isn't signed: "More info", then "Run anyway". Linux: make the AppImage
@@ -71,7 +71,7 @@ botões pra controlar.
 Ele não toca música sozinho e não tem conta, anúncio nem rastreamento.
 
 **Pagar é opcional.** O app é de graça e de código aberto, e nada fica trancado. Se ele deixar a sua área de
-trabalho mais legal, o que você pagar vai pra pessoa que faz o app.
+trabalho mais legal, o que você pagar ajuda a melhorar o projeto!
 
 **Instalação.** Windows: abra o instalador, ou descompacte a versão portátil. O Windows pode avisar que não
 conhece quem fez o app, porque ele não é assinado: "Mais informações" e depois "Executar assim mesmo". Linux:
