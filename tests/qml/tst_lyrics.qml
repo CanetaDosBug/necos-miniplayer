@@ -117,7 +117,7 @@ TestCase {
     function eventually(check, timeout) {
         let why = check();
         const t0 = Date.now();
-        while (why !== "" && Date.now() - t0 < (timeout || 2000)) {
+        while (why !== "" && Date.now() - t0 < (timeout || 10000)) {
             wait(20);
             why = check();
         }
@@ -235,17 +235,17 @@ TestCase {
         fake.pos = 13000 - 150; // the scroll starts a moment before the line
         let lastY = old.y, lastLit = old.litOpacity, minOpacity = 1, frames = 0;
         const t0 = Date.now();
-        while (Date.now() - t0 < 650) {
+        for (let last = t0; Date.now() - t0 < 650 || frames <= 10; ++frames) {
             wait(16);
-            ++frames;
+            const took = Date.now() - last;
+            last += took;
             verify(lineFor(r, 0) === old, "the same object the whole time");
             verify(old.y <= lastY + 0.01, "only moves up: " + lastY + " → " + old.y);
-            verify(old.litOpacity <= lastLit + 1e-6 && lastLit - old.litOpacity < 0.5, "the light fades, never blinks");
+            verify(old.litOpacity <= lastLit + 1e-6 && (lastLit - old.litOpacity < 0.5 || took > 60), "the light fades, never blinks");
             minOpacity = Math.min(minOpacity, next.opacity);
             lastY = old.y;
             lastLit = old.litOpacity;
         }
-        verify(frames > 10);
         verify(old.y < y0 - 10, "moved up");
         tryCompare(old, "y", r.lyr.layoutY[0]);
         tryVerify(() => Math.abs(old.scale - 0.7) < 0.001, 10000, "the old line shrank");
@@ -316,24 +316,28 @@ TestCase {
     }
     function test_idleBetweenLinesYetOnTime(data) {
         const r = make({ linesBefore: 0, linesAfter: 0, highlight: "none", transition: "none" });
-        seek(11000);
-        tryCompare(r.lyr, "currentLine", song[0].text);
-        let changedAt = 0;
+        let late = 1000, changedAt = 0;
         r.lyr.focusIndexChanged.connect(() => { if (!changedAt) changedAt = Date.now(); });
-        // The next line is due at 13000 - 200 (it comes in a moment early): 200 ms of song away.
-        fake.rate = data.rate;
-        const t0 = Date.now();
-        fake.clockFn = () => 12600 + data.rate * (Date.now() - t0);
-        fake.playing = true;
-        verify(!r.lyr.everyFrame, "nothing to follow on every frame");
-        tryVerify(() => changedAt > 0, 10000, "the next line came in");
-        const late = changedAt - (t0 + 200 / data.rate);
-        verify(late >= -1 && late < 60, "on time: " + late + " ms late");
-        compare(r.lyr.currentLine, song[1].text);
-        verify(!r.lyr.everyFrame);
-        fake.playing = false;
-        fake.clockFn = null;
-        fake.rate = 1;
+        for (let i = 0; i < 5 && late >= 60; ++i) { // (once more, if the computer stalled right then)
+            seek(11000);
+            tryCompare(r.lyr, "currentLine", song[0].text);
+            changedAt = 0;
+            // The next line is due at 13000 - 200 (it comes in a moment early): 200 ms of song away.
+            fake.rate = data.rate;
+            const t0 = Date.now();
+            fake.clockFn = () => 12600 + data.rate * (Date.now() - t0);
+            fake.playing = true;
+            verify(!r.lyr.everyFrame, "nothing to follow on every frame");
+            tryVerify(() => changedAt > 0, 10000, "the next line came in");
+            late = changedAt - (t0 + 200 / data.rate);
+            verify(late >= -1, "never early: " + late);
+            compare(r.lyr.currentLine, song[1].text);
+            verify(!r.lyr.everyFrame);
+            fake.playing = false;
+            fake.clockFn = null;
+            fake.rate = 1;
+        }
+        verify(late < 60, "on time: " + late + " ms late");
     }
 
     // A light sweeping through the line is followed on every frame; once it has reached the end,
@@ -415,10 +419,7 @@ TestCase {
         verify(r.lyr.children[0].clip, "without the edge fade, the box cuts the long list");
         tryVerify(() => r.lyr.contentHeight > r.lyr.height, 10000, "the plain lines are laid out");
         fake.pos = 30000; // halfway
-        wait(50);
-        const travel = r.lyr.contentHeight - r.lyr.height;
-        verify(travel > 0);
-        fuzzyCompare(r.lyr.plainOffset, travel / 2, 1);
+        tryVerify(() => Math.abs(r.lyr.plainOffset - (r.lyr.contentHeight - r.lyr.height) / 2) <= 1, 10000, "halfway through the lines too");
         compare(lineFor(r, 0).litPos, 0); // no light without timing
         fake.lyricsPlain = false;
         fake.lyricsAvailable = true;

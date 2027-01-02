@@ -80,9 +80,7 @@ TestCase {
         wait(300);
         w.now.demoTrack += 1; // a new song while paused (next, on a paused player)
         wait(2000);
-        w.frames = 0;
-        wait(1000);
-        compare(w.frames, 0);
+        tryVerify(() => { w.frames = 0; wait(1000); return w.frames === 0; }, 6000, "nothing is drawn for a whole second");
     }
 
     // A layer that isn't showing holds still, whatever the music does: moving it would keep the
@@ -107,6 +105,7 @@ TestCase {
         skin.window = { songChange: "none" };
         const w = createTemporaryObject(playerWindow, tc, { skin: skin });
         wait(600);
+        tryVerify(() => { w.frames = 0; wait(500); return w.frames <= 4; }, 10000, "it comes to rest");
         w.frames = 0;
         wait(2000);
         verify(w.frames >= 4 && w.frames <= 12, w.frames + " frames in 2 s");

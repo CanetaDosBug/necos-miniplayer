@@ -325,7 +325,8 @@ Item {
                 onAboutToShow: above = bar.mapToItem(null, 0, bar.height).y + 2 + height > bar.Window.height - 8
                 x: 0
                 y: above ? -actions.y + body.y - height - 12 : bar.height + 2
-                visible: what !== "" && (bodyHover.hovered || card.activeFocus && card.byKeyboard) && !menu.visible
+                // (on Windows a mouse that lies still goes on "hovering" when another page comes up)
+                visible: what !== "" && card.visible && (bodyHover.hovered || card.activeFocus && card.byKeyboard) && !menu.visible
                 delay: 700
                 contentItem: Text {
                     text: about.what

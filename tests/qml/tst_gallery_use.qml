@@ -233,6 +233,27 @@ TestCase {
         win.close();
     }
 
+    // What a player is, told under it, goes with the gallery: it doesn't hang over the next page.
+    function test_whatAPlayerIsGoesWithThePage() {
+        const [win, gallery] = openGallery();
+        let root = win.contentItem;
+        while (root.parent)
+            root = root.parent;
+        gallery.goToId("builtin:card");
+        tryVerify(() => !!gallery.chosen, 10000);
+        const row = gallery.chosen.shelfRow.index, card = gallery.cardAt(row, 1);
+        verify(card.description !== "");
+        const at = card.mapToItem(win.contentItem, card.place.w / 2, card.line - card.place.h / 2);
+        mouseMove(win.contentItem, at.x - 1, at.y);
+        mouseMove(win.contentItem, at.x, at.y);
+        const told = () => all(root, i => i.visible && String(i.text).endsWith(card.description)).length;
+        tryVerify(() => told() > 0, 10000, "it is told");
+        win.showPage("liked");
+        tryCompare(gallery, "visible", false, 10000);
+        tryVerify(() => told() === 0, 1000, "and gone with the page");
+        win.close();
+    }
+
     // The tips live in the gallery: asked for in the settings over another page, they are shown.
     function test_tipsAgain() {
         const [win] = openGallery();

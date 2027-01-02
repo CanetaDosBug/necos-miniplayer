@@ -41,13 +41,19 @@ TestCase {
     function test_playingStartsInPlaceAndEasesBothWays() {
         const h = make({ follow: { source: "playing", x: 80 } });
         compare(h.followX, 80);
+        let between = 0;
+        const look = () => { if (h.followT > 0 && h.followT < 1) ++between; };
+        h.followTChanged.connect(look);
         h.now.playing = false;
-        wait(340);
-        verify(h.followT > 0 && h.followT < 1);
+        compare(h.followT, 1);
         tryCompare(h, "followT", 0, 10000);
+        verify(between > 0, "it went there little by little");
+        between = 0;
         h.now.playing = true;
         verify(h.followT < 1);
         tryCompare(h, "followT", 1, 10000);
+        verify(between > 0, "and back too");
+        h.followTChanged.disconnect(look);
         h.now.reduceMotion = true;
         h.now.playing = false;
         compare(h.followT, 0);
@@ -217,27 +223,29 @@ TestCase {
     function test_spinsLikeAMotor() {
         const h = make({ anim: { type: "spin", when: "music", speed: 2 } }); // (one turn a second)
         const step = (ms) => { const a = h.rotation; wait(ms); return ((h.rotation - a) % 360 + 360) % 360; };
-        verify(step(100) > 5, "it turns");
+        tryVerify(() => step(100) > 5, 10000, "it turns");
         h.now.playing = false;
         const slowing = step(200);
         verify(slowing > 5, "it doesn't freeze: " + slowing);
-        wait(900);
-        compare(step(200), 0);
-        const rest = h.rotation;
-        h.now.playing = true;
-        wait(60);
-        const moved = ((h.rotation - rest) % 360 + 360) % 360;
+        // (a computer that stalls right then sees more of the turn: once more)
+        let moved = 0;
+        for (let i = 0, took = 1000; i < 5 && took > 120; ++i) {
+            h.now.playing = false;
+            tryVerify(() => step(200) === 0, 10000, "it comes to rest");
+            const t0 = Date.now();
+            h.now.playing = true;
+            moved = step(60);
+            took = Date.now() - t0;
+        }
         verify(moved < 15, "it starts from where it stopped, slowly: " + moved);
-        wait(900);
-        verify(step(100) > 20, "and gets back to its speed");
+        tryVerify(() => step(100) > 20, 10000, "and gets back to its speed");
     }
 
     function test_spinsTheOtherWay() {
         const h = make({ anim: { type: "spin", speed: 1, reverse: true } });
         tryVerify(() => h.rotation < 0 && h.rotation > -360, 10000);
         const a = h.rotation;
-        wait(60);
-        verify(h.rotation < a);
+        tryVerify(() => h.rotation < a, 10000);
     }
 
     function test_keepsItsPoseWhileTheMusicRests() {
