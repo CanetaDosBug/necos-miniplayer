@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtTest
 import Necos
 
@@ -251,6 +252,23 @@ TestCase {
         win.showPage("liked");
         tryCompare(gallery, "visible", false, 10000);
         tryVerify(() => told() === 0, 1000, "and gone with the page");
+        win.close();
+    }
+
+    // The tip every button shares says things as they are written, on the surface of the menus.
+    function test_theTipOfAButton() {
+        const [win] = openGallery();
+        let root = win.contentItem;
+        while (root.parent)
+            root = root.parent;
+        const tab = all(root, i => i.shortcut === "Ctrl+2")[0], tip = tab.ToolTip.toolTip;
+        const at = tab.mapToItem(win.contentItem, tab.width / 2, tab.height / 2);
+        mouseMove(win.contentItem, at.x - 1, at.y);
+        mouseMove(win.contentItem, at.x, at.y);
+        tryVerify(() => tip.visible && tip.text === "Ctrl+2", 10000);
+        compare(tip.contentItem.textFormat, Text.PlainText);
+        verify(Qt.colorEqual(tip.background.color, Theme.panel) && tip.background.radius > 0);
+        verify(Qt.colorEqual(tip.background.border.color, Theme.ringStrong));
         win.close();
     }
 

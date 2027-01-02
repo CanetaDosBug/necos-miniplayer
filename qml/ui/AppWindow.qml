@@ -370,8 +370,24 @@ ApplicationWindow {
     StackLayout {
         anchors.fill: parent
         currentIndex: win.page === "editor" ? 1 : win.page === "liked" ? 2 : 0
-        // The tooltip every item shares: names and descriptions of players others made are plain text.
-        Component.onCompleted: ToolTip.toolTip.contentItem.textFormat = Text.PlainText
+        // The tooltip every item shares: names and descriptions of players others made are plain text,
+        // and it looks like the menus (the style's own is a square with a hard white edge).
+        Component.onCompleted: {
+            const tip = ToolTip.toolTip, body = tip.background;
+            tip.contentItem.textFormat = Text.PlainText;
+            tip.horizontalPadding = 10;
+            tip.verticalPadding = 7;
+            body.color = Theme.panel;
+            body.radius = Theme.radius;
+            body.border.color = Theme.ringStrong;
+            for (const shadow of body.children) {
+                shadow.x = 0;
+                shadow.y = 2;
+                shadow.radius = Theme.radius;
+                shadow.color = "#48000000";
+                shadow.opacity = 1;
+            }
+        }
 
         Gallery {
             id: gallery
